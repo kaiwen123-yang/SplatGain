@@ -6,7 +6,17 @@ SplatGain studies the geometric benefit and harm of a map update under pose unce
 
 在同一张旧图上做两次配对重放。一次允许新增高斯，一次保留原有优化但跳过该组写入。分别数出多少表面被补回、多少正确表面被改错。目标是在真实端到端预算内改善重访时的几何质量。
 
-**当前版本 B0** 提供可复跑的 CPU 合成基准、真实历史统计重放、公开实采样本核验和独立网络算子实验。尚未把所有模块接入 GOFusion 的在线 CUDA 建图过程。首选投稿方向是 IROS，暂无完整系统超过现有方法的证据。
+**当前版本 B1** 在实采 RGB-D 上逐次重放地图更新。两段共 60 次写入、120 次连续优化步和 2,784 个单点删除对照。提供独立的高斯参考写入器与 CUDA 前向评分，未接入完整 GOFusion。B0 合成基准和学习模块另作对照。
+
+## 实采平台入口
+
+[运行、验收与实测结果](docs/REAL.md) · [60 个事务](results/real_v1/events.csv) · [核验记录](results/real_v1/checks.json) · [固定协议](docs/REAL_PROTOCOL.md)
+
+无需下载原始数据即可用下列命令生成离线查看器。实拍像素对照需在本地从数据与状态重新生成。
+
+~~~bash
+PYTHONPATH=src python3 -m splatgain.real.dashboard results/real_v1/bonn_report.json.gz results/real_v1/vista_report.json.gz --output work/events.html
+~~~
 
 ## 从这里开始
 
@@ -30,7 +40,7 @@ python experiments/paired_scene.py
 python experiments/replay_gofusion.py
 ~~~
 
-学习版在 CPU 运行。若未安装 PyTorch，测试会明确跳过 7 项。
+学习版在 CPU 运行。若未安装 PyTorch，测试会明确跳过 7 项。实采重放使用 Linux 或 WSL，建议安装 python -m pip install -e '.[real]'，配合 g++ 与可选的 CUDA 编译器。
 
 ~~~sh
 python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
@@ -51,6 +61,6 @@ python experiments/paired_scene.py --learned
 
 ## 下一次有效实验
 
-在同一次 GOFusion 事件的写入前保存快照，先重放两次空操作量出噪声，再在独立参考上核对真实写入的双向几何变化。优先 ICL-NUIM 客厅的干净与加噪对照，以及 Bonn 静态扫描。若事后最优策略都未明显超过简单规则，停止扩展模型，先检查观测与动作定义。
+在 B1 的统一评测接口上接入完整 GOFusion 事件，比较校正同步、外置几何及可选注意力。Bonn 与当前 VisTa3D 片段已用于开发。正式盲测应换独立房间和物体。若事后最优策略都未明显超过简单规则，停止扩展模型，先检查观测与动作定义。
 
 本仓库只发布可公开的实现、合成结果、历史汇总和来源链接。原始采集、论文全文、设备配置、密钥及本地绝对路径不随仓库发布。每完成一项工作同步记录并推送，不设定时任务。

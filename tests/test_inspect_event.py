@@ -8,7 +8,12 @@ import unittest
 from unittest.mock import patch
 
 import numpy as np
-from PIL import Image
+try:
+    from PIL import Image
+except ModuleNotFoundError as exc:
+    if exc.name != "PIL":
+        raise
+    raise unittest.SkipTest("Optional Pillow dependency unavailable") from exc
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from splatgain.real import inspect_event as viewer

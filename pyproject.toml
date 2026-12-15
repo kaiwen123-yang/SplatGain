@@ -4,13 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "splatgain"
-version = "0.1.0"
+version = "0.2.0"
 description = "Paired geometric risk experiments for online Gaussian mapping"
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.26,<3"]
 
 [project.optional-dependencies]
 learning = ["torch>=2.6,<3"]
+real = ["Pillow>=10", "opencv-python-headless>=4.9,<5"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
