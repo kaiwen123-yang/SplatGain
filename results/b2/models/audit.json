@@ -1,0 +1,80 @@
+{
+  "bonn_mlp": {
+    "mode": "mlp",
+    "trained_on": "bonn",
+    "seed": 2207,
+    "steps": 160,
+    "train_events": 23,
+    "train_sha256": "0ae49e2a974bf251922c3867450cc34d42cc1ba3e3b1710afe1dfa5adaffafeb",
+    "eval_on": "vista",
+    "numpy_max_error": 7.62939453125e-06,
+    "marginal_mae": 4.958366870068546,
+    "zero_mae": 5.205357142857143
+  },
+  "bonn_plain": {
+    "mode": "plain",
+    "trained_on": "bonn",
+    "seed": 2207,
+    "steps": 160,
+    "train_events": 23,
+    "train_sha256": "0ae49e2a974bf251922c3867450cc34d42cc1ba3e3b1710afe1dfa5adaffafeb",
+    "eval_on": "vista",
+    "numpy_max_error": 2.09808349609375e-05,
+    "marginal_mae": 5.153719614539296,
+    "zero_mae": 5.205357142857143
+  },
+  "bonn_interaction": {
+    "mode": "interaction",
+    "trained_on": "bonn",
+    "seed": 2207,
+    "steps": 160,
+    "train_events": 23,
+    "train_sha256": "0ae49e2a974bf251922c3867450cc34d42cc1ba3e3b1710afe1dfa5adaffafeb",
+    "eval_on": "vista",
+    "numpy_max_error": 1.52587890625e-05,
+    "marginal_mae": 4.945020471216135,
+    "zero_mae": 5.205357142857143,
+    "interaction_mae": 1.5966148157470992,
+    "zero_interaction_mae": 1.3976190476190475,
+    "pair_sign_on_nonzero": 0.5459183673469388
+  },
+  "vista_mlp": {
+    "mode": "mlp",
+    "trained_on": "vista",
+    "seed": 2207,
+    "steps": 160,
+    "train_events": 35,
+    "train_sha256": "967dab845292e43259abe3d11e02c9302e98c830eac1f46c166c6958159af4c8",
+    "eval_on": "bonn",
+    "numpy_max_error": 3.814697265625e-06,
+    "marginal_mae": 2.81766209218894,
+    "zero_mae": 1.7119565217391304
+  },
+  "vista_plain": {
+    "mode": "plain",
+    "trained_on": "vista",
+    "seed": 2207,
+    "steps": 160,
+    "train_events": 35,
+    "train_sha256": "967dab845292e43259abe3d11e02c9302e98c830eac1f46c166c6958159af4c8",
+    "eval_on": "bonn",
+    "numpy_max_error": 4.291534423828125e-06,
+    "marginal_mae": 2.4630839586311923,
+    "zero_mae": 1.7119565217391304
+  },
+  "vista_interaction": {
+    "mode": "interaction",
+    "trained_on": "vista",
+    "seed": 2207,
+    "steps": 160,
+    "train_events": 35,
+    "train_sha256": "967dab845292e43259abe3d11e02c9302e98c830eac1f46c166c6958159af4c8",
+    "eval_on": "bonn",
+    "numpy_max_error": 5.7220458984375e-06,
+    "marginal_mae": 2.5668246174042206,
+    "zero_mae": 1.7119565217391304,
+    "interaction_mae": 0.9909570092416328,
+    "zero_interaction_mae": 0.4384057971014493,
+    "pair_sign_on_nonzero": 0.43243243243243246
+  }
+}
