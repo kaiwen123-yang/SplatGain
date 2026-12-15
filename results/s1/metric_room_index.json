@@ -1,0 +1,41 @@
+[
+  {
+    "scene": "meetingroom/bee_meetingroom1",
+    "frame_indices": [
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53
+    ],
+    "missing": [],
+    "bytes": 12403782,
+    "count": 54,
+    "hashes": {
+      "frames.csv": "2885ef18d7eeabf614151fee659a6de12e4ac5365ca28afde3c1a84b2b1e81b0",
+      "CameraTrajectory.txt": "be4f736310b4ae02ddc91d838aa8f03582b87d6521742d84ea860816dd1d15f2",
+      "data/intrinsics.npy": "633cf456f94103ccbf7d26f507fe28eb13b1d653d6ffd0b0d66573de155245c2"
+    },
+    "subset_hash": "fa9111ce936333cfc2b7df8a3e063e83882d08a247ad40fe9254c635c1453a9c",
+    "accepted": true
+  }
+]

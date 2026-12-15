@@ -144,13 +144,13 @@ def summarize(events):
                 differences=diffs, passed=bool(sum(diffs) > 0 and wins >= 4))
 
 
-def held_out(root, record, download):
+def held_out(root, record, download, room="lobby"):
     # Read and bind the earlier receipt before opening reference images.
     payload = record.read_bytes()
     pre = json.loads(payload)
-    if prepare(root) != pre["input"]:
+    if prepare(root, room=room) != pre["input"]:
         raise ValueError("Map stage changed")
-    info = prepare(root, query=True, download=download)
+    info = prepare(root, query=True, download=download, room=room)
     maps = read_frames(root, info, False, 4)
     queries = read_frames(root, info, True, 4)
     origin = maps[0].pose
@@ -170,19 +170,22 @@ def held_out(root, record, download):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=["map", "held"])
-    parser.add_argument("--root", type=Path, default=Path("work/s1/metric/lobby"))
+    parser.add_argument("--root", type=Path)
+    parser.add_argument("--room", choices=["lobby", "meetingroom"], default="lobby")
     parser.add_argument("--receipt", type=Path)
     parser.add_argument("--download", action="store_true")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    if args.root is None:
+        args.root = Path("work/s1/metric") / ("lobby" if args.room == "lobby" else "meetingroom/bee")
     if args.output.exists() or (args.stage == "held" and not args.receipt):
         parser.error("Need a fresh output and a prior map receipt for the held stage")
     cv2.setNumThreads(1)
     cv2.setRNGSeed(2067)
     if args.stage == "map":
-        result = inspect_map(args.root, prepare(args.root, download=args.download))
+        result = inspect_map(args.root, prepare(args.root, download=args.download, room=args.room))
     else:
-        result = held_out(args.root, args.receipt, args.download)
+        result = held_out(args.root, args.receipt, args.download, args.room)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("x", encoding="utf8", newline="\n") as f:
         json.dump(result, f, separators=(",", ":"), allow_nan=False)

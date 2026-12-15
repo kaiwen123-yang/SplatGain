@@ -53,6 +53,29 @@ class SensorTests(unittest.TestCase):
 
 
 class PublishedChecks(unittest.TestCase):
+    def test_room_selection_and_new_receipts(self):
+        candidates = json.loads((OUT / "metric_room_index.json").read_bytes())
+        self.assertEqual(sum(c["accepted"] for c in candidates), 1)
+        self.assertTrue(candidates[-1]["accepted"])
+        self.assertEqual(candidates[-1]["count"], 54)
+        self.assertLessEqual(candidates[-1]["bytes"], 15_000_000)
+        data = (OUT / "metric_room_map.json").read_bytes()
+        before = json.loads(data)
+        after = json.loads((OUT / "metric_room_held.json").read_bytes())
+        self.assertEqual(after["map_sha256"], sha256(data).hexdigest())
+        self.assertEqual(after["input"]["index_sha256"], candidates[-1]["subset_hash"])
+        self.assertEqual(before["input"]["image_count"], 36)
+        self.assertFalse(after["input"]["missing"])
+        self.assertEqual(len(before["records"]), 9)
+        checks = [m["wins"] >= 7 and .224 <= m["best"] <= .288 for m in before["pooled"].values()]
+        self.assertEqual(before["passed"], all(checks))
+        for track in after["tracks"].values():
+            self.assertEqual(len(track["events"]), 6)
+            self.assertEqual(track["valid"], sum(e["valid"] for e in track["events"]))
+            self.assertTrue(all(e["quota"] <= 256 for e in track["events"] if e["status"] == "scored"))
+            self.assertEqual(track["passed"], sum(track["differences"]) > 0 and
+                             sum(v > 0 for v in track["differences"][1:]) >= 4)
+
     def test_two_stage_binding(self):
         payload = (OUT / "metric_map.json").read_bytes()
         record = json.loads(payload)
