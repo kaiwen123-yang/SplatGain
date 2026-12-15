@@ -6,9 +6,18 @@ SplatGain aims to build a standalone online RGB-D Gaussian mapping system for em
 
 **[唯一现行规划 · IROS v2](docs/IROS_SYSTEM.md)**　从原始 RGB-D 到相机轨迹、可持续更新的各向异性高斯地图和实时渲染。自研跟踪、建图、结构编辑、联合优化和端侧调度。大型 Transformer 直接参与地图更新。GOFusion 只用于独立对照。尚未完成新系统、NX 部署或性能超越验证。
 
-**最新结论**　[输入尺度核验](docs/S1_SCALE_CHECK.md)与[双尺度重放](docs/S1_SCALE_REPLAY.md)改变了旧实验的解释。VisTa3D 三段相对平移乘 0.256 仅作为工作假设。在此条件下，原 B2 门控 69 次均未调用网络。强制运行后，单次、最近四次和全程干预的效果可反号。见[逐次撤回](docs/S1_DELAY.md)与[更新结构和原文核对](docs/S1_DECISION.md)。
+**当前结果**　自研原型已能只读 RGB-D 完成跟踪、连续更新与 640×480 CUDA 渲染。推荐的实验对照为内部步长 4、每帧新增上限 3072。给定相机时，会议室终态正确率从全格点同上限的 72.87% 提高到 92.74%，自行估计运动时为 92.58%。同时过近误差增加。见[会议室迁移](docs/S1_TRANSFER.md)、[几何宽度对照](docs/S1_LATTICE.md)与[独立 GOFusion 实跑](docs/S0_EXTERNAL.md)。
 
-**现有原型**　[RGB-D 运动估计](docs/S1_TRACKING.md)、[各向异性渲染](docs/S1_ANISOTROPIC.md)、[连续建图及重载](docs/S1_SEEDMAP.md)已在短片段和合成条件下分别验证。[专用 Transformer](docs/S1_TRANSFORMER.md)已完成两轮单帧和[一轮跨帧](docs/S1_HISTORY.md)小实验。尚无同资源胜过独立对照的证据。后续任务以现行规划页顶部为准。
+**研究限制**　[新空间和惯性](docs/S1_METRIC.md)支持 VisTa3D 约四分之一的相对平移，0.256 仍是工作倍率。[同一像素的贡献反转](docs/S1_ATTRIBUTION.md)需要分开控制历史与后续决策。[区域模型](docs/S1_PATCH.md)尚未稳定超过简单方法。[监督核查](docs/S1_SUPERVISION.md)发现同一几何更新在原始深度和参考深度下可得相反结论。当前快速路径未使用大型 Transformer。
+
+**运行短片段**　已有六字段纯传感器清单、对应 RGB-D 和完整依赖时，可在配有 CUDA 编译器的 WSL 或 Linux 中运行以下命令。输出目录须尚不存在。查看[清单格式、纯 CPU 模式、断开恢复与速度](docs/S1_STREAM.md)。原始输入与地图保存在本地。
+
+~~~bash
+export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python3 -B -m splatgain.stream --root work --input work/s1/streams01/hall.jsonl --stride 4 --max-additions 3072 --render cuda --output work/s1/hall_demo
+~~~
+
+已有完整冻结地图的协作者可使用[四种终态的本地看图程序](experiments/s1_compare.py)并排检查同一视角的原图、渲染和深度误差。外部颜色需要本地渲染桥。使用步骤见[终态复算](docs/S1_LATTICE.md)。
 
 运行以下命令可用公开结果生成离线交互页。调整前景不透明度、切换背景并比较不同结构的新视角误差。请使用新的输出路径。
 
@@ -110,6 +119,6 @@ python experiments/paired_scene.py --learned
 
 ## 下一次有效实验
 
-按照[六项并行验证](docs/IROS_SYSTEM.md)继续。优先确定相对尺度来源、定位早期写入改变后续地图的机制，检验缺测和遮挡下可回退的联合更新。现有四段实采均已看过，新系统另留盲测场景。
+按照[六项并行验证](docs/IROS_SYSTEM.md)继续。优先解决监督冲突、覆盖与细节的权衡。四段开发输入及新增的大厅、会议室均已看过，新系统另留盲测场景。
 
 本仓库只发布可公开的实现、合成结果、历史汇总和来源链接。原始采集、论文全文、设备配置、密钥及本地绝对路径不随仓库发布。每完成一项工作同步记录并推送，不设定时任务。
