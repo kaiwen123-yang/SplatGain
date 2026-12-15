@@ -34,6 +34,15 @@ class SharedRenderer(unittest.TestCase):
                 v = apply(field,np.where(reg>=0,i,0),axis)
                 expected = backend(v,f.K,f.pose,f.size)[0][...,5]
                 np.testing.assert_array_equal(z[k],expected)
+            prepared = shared.prepare(field,reg,axis,f)
+            with self.assertRaises(ValueError):
+                prepared(-1)
+            for group in (0,1,4):
+                isolated = prepared(group)
+                for i,k in enumerate(MENU):
+                    v = apply(field,np.where(reg==group,i,0),axis)
+                    expected = backend(v,f.K,f.pose,f.size)[0][...,5]
+                    np.testing.assert_array_equal(isolated[k],expected)
 
     def test_partial_tiles_empty_mixed_ties_cpu(self):
         self.compare("cpu")

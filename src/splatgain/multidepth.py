@@ -17,6 +17,10 @@ class MultiDepth:
         self.cuda = int(backend.device=="cuda")
 
     def __call__(self,field,region,axis,view):
+        return self.prepare(field,region,axis,view)()
+
+    def prepare(self,field,region,axis,view):
+        """Project once. The returned renderer activates all regions or just one ID."""
         h,w = view.size
         data,ids,ctx = project(field,view.K,view.pose,blur_var=self.blur_var)
         _,J,_,_,keep,R,n = ctx
@@ -36,11 +40,20 @@ class MultiDepth:
             edits[:,3*i:3*i+3] = S[:,[0,0,1],[0,1,1]]
         low = apply(small,np.full(len(which),4),axis)["opacity_logit"].astype(float)
         edits[:,12] = np.exp(-np.logaddexp(0.,-low))
-        out = np.empty((h,w,7))
         if not np.isfinite(edits).all():
             raise FloatingPointError("nonfinite edits")
-        arrays = (data,np.ascontiguousarray(ids,np.int64),key,edits,out)
-        status = self.fn(w,h,len(data),len(which),*(v.ctypes.data for v in arrays),self.cuda)
-        if status:
-            raise RuntimeError(f"cohort render status {status}")
-        return {name:out[...,i] for i,name in enumerate(MENU)}
+        labels = region[keep]
+        names = np.ascontiguousarray(ids,np.int64)
+
+        def render(group=None):
+            if group is not None and (not isinstance(group,(int,np.integer)) or group<0):
+                raise ValueError("expected a nonnegative region ID")
+            chosen = key if group is None else np.where(labels==group,key,np.int32(-1))
+            out = np.empty((h,w,7))
+            arrays = (data,names,chosen,edits,out)
+            status = self.fn(w,h,len(data),len(edits),*(v.ctypes.data for v in arrays),self.cuda)
+            if status:
+                raise RuntimeError(f"cohort render status {status}")
+            return {name:out[...,i] for i,name in enumerate(MENU)}
+
+        return render
