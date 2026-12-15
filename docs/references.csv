@@ -1,0 +1,81 @@
+﻿索引号,检索分组,期刊或会议与版本,作者简写,论文题名,论文或作者链接,本轮核查范围,核查位置或主题
+1,Nature 系,Nature Communications · 2026,Yuan 等,A skin-conformal rigid-in-soft array-based imaging system,https://www.nature.com/articles/s41467-026-74257-9,背景索引,
+2,Nature 系,Scientific Reports · 2026,Lee 与 Cho,Real-time RGB-D SLAM with Gaussian scene representation for dynamic environments,https://www.nature.com/articles/s41598-026-71588-x,背景索引,
+3,Nature 系,Scientific Reports · 2026,Xu 等,An efficient large-scale scene reconstruction method based on 3D Gaussian splatting,https://www.nature.com/articles/s41598-026-70755-4,背景索引,
+4,Nature 系,Scientific Reports · 2026,Endo 等,Deep probabilistic traversability with test-time adaptation for uncertainty-aware planetary rover navigation,https://www.nature.com/articles/s41598-026-40109-1,背景索引,
+5,Science 系,Science Robotics · 2025,Ren 等,Safety-assured high-speed navigation for MAVs,https://pubmed.ncbi.nlm.nih.gov/39879279/,背景索引,
+6,Science 系,Science Robotics · 2022,CERBERUS 团队,CERBERUS in the DARPA Subterranean Challenge,https://pubmed.ncbi.nlm.nih.gov/35613301/,背景索引,
+7,一区 Top,IEEE T-RO · 2025,Hong 等,"GS-LIVO: Real-Time LiDAR, Inertial, and Visual Multisensor Fused Odometry With Gaussian Mapping",https://arxiv.org/abs/2501.08672,背景索引,
+8,一区 Top,IEEE T-RO · 2025,Chen 等,Splat-Nav: Safe Real-Time Robot Navigation in Gaussian Splatting Maps,https://doi.org/10.1109/TRO.2025.3552348,背景索引,
+9,一区 Top,ACM TOG · 2023,Kerbl 等,3D Gaussian Splatting for Real-Time Radiance Field Rendering,https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/,背景索引,
+10,二区 Top,IEEE TVCG · 2025,Chen 等,PGSR: Planar-Based Gaussian Splatting for Efficient and High-Fidelity Surface Reconstruction,https://pubmed.ncbi.nlm.nih.gov/39509307/,背景索引,
+11,二区 Top,IEEE TVCG · 2026,Bai 等,RP-SLAM: Real-Time Photorealistic SLAM With Efficient 3D Gaussian Splatting,https://pubmed.ncbi.nlm.nih.gov/41032564/,背景索引,
+12,二区 Top,IEEE TVCG · 2026,Jiang 等,GeoTexDensifier: Geometry-Texture-Aware Densification for High-Quality Photorealistic 3D Gaussian Splatting,https://pubmed.ncbi.nlm.nih.gov/41525575/,背景索引,
+13,二区非 Top,IEEE RA-L · 2025,Jin 等,ActiveGS: Active Scene Reconstruction Using Gaussian Splatting,https://www.ipb.uni-bonn.de/wp-content/papercite-data/pdf/jin2025ral.pdf,背景索引,
+14,二区非 Top,IEEE RA-L · 2025,Li 等,ActiveSplat: High-Fidelity Scene Reconstruction Through Active Gaussian Splatting,https://ieeexplore.ieee.org/document/11037548/,背景索引,
+15,二区非 Top,IEEE T-ASE · 2026,Jiang 等,Uncertainty-Driven 3-D Gaussian Splatting for Robust Real-Time RGB-D SLAM,https://doi.org/10.1109/TASE.2026.3730483,背景索引,
+16,会议及近邻,WACV · 2025,Turkulainen 等,DN-Splatter: Depth and Normal Priors for Gaussian Splatting and Meshing,https://openaccess.thecvf.com/content/WACV2025/papers/Turkulainen_DN-Splatter_Depth_and_Normal_Priors_for_Gaussian_Splatting_and_Meshing_WACV_2025_paper.pdf,背景索引,
+17,会议及近邻,IROS · 2025,Xu 等,FGS-SLAM: Fourier-based Gaussian Splatting for Real-time SLAM with Sparse and Dense Map Fusion,https://doi.org/10.1109/IROS60139.2025.11247035,背景索引,
+18,会议及近邻,IROS · 2026,Luu 等,Geometry-Aware Online Mapping for 3D Gaussian Splatting SLAM,https://arxiv.org/abs/2608.14902,核对正文,方法与在线建图设定
+19,会议及近邻,CVPR · 2024,Keetha 等,"SplaTAM: Splat, Track & Map 3D Gaussians for Dense RGB-D SLAM",https://arxiv.org/abs/2312.02126,背景索引,
+20,会议及近邻,SIGGRAPH · 2024,Peng 等,RTG-SLAM: Real-time 3D Reconstruction at Scale using Gaussian Splatting,https://doi.org/10.1145/3641519.3657455,背景索引,
+21,会议及近邻,SIGGRAPH · 2024,Huang 等,2D Gaussian Splatting for Geometrically Accurate Radiance Fields,https://surfsplatting.github.io/assets/paper/paper.pdf,背景索引,
+22,会议及近邻,ECCV · 2024,Jiang 等,FisherRF: Active View Selection and Mapping with Radiance Fields Using Fisher Information,https://www.ecva.net/papers/eccv_2024/papers_ECCV/html/2130_ECCV_2024_paper.php,背景索引,
+23,会议及近邻,CVPR · 2025,Hanson 等,PUP 3D-GS: Principled Uncertainty Pruning for 3D Gaussian Splatting,https://openaccess.thecvf.com/content/CVPR2025/papers/Hanson_PUP_3D-GS_Principled_Uncertainty_Pruning_for_3D_Gaussian_Splatting_CVPR_2025_paper.pdf,背景索引,
+24,会议及近邻,CVPR · 2025,Wang 等,Steepest Descent Density Control for Compact 3D Gaussian Splatting,https://openaccess.thecvf.com/content/CVPR2025/papers/Wang_Steepest_Descent_Density_Control_for_Compact_3D_Gaussian_Splatting_CVPR_2025_paper.pdf,背景索引,
+25,会议及近邻,CVPR · 2025,Chen 等,ActiveGAMER: Active GAussian Mapping through Efficient Rendering,https://openaccess.thecvf.com/content/CVPR2025/papers/Chen_ActiveGAMER_Active_GAussian_Mapping_through_Efficient_Rendering_CVPR_2025_paper.pdf,背景索引,
+26,会议及近邻,CVPR · 2026,Tran 与 Kosecka,VarSplat: Uncertainty-aware 3D Gaussian Splatting for Robust RGB-D SLAM,https://openaccess.thecvf.com/content/CVPR2026/papers/Tran_VarSplat_Uncertainty-aware_3D_Gaussian_Splatting_for_Robust_RGB-D_SLAM_CVPR_2026_paper.pdf,背景索引,
+27,会议及近邻,CVPR · 2026,Kong 等,Rethinking Pose Refinement in 3D Gaussian Splatting under Pose Prior and Geometric Uncertainty,https://openaccess.thecvf.com/content/CVPR2026/papers/Kong_Rethinking_Pose_Refinement_in_3D_Gaussian_Splatting_under_Pose_Prior_CVPR_2026_paper.pdf,背景索引,
+28,会议及近邻,NeurIPS · 2026，作者标注录用,Kim 等,Unified Loss-Aware Density Control for 3D Gaussian Splatting,https://arxiv.org/abs/2611.02044,核对摘要,作者摘要
+29,会议及近邻,WACV · 2027，作者标注录用,Wang,CalibGS: Calibrated Selective Geometric Completion for 3D Gaussian Splatting,https://arxiv.org/html/2612.03163v1,核对正文,§3.2 式(1)
+30,会议及近邻,CVPR · 2020,Weder 等,RoutedFusion: Learning Real-time Depth Map Fusion,https://openaccess.thecvf.com/content_CVPR_2020/papers/Weder_RoutedFusion_Learning_Real-Time_Depth_Map_Fusion_CVPR_2020_paper.pdf,背景索引,
+31,会议及近邻,ICCV · 2023,Burgdorfer 等,V-FUSE: Volumetric Depth Map Fusion with Long-Range Constraints,https://openaccess.thecvf.com/content/ICCV2023/papers/Burgdorfer_V-FUSE_Volumetric_Depth_Map_Fusion_with_Long-Range_Constraints_ICCV_2023_paper.pdf,背景索引,
+32,会议及近邻,NeurIPS · 2021,Träuble 等,Backward-Compatible Prediction Updates: A Probabilistic Approach,https://proceedings.neurips.cc/paper/2021/hash/012d9fe15b2493f21902cd55603382ec-Abstract.html,背景索引,
+40,会议及近邻,CVPR · 2025,Nam 等,Generative Densification: Learning to Densify Gaussians for High-Fidelity Generalizable 3D Reconstruction,https://openaccess.thecvf.com/content/CVPR2025/papers/Nam_Generative_Densification_Learning_to_Densify_Gaussians_for_High-Fidelity_Generalizable_3D_CVPR_2025_paper.pdf,背景索引,
+41,会议及近邻,ICML · 2026,Ning 等,Beyond Heuristics: Learnable Density Control for 3D Gaussian Splatting,https://proceedings.mlr.press/v306/ning26e.html,核对正文,会议页面及预印本原文的维护动作基线
+42,会议及近邻,ICLR · 2025,Ye 等,Differential Transformer,https://arxiv.org/abs/2410.05258,背景索引,
+43,会议及近邻,ICLR · 2025,Tan 等,Scaling Stick-Breaking Attention: An Efficient Implementation and In-Depth Study,https://openreview.net/pdf?id=r8J3DSD5kF,背景索引,
+44,会议及近邻,CVPR · 2026,Wang 等,Z-Order Transformer for Feed-Forward Gaussian Splatting,https://openaccess.thecvf.com/content/CVPR2026/papers/Wang_Z-Order_Transformer_for_Feed-Forward_Gaussian_Splatting_CVPR_2026_paper.pdf,背景索引,
+45,会议及近邻,NeurIPS · 2026，作者标注录用,Zhang 等,BA-T: An Iterative Transformer for Two-View Bundle Adjustment,https://arxiv.org/abs/2606.03287,核对正文,迭代位姿与局部几何更新
+46,会议及近邻,NeurIPS · 2026，作者标注录用,Goulet Coulombe,Ordinary Least Squares as an Attention Mechanism,https://arxiv.org/abs/2504.09663,核对正文,受限注意力与最小二乘
+47,会议及近邻,CVPR · 2023,Ren 等,VolRecon: Volume Rendering of Signed Ray Distance Functions for Generalizable Multi-View Reconstruction,https://openaccess.thecvf.com/content/CVPR2023/papers/Ren_VolRecon_Volume_Rendering_of_Signed_Ray_Distance_Functions_for_Generalizable_CVPR_2023_paper.pdf,背景索引,
+51,会议及近邻,CVPR · 2025,Wang 等,VGGT: Visual Geometry Grounded Transformer,https://openaccess.thecvf.com/content/CVPR2025/papers/Wang_VGGT_Visual_Geometry_Grounded_Transformer_CVPR_2025_paper.pdf,背景索引,
+52,会议及近邻,CVPR · 2026,Kang 等,iLRM: An Iterative Large 3D Reconstruction Model,https://openaccess.thecvf.com/content/CVPR2026/papers/Kang_iLRM_An_Iterative_Large_3D_Reconstruction_Model_CVPR_2026_paper.pdf,核对正文,逐层迭代与图1
+53,会议及近邻,ICLR · 2023,Lipman 等,Flow Matching for Generative Modeling,https://openreview.net/pdf?id=PqvMRDCJT9t,背景索引,
+54,会议及近邻,ICLR · 2024,Chen 与 Lipman,Flow Matching on General Geometries,https://arxiv.org/abs/2302.03660,背景索引,
+55,会议及近邻,ICCV · 2023,Wang 等,PoseDiffusion: Solving Pose Estimation via Diffusion-aided Bundle Adjustment,https://arxiv.org/abs/2306.15667,背景索引,
+56,会议及近邻,ICCV · 2025,Peng 等,A Lesson in Splats: Teacher-Guided Diffusion for 3D Gaussian Splats Generation with 2D Supervision,https://arxiv.org/abs/2412.00623,背景索引,
+57,会议及近邻,CVPR · 2025,Go 等,SplatFlow: Multi-View Rectified Flow Model for 3D Gaussian Splatting Synthesis,https://openaccess.thecvf.com/content/CVPR2025/papers/Go_SplatFlow_Multi-View_Rectified_Flow_Model_for_3D_Gaussian_Splatting_Synthesis_CVPR_2025_paper.pdf,背景索引,
+58,会议及近邻,NeurIPS · 2026,Azeem 等,Geometry-Aware Flow Matching for Sparse-View 3D Gaussian Splatting,https://neurips.cc/virtual/2026/poster/148380,核对摘要,会议摘要
+59,会议及近邻,NeurIPS · 2026，作者标注终稿,Weijler 等,Latent Riemannian Flow Matching for Geometry-Grounded 3D Foundation Models,https://arxiv.org/abs/2607.19120,背景索引,
+60,会议及近邻,ICRA · 2026,Kurtz 与 Burdick,Generative Predictive Control: Flow Matching Policies for Dynamic and Difficult-to-Demonstrate Tasks,https://arxiv.org/abs/2502.13406,核对正文,控制策略与热启动
+61,会议及近邻,ICRA · 2026,Mizuta 与 Leung,Unified Generation-Refinement Planning: Bridging Guided Flow Matching and Sampling-Based MPC for Social Navigation,https://cfm-mppi.github.io/,核对正文,条件生成与采样优化反馈
+62,会议及近邻,CVPR · 2026,Li 等,MAGICIAN: Efficient Long-Term Planning with Imagined Gaussians for Active Mapping,https://openaccess.thecvf.com/content/CVPR2026/papers/Li_MAGICIAN_Efficient_Long-Term_Planning_with_Imagined_Gaussians_for_Active_Mapping_CVPR_2026_paper.pdf,背景索引,
+73,会议及近邻,NeurIPS · 2025,Li 等,Cameras as Relative Positional Encoding,https://proceedings.neurips.cc/paper_files/paper/2025/hash/17a7075094632c88cccdd86270ad715b-Abstract-Conference.html,核对正文,PRoPE 相对视锥几何及预印本正文
+75,会议及近邻,CVPR · 2024,Kant 等,SPAD: Spatially Aware Multi-View Diffusers,https://openaccess.thecvf.com/content/CVPR2024/papers/Kant_SPAD_Spatially_Aware_Multi-View_Diffusers_CVPR_2024_paper.pdf,核对正文,极线几何约束跨视角注意力
+76,会议及近邻,CVPR · 2026,Wu 等,From Rays to Projections: Better Inputs for Feed-Forward View Synthesis,https://openaccess.thecvf.com/content/CVPR2026/papers/Wu_From_Rays_to_Projections_Better_Inputs_for_Feed-Forward_View_Synthesis_CVPR_2026_paper.pdf,核对摘要,投影式相机条件输入
+77,会议及近邻,CVPR · 2015,Tzimiropoulos,Project-Out Cascaded Regression With an Application to Face Alignment,https://openaccess.thecvf.com/content_cvpr_2015/papers/Tzimiropoulos_Project-Out_Cascaded_Regression_2015_CVPR_paper.pdf,核对摘要,消除外观变化的子空间投影
+33,预印本与查重,arXiv · 2026,Bu 等,GOFusion: Real-Time Gaussian-Occupancy Submap Fusion for Fisher-Informed Autonomous Robot Navigation,https://arxiv.org/abs/2610.25261,背景索引,
+34,预印本与查重,arXiv · 2026,Ellensohn 等,EliGSiR: Continual RGB-D Mapping with Gaussian Splatting under Bounded Compute,https://arxiv.org/html/2609.20348v1,核对正文,§IV-C 与图2
+35,预印本与查重,arXiv · 2026,Hofer 等,Efficient Confidence-Aware Densification for 3DGS,https://arxiv.org/abs/2610.13541,背景索引,
+36,预印本与查重,arXiv · 2026,Ocal 等,Conformal Uncertainty Calibration for 3D Gaussian Splatting,https://arxiv.org/html/2612.15426v1,核对摘要,作者摘要
+37,预印本与查重,arXiv · 2026,Kim 等,View Management with Gaussian Placement and Opacity Regularization for Online 3DGS,https://arxiv.org/abs/2611.32025,背景索引,
+38,预印本与查重,arXiv · 2026,Kang 等,BayesianGS-SLAM: Uncertainty-Aware Neural Rendering SLAM via Probabilistic Formulation,https://arxiv.org/abs/2609.24140,背景索引,
+39,预印本与查重,arXiv · 2024 版本,Sun 等,High-Fidelity SLAM Using Gaussian Splatting with Rendering-Guided Densification and Regularized Optimization,https://arxiv.org/abs/2403.12535,背景索引,
+48,预印本与查重,arXiv · 2026,Cho 等,ATSplat: Compact Feed-forward 3D Gaussian Splatting with Adaptive Token Expansion,https://arxiv.org/html/2607.20417v1,背景索引,
+49,预印本与查重,arXiv · 2026,An 等,Feed-Forward Long Sequence Streaming 3D Gaussian Splatting with Token Memory Retrieval,https://arxiv.org/html/2612.17335v1#S3.SS4,核对正文,§3.4 式(6)
+50,预印本与查重,arXiv · 2026,Liao 等,Probabilistic Projection for Adaptive Camera Optimization in Gaussian Splatting,https://arxiv.org/abs/2612.18122,核对正文,相机分布与概率投影
+63,预印本与查重,arXiv · 2026,Kuczkowski 与 Ruotsalainen,PoseFM: Relative Camera Pose Estimation Through Flow Matching,https://arxiv.org/abs/2604.22350,背景索引,
+64,预印本与查重,arXiv · 2026,Tran 等,QuacamFM: Quaternion-Constrained Flow Matching for Camera Pose Estimation,https://arxiv.org/abs/2609.32455,背景索引,
+65,预印本与查重,arXiv · 2026,Liu 等,Diff3R: Feed-forward 3D Gaussian Splatting with Uncertainty-aware Differentiable Optimization,https://arxiv.org/abs/2604.01030,核对正文,可微优化层与不确定性建模
+66,预印本与查重,作者项目及 arXiv · 2026,Pearl 等,Learn2Splat: Extending the Horizon of Learned 3DGS Optimization,https://autonomousvision.github.io/learn2splat/,核对正文,图1、图2及优化方法
+67,预印本与查重,arXiv · 2026,Huang 等,PixGR: Pixel-Space Generative Decoding for Fast Feed-Forward 3D Reconstruction,https://arxiv.org/abs/2610.31908,背景索引,
+68,预印本与查重,arXiv · 2026,Han 等,VGGT-GS SLAM: Uncalibrated Monocular Gaussian Splatting SLAM with Feed-Forward Priors,https://arxiv.org/abs/2609.19628,背景索引,
+69,预印本与查重,arXiv · 2026,Sartini 等,Learning Feedforward Actions with Flow Matching for Remote Magnetic Levitation,https://arxiv.org/abs/2612.09942,背景索引,
+71,预印本与查重,arXiv · 2026,Song 等,L2D2-GS: Learning to Densify for Feedforward Dynamic Gaussian Scene Reconstruction,https://arxiv.org/html/2606.29374v1,核对正文,§III-B、III-C 式(3)至(7)
+72,预印本与查重,arXiv · 2026,Lu 等,SG-Splat: Stable Geometry Learning under Pose Uncertainty for Pose-Free 3D Gaussian Splatting,https://arxiv.org/html/2610.35361v1,核对正文,位姿细化与残差引导几何修正
+74,预印本与查重,arXiv · 2026,Wu 等,RayRoPE: Projective Ray Positional Encoding for Multi-view Attention,https://arxiv.org/html/2601.15275v1,核对正文,§4 查询坐标系与期望旋转位置编码
+78,预印本与查重,arXiv · 2025,Brudermüller 等,Generative Models From and For Sampling-Based MPC: A Bootstrapped Approach For Adaptive Contact-Rich Manipulation,https://arxiv.org/html/2510.14643v1,核对正文,用采样式控制数据训练提议分布
+79,预印本与查重,arXiv · 2026,Hamel,FlowMPC: Improving Flow Matching policies with World Models,https://arxiv.org/html/2606.16286v1,核对正文,世界模型与候选动作序列
+80,预印本与查重,arXiv · 2026,Holzmann 等,Integrating Flow Matching and Model Predictive Control for Safe Robot Navigation,https://arxiv.org/html/2610.29377v1,核对正文,生成路径与触发式重规划
+70,跨领域补充,Computer Graphics Forum · 2025,Deng 等,Gaussians on their Way: Wasserstein-Constrained 4D Gaussian Splatting with State-Space Modeling,https://doi.org/10.1111/cgf.70271,背景索引,
