@@ -83,7 +83,7 @@ input[type=checkbox]{accent-color:#076756}.on{background:#f1fbf6}.note{color:#49
 @media print{body{background:white;font-size:10pt}button{display:none}table{min-width:0}tr{break-inside:avoid}header{background:white;color:black;padding:0}header p,small{color:#444}.scroll{overflow:visible}}
 </style>
 <header><div><small>SPLATGAIN　 /　 IROS 2027　 ·　 北京时间</small>
-<h1>三天完成前两阶段 · 训练日程与用卡试算</h1><p>12 月 16–18 日集中开发　·　18 日 18 时验收　·　2 月 22 日目标完稿</p>
+<h1>前两阶段验收 · 训练日程与用卡试算</h1><p>12 月 16–17 日集中开发　·　17 日 23:59 前验收　·　2 月 22 日目标完稿</p>
 <p>当前建议先用本机。12 月 19 日是可选窗口，22 日仅备用。未预约或启动付费任务。</p></div></header>
 <main>
 <h2>准备多少卡时</h2>
