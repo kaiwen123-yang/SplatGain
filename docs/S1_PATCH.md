@@ -77,3 +77,5 @@ python -B -m unittest discover -s tests -p test_s1_patch.py -v
 ~~~
 
 使用新目录和新文件。否决与掩码实验分别以仓库内 patch.json 和 patch_veto.json 作冻结对照。跨机器检查应先验证地图摘要与逐区域动作，不比较计时字节。
+
+[后续监督审计](S1_SUPERVISION.md)发现厨房的同视角、同支持测量可以与参考评分给出相反结论。此处的未来建图帧标签只代表对传感器的拟合。
