@@ -1,0 +1,25 @@
+{
+  "decisions": "1757f52fe0f432e1d5794dd363f65fea9f8e416214ff9d8ea99d0c19d4e4bdd2",
+  "office": {
+    "accepted": true,
+    "attempts": [
+      {
+        "accepted": true,
+        "map": "1543b1f047a04eafb10def5214673f601b0bafee9cee450bc6cc208bc7556053",
+        "metadata": {
+          "CameraTrajectory.txt": "d91898d15827135cd68e0f034986b16911eadf0a136674cb930bf0cee5b9735f",
+          "data/intrinsics.npy": "853dc62fc864370d38c5c14846dbf3ff8fa868160aa7d6961e557e10b86f04c8",
+          "frames.csv": "94ef04eed9bf708c3f9b4f7f92c3d7b4b81410f332838cbf7ee8eb5283222f0f"
+        },
+        "missing": [],
+        "name": "office/dog_office",
+        "query": "bb6227bbf5b5b4b85b1c50a2d51efc3fcc4bb8c9850611f41bf323d9a3508083",
+        "size": 11548345
+      }
+    ],
+    "bytes": 2891248,
+    "count": 18,
+    "manifest": "dfa04d01ca9a608e1ad6a4ec1dfa0e6bb926f3a6dd43a8fc6d15dab8d5f37d4b",
+    "role": "query"
+  }
+}
