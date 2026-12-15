@@ -1,0 +1,24 @@
+name,modality,time_pose,geometry,split_or_revisit,access,license,use,limits,source,download
+RealEstate10K,房地产视频与内外参,视频帧时间和估计相机轨迹,无独立米制真值,官方划分或 pixelSplat 预处理版须锁定,下载标注并依视频标识取得素材,轨迹和原视频条件分开核,Diff3R 与 iLRM 的前馈基线,视频可失效且存在尺度不确定性,https://google.github.io/realestate10k/index.html,https://google.github.io/realestate10k/index.html
+DL3DV-10K,多视角视频及标定产物,按序列 COLMAP 位姿,同源稀疏重建,训练集与基准场景隔离,按官方说明申请分片,专门 ToU 与 CC BY-NC 4.0,学习优化器与长序列,硬盘开销大且不提供全图独立扫描,https://github.com/DL3DV-10K/Dataset/blob/main/License.md,https://github.com/DL3DV-10K/Dataset
+ACID,海岸航拍 RGB,逐帧估计轨迹,无独立稠密参考,按来源视频隔离,项目页标注加视频 ID,原始视频及派生标注分别核,前馈跨域新视角,海浪动态且视频可下线,https://infinite-nature.github.io/,https://infinite-nature.github.io/
+Mip-NeRF 360,室内外环绕照片,离线 SfM 位姿,同源稀疏点,按场景及固定留出视角,项目页分批下载,以各数据包要求为准,等墙钟下外观与容量,无真实连续时钟或独立深度,https://jonbarron.info/mipnerf360/,https://jonbarron.info/mipnerf360/
+Deep Blending 3DGS 子集,真实场景 RGB,3DGS 整理的 SfM 相机,该包为 SfM 视图,固定场景留出,3DGS 的 SfM 数据下载,单独核对原始数据条款,与 3DGS 图像基线核对,不要当完整扫描真值,https://github.com/graphdeco-inria/gaussian-splatting,https://github.com/graphdeco-inria/gaussian-splatting
+LLFF,真实前向多视图,相机及 near far bounds,同源 SfM,固定场景留出,原项目与 NeRF 预处理包,数据条款需另核,少视角过拟合对照,前向拍摄视差窄且非机器人轨迹,https://github.com/Fyusion/LLFF,https://github.com/bmild/nerf
+NeRF Synthetic Blender,合成 RGBA 多视角,已知渲染相机,按包有渲染通道,固定 train val test,NeRF 官网代码数据入口,按场景资产许可,最小渲染回归,不作为实际 RGB-D 噪声证据,https://github.com/bmild/nerf,https://github.com/bmild/nerf
+CO3Dv2,物体视频与掩码,每序列重建相机,多视角估计深度与点云,物体实例划分,Meta 官方下载,CO3D 数据 CC BY-NC 4.0,姿态分布与稀疏视角,物体局部坐标不等于房间尺度,https://github.com/facebookresearch/co3d,https://ai.meta.com/datasets/co3d-dataset/
+uCO3D,物体视频与高斯标注,重建视角,同源深度稀疏点及高斯,实例级留出,Meta 数据与脚本,核对 uCO3D 独立许可与版本,大模型上游初始化,预生成高斯不可作独立几何真值,https://github.com/facebookresearch/uco3d,https://ai.meta.com/datasets/co3d-dataset/
+MVImgNet,多视角物体视频与掩码,COLMAP 参数,稀疏点云,类别与物体划分,按官方仓库获取,按申请和数据许可,前馈初始化及相对视角,稀疏点无空闲空间真值,https://github.com/GAP-LAB-CUHK-SZ/MVImgNet,https://github.com/GAP-LAB-CUHK-SZ/MVImgNet
+MVImgNet2.0,多视角 RGB 与物体掩码,相机参数,重建点云,与前版按实例去重,按官方仓库申请,依版本单独核对,跨类别模型,不能把跨版本重复对象当新测试,https://github.com/GAP-LAB-CUHK-SZ/MVImgNet2.0,https://github.com/GAP-LAB-CUHK-SZ/MVImgNet2.0
+WildRGB-D,单物多物及交互 RGB-D,按帧标定和包内位姿,实测深度与同源融合,按类别对象隔离,脚本支持按类别获取,数据条款按项目核对,物体尺度遮挡深度失效,需排除手和物体运动,https://github.com/wildrgbd/wildrgbd,https://github.com/wildrgbd/wildrgbd
+MegaDepth,互联网照片,离线 SfM 相机,多视图估计深度,地标隔离,项目页下载,图像源权利单独核对,跨视角先验,同源 MVS 不能当真实扫描,https://www.cs.cornell.edu/projects/megadepth/,https://www.cs.cornell.edu/projects/megadepth/
+Map-free Relocalization,手机图像与参考帧,相对位姿与相机信息,非全场景独立测量,参考与查询图隔离,按官方仓库数据步骤,遵循数据集专属条款,重定位压力与相对姿态先验,重定位不是完整建图,https://github.com/nianticlabs/map-free-reloc,https://github.com/nianticlabs/map-free-reloc
+RawNeRF,低照度原始图像,多视角估计相机,无独立稠密真值,按曝光与场景留出,项目页数据,数据条款需核,区分辐射噪声与错位,RAW 线性与 sRGB 不可混比,https://bmild.github.io/rawnerf/,https://bmild.github.io/rawnerf/
+KITTI Odometry,双目与激光,同步序列GPS及惯导参考,稀疏激光,00–10 训练参考及 11–21 官方评测,官网按项下载,按 KITTI 条款,轨迹估计与时序,动态物体和视野外未观测,https://www.cvlibs.net/datasets/kitti/eval_odometry.php,https://www.cvlibs.net/datasets/kitti/eval_odometry.php
+KITTI-360,立体鱼眼与激光,序列标定和全局姿态,融合激光及语义标注,按路线或空间段隔离,官网选择模态,按 KITTI-360 条款,远距遮挡与重访,融合多时刻带来动态重影,https://www.cvlibs.net/datasets/kitti-360/documentation.php,https://www.cvlibs.net/datasets/kitti-360/download.php
+nuScenes,环视相机激光雷达,单传感器时间戳及 ego_pose,稀疏激光,先选 mini 后按场景切分,官网注册,核对 nuScenes 用途条款,异步融合压力,关键帧和 sweeps 分开使用,https://www.nuscenes.org/data-format,https://www.nuscenes.org/
+Waymo Open Perception,多相机与 LiDAR,车辆位姿与传感器标定,激光距离及标签,官方片段切分,接受许可后下载,Waymo Open Dataset 条款,大规模异步与运动畸变,需确认版本及相机与雷达对齐,https://waymo.com/open/terms/,https://waymo.com/intl/en-ca/open/data/perception/
+Argoverse 2 Sensor,多相机与双激光,时间戳及车辆位姿,稀疏激光及地图,按 log 切分,官网 Sensor 分支,按 AV2 条款,户外多相机几何,勿错选只有点云的 LiDAR 集,https://www.argoverse.org/av2.html,https://www.argoverse.org/av2.html
+Boreas,相机 LiDAR 雷达定位,多季节轨迹和定位参考,激光,季节与路线分组,项目页及工具,CC BY 4.0 见 DATA_LICENSE,跨季节地图维护,季节变化不全是错误写入,https://github.com/utiasASRL/pyboreas,https://www.boreas.utias.utoronto.ca/
+NCLT,全景彩色与激光 IMU GPS,长时定位轨迹,同场多次激光,按日期和路线隔离,官网分次下载,ODbL 及内容条款,长期重访,环境变化要分静态与真实变化,https://robots.engin.umich.edu/nclt/,https://robots.engin.umich.edu/nclt/
+Oxford RobotCar,车载多相机激光 GPS INS,时间标定与 RTK 参考,激光,跨季节路线,官方已公告暂停提供,暂停期间不列入可获取池,仅作长时定位文献参照,2026-10-22 官网公告撤回至另行通知,https://robotcar-dataset.robots.ox.ac.uk/documentation/,https://robotcar-dataset.robots.ox.ac.uk/downloads/
