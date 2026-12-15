@@ -77,7 +77,7 @@ def _pack(query, a, b, tol):
 
 
 def inspect_event(sequence, archive, event, *, branch="paired", query_id=None, device="cpu", cm=10):
-    if cm not in (5, 10) or branch not in _BRANCH:
+    if cm not in (5, 10) or (branch not in _BRANCH and not branch.startswith("step_")):
         raise ValueError("Unknown tolerance or branch")
     replay = Replay(sequence, archive, device)
     if not 0 <= event < len(replay.records):
@@ -96,7 +96,8 @@ def inspect_event(sequence, archive, event, *, branch="paired", query_id=None, d
         frames.append(frame)
         reports.append(report)
     data = dict(name=replay.seq.name, event=event, frame=replay.frames[event].uid,
-                reference=replay.meta["reference_kind"], cm=cm, sides=_BRANCH[branch],
+                reference=replay.meta["reference_kind"], cm=cm,
+                sides=_BRANCH.get(branch, ("本步优化前", "本步优化后")),
                 branch=branch, q=replay.cfg.q, device=device,
                 horizon=replay.cfg.horizon if branch == "future" else 0,
                 aggregate=aggregate_views(reports)["regions"]["full"], frames=frames)
@@ -109,7 +110,7 @@ def main(argv=None):
     p.add_argument("sequence", type=Path)
     p.add_argument("archive", type=Path)
     p.add_argument("--event", type=int, required=True)
-    p.add_argument("--branch", choices=list(_BRANCH), default="paired")
+    p.add_argument("--branch", default="paired", help="paired, future, insert, update, base, refine, step_N")
     p.add_argument("--query-id")
     p.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     p.add_argument("--cm", type=int, choices=(5, 10), default=10)

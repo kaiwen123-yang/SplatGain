@@ -134,6 +134,7 @@ footer{padding:18px 0 0}footer p{margin-top:6px}
 <label>评测区域<select id="roi"></select></label>
 <label>正确深度容差<select id="tol"></select></label>
 </div>
+<label style="display:flex;gap:6px;align-items:center;margin-top:10px"><input type="checkbox" id="active" checked>在即时增密、同等优化和后续窗口中只统计确实新增可选点的事件</label>
 <p class="notice" id="notice"></p>
 <noscript>请在允许 JavaScript 的浏览器中离线打开本文件。</noscript>
 <section id="empty" hidden>此选择下没有已评测事件。缺失分支不按零收益计入。</section>
@@ -200,6 +201,7 @@ function resetLevels(){
 function collect(roi){
   const list=[];
   for(const event of scene().events){
+    if(el('active').checked && ['paired','future','insert'].includes(el('branch').value) && event.n_extra===0) continue;
     const report=event.scores[el('branch').value]?.[el('tol').value];
     if(!report)continue;
     const region=report.regions[roi];
@@ -232,7 +234,7 @@ function refresh(){
   const s=scene(),b=el('branch').value;
   const last=series[pick]?.event.index;
   series=s?collect(el('roi').value):[];
-  pick=Math.max(0,series.findIndex(r=>r.event.index===last));
+  pick=Math.max(0,series.findIndex(r=>r.event.index===(last??4)));
   el('content').hidden=!series.length; el('empty').hidden=!!series.length;
   el('source').textContent=s?[s.ref,'查询视角 ID 共 '+s.queries+' 个'].filter(Boolean).join(' · '):'无数据';
   const notes={future:'比较固定后续动作后的两支。后续窗口不足的事件不纳入。',paired:'同一地图分叉，两支进行同等优化，只有比较支增密。',update:'比较整个事件前后，多项操作可能共同起作用。',base:'只看拓图阶段前后。',insert:'只看增密写入的即时影响。',refine:'只看写入后连续优化的影响。'};
@@ -343,7 +345,7 @@ function selectEvent(i){
 }
 el('scene').onchange=reset;
 el('branch').onchange=resetLevels;
-el('roi').onchange=el('tol').onchange=refresh;
+el('active').onchange=el('roi').onchange=el('tol').onchange=refresh;
 el('slider').oninput=e=>selectEvent(Number(e.target.value));
 el('events').onclick=e=>{const row=e.target.closest('[data-pick]');if(row)selectEvent(Number(row.dataset.pick))};
 el('groups').onclick=e=>{const row=e.target.closest('[data-roi]');if(row){el('roi').value=row.dataset.roi;refresh()}};
