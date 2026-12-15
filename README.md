@@ -8,6 +8,8 @@ SplatGain studies the geometric benefit and harm of a map update under pose unce
 
 **当前研究阶段 B3，稳定基线 B1。** 四段实采中，B3 主模型相对 B1 的 10 cm 终态净正确射线为 Bonn +79、桌面 +2043、走廊 −37、厨房 +254。同底座建图总耗时增加 1.16% 至 3.11%，尚未达到等开销提升。B1 提供给定位姿的高斯参考写入器与 CUDA 前向评分，未接入完整 GOFusion。
 
+面向投稿的下一步见 [IROS 创新研究规划（讨论稿）](docs/IROS_PLAN.md)。文档按四种创新定义列出证据、拟改模块和验收对照。当前尚未执行 B4。
+
 ## B3 共建入口
 
 [主结果和验收](docs/B3_RESULTS.md) · [数学推导](docs/B3_THEORY.md) · [文献对照](docs/B3_RELATED.md) · [开发与复跑](docs/B3_REPLAY.md) · [实验记录](logs/2026-12-15.md)
