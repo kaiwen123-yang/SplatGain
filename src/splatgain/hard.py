@@ -36,12 +36,14 @@ class Expert(nn.Module):
         self.register_buffer("slot",torch.cat((torch.eye(4).repeat_interleave(4,0),
                                                torch.eye(4).repeat(4,1)),1))
 
-    def forward(self,x,t,route="normal"):
+    def features(self,x,t,route="normal",context=None):
         if route not in ("normal","wrong","off","unordered","uniform"):
             raise ValueError("unknown message intervention")
         if x.shape!=(len(x),3,15) or t.shape!=(len(x),16,DIM):
             raise ValueError("shape mismatch")
         z = self.local(x.flatten(1).log1p())[:,None]+self.action
+        if context is not None:
+            z = z+context
         mask = t[...,0]>0
         valid = mask.any(1)
         slot = self.slot if route!="unordered" else torch.zeros_like(self.slot)
@@ -66,6 +68,10 @@ class Expert(nn.Module):
             z = z+self.out(msg)*valid[:,None,None]
         for block in self.blocks:
             z = z+block(z)
+        return z
+
+    def forward(self,x,t,route="normal"):
+        z = self.features(x,t,route)
         return F.softplus(self.readout(z)).unflatten(-1,(2,2))
 
 
