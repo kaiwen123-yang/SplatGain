@@ -54,6 +54,85 @@ template <typename T> struct Buffer {
     }
 };
 #endif
+// Optional CPU path. Eight adjacent pixels share one depth-ordered bin.
+// Each lane receives exactly the original sequence of float alpha values.
+// The 8 KiB scratch area is independent of image size and scene density.
+constexpr int capacity=128;
+struct Hit { int id; float alpha; };
+
+template<bool training>
+void draw_rows(int w, int h, int tw, const std::vector<Projected>& proj,
+               const std::vector<std::vector<int>>& bins, float* out, float q,
+               const float* target, double* grad) {
+    Hit cache[tile][capacity];
+    for(int y=0;y<h;++y) for(int x0=0;x0<w;x0+=tile) {
+        const int n=std::min(tile,w-x0);
+        const auto& bin=bins[(y/tile)*tw+x0/tile];
+        int count[tile]={};
+        float tr[tile], depth[tile], r[tile]={}, g[tile]={}, b[tile]={};
+        for(int k=0;k<tile;++k) { tr[k]=1; depth[k]=INFINITY; }
+        for(int id:bin) {
+            const auto& s=proj[id];
+            // Keep evaluation order identical to weight(). A fixed-size
+            // first loop allows SIMD rejection without a vector exp approximation.
+            float power[tile];
+            const float v=y-s.v;
+            for(int k=0;k<tile;++k) {
+                const float u=(x0+k)-s.u;
+                power[k]=s.a*u*u+2*s.b*u*v+s.c*v*v;
+            }
+            for(int k=0;k<n;++k) {
+                if(power[k]>16.f) continue;
+                const float alpha=s.opacity*expf(-.5f*power[k]);
+                if(alpha==0) continue;
+                if constexpr(training) {
+                    if(count[k]<capacity) cache[k][count[k]]={id,alpha};
+                    ++count[k];
+                }
+                const float f=tr[k]*alpha;
+                r[k]+=f*s.r; g[k]+=f*s.g; b[k]+=f*s.blue;
+                tr[k]*=1-alpha;
+                if(depth[k]==INFINITY && 1-tr[k]>=q) depth[k]=s.z;
+            }
+        }
+        // Accumulate gradients in strict image row-major order. Even when
+        // float transmittance underflows, the original double pass is required.
+        for(int k=0;k<n;++k) {
+            const int i=y*w+x0+k;
+            float* pixel=out+5*i;
+            pixel[0]=r[k]; pixel[1]=g[k]; pixel[2]=b[k];
+            pixel[3]=1-tr[k]; pixel[4]=depth[k];
+            if constexpr(training) {
+                double trans=1., remain[3]={pixel[0],pixel[1],pixel[2]};
+                const double delta[3]={pixel[0]-target[3*i],pixel[1]-target[3*i+1],
+                                       pixel[2]-target[3*i+2]};
+                auto add=[&](const Projected& s, double a) {
+                    const float color[3]={s.r,s.g,s.blue};
+                    double* dst=grad+4*s.id;
+                    for(int c=0;c<3;++c) {
+                        remain[c]-=trans*a*color[c];
+                        dst[c]+=delta[c]*trans*a;
+                        dst[3]+=delta[c]*(trans*color[c]-remain[c]/(1.-a))*a/s.opacity;
+                    }
+                    trans*=1.-a;
+                };
+                if(count[k]<=capacity) {
+                    for(int j=0;j<count[k];++j) {
+                        const auto hit=cache[k][j];
+                        add(proj[hit.id],hit.alpha);
+                    }
+                } else {
+                    // Overflow replays the entire bin for this lane only.
+                    for(int id:bin) {
+                        const float alpha=weight(proj[id],x0+k,y);
+                        if(alpha!=0) add(proj[id],alpha);
+                    }
+                }
+            }
+        }
+    }
+}
+
 } // namespace
 
 extern "C" int raster(int w,int h,int n,const float* points,const double* k,
@@ -91,6 +170,11 @@ extern "C" int raster(int w,int h,int n,const float* points,const double* k,
         int x0=int(std::max(0.f,a.u-dx))/tile, y0=int(std::max(0.f,a.v-dy))/tile;
         int x1=int(std::min(float(w-1),a.u+dx))/tile, y1=int(std::min(float(h-1),a.v+dy))/tile;
         for(int y=y0;y<=y1;++y) for(int x=x0;x<=x1;++x) bins[y*tw+x].push_back(i);
+    }
+    if(gpu==-1) {
+        if(target) draw_rows<true>(w,h,tw,proj,bins,out,q,target,grad);
+        else draw_rows<false>(w,h,tw,proj,bins,out,q,nullptr,nullptr);
+        return 0;
     }
     std::vector<int> ptr(1,0), ids;
     for(const auto& bin:bins) {

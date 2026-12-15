@@ -10,8 +10,10 @@ import numpy as np
 
 
 def compile_renderer(device="cpu", build_dir="work/build"):
+    if device == "fast_cpu":
+        device = "cpu"
     if device not in ("cpu", "cuda"):
-        raise ValueError("expected cpu or cuda")
+        raise ValueError("expected cpu, fast_cpu or cuda")
     src = Path(__file__).with_name("raster.cu")
     cache = Path(build_dir).resolve()
     cache.mkdir(parents=True, exist_ok=True)
@@ -59,8 +61,9 @@ class Renderer:
                 raise ValueError("invalid RGB target")
             grad = np.zeros((len(pts), 4), dtype=np.float64)
         ptr = lambda a: a.ctypes.data if a is not None else None
+        mode = -1 if self.device == "fast_cpu" else int(self.device == "cuda" and grad is None)
         rc = self.lib.raster(w, h, len(pts), ptr(pts), ptr(K), ptr(pose), self.q, ptr(out),
-                             ptr(target), ptr(grad), int(self.device == "cuda" and grad is None))
+                             ptr(target), ptr(grad), mode)
         if rc:
             raise RuntimeError(f"renderer failed with status {rc}")
         out[..., :4] = np.clip(out[..., :4], 0., 1.)
