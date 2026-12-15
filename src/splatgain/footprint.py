@@ -11,6 +11,15 @@ def balanced(pre,post):
     return float((x[0,0]-x[0,1])/2+(x[1,0]-x[1,1])/3)
 
 
+def opening(pre,post,margin=.05):
+    """First batch only. Measure the net balance relative to all observed changes."""
+    b = balanced(pre,post)
+    if not 0<=margin<=1:
+        raise ValueError("invalid sensitivity margin")
+    mass = (float(pre[0])+pre[1])/2+(float(post[0])+post[1])/3
+    return b+margin*mass>0,float(mass)
+
+
 def radius(field,region):
     """90th percentile of expanded four-sigma tangent radii in world metres by tile."""
     s = field["log_scale"]

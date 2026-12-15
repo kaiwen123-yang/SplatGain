@@ -6,7 +6,7 @@ import torch
 
 from .birth import MENU, regions, apply, assignment, statistics
 from .cohort import rule,choose
-from .footprint import balanced,budget,radius
+from .footprint import balanced,budget,radius,opening
 from .real.sequence import Frame,digest
 from .reliability import Measurement,support
 from .stream import RGBDStream
@@ -18,7 +18,7 @@ class EditedStream:
             raise ValueError("expected a fixed control or a fitted model")
         if backend.blur_var!=.09/16:
             raise ValueError("require a stride-4 matched projection")
-        if guard not in ("free","r25","switch","backup") or (guard!="free" and (
+        if guard not in ("free","r25","switch","backup","margin") or (guard!="free" and (
                 (shadow and policy!="network") or policy not in ("network","wide") or not shared)):
             raise ValueError("a guard requires shared rendering on a live network or wide arm")
         self.guard = guard
@@ -56,7 +56,7 @@ class EditedStream:
     def push(self,sensor):
         # SeedMap.update concatenates fresh arrays before modifying centres or RGB.
         # Keep just two immutable views until the group commits.
-        delayed = self.guard in ("switch","backup")
+        delayed = self.guard in ("switch","backup","margin")
         before = self.field() if delayed and self.batch else None
         row = self.stream.push(sensor)
         if not row["committed"]:
@@ -122,7 +122,11 @@ class EditedStream:
             current = x[0,...,-8:].double().sum((0,1)).numpy()
             balance = balanced(past,current)
             extra = dict(balance=balance,proposed="".join(map(str,actions)))
-            if balance<=0:
+            allow = balance>0
+            if self.guard=="margin" and self.proposals==0:
+                allow,mass = opening(past,current)
+                extra.update(mass=mass,allowed=bool(allow))
+            if not allow:
                 actions = (choose(rule(x),count)[0].numpy() if self.guard=="backup" else
                            budget(actions,np.zeros(48,bool)))
             self.previews.clear()
