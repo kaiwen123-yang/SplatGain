@@ -103,7 +103,10 @@ def _worker(root, models, scene, variant, stream=False):
     else:
         from splatgain.real.sequence import Sequence
         import PIL.Image  # include original B1 eager import outside per-frame latency
-    import splatgain.b2.policy as p
+    if variant.startswith("b3_"):
+        import splatgain.b3.policy as p
+    else:
+        import splatgain.b2.policy as p
 
     imported = perf_counter()
     seq = Sequence(root / scene / "sequence.json", 4)
@@ -232,9 +235,9 @@ def main(argv=None):
     parser.add_argument("--models", type=Path, default=Path("results/b2/models"))
     parser.add_argument("--output", type=Path)
     parser.add_argument("--pairs", type=int, default=6)
-    parser.add_argument("--baseline", choices=("b1", "fast_b1", "tiled_b1"), default="b1")
+    parser.add_argument("--baseline", choices=("b1", "fast_b1", "tiled_b1", "top36_fill"), default="b1")
     parser.add_argument("--variant", default="interaction")
-    parser.add_argument("--scenes", nargs="+", choices=("bonn", "vista", "vista_new"), default=["bonn", "vista"])
+    parser.add_argument("--scenes", nargs="+", choices=("bonn", "vista", "vista_new", "vista_b3"), default=["bonn", "vista"])
     parser.add_argument("--worker", nargs=2, help=argparse.SUPPRESS)
     parser.add_argument("--stream", choices=("none", "B", "both"), default="none")
     args = parser.parse_args(argv)
