@@ -1,0 +1,31 @@
+"""Geometry-only budget on the physical size of proposed tangent expansions."""
+import numpy as np
+from .birth import COUNT
+
+
+def radius(field,region):
+    """90th percentile of expanded four-sigma tangent radii in world metres by tile."""
+    s = field["log_scale"]
+    if (s.shape!=(len(region),3) or region.ndim!=1 or not np.issubdtype(region.dtype,np.integer)
+            or np.any((region<-1)|(region>=COUNT)) or not np.isfinite(s).all()):
+        raise ValueError("invalid footprint inputs")
+    r = np.zeros(COUNT,float)
+    valid = region>=0
+    value = np.exp(s[valid,:2].astype(float).max(1))*(4*1.25)
+    label = region[valid]
+    for k in np.unique(label):
+        r[k] = np.quantile(value[label==k],.9)
+    return r
+
+
+def budget(proposed,allow,backup=None):
+    """Veto only action 6. A fallback is never allowed to expand a blocked region."""
+    if (proposed.shape!=(COUNT,) or allow.shape!=proposed.shape or allow.dtype!=np.bool_
+            or not np.issubdtype(proposed.dtype,np.integer) or np.any((proposed<0)|(proposed>6))):
+        raise ValueError("invalid proposal or mask")
+    if backup is None:
+        backup = np.zeros_like(proposed)
+    if (backup.shape!=proposed.shape or not np.issubdtype(backup.dtype,np.integer)
+            or np.any((backup<0)|(backup>5))):
+        raise ValueError("invalid non-expansion fallback")
+    return np.where((proposed==6)&~allow,backup,proposed)
