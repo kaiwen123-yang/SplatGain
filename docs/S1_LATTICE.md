@@ -45,6 +45,8 @@
 
 ## 复算
 
+[离线视觉对照程序](../experiments/s1_compare.py)读取四段的首、中、末查询，重新生成 48 张终态渲染并核对数字。本地页面含实拍缩略图和几何误差分布，只生成在忽略目录中。需要已有的四套地图、原始片段和外部 RGB 渲染桥。
+
 ~~~bash
 # Windows 有 PyTorch 的 CPU 环境
 python -B experiments/s1_lattice.py --receipts "$RECEIPTS_WINDOWS" --folder work/s1/lattice01
@@ -54,6 +56,7 @@ for method in fixed48 fixed768 cycle768 fixed3072; do
   python3 -B experiments/s1_hires.py --folder "work/s1/lattice01/$method" --receipts "$RECEIPTS_WSL" --output "$OUT/$method.json"
 done
 python3 -B experiments/s1_width.py --dense work/s1/density01/3072 --coarse work/s1/lattice01/fixed3072 --output "$OUT/width.json"
+python3 -B experiments/s1_compare.py --runs "$RECEIPTS_WSL" --bridge "$INSTALL/capture_eval/official_render.so"
 python -B -m unittest discover -s tests -p test_s1_lattice.py -v
 ~~~
 
