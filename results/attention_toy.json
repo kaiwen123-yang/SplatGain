@@ -1,0 +1,49 @@
+{
+  "protocol": "linear synthetic residuals only, no real geometry",
+  "torch": "2.8.0+cpu",
+  "device": "cpu",
+  "dtype": "float64",
+  "seeds": {
+    "init": 709,
+    "train": 710,
+    "test": 711
+  },
+  "train_groups": 128,
+  "test_groups": 512,
+  "heads": 2,
+  "width": 8,
+  "pose_dim": 6,
+  "references": 16,
+  "candidates": 8,
+  "adam_steps": 60,
+  "lr": 0.01,
+  "objective": "mean head contrast vs planted scalar, MSE",
+  "modes": {
+    "plain": {
+      "valid": 512,
+      "rmse": 0.05480133276914608,
+      "max_abs_shift": 0.24063832603834162,
+      "max_abs_weight_jacobian": 3.0587005244350665
+    },
+    "signed": {
+      "valid": 512,
+      "rmse": 0.007224593398437188,
+      "max_abs_shift": 1.5265566588595902e-16,
+      "max_abs_weight_jacobian": 5.594483210025203e-15
+    },
+    "external": {
+      "valid": 512,
+      "rmse": 0.007224593398437187,
+      "max_abs_shift": 1.8041124150158794e-16,
+      "max_abs_weight_jacobian": 5.594483210025203e-15
+    },
+    "geometry": {
+      "valid": 512,
+      "rmse": 0.019969026482820566,
+      "max_abs_shift": 1.1102230246251565e-16,
+      "max_abs_weight_jacobian": 1.3253287356462806e-15
+    }
+  },
+  "common_valid": 512,
+  "signed_external_max_state_gap": 4.440892098500626e-16
+}
