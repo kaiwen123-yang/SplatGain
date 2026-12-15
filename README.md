@@ -6,7 +6,13 @@ SplatGain aims to build a standalone online RGB-D Gaussian mapping system for em
 
 **[唯一现行规划 · IROS v2](docs/IROS_SYSTEM.md)**　从原始 RGB-D 到相机轨迹、可持续更新的各向异性高斯地图和实时渲染。自研跟踪、建图、结构编辑、联合优化和端侧调度。大型 Transformer 直接参与地图更新。GOFusion 只用于独立对照。尚未完成新系统、NX 部署或性能超越验证。
 
-**当前工作**　从渲染公式推导专用 Transformer，先做小规模验证。具体进度见现行规划页顶部。
+**当前工作**　[从渲染公式推导专用 Transformer](docs/S1_TRANSFORMER.md)，已完成实采射线核验和两轮小规模合成结构对照。后续任务以现行规划页顶部为准。
+
+运行以下命令可用公开结果生成离线交互页。调整前景不透明度、切换背景并比较不同结构的新视角误差。请使用新的输出路径。
+
+~~~bash
+python3 experiments/s1_viewer.py --output work/S1.html
+~~~
 
 **已有证据**　B1 为参考基线。四段实采中，B3 主模型相对 B1 的 10 cm 终态净正确射线为 Bonn +79、桌面 +2043、走廊 −37、厨房 +254。同底座建图总耗时增加 1.16% 至 3.11%，尚未达到等开销提升。
 
