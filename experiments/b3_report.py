@@ -8,7 +8,7 @@ import numpy as np
 
 BASE = Path(__file__).resolve().parents[1]/"results/b3"
 SCENES = ("bonn","vista","vista_new","vista_b3")
-MODELS = ("b3_risk","top36_fill")
+MODELS = ("b3_risk","top36_fill","b3_raw")  # raw timing added after inspecting quality
 CONTROLS = ("b1","tiled_b1")
 MEASURES = ("wall_s","cpu_s","p95_ms","peak_rss_kib")
 
