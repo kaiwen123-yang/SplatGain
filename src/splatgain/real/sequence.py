@@ -4,7 +4,6 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import numpy as np
-from PIL import Image
 
 
 def digest(*arrays):
@@ -80,6 +79,7 @@ class Sequence:
             p = self.file(rec[key])
             if p.suffix.lower() == ".npy":
                 return np.load(p, allow_pickle=False)
+            from PIL import Image
             with Image.open(p) as im:
                 return np.asarray(im.convert("RGB") if key == "rgb" else im)
         raw_key = "reference" if query else "depth"
@@ -92,17 +92,22 @@ class Sequence:
         s = self.stride
         offset = (s - 1) // 2
         idx = np.s_[offset::s, offset::s]
-        rgb = np.ascontiguousarray(rgb[idx], dtype=np.float32) / 255.
-        z = np.ascontiguousarray(z[idx], dtype=np.float32) / scale
-        if not z.size:
-            raise ValueError("Stride larger than field of view")
-        z[(~np.isfinite(z)) | (z <= 0)] = 0.
         mask = None
         if query and rec.get("mask"):
             full_mask = channel("mask")
             if full_mask.shape != channel(raw_key).shape:
                 raise ValueError("Bad mask registration")
             mask = full_mask[idx] > 0
+        return self._frame(rec, rgb[idx], z[idx], scale, mask)
+
+    def _frame(self, rec, rgb, z, scale, mask=None):
+        s = self.stride
+        offset = (s - 1) // 2
+        rgb = np.ascontiguousarray(rgb, dtype=np.float32) / 255.
+        z = np.ascontiguousarray(z, dtype=np.float32) / scale
+        if not z.size:
+            raise ValueError("Stride larger than field of view")
+        z[(~np.isfinite(z)) | (z <= 0)] = 0.
         K, T = np.asarray(rec["K"], float), np.asarray(rec["T_wc"], float)
         if (K.shape != (3, 3) or not np.isfinite(K).all() or min(K[0, 0], K[1, 1]) <= 0
                 or not np.allclose(K[2], [0, 0, 1]) or abs(K[1, 0]) > 1e-8

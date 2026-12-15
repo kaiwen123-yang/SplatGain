@@ -18,3 +18,4 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 "splatgain.real" = ["*.cu"]
+"splatgain.b2" = ["*.cpp"]

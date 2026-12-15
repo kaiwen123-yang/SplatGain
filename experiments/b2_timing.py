@@ -94,11 +94,15 @@ def summarize(pairs, key):
                 nonincrease_both=(hi <= 1 and sign_hi <= 1) if sign_hi is not None else None)
 
 
-def _worker(root, models, scene, variant):
+def _worker(root, models, scene, variant, stream=False):
     # Dependencies, sequence validation and policy/model loading all happen in the child.
     start = perf_counter()
     sys.path.insert(0, str(ROOT / "src"))
-    from splatgain.real.sequence import Sequence
+    if stream:
+        from splatgain.b2.png import StreamSequence as Sequence
+    else:
+        from splatgain.real.sequence import Sequence
+        import PIL.Image  # include original B1 eager import outside per-frame latency
     import splatgain.b2.policy as p
 
     imported = perf_counter()
@@ -124,7 +128,7 @@ def _worker(root, models, scene, variant):
     final = state.fingerprint
     end = perf_counter()
     latencies = [a + b for a, b in zip(reads, updates)]
-    return dict(variant=variant, sequence_sha256=seq.sha, input_sha256=inputs.hexdigest(),
+    return dict(variant=variant, stream=stream, sequence_sha256=seq.sha, input_sha256=inputs.hexdigest(),
                 map_ids=[str(x["id"]) for x in seq.maps],
                 query_ids=[str(x["id"]) for x in seq.queries],
                 points=len(state.points), final_sha256=final, service_s=end-start,
@@ -182,9 +186,11 @@ def audit_scene(args, scene):
         pair = {"order": order}
         for alias in order:
             variant = args.baseline if alias == "A" else args.variant
+            stream = getattr(args, "stream", "none") in ("both", alias)
             pair[alias] = _run(
                 [sys.executable, str(Path(__file__).resolve()), "--worker", scene, variant,
-                 "--root", str(args.root), "--models", str(args.models)], _child_env())
+                 "--root", str(args.root), "--models", str(args.models),
+                 "--stream", "both" if stream else "none"], _child_env())
         pairs.append(pair)
         _check(pairs)
         print(f"{scene} {idx+1}/{args.pairs} {order}  "
@@ -228,13 +234,14 @@ def main(argv=None):
     parser.add_argument("--pairs", type=int, default=6)
     parser.add_argument("--baseline", choices=("b1", "fast_b1", "tiled_b1"), default="b1")
     parser.add_argument("--variant", default="interaction")
-    parser.add_argument("--scenes", nargs="+", choices=("bonn", "vista"), default=["bonn", "vista"])
+    parser.add_argument("--scenes", nargs="+", choices=("bonn", "vista", "vista_new"), default=["bonn", "vista"])
     parser.add_argument("--worker", nargs=2, help=argparse.SUPPRESS)
+    parser.add_argument("--stream", choices=("none", "B", "both"), default="none")
     args = parser.parse_args(argv)
     if not sys.platform.startswith("linux"):
         parser.error("Linux or WSL is required for wait4 and RSS units")
     if args.worker:
-        result = _worker(args.root, args.models, *args.worker)
+        result = _worker(args.root, args.models, *args.worker, stream=args.stream == "both")
         print(MARKER + json.dumps(result, allow_nan=False, separators=(",", ":")))
         return
     if args.output is None or args.output.exists():
@@ -246,7 +253,11 @@ def main(argv=None):
     renderer = Path("work/build") / f"raster_cpu_{key}.so"
     if not renderer.is_file():
         parser.error("Build the shared CPU renderer before measuring either arm")
-    report = dict(format="splatgain-b2-timing-v1", protocol=_PROTOCOL,
+    if args.stream != "none":
+        sys.path.insert(0, str(ROOT/"src"))
+        from splatgain.b2.png import compile_decoder
+        compile_decoder()
+    report = dict(format="splatgain-b2-timing-v1", protocol=_PROTOCOL, stream=args.stream,
                   baseline=args.baseline, variant=args.variant, pairs=args.pairs,
                   device="cpu", thread_env={k: 1 for k in THREAD_KEYS},
                   python=platform.python_version(), machine=platform.machine(),

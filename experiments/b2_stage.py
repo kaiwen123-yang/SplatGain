@@ -11,8 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 def stage(dest):
     dest.mkdir(exist_ok=False, parents=True)
     checks = {}
-    def copy(rel):
-        src, out = (ROOT / rel).resolve(), (dest / rel).resolve()
+    def copy(rel, source=None):
+        src, out = (ROOT / (source or rel)).resolve(), (dest / rel).resolve()
         if not src.is_relative_to(ROOT) or not out.is_relative_to(dest.resolve()):
             raise ValueError("Path escape")
         out.parent.mkdir(exist_ok=True, parents=True)
@@ -21,17 +21,20 @@ def stage(dest):
         checks[str(rel)] = digest(out)
         if checks[str(rel)] != digest(src):
             raise ValueError("Bad copy")
-    for scene in ("bonn", "vista"):
+    for scene in ("bonn", "vista", "vista_new"):
         d = Path("work/real") / scene
-        copy(d/"sequence.json")
-        meta = json.loads((ROOT/d/"sequence.json").read_text(encoding="utf8"))
+        src = Path("work/b2/extra/vista_new") if scene == "vista_new" else d
+        if scene == "vista_new" and not (ROOT / src / "sequence.json").is_file():
+            continue
+        copy(d/"sequence.json", src/"sequence.json")
+        meta = json.loads((ROOT/src/"sequence.json").read_text(encoding="utf8"))
         for frame in meta["frames"]:
             if frame["role"] == "map":
                 for k in ("rgb", "depth"):
-                    copy(d/frame[k])
+                    copy(d/frame[k], src/frame[k])
     for subdir in ("src", "results/b2/models"):
         for p in (ROOT / subdir).rglob("*"):
-            if p.is_file() and p.suffix in (".py", ".cu", ".json"):
+            if p.is_file() and p.suffix in (".py", ".cu", ".cpp", ".json"):
                 copy(p.relative_to(ROOT))
     copy(Path("experiments/b2_timing.py"))
     (dest/"stage_hashes.json").write_text(json.dumps(checks, indent=2)+"\n", encoding="utf8")
