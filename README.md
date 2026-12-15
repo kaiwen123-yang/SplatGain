@@ -6,7 +6,25 @@ SplatGain studies the geometric benefit and harm of a map update under pose unce
 
 在同一张旧图上做两次配对重放。一次允许新增高斯，一次保留原有优化但跳过该组写入。分别数出多少表面被补回、多少正确表面被改错。目标是在真实端到端预算内改善重访时的几何质量。
 
-**当前研究阶段 B2，稳定基线 B1。** 已在两条开发片段和一条新增物体片段上比较交互注意力与简单几何规则。实测交互能解释大量组合误差，学习版还没有稳定超过简单对照。B1 提供独立的高斯参考写入器与 CUDA 前向评分，未接入完整 GOFusion。
+**当前研究阶段 B3，稳定基线 B1。** 四段实采中，B3 主模型相对 B1 的 10 cm 终态净正确射线为 Bonn +79、桌面 +2043、走廊 −37、厨房 +254。同底座建图总耗时增加 1.16% 至 3.11%，尚未达到等开销提升。B1 提供给定位姿的高斯参考写入器与 CUDA 前向评分，未接入完整 GOFusion。
+
+## B3 共建入口
+
+[主结果和验收](docs/B3_RESULTS.md) · [数学推导](docs/B3_THEORY.md) · [文献对照](docs/B3_RELATED.md) · [开发与复跑](docs/B3_REPLAY.md) · [实验记录](logs/2026-12-15.md)
+
+逐视角保存完整写入和删点分支之间的几何状态转移，拆开估计影响大小和正负方向。先看[重加权对选点的影响](docs/B3_MEASURE.md)，再对照[两个输出的跨场景误差](docs/B3_CALIBRATION.md)和[固定其中一个输出后的真实地图](docs/B3_HEADS.md)。总交叉熵下降，方向项在 10 组中全部变差。固定方向在两条开发片段上的结果相反。
+
+从公开统计生成离线看板只需要 Python 标准库。以下命令在仓库根目录运行，请使用新的输出路径。
+
+~~~bash
+python3 experiments/b3_viewer.py --output work/B3.html
+~~~
+
+已有实采输入的 Linux / WSL 环境可逐帧复核厨房地图。建图阶段只读 map 帧，完成后核对每次选点与状态。
+
+~~~bash
+PYTHONPATH=src OPENBLAS_NUM_THREADS=1 python3 experiments/b3_map.py work/b3/extra/vista_b3/sequence.json --trained-on bonn --variant b3_risk --stream --check vista_b3 --out work/b3_kitchen_first
+~~~
 
 ## B2 共建入口
 
