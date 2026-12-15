@@ -1,14 +1,14 @@
 # SplatGain
 
-**位姿不确定时，机器人应当在哪里新增高斯？**
+**一台 Jetson Orin NX 上，怎样用相同或更少的计算量建出更准确的 3DGS 地图？**
 
-SplatGain studies the geometric benefit and harm of a map update under pose uncertainty. The first benchmark compares insertions and skipped writes on identical rays.
+SplatGain aims to build a standalone online RGB-D Gaussian mapping system for embedded robots. GOFusion serves as an independent comparison. The current implementation is a research benchmark.
 
-在同一张旧图上做两次配对重放。一次允许新增高斯，一次保留原有优化但跳过该组写入。分别数出多少表面被补回、多少正确表面被改错。目标是在真实端到端预算内改善重访时的几何质量。
+**[当前 IROS 研究规划 v2](docs/IROS_SYSTEM.md)**　从原始 RGB-D 到相机轨迹、可持续更新的各向异性高斯地图和实时渲染。计划自研跟踪、建图、结构编辑、联合优化和端侧调度。大型 Transformer 直接参与地图更新。GOFusion 只用于独立对照。尚未完成新系统、NX 部署或性能超越验证。
 
 **当前研究阶段 B3，稳定基线 B1。** 四段实采中，B3 主模型相对 B1 的 10 cm 终态净正确射线为 Bonn +79、桌面 +2043、走廊 −37、厨房 +254。同底座建图总耗时增加 1.16% 至 3.11%，尚未达到等开销提升。B1 提供给定位姿的高斯参考写入器与 CUDA 前向评分，未接入完整 GOFusion。
 
-面向投稿的下一步见 [IROS 创新研究规划（讨论稿）](docs/IROS_PLAN.md)。文档按四种创新定义列出证据、拟改模块和验收对照。当前尚未执行 B4。
+已有实验以同一张旧图上的配对重放区分补回和破坏。[第一版讨论稿](docs/IROS_PLAN.md)保留为研究历史。
 
 ## B3 共建入口
 
@@ -100,6 +100,6 @@ python experiments/paired_scene.py --learned
 
 ## 下一次有效实验
 
-校正不同场景的有效观测数量与支持面积，分别预测误补前景和漏面的风险。用全新房间与物体复核。现有三条片段都已产生评测结果，不再充当下一轮盲测。接入完整 GOFusion 仍需移植配对更新接口。
+先测目标硬件和独立对照的预算，建立从空地图启动的自研 3DGS 基线。在相机误差、真实缺面及二者并存的情况下，测量调整旧图与增加新高斯各自能修复多少几何错误。B3 的四段实采均已看过，新系统另留盲测场景。
 
 本仓库只发布可公开的实现、合成结果、历史汇总和来源链接。原始采集、论文全文、设备配置、密钥及本地绝对路径不随仓库发布。每完成一项工作同步记录并推送，不设定时任务。

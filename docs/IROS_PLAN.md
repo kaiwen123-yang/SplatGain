@@ -1,5 +1,7 @@
 # SplatGain 面向 IROS 的创新研究规划
 
+> 历史讨论稿。当前执行方向见 [自研 3DGS 完整系统规划 v2](IROS_SYSTEM.md)。保留下文的证据、配对监督设计与查重记录。GOFusion 只作独立比较，旧接入设想不再执行。
+
 2026-12-15 · 讨论稿 v1 · 依据 B1–B3 已有实采记录 · 尚未开始下一轮实验
 
 **建议题目**　SplatGain — Predicting the Delayed Geometric Effects of Gaussian Replacement in Online RGB-D Mapping
