@@ -13,7 +13,8 @@ from .stream import RGBDStream
 
 
 class EditedStream:
-    def __init__(self, policy, backend, *, model=None, shadow=False, shared=False,guard="free"):
+    def __init__(self, policy, backend, *, model=None, shadow=False, shared=False,guard="free",graph=None,
+                 encoder=None):
         if policy not in ("keep","wide","geometry","network") or ((policy=="network")!=(model is not None)):
             raise ValueError("expected a fixed control or a fitted model")
         if backend.blur_var!=.09/16:
@@ -25,6 +26,12 @@ class EditedStream:
         self.previews = []
         self.stream = RGBDStream(stride=4,max_additions=3072)
         self.model,self.backend,self.policy,self.shadow = model,backend,policy,shadow
+        self.graph = graph
+        self.encoder = encoder
+        if encoder is not None and (policy!="network" or graph is not None or guard not in ("free","r25")):
+            raise ValueError("direct observation encoding needs a standalone model and a compatible guard")
+        if graph is not None and policy!="network":
+            raise ValueError("a graph is only used for network decisions")
         self.observations = []
         self.batch = []
         self.first = 0
@@ -39,6 +46,8 @@ class EditedStream:
         return {k:v.numpy() for k,v in vars(self.stream.mapper.field).items()}
 
     def features(self,field,idx,anchor):
+        if self.encoder is not None:
+            return torch.from_numpy(self.encoder(field,idx,[v for v,_ in self.batch]))[None]
         axis = anchor.pose[:3,:3]
         if self.shared is None:
             trials = {k:apply(field,np.where(idx>=0,i,0),axis) for i,k in enumerate(MENU)}
@@ -69,7 +78,7 @@ class EditedStream:
                      sensor.rgb[1::4,1::4],sensor.depth[1::4,1::4])
         obs = Measurement(view.time,view.K,view.pose,view.depth)
         weight = None
-        if self.policy in ("geometry","network") or delayed:
+        if (self.policy in ("geometry","network") and self.encoder is None) or delayed:
             weight = support(obs,self.observations)[...,-1]
             self.observations = (self.observations+[obs])[-3:]
         self.batch.append((view,weight))
@@ -99,13 +108,20 @@ class EditedStream:
                     probe[k] = np.concatenate((self.original[k],v[self.first:])) if self.first else v.copy()
                 self.original = {k:probe[k] for k in ("orientation","log_scale","opacity_logit")}
             x = self.features(probe,idx,view)
+            if self.graph is not None:
+                t = perf_counter()
+                local,edge = self.graph(probe,idx,view)
+                graph_inputs = (torch.from_numpy(local)[None],torch.from_numpy(edge)[None])
+                extra["graph_ms"] = 1000*(perf_counter()-t)
+            else:
+                graph_inputs = ()
             t = perf_counter()
             if self.policy=="wide":
                 actions = (count[0].numpy()>0).astype(int)*6
             elif self.model is None:
                 score = rule(x)
             else:
-                pred = self.model(x,count)
+                pred = self.model(x,count,*graph_inputs)
                 score = pred[...,0]-pred[...,1]
             if self.policy!="wide":
                 actions = choose(score,count)[0].numpy()
@@ -121,7 +137,7 @@ class EditedStream:
                 past += statistics(v,view,w,z)[1][:,5].sum(0)
             current = x[0,...,-8:].double().sum((0,1)).numpy()
             balance = balanced(past,current)
-            extra = dict(balance=balance,proposed="".join(map(str,actions)))
+            extra.update(balance=balance,proposed="".join(map(str,actions)))
             allow = balance>0
             if self.guard=="margin" and self.proposals==0:
                 allow,mass = opening(past,current)
@@ -131,7 +147,7 @@ class EditedStream:
                            budget(actions,np.zeros(48,bool)))
             self.previews.clear()
         elif self.guard=="r25":
-            extra = dict(proposed="".join(map(str,actions)))
+            extra.update(proposed="".join(map(str,actions)))
             actions = budget(actions,radius(field,idx)<=.025)
         code = assignment(idx,actions)
         updated = apply(field,code,view.pose[:3,:3])
