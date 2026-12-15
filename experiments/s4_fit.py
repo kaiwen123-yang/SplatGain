@@ -28,6 +28,9 @@ for arch in ("physical","local"):
         DESIGNS[arch+"_"+label] = (arch,label,profile,mask)
 LAYERS = {mode+"_"+link:(mode,"single",False,True) for mode in ("query","pool","ordered")
           for link in ("softplus","log")}
+LINKS = {mode+"_"+link:(mode,"single",True,True) for mode in ("physical","local")
+         for link in ("log","scaled","split")}
+SUITES = {"graph":DESIGNS,"layers":LAYERS,"links":LINKS}
 S4 = ROOT/"results/s4"
 
 
@@ -78,12 +81,13 @@ def training_set(a,names):
 
 
 def fit(train,design,seed,steps=STEPS):
-    mode,label,profile,mask = (LAYERS if design in LAYERS else DESIGNS)[design]
+    mode,label,profile,mask = next(v[design] for v in SUITES.values() if design in v)
     y = targets(*train[4:],label)
     data = tuple(torch.from_numpy(v) for v in (*train[:4],y))
     torch.manual_seed(seed)
     m = (LayerAttention(mode,design.split("_")[-1]) if design in LAYERS else
-         RayRisk(mode,y.shape[-1],mask,local_features=profile))
+         RayRisk(mode,y.shape[-1],mask,local_features=profile,
+                 link=design.split("_")[-1] if design in LINKS else "softplus"))
     opt = torch.optim.AdamW(m.parameters(),lr=.002)
     rng = torch.Generator().manual_seed(seed+700)
     trace = []
@@ -182,7 +186,7 @@ def main(a):
             events.append(dict(after=row["after"],cohort_hash=row["cohort_hash"],n=row["n"],choices=prior,balance=value))
         clips[n] = dict(manifest=data[-1],events=events,active=int((data[1]>0).sum()))
     fits = []
-    suite = DESIGNS if a.suite=="graph" else LAYERS
+    suite = SUITES[a.suite]
     tasks = [(a,n,s,k,permits[n]) for k in suite for s in SEEDS for n in FOLDS]
     with ProcessPoolExecutor(a.workers) as pool:
         for ev,paths in pool.map(job,tasks):
@@ -203,5 +207,5 @@ if __name__=="__main__":
     for k in ("proxy","graph","label","cache","output"):
         p.add_argument("--"+k,type=Path,required=True)
     p.add_argument("--workers",type=int,default=5)
-    p.add_argument("--suite",choices=("graph","layers"),default="graph")
+    p.add_argument("--suite",choices=tuple(SUITES),default="graph")
     main(p.parse_args())

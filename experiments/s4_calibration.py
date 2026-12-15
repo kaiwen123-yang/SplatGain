@@ -30,7 +30,8 @@ def run(a):
             if n!=fit["held"]:
                 continue
             k = fit["design"]
-            if k not in ("physical","local","physical_six","local_six","physical_long","local_long"):
+            if k not in ("physical","local","physical_six","local_six","physical_long","local_long",
+                         "physical_log","local_log","physical_scaled","local_scaled","physical_split","local_split"):
                 continue
             seed = fit["seed"]
             raw = np.load(a.cache/f"{n}_{k}_{seed}.npy",allow_pickle=False)
@@ -42,6 +43,8 @@ def run(a):
             stats = dict(valid=len(p),observed=total.tolist(),predicted=p.sum((0,1)).tolist(),
                          absolute=np.abs(p-t).sum((0,1)).tolist())
             stats["net_absolute"] = float(np.abs((p-t)[...,:3].sum(-1)-(p-t)[...,3:].sum(-1)).sum())
+            stats.update(maximum=p.max((0,1)).tolist(),observed_max=t.max((0,1)).tolist(),
+                         mass_over_ten=(t*(t>10)).sum((0,1)).tolist())
             per[f"{k}_{seed}"] = stats
         result[n] = per
     return dict(decisions=sha256(data).hexdigest(),clips=result)

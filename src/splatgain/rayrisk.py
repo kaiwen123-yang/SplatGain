@@ -25,6 +25,22 @@ def utility(rates,near_price=1.):
     return rates[...,:3].sum(-1)-rates[...,3:].sum(-1)-(near_price-1.)*rates[...,3]
 
 
+def intensity(z,link,allowed):
+    """Nonnegative rates. Split uses two totals and two pairs of conditional logits."""
+    if link=="softplus":
+        return F.softplus(z)
+    if link=="log":
+        return z.clamp(-15.,7.).exp()
+    if link=="scaled":
+        return 16.*F.softplus(z-2.772588722239781)
+    if link!="split" or z.shape[-1]!=6 or allowed.shape!=(6,6):
+        raise ValueError("expected a six-event intensity model")
+    total = F.softplus(z[...,:2])
+    pair = z[...,2:].unflatten(-1,(2,2))
+    logits = F.pad(pair,(0,1)).masked_fill(~allowed.unflatten(-1,(2,3)),float("-inf"))
+    return (total[...,None]*logits.softmax(-1)).flatten(-2)
+
+
 def rewire(x,valid):
     # Cyclically shift only the destinations that are valid and not self.
     index = torch.arange(x.shape[-1],device=x.device)
@@ -73,12 +89,14 @@ class Pointwise(nn.Module):
 
 
 class RayRisk(nn.Module):
-    def __init__(self,mode="physical",events=6,mask=True,width=32,heads=4,local_features=True):
+    def __init__(self,mode="physical",events=6,mask=True,width=32,heads=4,local_features=True,
+                 link="softplus"):
         super().__init__()
         if events not in (2,6) or width%heads or (events==2 and mask):
             raise ValueError("head specification")
         self.mode,self.events,self.heads = mode,events,heads
         self.local_features = local_features
+        self.link = link
         self.project = nn.Linear(3*54+15,width)
         self.blocks = nn.ModuleList(Block("mlp",width,heads) for _ in range(6))
         self.read = nn.Sequential(nn.LayerNorm(width),nn.Linear(width,6*events))
@@ -106,5 +124,5 @@ class RayRisk(nn.Module):
                 m = self.messages[j]
                 msg = m(h) if route=="local" else m(h,h,h,attn_mask=bias,need_weights=False)[0]
                 z = z+self.gate[j].tanh()*msg*valid[...,None]
-        rates = F.softplus(self.read(z)).unflatten(-1,(6,self.events))
+        rates = intensity(self.read(z).unflatten(-1,(6,self.events)),self.link,self.allowed)
         return rates.masked_fill(~self.allowed|~(c>0)[...,None,None],0.)
