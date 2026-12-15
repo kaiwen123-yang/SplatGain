@@ -1,0 +1,62 @@
+{
+  "bonn": {
+    "random_12": {
+      "n": 23,
+      "mae": {
+        "oracle_unary": 0.7391304347826086,
+        "oracle_pair": 0.043478260869565216,
+        "learned_unary": 15.521034865275674,
+        "learned_pair": 15.755855772806251,
+        "oracle_unary_learned_pair": 1.1774637414061504,
+        "learned_unary_oracle_pair": 14.82538269136263
+      },
+      "better": 4,
+      "worse": 11,
+      "tie": 8
+    },
+    "cluster_12": {
+      "n": 23,
+      "mae": {
+        "oracle_unary": 4.217391304347826,
+        "oracle_pair": 0.13043478260869565,
+        "learned_unary": 23.606646636258002,
+        "learned_pair": 24.75305846463079,
+        "oracle_unary_learned_pair": 5.777377097502999,
+        "learned_unary_oracle_pair": 22.406053372051407
+      },
+      "better": 6,
+      "worse": 17,
+      "tie": 0
+    }
+  },
+  "vista": {
+    "random_12": {
+      "n": 35,
+      "mae": {
+        "oracle_unary": 1.1428571428571428,
+        "oracle_pair": 0.17142857142857143,
+        "learned_unary": 32.441695526668006,
+        "learned_pair": 32.35380253046751,
+        "oracle_unary_learned_pair": 1.2910591864160128,
+        "learned_unary_oracle_pair": 32.10804771695818
+      },
+      "better": 9,
+      "worse": 10,
+      "tie": 16
+    },
+    "cluster_12": {
+      "n": 35,
+      "mae": {
+        "oracle_unary": 7.742857142857143,
+        "oracle_pair": 0.8,
+        "learned_unary": 46.26449465070452,
+        "learned_pair": 44.39518836225782,
+        "oracle_unary_learned_pair": 6.661824360915593,
+        "learned_unary_oracle_pair": 45.05790868486677
+      },
+      "better": 25,
+      "worse": 10,
+      "tie": 0
+    }
+  }
+}
