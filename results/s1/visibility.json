@@ -1,0 +1,51 @@
+{
+  "scope": "synthetic fixed-order alpha compositing with RGB and depth moment",
+  "seed": 2207,
+  "rays": 512,
+  "samples_per_ray": "1..8 cyclic",
+  "opacity_range": [
+    0.03,
+    0.85
+  ],
+  "channels": "unit RGB, unit z, background z=0",
+  "target": "same samples and background, independent opacities",
+  "forward": {
+    "log_alpha_no_bg": {
+      "rgb_mae": 0.11549175998995036,
+      "depth_moment_mae": 0.21002543803773877,
+      "max_abs": 0.7583238633729196
+    },
+    "log_visible_no_bg": {
+      "rgb_mae": 0.05142525856344424,
+      "depth_moment_mae": 0.06785192336103366,
+      "max_abs": 0.7583238633729196
+    },
+    "log_visible_with_bg": {
+      "rgb_mae": 3.667087972979618e-17,
+      "depth_moment_mae": 2.2856760565183667e-17,
+      "max_abs": 3.3306690738754696e-16
+    },
+    "reverse_depth": {
+      "rgb_mae": 0.1369129001627283,
+      "depth_moment_mae": 0.2732908511699192,
+      "max_abs": 0.8559535399634912
+    }
+  },
+  "loss": "0.5 squared L2 over all four channels",
+  "finite_difference_step": 1e-05,
+  "derivatives": 2304,
+  "sign_threshold": 1e-08,
+  "sign_support": 2304,
+  "gradients": {
+    "signed_suffix": {
+      "max_abs": 1.488464906884701e-11,
+      "mae": 6.968145616518186e-13,
+      "wrong_sign": 0
+    },
+    "value_allocation_proxy": {
+      "max_abs": 1.1443287030658045,
+      "mae": 0.04384726814544157,
+      "wrong_sign": 756
+    }
+  }
+}

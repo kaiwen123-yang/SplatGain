@@ -1,0 +1,83 @@
+{
+  "scope": "B1 CPU frozen final map, first held-out view; operator check only",
+  "grid": "160x120, zero-based y=2::4 and x=2::4, no truth mask",
+  "full_view_order": "near/correct/far/miss on valid reference depths",
+  "loss": "0.5 sum squared RGB over grid, fixed projection and order",
+  "sign_threshold": 1e-05,
+  "scenes": {
+    "bonn": {
+      "query": "0017",
+      "final": "79cce30235cbcb0a3a3aafab963bc7d0b8bd6556037036876a1c9d7b0c7e54aa",
+      "grid_rays": 1200,
+      "overlapping": 1147,
+      "samples": 28258,
+      "touched_points": 5057,
+      "finite_depth": 1101,
+      "rgb_max_abs": 2.885376468864109e-07,
+      "opacity_max_abs": 1.2364219204030746e-07,
+      "depth_mismatches": 0,
+      "reverse_rgb_mae": 0.04982502815413718,
+      "reverse_depth_mismatches": 1071,
+      "sign_support": 4983,
+      "signed_suffix": {
+        "max_abs": 1.8361181349513256e-06,
+        "mae_touched": 1.3647420694027582e-08,
+        "wrong_sign": 0
+      },
+      "value_allocation_proxy": {
+        "max_abs": 0.48023961871469517,
+        "mae_touched": 0.01110044021311801,
+        "wrong_sign": 1108
+      },
+      "full_view_10cm": [
+        3967,
+        12798,
+        645,
+        992
+      ],
+      "full_view_5cm": [
+        7171,
+        9204,
+        1035,
+        992
+      ]
+    },
+    "vista": {
+      "query": "0004",
+      "final": "3674f042b9060b34879cdef958ad28433c1b41766875806cf3b85f873ef7b0de",
+      "grid_rays": 1200,
+      "overlapping": 1195,
+      "samples": 39515,
+      "touched_points": 6973,
+      "finite_depth": 1182,
+      "rgb_max_abs": 4.17178357414727e-07,
+      "opacity_max_abs": 1.40494942457714e-07,
+      "depth_mismatches": 0,
+      "reverse_rgb_mae": 0.0789077466654314,
+      "reverse_depth_mismatches": 1140,
+      "sign_support": 6700,
+      "signed_suffix": {
+        "max_abs": 2.039450856805569e-06,
+        "mae_touched": 2.5802610599810345e-08,
+        "wrong_sign": 0
+      },
+      "value_allocation_proxy": {
+        "max_abs": 0.876466606483195,
+        "mae_touched": 0.018687450926273278,
+        "wrong_sign": 1823
+      },
+      "full_view_10cm": [
+        5205,
+        12473,
+        723,
+        142
+      ],
+      "full_view_5cm": [
+        6493,
+        7580,
+        4328,
+        142
+      ]
+    }
+  }
+}
