@@ -20,13 +20,16 @@ def render(r, state):
     return [r.renderer(state.points, q.K, q.pose, q.size)[0] for q in r.queries]
 
 
-def compare(r, before, after):
+def compare(r, before, after, per_view=None):
     tables = {}
     for cm in (10, 5):
-        pooled = aggregate_views([
+        views = [
             evaluate_view(a[...,4], b[...,4], q.depth, a[...,:3], b[...,:3],
                           q.rgb, q.mask, tol=cm/100.)
-            for q, a, b in zip(r.queries, before, after, strict=True)])
+            for q, a, b in zip(r.queries, before, after, strict=True)]
+        pooled = aggregate_views(views)
+        if per_view is not None:
+            per_view[str(cm)] = [v["regions"]["full"]["transitions"] for v in views]
         tables[str(cm)] = pooled["regions"]
     return tables
 
@@ -45,14 +48,14 @@ def frozen_counts(r, old_images, state):
     return dict(recovered=gain, damaged=harm, net=gain-harm, valid=support)
 
 
-def evaluate(root, scene, models, variants):
+def evaluate(root, scene, models, variants, *, factory=Policy, view_details=False):
     src = root/scene
     r = Replay(src/"sequence.json", src/"tx02", "cuda")
-    reference = load(src/"report02.json" if scene == "vista_new" else
+    reference = load(src/"report02.json" if scene not in ("bonn","vista") else
                      ROOT/f"results/real_v1/{scene}_report.json.gz")
     check(r.meta["config"] == vars(Config()), "config mismatch")
     check(reference["query_hashes"] == {q.uid: q.fingerprint for q in r.queries}, "drift")
-    policies = {mode: Policy(mode, models, scene) for mode in variants}
+    policies = {mode: factory(mode, models, scene) for mode in variants}
     final = render(r, r.final)
     results = {}
     for name, policy in policies.items():
@@ -65,8 +68,11 @@ def evaluate(root, scene, models, variants):
             decisions.append(dict(event=i, kept=policy.last_ids.tolist(), base=policy.last_base,
                                   pool=policy.last_pool, after=state.fingerprint,
                                   used_model=policy.used_model))
+        views = {} if view_details else None
         results[name] = dict(points=len(state.points), final=state.fingerprint, committed=decisions,
-                             end=compare(r, final, render(r, state)), frozen=[])
+                             end=compare(r, final, render(r, state), views), frozen=[])
+        if view_details:
+            results[name]["per_view"] = views
         row = results[name]["end"]["10"]["full"]
         print(scene, name, len(state.points), row["net_count"], row["new"]["correct_rate"],
               row["new"]["psnr_db"], state.fingerprint[:8], flush=True)
