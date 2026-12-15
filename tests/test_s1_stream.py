@@ -16,7 +16,7 @@ try:
 except ImportError:
     cv2 = None
 if cv2 is not None:
-    from splatgain.stream import RGBDStream, SensorFrame, read_frames
+    from splatgain.stream import RGBDStream, SensorFrame, read_frames, render_current
 
 
 @unittest.skipUnless(cv2 is not None, "needs OpenCV and PyTorch")
@@ -71,6 +71,23 @@ class StreamChecks(unittest.TestCase):
             self.assertEqual(a,b)
             self.assertEqual(s.mapper.fingerprint,other.mapper.fingerprint)
 
+    def test_lattice_checkpoint_and_stale_camera(self):
+        s = RGBDStream(stride=4,max_additions=3072)
+        s.push(self.f)
+        self.assertEqual(len(s.mapper.counts),80*60)
+        with TemporaryDirectory() as tmp:
+            s.save(Path(tmp)/"run")
+            loaded = RGBDStream.load(Path(tmp)/"run")
+            self.assertEqual((loaded.stride,loaded.mapper.max_additions),(4,3072))
+            f = replace(self.f,time=1.)
+            with self.assertRaises(ValueError):
+                render_current(loaded,f,None)
+            self.assertEqual(s.push(f),loaded.push(f))
+            self.assertEqual(s.mapper.fingerprint,loaded.mapper.fingerprint)
+        for stride in (0,17,1.5):
+            with self.assertRaises(ValueError):
+                RGBDStream(stride=stride)
+
     def test_real_outcomes(self):
         d = json.loads((ROOT/"results/s1/stream.json").read_text(encoding="utf8"))
         old = json.loads((ROOT/"results/s1/tracking.json").read_text(encoding="utf8"))
@@ -85,6 +102,24 @@ class StreamChecks(unittest.TestCase):
                 self.assertEqual(sum(r["counts"].values()),n)
                 self.assertLessEqual(r["commits"],n-r["gap"])
                 self.assertEqual(sum(r["counts"].get(k,0) for k in ("origin","accepted","wide")),r["commits"])
+
+
+class PipelineTests(unittest.TestCase):
+    def test_receipts(self):
+        a,b = json.loads((ROOT/"results/s1/pipeline.json").read_text())["runs"]
+        self.assertEqual(list(a),list(b)[::-1])
+        self.assertEqual(sum(r["accepted"] for r in a.values()),96)
+        for k in a:
+            self.assertEqual(a[k]["final_hash"],b[k]["final_hash"])
+            for r in (a[k],b[k]):
+                times = [e["ms"] for e in r["events"]]
+                self.assertAlmostEqual(r["total_ms"],sum(times))
+                self.assertAlmostEqual(r["p95"],np.percentile(times,95))
+                self.assertTrue(all(e["ms"]>=e["track_map_ms"]+e["decode_ms"]+e["render_ms"]
+                                    for e in r["events"]))
+            for p,q in zip(a[k]["events"],b[k]["events"],strict=True):
+                for key in ("uid","status","points","pose_hash","image_hash"):
+                    self.assertEqual(p[key],q[key])
 
 
 if __name__ == "__main__":

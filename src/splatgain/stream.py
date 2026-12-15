@@ -115,10 +115,13 @@ def wide_match(a, b):
 
 
 class RGBDStream:
-    """Track full-size camera frames, fuse stride-16 samples only after acceptance."""
-    def __init__(self, recovery=True):
+    """Track full-size camera frames and fuse a calibrated lattice after acceptance."""
+    def __init__(self, recovery=True, *, stride=16, max_additions=48):
+        if type(stride) is not int or not 1 <= stride <= 16:
+            raise ValueError("stride must be an integer from 1 to 16")
+        self.stride = stride
         self.tracker = Tracker(refine=True)
-        self.mapper = SeedMap()
+        self.mapper = SeedMap(max_additions=max_additions)
         self.recovery = bool(recovery)
         self.gap = 0
         self.time = -np.inf
@@ -160,9 +163,11 @@ class RGBDStream:
         if pose is None:
             return skip("lost")
         K = np.array(f.K,float)
-        K[:2,2] -= 7.
-        K[:2] /= 16.
-        frame = Frame(f.uid,f.time,K,pose,f.rgb[7::16,7::16],f.depth[7::16,7::16])
+        s = self.stride
+        start = (s-1)//2
+        K[:2,2] -= start
+        K[:2] /= s
+        frame = Frame(f.uid,f.time,K,pose,f.rgb[start::s,start::s],f.depth[start::s,start::s])
         row["map"] = self.mapper.update(frame)
         self.time = f.time
         self.inputs += 1
@@ -178,7 +183,7 @@ class RGBDStream:
         ref = self.tracker.reference
         data = {} if ref is None else dict(K=ref.K,gray=ref.gray,z=ref.z,ref_time=ref.time)
         with (path/"tracking.npz").open("xb") as stream:
-            np.savez(stream, **data, version=1, recovery=self.recovery, gap=self.gap,
+            np.savez(stream, **data, version=2, stride=self.stride, recovery=self.recovery, gap=self.gap,
                      time=self.time, inputs=self.inputs, pose=self.tracker.pose,
                      tracked_time=self.tracker.time, map_hash=self.mapper.fingerprint)
 
@@ -186,9 +191,12 @@ class RGBDStream:
     def load(cls, folder):
         path = Path(folder)
         with np.load(path/"tracking.npz",allow_pickle=False) as d:
-            out = cls(bool(d["recovery"].item()))
+            version = d["version"].item()
+            if version not in (1,2):
+                raise ValueError("unknown stream checkpoint")
+            out = cls(bool(d["recovery"].item()),stride=16 if version==1 else d["stride"].item())
             out.mapper = SeedMap.load(path/"map.npz")
-            if d["version"].item()!=1 or out.mapper.fingerprint!=d["map_hash"].item():
+            if out.mapper.fingerprint!=d["map_hash"].item():
                 raise ValueError("wrong stream checkpoint or mismatched map")
             out.gap = int(d["gap"].item())
             out.inputs = int(d["inputs"].item())
@@ -200,21 +208,47 @@ class RGBDStream:
         return out
 
 
+def render_current(stream, sensor, backend):
+    """Return the current camera's RGB, depth moment, opacity and surface depth."""
+    if stream.tracker.reference is None or stream.mapper.last_time!=sensor.time:
+        raise ValueError("no accepted update at this timestamp")
+    field = {k:v.numpy() for k,v in vars(stream.mapper.field).items()}
+    return backend(field,sensor.K,stream.tracker.pose,sensor.depth.shape)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--input",type=Path,required=True)
     p.add_argument("--root",type=Path,required=True)
     p.add_argument("--output",type=Path,required=True)
     p.add_argument("--resume",type=Path)
+    p.add_argument("--stride",type=int)
+    p.add_argument("--max-additions",type=int)
+    p.add_argument("--render",choices=("cpu","cuda"),help="Linux/WSL tiled RGB and surface export")
     args = p.parse_args()
     cv2.setNumThreads(1)
     cv2.setRNGSeed(2407)
-    stream = RGBDStream.load(args.resume) if args.resume else RGBDStream()
+    if args.resume and (args.stride is not None or args.max_additions is not None):
+        p.error("resume uses the checkpoint stride and quota")
+    stream = (RGBDStream.load(args.resume) if args.resume else
+              RGBDStream(stride=16 if args.stride is None else args.stride,
+                         max_additions=48 if args.max_additions is None else args.max_additions))
+    if args.render:
+        from .tiled import Tiled
+        from PIL import Image
+        backend = Tiled(args.render)
     args.output.mkdir(parents=True,exist_ok=False)
     with args.input.open(encoding="utf8") as records, (args.output/"trajectory.jsonl").open(
             "x",encoding="utf8",newline="") as target:
         for frame in read_frames(records,args.root):
             row = stream.push(frame)
+            if args.render and row["committed"]:
+                im,_,stats = render_current(stream,frame,backend)
+                name = f"{stream.inputs:06d}"
+                Image.fromarray(np.rint(np.clip(im[...,:3],0,1)*255).astype(np.uint8)).save(
+                    args.output/(name+"_rgb.png"))
+                np.save(args.output/(name+"_depth.npy"),im[...,5].astype(np.float32),allow_pickle=False)
+                row.update(render_ms=stats["total_ms"],image=name)
             target.write(json.dumps(row,allow_nan=False)+"\n")
             target.flush()
     stream.save(args.output/"state")

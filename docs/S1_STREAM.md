@@ -24,6 +24,30 @@ python -B -m unittest discover -s tests -p test_s1_stream.py -v
 
 每次调用生成新目录。trajectory.jsonl 中的 pose 为首个有效相机坐标系下的 4×4 相机到世界变换，丢失时为 null。正常结束时保存 state/map.npz 与 state/tracking.npz。后者包含最后一个有效参考的灰度和深度，仅供本地续建，请勿上传。下一次指定 --resume 指向前一次的 state 目录，同时提供从更晚时间开始的新清单与新的输出目录。两次轨迹文件按时间拼接即可。没有实现异常断电自动恢复。已用走廊 18 帧拆成前九帧和后九帧，两个独立命令行进程通过 --resume 接续，合并后的姿态及终态地图摘要与原记录一致。
 
+### 选择 640×480 读出和 GPU 路径
+
+新增参数 --stride 和 --max-additions 控制内部格点及首帧以后每次的新增上限。默认仍为 16、48。推荐进一步检验步长 4、上限 3072。可选 --render cuda 或 --render cpu 需要 Linux 或 WSL 的编译环境，将每个已接收帧的相机视角渲染为原始分辨率，输出 RGB PNG 和光轴深度 NPY，零深度表示未命中。保存时一并记录步长和预算，恢复时不再传入这两项。旧版流状态按步长 16 加载。
+
+~~~bash
+export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python3 -B -m splatgain.stream --root work --input work/s1/streams01/hall-a.jsonl --stride 4 --max-additions 3072 --render cuda --output work/s1/quick01
+python3 -B -m splatgain.stream --root work --input work/s1/streams01/hall-b.jsonl --resume work/s1/quick01/state --render cuda --output work/s1/quick02
+python3 -B experiments/s1_pipeline.py --sensors work/s1/streams01 --output work/s1/pipeline_repeat.json
+~~~
+
+走廊实测 9+9 帧跨进程接续，18 份位姿、终态地图哈希与不中断的同配置运行逐值相同。18 对 640×480 输出均成功解码。运行状态及实拍图像不可公开。命令需要使用未占用的新输出目录。
+
+### [单进程计时](../experiments/s1_pipeline.py)与[逐帧结果](../results/s1/pipeline.json)
+
+本机 WSL、RTX 5080 Laptop、Python 3.10、NumPy 1.26.4、OpenCV 4.10.0、PyTorch 2.13.0。沿用现有 Python 环境中的包，未安装新依赖。先按 Bonn、桌面、走廊、厨房顺序，各自从空图开始，再逆序重放四段。逐帧读取、解码、估计位姿并融合，随后立即渲染到主机，完成后才读下一帧。两轮各 96/96 成功接收，所有位姿与图像摘要、四个终态摘要完全一致。
+
+| 次序 | 逐帧耗时合计 | 平均解码 | 平均跟踪与融合 | 平均分块渲染 | P50 / P95 | 等效处理帧率 |
+|---|---:|---:|---:|---:|---:|---:|
+| 正序 | 8.820 s | 36.16 ms | 24.59 ms | 31.02 ms | 88.98 / 117.56 ms | 10.88 帧/s |
+| 逆序 | 7.646 s | 26.47 ms | 24.38 ms | 28.60 ms | 80.04 / 102.76 ms | 12.56 帧/s |
+
+总时间包含首帧约 285 ms 的 CUDA 冷调用。另有一次约 113 ms 的后端加载。核心计时不含进程启动、打开清单、图像摘要、PNG/NPY 落盘、模型存档和查询评价。逐帧时间包含接口转换，所以分项相加与总值略有差异。顺序回放未模拟传感器到达间隔、掉帧和队列压力，缓存与首次初始化会改变数字。未加入 Transformer 或远程服务，不是 NX 实测。
+
 ## 2　何时拒绝写入
 
 传感器缺失、有效深度少于 16 个或整帧灰度恒定时，标记当前帧失效，保留上次有效参考、估计位姿和地图。到达有效帧时先从最后一次成功的观测做双向 LK 匹配、PnP 与稠密深度修正。若局部匹配失败，允许以同一参考帧做 SIFT 双向描述子比值筛选，两个方向最近邻距离均小于次近邻的 0.75 倍，且互相对应。通过 PnP 后继续用稠密深度和稀疏投影共同细化位姿。
