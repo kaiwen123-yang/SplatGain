@@ -1,0 +1,23 @@
+{
+  "active": 4557,
+  "below_005": 1122,
+  "median": 0.10630705952644348,
+  "routes": {
+    "off": {
+      "below_005": 85,
+      "changed": 86,
+      "median": 0.011024422943592072
+    },
+    "self": {
+      "below_005": 21,
+      "changed": 21,
+      "median": 0.008640594780445099
+    },
+    "wrong": {
+      "below_005": 43,
+      "changed": 43,
+      "median": 0.007775507867336273
+    }
+  },
+  "source": "64126f796ee82ae7220010b08f65add7356f68afa82bd8523a28be9f52c7f3cc"
+}
