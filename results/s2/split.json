@@ -1,0 +1,195 @@
+{
+  "clips": {
+    "bonn": {
+      "manifest": "8244c02641a1e29d550c36dfc1aaff2312b5160921fac7bea2058e759e66fa95",
+      "map": {
+        "digest": "e6282b2e90e90d510628c0791f4e8756e676a5440a44dccb28de92acd2009c6c",
+        "end": "0098",
+        "n": 24,
+        "start": "0008",
+        "total": 7372800,
+        "valid": 5915541
+      },
+      "missing": {},
+      "query": {
+        "digest": "ef1f807a63c0551106a5636e68ef8b779f22809f0b6f822f2de84c76c5939995",
+        "end": "0101",
+        "n": 8,
+        "start": "0017",
+        "total": 2457600,
+        "valid": 2343185
+      }
+    },
+    "lobby": {
+      "manifest": "981947544ac868c98f25eb3c78df5198be4be70e3e8e718e2a2ad32232e25748",
+      "map": {
+        "digest": "36933b87a285d8b3c319800ff429d6c4abaadb1d5940dea5d8e015661fcaa8bd",
+        "end": "0023",
+        "n": 18,
+        "start": "0001",
+        "total": 5529600,
+        "valid": 4627229
+      },
+      "missing": {
+        "0013": [
+          "rgb"
+        ],
+        "0014": [
+          "rgb"
+        ],
+        "0016": [
+          "rgb"
+        ],
+        "0021": [
+          "rgb"
+        ]
+      },
+      "query": {
+        "digest": "d5c67a50b784853169177de8f8dfa444892cf9162cf1b56023bf9eb3f2a576b5",
+        "end": "0024",
+        "n": 6,
+        "start": "0004",
+        "total": 1843200,
+        "valid": 1822001
+      }
+    },
+    "meeting": {
+      "manifest": "c0127ef29db2b562794d7d79c7ffb5436aeaf74f195638eddbaa53e2e058b843",
+      "map": {
+        "digest": "82bca4c4115b92df166e6ced28426164903533f726bc617489040564783b741d",
+        "end": "0023",
+        "n": 18,
+        "start": "0001",
+        "total": 5529600,
+        "valid": 4100565
+      },
+      "missing": {},
+      "query": {
+        "digest": "9c162d206e4d887c2de98a91bc011e446f590e29bf81e0a73a7121aafb47d149",
+        "end": "0024",
+        "n": 6,
+        "start": "0004",
+        "total": 1843200,
+        "valid": 1777618
+      }
+    },
+    "vista": {
+      "manifest": "f82dd2a64688d287412afb4354769317b7e9f5bbc762c01695bb487a544f9224",
+      "map": {
+        "digest": "c3a3eb498c58e7e0cdb53a61fb41b7e2e4fec8749cf1f51f8805a0640110be69",
+        "end": "0047",
+        "n": 36,
+        "start": "0001",
+        "total": 11059200,
+        "valid": 8144975
+      },
+      "missing": {},
+      "query": {
+        "digest": "62e1f5c03f3aaf3b9c7aef5e6b4bed11a5dd327f29b8b2248e09d66be74ff2ee",
+        "end": "0048",
+        "n": 12,
+        "start": "0004",
+        "total": 3686400,
+        "valid": 3639293
+      }
+    },
+    "vista_b3": {
+      "manifest": "ac3e0b33f4efd45328b33c7aa004d21b4094d3cd63eb684e050293205f9ddeeb",
+      "map": {
+        "digest": "13f1acafaefc18c6bec83fa455736e11e192573d99c10be5d97b742b2604b49a",
+        "end": "0023",
+        "n": 18,
+        "start": "0001",
+        "total": 5529600,
+        "valid": 4415739
+      },
+      "missing": {},
+      "query": {
+        "digest": "f8da98c98b4c8728890495d27d2ddfb8d5ea21dfcbfee1ae9ddd25e099463c75",
+        "end": "0024",
+        "n": 6,
+        "start": "0004",
+        "total": 1843200,
+        "valid": 1835191
+      }
+    },
+    "vista_new": {
+      "manifest": "c233cbf22b101848396236f2ff4a8150848e0d6ee3573db039128fa3d35fbf4c",
+      "map": {
+        "digest": "c9f5701afea17c737c5119f8c208fab4ef8d35a1d8dcc73402382cdf0788b8e3",
+        "end": "0023",
+        "n": 18,
+        "start": "0001",
+        "total": 5529600,
+        "valid": 4194629
+      },
+      "missing": {},
+      "query": {
+        "digest": "de67f3d0bbe7dad7232d794a68ae270373ef3ae717b713f7388c03109e288327",
+        "end": "0024",
+        "n": 6,
+        "start": "0004",
+        "total": 1843200,
+        "valid": 1824312
+      }
+    }
+  },
+  "confirmation": [
+    "office"
+  ],
+  "folds": {
+    "bonn": [
+      "vista",
+      "vista_new",
+      "vista_b3"
+    ],
+    "vista": [
+      "bonn",
+      "vista_new",
+      "vista_b3"
+    ],
+    "vista_b3": [
+      "bonn",
+      "vista",
+      "vista_new"
+    ],
+    "vista_new": [
+      "bonn",
+      "vista",
+      "vista_b3"
+    ]
+  },
+  "office": {
+    "accepted": true,
+    "attempts": [
+      {
+        "accepted": true,
+        "map": "1543b1f047a04eafb10def5214673f601b0bafee9cee450bc6cc208bc7556053",
+        "metadata": {
+          "CameraTrajectory.txt": "d91898d15827135cd68e0f034986b16911eadf0a136674cb930bf0cee5b9735f",
+          "data/intrinsics.npy": "853dc62fc864370d38c5c14846dbf3ff8fa868160aa7d6961e557e10b86f04c8",
+          "frames.csv": "94ef04eed9bf708c3f9b4f7f92c3d7b4b81410f332838cbf7ee8eb5283222f0f"
+        },
+        "missing": [],
+        "name": "office/dog_office",
+        "query": "bb6227bbf5b5b4b85b1c50a2d51efc3fcc4bb8c9850611f41bf323d9a3508083",
+        "size": 11548345
+      }
+    ],
+    "bytes": 8657097,
+    "count": 36,
+    "manifest": "dfa04d01ca9a608e1ad6a4ec1dfa0e6bb926f3a6dd43a8fc6d15dab8d5f37d4b",
+    "role": "map"
+  },
+  "protocol": "b2523cd",
+  "quality_only": [
+    "lobby"
+  ],
+  "transfer": [
+    "meeting"
+  ],
+  "unopened": [
+    "stairs",
+    "outdoor"
+  ]
+}
