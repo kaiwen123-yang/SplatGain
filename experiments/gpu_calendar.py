@@ -83,7 +83,7 @@ input[type=checkbox]{accent-color:#076756}.on{background:#f1fbf6}.note{color:#49
 @media print{body{background:white;font-size:10pt}button{display:none}table{min-width:0}tr{break-inside:avoid}header{background:white;color:black;padding:0}header p,small{color:#444}.scroll{overflow:visible}}
 </style>
 <header><div><small>SPLATGAIN　 /　 IROS 2027　 ·　 北京时间</small>
-<h1>训练日程与用卡试算</h1><p>评审草案　·　12 月 21 日检查是否开卡　·　2 月 22 日目标完稿</p>
+<h1>三天完成前两阶段 · 训练日程与用卡试算</h1><p>12 月 16–18 日集中开发　·　18 日 18 时验收　·　2 月 22 日目标完稿</p>
 <p>首次只预留单卡短测。后续各批按实测决定，未预约或启动。</p></div></header>
 <main>
 <h2>准备多少卡时</h2>
