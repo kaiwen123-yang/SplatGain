@@ -3,6 +3,14 @@ import numpy as np
 from .birth import COUNT
 
 
+def balanced(pre,post):
+    """Sum mean raw net gains per view before (2) and after (3) fusion."""
+    x = np.array([pre,post],float)
+    if x.shape!=(2,8) or not np.isfinite(x).all() or np.any(x<0):
+        raise ValueError("expected two aggregate eight-channel action vectors")
+    return float((x[0,0]-x[0,1])/2+(x[1,0]-x[1,1])/3)
+
+
 def radius(field,region):
     """90th percentile of expanded four-sigma tangent radii in world metres by tile."""
     s = field["log_scale"]
