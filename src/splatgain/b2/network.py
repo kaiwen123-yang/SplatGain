@@ -22,7 +22,7 @@ def init(seed):
     return params
 
 
-def forward(f, edges, attrs, params, mode, xp=np):
+def forward(f, edges, attrs, params, mode, xp=np, *, dual=False):
     """Batched tensors BxNx13, BxEx2 and BxEx4. Return m and I, in ray counts."""
     if mode not in MODES:
         raise ValueError("Unknown model")
@@ -65,7 +65,8 @@ def forward(f, edges, attrs, params, mode, xp=np):
         x = (softmax_zero(s) @ v).swapaxes(1, 2).reshape(b, n, WIDTH)
         h = h + linear(x, "out")
     h = h + linear(xp.tanh(linear(norm(h), "up")), "down")
-    m = linear(h, "unary")[..., 0]
+    logits = linear(h, "unary")
+    m = logits if dual else logits[..., 0]
     if mode != "interaction":
         return m, m[:, :0]
     u, v = h[batch, i], h[batch, j]
