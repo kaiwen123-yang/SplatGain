@@ -8,7 +8,9 @@ SplatGain aims to build a standalone online RGB-D Gaussian mapping system for em
 
 **当前结果**　自研原型已能只读 RGB-D 完成跟踪、连续更新与 640×480 CUDA 渲染。推荐的实验对照为内部步长 4、每帧新增上限 3072。给定相机时，会议室终态正确率从全格点同上限的 72.87% 提高到 92.74%，自行估计运动时为 92.58%。同时过近误差增加。见[会议室迁移](docs/S1_TRANSFER.md)、[几何宽度对照](docs/S1_LATTICE.md)与[独立 GOFusion 实跑](docs/S0_EXTERNAL.md)。
 
-**研究限制**　[新空间和惯性](docs/S1_METRIC.md)支持 VisTa3D 约四分之一的相对平移，0.256 仍是工作倍率。[同一像素的贡献反转](docs/S1_ATTRIBUTION.md)需要分开控制历史与后续决策。[区域模型](docs/S1_PATCH.md)尚未稳定超过简单方法。[监督核查](docs/S1_SUPERVISION.md)发现同一几何更新在原始深度和参考深度下可得相反结论。当前快速路径未使用大型 Transformer。
+**最新进度**　[三天日程](docs/IROS_SYSTEM.md#首轮逐日安排)合并数据监督与新算法开发，12 月 18 日晚验收。已完成[六种监督对照](docs/S2_SUPPORT.md)、[十组几何操作](docs/S2_GEOMETRY.md)及[六层模型首次确认](docs/S2_MODEL.md)。模型在新办公室未通过，仍以不改图为强对照。发现[投影平滑方差的分辨率错配](docs/S2_ALIGNMENT.md)，修正后在三个开发片段改善，Bonn 退化。未据此更改确认结果。
+
+**运行与限制**　[六层模型持续写回及七分支共享渲染](docs/S2_LIVE.md)已在会议室接通纯传感器路径。专用版在该段仍低于 MLP，未替换默认系统。当前快速路径未使用大型 Transformer。[本机训练与容量检查](docs/S2_PREFLIGHT.md)只用 48 个区域，不代表长序列显存。VisTa3D 的 0.256 仍为工作倍率，见[新空间和惯性](docs/S1_METRIC.md)。[原始与参考深度](docs/S1_SUPERVISION.md)及[历史归因](docs/S1_ATTRIBUTION.md)须分别复核。
 
 **运行短片段**　已有六字段纯传感器清单、对应 RGB-D 和完整依赖时，可在配有 CUDA 编译器的 WSL 或 Linux 中运行以下命令。输出目录须尚不存在。查看[清单格式、纯 CPU 模式、断开恢复与速度](docs/S1_STREAM.md)。原始输入与地图保存在本地。
 

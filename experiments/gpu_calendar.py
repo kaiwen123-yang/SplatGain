@@ -84,10 +84,10 @@ input[type=checkbox]{accent-color:#076756}.on{background:#f1fbf6}.note{color:#49
 </style>
 <header><div><small>SPLATGAIN　 /　 IROS 2027　 ·　 北京时间</small>
 <h1>三天完成前两阶段 · 训练日程与用卡试算</h1><p>12 月 16–18 日集中开发　·　18 日 18 时验收　·　2 月 22 日目标完稿</p>
-<p>首次只预留单卡短测。后续各批按实测决定，未预约或启动。</p></div></header>
+<p>当前建议先用本机。12 月 19 日是可选窗口，22 日仅备用。未预约或启动付费任务。</p></div></header>
 <main>
 <h2>准备多少卡时</h2>
-<div class="stats"><div>首次建议<b>单卡 48 GB</b></div><div>已选批次合计<b id="hours"></b></div><div>预计 GPU 租金<b id="fee"></b></div></div>
+<div class="stats"><div>通过验收后可选<b>单卡 48 GB 短测</b></div><div>已选批次合计<b id="hours"></b></div><div>预计 GPU 租金<b id="fee"></b></div></div>
 <div class="box"><div class="row"><button data-n="1">只算试跑</button><button data-n="3">算至年底</button>
 <button data-n="4">含主实验</button><button data-n="5">含机动</button>
 <label>统一单价 <input id="all" type="number" min="0" step="0.01" placeholder="元／卡时"></label>
