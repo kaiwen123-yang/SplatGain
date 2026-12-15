@@ -9,7 +9,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from splatgain.b2.policy import Policy, VARIANTS
+from splatgain.b2.policy import Policy, VARIANTS, EXTENSION
 from splatgain.real.mapping import State, Config, optimize
 from splatgain.real.metrics import aggregate_views, evaluate_view
 from splatgain.real.replay import Replay
@@ -59,7 +59,7 @@ def evaluate(root, scene, models, variants):
         decisions = []
         for i, frame in enumerate(r.frames):
             state = policy.update(state, frame)
-            if name in ("b1", "fast_b1"):
+            if name in ("b1", "fast_b1", "tiled_b1"):
                 check(state.fingerprint == r.records[i]["after"], "B1 drift")
             decisions.append(dict(event=i, kept=policy.last_ids.tolist(), base=policy.last_base,
                                   pool=policy.last_pool, after=state.fingerprint))
@@ -79,12 +79,12 @@ def evaluate(root, scene, models, variants):
         comparator = render(r, no_action)
         cache = {}
         for name, policy in policies.items():
-            keep = policy.select(frame, a, pred)
+            keep, points = policy.select_points(frame, a, pred)
             key = tuple(keep)
             if key not in cache:
-                new = optimize(base.add(a["extra"][keep]), frame, r.cfg, policy.render)
+                new = optimize(base.add(points), frame, r.cfg, policy.render)
                 cache[key] = frozen_counts(r, comparator, new)
-            if name in ("b1", "fast_b1"):
+            if name in ("b1", "fast_b1", "tiled_b1"):
                 ref = reference["events"][i]["scores"]["paired"]["10cm"]["regions"]["full"]
                 check(cache[key]["recovered"] == ref["gain_count"] and
                       cache[key]["damaged"] == ref["harm_count"], "frozen B1 drift")
@@ -102,7 +102,7 @@ if __name__ == "__main__":
     p.add_argument("--root", type=Path, default=Path("work/real"))
     p.add_argument("--models", type=Path, default=Path("results/b2/models"))
     p.add_argument("--scenes", nargs="+", default=["bonn","vista"], choices=("bonn","vista"))
-    p.add_argument("--variants", nargs="+", default=list(VARIANTS), choices=VARIANTS)
+    p.add_argument("--variants", nargs="+", default=list(VARIANTS), choices=VARIANTS + EXTENSION)
     p.add_argument("--output", type=Path, required=True)
     a = p.parse_args()
     if a.output.exists():

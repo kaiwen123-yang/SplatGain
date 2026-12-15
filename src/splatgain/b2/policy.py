@@ -3,19 +3,24 @@ import json
 from pathlib import Path
 
 import numpy as np
-from ..real.mapping import Config, apply_action, propose
+from ..real.mapping import Config, apply_action, propose, lift
 from ..real.render import Renderer
 from .features import KEEP, features
 from .network import choose, forward
+from .reallocate import refill, tiled_proposal
 
 OPPOSITE = {"vista": "bonn", "bonn": "vista"}
 VARIANTS = ("b1", "fast_b1", "top36", "physical", "mlp", "plain", "unary", "interaction")
+EXTENSION = ("tiled_b1", "top36_fill", "physical_fill", "unary_fill", "interaction_fill")
 
 
 class Policy:
     def __init__(self, variant, model_dir, scene):
-        if variant not in VARIANTS:
+        if variant not in VARIANTS + EXTENSION:
             raise ValueError("Unknown mapping policy")
+        self.tiled = variant in EXTENSION
+        self.fill = variant.endswith("_fill")
+        variant = variant.removesuffix("_fill")
         self.variant = variant
         self.cfg = Config()
         self.render = Renderer("cpu" if variant == "b1" else "fast_cpu", self.cfg.q)
@@ -30,7 +35,7 @@ class Policy:
 
     def select(self, frame, action, prediction):
         n = len(action["extra"])
-        if self.variant in ("b1", "fast_b1") or n <= KEEP:
+        if self.variant in ("b1", "fast_b1", "tiled_b1") or n <= KEEP:
             return np.arange(n)
         if self.variant == "top36":
             return np.arange(KEEP)
@@ -41,13 +46,23 @@ class Policy:
         return choose(m[0], edges, pair[0] if self.variant == "interaction" else None,
                       KEEP, action["peak_pixels"][:n])
 
+    def select_points(self, frame, a, pred):
+        chosen = self.select(frame, a, pred)
+        if not self.fill:
+            return chosen, (a["extra"] if len(chosen) == len(a["extra"]) else a["extra"][chosen])
+        new = refill(frame, a, pred, self.cfg.quota-len(chosen))
+        extra = lift(frame, a["peak_pixels"][new], self.cfg.extra_sigma_px, .55)
+        return np.r_[chosen, new], np.concatenate([a["extra"][chosen], extra])
+
     def update(self, state, frame):
-        a, pred = propose(state, frame, self.cfg, self.render, return_prediction=True)
-        keep = self.select(frame, a, pred)
+        if self.tiled:
+            a, pred = tiled_proposal(state, frame, self.cfg, self.render)
+        else:
+            a, pred = propose(state, frame, self.cfg, self.render, return_prediction=True)
+        keep, points = self.select_points(frame, a, pred)
         self.last_ids = keep
         self.last_base = len(a["base"])
         self.last_pool = len(a["extra"])
-        if len(keep) < len(a["extra"]):
-            a["extra"] = a["extra"][keep]
+        a["extra"] = points
         del pred
         return apply_action(state, a, frame, self.cfg, self.render)

@@ -226,7 +226,7 @@ def main(argv=None):
     parser.add_argument("--models", type=Path, default=Path("results/b2/models"))
     parser.add_argument("--output", type=Path)
     parser.add_argument("--pairs", type=int, default=6)
-    parser.add_argument("--baseline", choices=("b1", "fast_b1"), default="b1")
+    parser.add_argument("--baseline", choices=("b1", "fast_b1", "tiled_b1"), default="b1")
     parser.add_argument("--variant", default="interaction")
     parser.add_argument("--scenes", nargs="+", choices=("bonn", "vista"), default=["bonn", "vista"])
     parser.add_argument("--worker", nargs=2, help=argparse.SUPPRESS)
