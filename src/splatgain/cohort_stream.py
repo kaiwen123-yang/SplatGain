@@ -4,7 +4,7 @@ from time import perf_counter
 import numpy as np
 import torch
 
-from .birth import MENU, regions, apply, assignment, statistics
+from .birth import MENU, regions, apply, assignment, statistics, witnesses
 from .cohort import rule,choose
 from .footprint import balanced,budget,radius,opening
 from .real.sequence import Frame,digest
@@ -19,7 +19,7 @@ class EditedStream:
             raise ValueError("expected a fixed control or a fitted model")
         if backend.blur_var!=.09/16:
             raise ValueError("require a stride-4 matched projection")
-        if guard not in ("free","r25","switch","backup","margin") or (guard!="free" and (
+        if guard not in ("free","r25","switch","backup","margin","periodic","bounded") or (guard!="free" and (
                 (shadow and policy!="network") or policy not in ("network","wide") or not shared)):
             raise ValueError("a guard requires shared rendering on a live network or wide arm")
         self.guard = guard
@@ -28,8 +28,11 @@ class EditedStream:
         self.model,self.backend,self.policy,self.shadow = model,backend,policy,shadow
         self.graph = graph
         self.encoder = encoder
-        if encoder is not None and (policy!="network" or graph is not None or guard not in ("free","r25")):
+        if encoder is not None and (policy!="network" or graph is not None or guard not in ("free","r25","periodic","bounded")):
             raise ValueError("direct observation encoding needs a standalone model and a compatible guard")
+        if guard=="periodic" and (encoder is None or shadow):
+            raise ValueError("periodic checks use direct live observations")
+        self.permit = False
         if graph is not None and policy!="network":
             raise ValueError("a graph is only used for network decisions")
         self.observations = []
@@ -61,12 +64,29 @@ class EditedStream:
             rows.append(np.column_stack((a,b.reshape(48,-1))))
         return torch.from_numpy(np.stack(rows,1).astype(np.float32))[None]
 
+    def refresh(self,field,idx,anchor):
+        """Raw expansion balance, computed once per three decision groups."""
+        def counts(h,view):
+            y,x,_ = witnesses(view,anchor)
+            z = view.depth[y,x].astype(float)
+            d = self.shared(h,idx[:len(h["ids"])],anchor.pose[:3,:3],view)
+            old = np.abs(z-d["keep"][y,x])<=.10
+            new = np.abs(z-d["wide"][y,x])<=.10
+            return np.array([(~old&new).sum(),(old&~new).sum(),0,0,0,0,0,0])
+        past = sum(counts(h,v) for h,(v,_) in zip(self.previews,self.batch[1:],strict=True))
+        post = sum(counts(field,v) for v,_ in self.batch)
+        self.previews.clear()
+        self.permit,mass = opening(past,post)
+        self.permit = bool(self.permit)
+        return dict(balance=balanced(past,post),mass=mass)
+
     @torch.no_grad()
     def push(self,sensor):
         # SeedMap.update concatenates fresh arrays before modifying centres or RGB.
         # Keep just two immutable views until the group commits.
         delayed = self.guard in ("switch","backup","margin")
-        before = self.field() if delayed and self.batch else None
+        check = self.guard=="periodic" and self.proposals%3==0
+        before = self.field() if (delayed or check) and self.batch else None
         row = self.stream.push(sensor)
         if not row["committed"]:
             return row
@@ -149,6 +169,16 @@ class EditedStream:
         elif self.guard=="r25":
             extra.update(proposed="".join(map(str,actions)))
             actions = budget(actions,radius(field,idx)<=.025)
+        elif self.guard=="bounded":
+            valid = radius(field,idx)<=.025
+            extra.update(proposed="".join(map(str,actions)),allowed="".join(map(str,valid.astype(int))))
+            actions = np.where(valid,actions,0)
+        elif self.guard=="periodic":
+            if check:
+                extra.update(self.refresh(field,idx,view))
+            extra.update(proposed="".join(map(str,actions)),allowed=self.permit)
+            if not self.permit:
+                actions = np.zeros_like(actions)
         code = assignment(idx,actions)
         updated = apply(field,code,view.pose[:3,:3])
         if self.policy!="keep":
