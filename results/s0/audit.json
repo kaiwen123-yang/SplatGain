@@ -1,0 +1,66 @@
+{
+  "bonn": {
+    "rgb": {
+      "inputs": 24,
+      "integrated": 24,
+      "log_hash": "4e0ad2f24c3e723a644c351ec04718917e1017a86c94392b4a30958520edf6b5",
+      "shutdown_depth": 0,
+      "initialization_failures": 0
+    },
+    "dn": {
+      "inputs": 24,
+      "integrated": 24,
+      "log_hash": "725eac8c2863e3e551847f0b668e587af363f4f34d2ae519dac1a7c9fd7fb1fe",
+      "shutdown_depth": 0,
+      "initialization_failures": 0
+    }
+  },
+  "vista": {
+    "rgb": {
+      "inputs": 36,
+      "integrated": 36,
+      "log_hash": "abcf08cc841af4f18a838e5ae6150d7f7dee73846f3d23f3554ce56ea43afc25",
+      "shutdown_depth": 0,
+      "initialization_failures": 0
+    },
+    "dn": {
+      "inputs": 36,
+      "integrated": 36,
+      "log_hash": "3e011adc598acecd2e36646a716e4f71d3685bc8bf14120194f945c9d24ebdc4",
+      "shutdown_depth": 0,
+      "initialization_failures": 0
+    }
+  },
+  "vista_new": {
+    "rgb": {
+      "inputs": 18,
+      "integrated": 17,
+      "log_hash": "27ca942663b08f7cc5185701f59ca3bc539ee0d82290d1d057ca62230b5d994d",
+      "shutdown_depth": 1,
+      "initialization_failures": 3
+    },
+    "dn": {
+      "inputs": 18,
+      "integrated": 17,
+      "log_hash": "bc1f2617498050c7ee6c9709bf1a51ceda7712686657c810cb78d62a7cb57faa",
+      "shutdown_depth": 1,
+      "initialization_failures": 3
+    }
+  },
+  "vista_b3": {
+    "rgb": {
+      "inputs": 18,
+      "integrated": 17,
+      "log_hash": "67529fdbdff48619d423939990ea6de83392f2e01724c883e646f37eb6d22cb0",
+      "shutdown_depth": 1,
+      "initialization_failures": 2
+    },
+    "dn": {
+      "inputs": 18,
+      "integrated": 17,
+      "log_hash": "3781274a3850daaab4bd314de56436932fbcb180fe0e03866d367d6fe9a46bb0",
+      "shutdown_depth": 1,
+      "initialization_failures": 2
+    }
+  }
+}
