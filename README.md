@@ -4,11 +4,11 @@
 
 SplatGain aims to build a standalone online RGB-D Gaussian mapping system for embedded robots. GOFusion serves as an independent comparison. The current implementation is a research benchmark.
 
-**[当前 IROS 研究规划 v2](docs/IROS_SYSTEM.md)**　从原始 RGB-D 到相机轨迹、可持续更新的各向异性高斯地图和实时渲染。计划自研跟踪、建图、结构编辑、联合优化和端侧调度。大型 Transformer 直接参与地图更新。GOFusion 只用于独立对照。尚未完成新系统、NX 部署或性能超越验证。
+**[唯一现行规划 · IROS v2](docs/IROS_SYSTEM.md)**　从原始 RGB-D 到相机轨迹、可持续更新的各向异性高斯地图和实时渲染。自研跟踪、建图、结构编辑、联合优化和端侧调度。大型 Transformer 直接参与地图更新。GOFusion 只用于独立对照。尚未完成新系统、NX 部署或性能超越验证。
 
-**当前研究阶段 B3，稳定基线 B1。** 四段实采中，B3 主模型相对 B1 的 10 cm 终态净正确射线为 Bonn +79、桌面 +2043、走廊 −37、厨房 +254。同底座建图总耗时增加 1.16% 至 3.11%，尚未达到等开销提升。B1 提供给定位姿的高斯参考写入器与 CUDA 前向评分，未接入完整 GOFusion。
+**当前工作**　从渲染公式推导专用 Transformer，先做小规模验证。具体进度见现行规划页顶部。
 
-已有实验以同一张旧图上的配对重放区分补回和破坏。[第一版讨论稿](docs/IROS_PLAN.md)保留为研究历史。
+**已有证据**　B1 为参考基线。四段实采中，B3 主模型相对 B1 的 10 cm 终态净正确射线为 Bonn +79、桌面 +2043、走廊 −37、厨房 +254。同底座建图总耗时增加 1.16% 至 3.11%，尚未达到等开销提升。
 
 ## B3 共建入口
 
@@ -61,7 +61,7 @@ PYTHONPATH=src python3 -m splatgain.real.dashboard results/real_v1/bonn_report.j
 
 | 目的 | 入口 |
 |---|---|
-| 了解方向、决策门槛和计划 | [总体规划](docs/PLAN.md) · [两次复现证据](docs/EVIDENCE.md) |
+| 了解方向、决策门槛和计划 | [现行规划](docs/IROS_SYSTEM.md) · [两次复现证据](docs/EVIDENCE.md) |
 | 决定先用哪些数据 | [89 条数据集与版本记录、论文划分和可用性](docs/datasets/README.md) · [VisTa3D 四帧核验](docs/datasets/VISTA.md) |
 | 直接运行或修改基线 | [B0 协议和成绩](docs/BASELINE.md) · [决策模块](src/splatgain/decision.py) · [GOFusion 存档重放](docs/GOFUSION.md) |
 | 推导方法 | [几何、配对风险与投影注意力](docs/THEORY.md) · [流匹配、可微优化与前馈反馈控制](docs/FLOW_CONTROL.md) |
