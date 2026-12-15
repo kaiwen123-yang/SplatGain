@@ -36,9 +36,9 @@ def fitted(folder):
     return models
 
 
-def build(items,policy,backend,renderer,model=None,shadow=False,shared=False):
+def build(items,policy,backend,renderer,model=None,shadow=False,shared=False,guard="free"):
     cv2.setRNGSeed(2407)
-    stream = EditedStream(policy,backend,model=model,shadow=shadow,shared=shared)
+    stream = EditedStream(policy,backend,model=model,shadow=shadow,shared=shared,guard=guard)
     logs,snapshots,hashes = [],[],[]
     for i,f in enumerate(items,1):
         t = perf_counter()

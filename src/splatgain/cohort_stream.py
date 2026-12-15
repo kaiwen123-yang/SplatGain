@@ -6,17 +6,23 @@ import torch
 
 from .birth import MENU, regions, apply, assignment, statistics
 from .cohort import rule,choose
+from .footprint import balanced,budget,radius
 from .real.sequence import Frame,digest
 from .reliability import Measurement,support
 from .stream import RGBDStream
 
 
 class EditedStream:
-    def __init__(self, policy, backend, *, model=None, shadow=False, shared=False):
+    def __init__(self, policy, backend, *, model=None, shadow=False, shared=False,guard="free"):
         if policy not in ("keep","wide","geometry","network") or ((policy=="network")!=(model is not None)):
             raise ValueError("expected a fixed control or a fitted model")
         if backend.blur_var!=.09/16:
             raise ValueError("require a stride-4 matched projection")
+        if guard not in ("free","r25","switch","backup") or (guard!="free" and (
+                (shadow and policy!="network") or policy not in ("network","wide") or not shared)):
+            raise ValueError("a guard requires shared rendering on a live network or wide arm")
+        self.guard = guard
+        self.previews = []
         self.stream = RGBDStream(stride=4,max_additions=3072)
         self.model,self.backend,self.policy,self.shadow = model,backend,policy,shadow
         self.observations = []
@@ -48,6 +54,10 @@ class EditedStream:
 
     @torch.no_grad()
     def push(self,sensor):
+        # SeedMap.update concatenates fresh arrays before modifying centres or RGB.
+        # Keep just two immutable views until the group commits.
+        delayed = self.guard in ("switch","backup")
+        before = self.field() if delayed and self.batch else None
         row = self.stream.push(sensor)
         if not row["committed"]:
             return row
@@ -59,10 +69,12 @@ class EditedStream:
                      sensor.rgb[1::4,1::4],sensor.depth[1::4,1::4])
         obs = Measurement(view.time,view.K,view.pose,view.depth)
         weight = None
-        if self.policy in ("geometry","network"):
+        if self.policy in ("geometry","network") or delayed:
             weight = support(obs,self.observations)[...,-1]
             self.observations = (self.observations+[obs])[-3:]
         self.batch.append((view,weight))
+        if before is not None:
+            self.previews.append(before)
         row["support_ms"] = (perf_counter()-start)*1000
         if len(self.batch)!=3:
             return row
@@ -72,9 +84,10 @@ class EditedStream:
         idx = regions(field,self.first,view)
         count = torch.from_numpy(np.bincount(idx[idx>=0],minlength=48))[None]
         elapsed = 0.
+        extra = {}
         if self.policy=="keep":
             actions = np.zeros(48,int)
-        elif self.policy=="wide":
+        elif self.policy=="wide" and not delayed:
             actions = (count[0].numpy()>0).astype(int)*6
         else:
             probe = dict(field)
@@ -87,20 +100,42 @@ class EditedStream:
                 self.original = {k:probe[k] for k in ("orientation","log_scale","opacity_logit")}
             x = self.features(probe,idx,view)
             t = perf_counter()
-            if self.model is None:
+            if self.policy=="wide":
+                actions = (count[0].numpy()>0).astype(int)*6
+            elif self.model is None:
                 score = rule(x)
             else:
                 pred = self.model(x,count)
                 score = pred[...,0]-pred[...,1]
-            actions = choose(score,count)[0].numpy()
+            if self.policy!="wide":
+                actions = choose(score,count)[0].numpy()
             elapsed = 1000*(perf_counter()-t)
+        if delayed:
+            past = np.zeros(8)
+            for old,(v,w) in zip(self.previews,self.batch[1:],strict=True):
+                if self.shadow:
+                    # Restore old birth parameters only. Centres and RGB remain
+                    # at the pre-update time, and unborn IDs remain inaccessible.
+                    old = dict(old,**{k:a[:len(old["ids"])] for k,a in self.original.items()})
+                z = self.shared(old,idx[:len(old["ids"])],view.pose[:3,:3],v)
+                past += statistics(v,view,w,z)[1][:,5].sum(0)
+            current = x[0,...,-8:].double().sum((0,1)).numpy()
+            balance = balanced(past,current)
+            extra = dict(balance=balance,proposed="".join(map(str,actions)))
+            if balance<=0:
+                actions = (choose(rule(x),count)[0].numpy() if self.guard=="backup" else
+                           budget(actions,np.zeros(48,bool)))
+            self.previews.clear()
+        elif self.guard=="r25":
+            extra = dict(proposed="".join(map(str,actions)))
+            actions = budget(actions,radius(field,idx)<=.025)
         code = assignment(idx,actions)
         updated = apply(field,code,view.pose[:3,:3])
         if self.policy!="keep":
             mapper = self.stream.mapper
             mapper.field = replace(mapper.field,**{k:torch.from_numpy(updated[k])
                                    for k in ("log_scale","orientation","opacity_logit")})
-        row["edit"] = dict(actions="".join(map(str,actions)),cohort=digest(idx),
+        row["edit"] = dict(**extra,actions="".join(map(str,actions)),cohort=digest(idx),
                            assigned=int(np.sum(code>0)),network_ms=elapsed,
                            decision_ms=1000*(perf_counter()-start))
         self.first = n
