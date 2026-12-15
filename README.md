@@ -6,7 +6,26 @@ SplatGain studies the geometric benefit and harm of a map update under pose unce
 
 在同一张旧图上做两次配对重放。一次允许新增高斯，一次保留原有优化但跳过该组写入。分别数出多少表面被补回、多少正确表面被改错。目标是在真实端到端预算内改善重访时的几何质量。
 
-**当前版本 B1** 在实采 RGB-D 上逐次重放地图更新。两段共 60 次写入、120 次连续优化步和 2,784 个单点删除对照。提供独立的高斯参考写入器与 CUDA 前向评分，未接入完整 GOFusion。B0 合成基准和学习模块另作对照。
+**当前研究阶段 B2，稳定基线 B1。** 已在两条开发片段和一条新增物体片段上比较交互注意力与简单几何规则。实测交互能解释大量组合误差，学习版还没有稳定超过简单对照。B1 提供独立的高斯参考写入器与 CUDA 前向评分，未接入完整 GOFusion。
+
+## B2 共建入口
+
+[结果和阶段判断](docs/B2_RESULTS.md) · [开发与复跑](docs/B2_REPLAY.md) · [数学推导](docs/B2_THEORY.md) · [机制核验](docs/B2_AUDIT.md) · [相关工作](docs/B2_RELATED.md)
+
+仅凭仓库内的统计记录即可生成离线看板。以下命令在仓库根目录执行，输出文件请取新名称。
+
+~~~bash
+python3 experiments/b2_viewer.py --output work/B2.html
+~~~
+
+已备妥实采文件的 Linux / WSL 环境可以从空地图执行一次门控交互策略。脚本读取建图帧，不读取评价图像或标签。命令中的 vista 是训练权重来源。
+
+~~~bash
+python3 experiments/b2_map.py work/real/bonn/sequence.json --trained-on vista \
+  --variant route_interaction_fill --stream --out work/bonn_b2_first
+~~~
+
+首轮 B2 完整交互策略为 interaction，几何规则对照为 top36_fill，等价加速 B1 为 tiled_b1。请同时核对[质量 CSV](results/b2/quality.csv)、[资源 CSV](results/b2/resources.csv)和[逐事件归因](results/b2/influence.json)。
 
 ## 实采平台入口
 
@@ -61,6 +80,6 @@ python experiments/paired_scene.py --learned
 
 ## 下一次有效实验
 
-在 B1 的统一评测接口上接入完整 GOFusion 事件，比较校正同步、外置几何及可选注意力。Bonn 与当前 VisTa3D 片段已用于开发。正式盲测应换独立房间和物体。若事后最优策略都未明显超过简单规则，停止扩展模型，先检查观测与动作定义。
+校正不同场景的有效观测数量与支持面积，分别预测误补前景和漏面的风险。用全新房间与物体复核。现有三条片段都已产生评测结果，不再充当下一轮盲测。接入完整 GOFusion 仍需移植配对更新接口。
 
 本仓库只发布可公开的实现、合成结果、历史汇总和来源链接。原始采集、论文全文、设备配置、密钥及本地绝对路径不随仓库发布。每完成一项工作同步记录并推送，不设定时任务。
