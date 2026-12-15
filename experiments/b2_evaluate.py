@@ -48,7 +48,8 @@ def frozen_counts(r, old_images, state):
 def evaluate(root, scene, models, variants):
     src = root/scene
     r = Replay(src/"sequence.json", src/"tx02", "cuda")
-    reference = load(ROOT/f"results/real_v1/{scene}_report.json.gz")
+    reference = load(src/"report02.json" if scene == "vista_new" else
+                     ROOT/f"results/real_v1/{scene}_report.json.gz")
     check(r.meta["config"] == vars(Config()), "config mismatch")
     check(reference["query_hashes"] == {q.uid: q.fingerprint for q in r.queries}, "drift")
     policies = {mode: Policy(mode, models, scene) for mode in variants}
@@ -62,7 +63,8 @@ def evaluate(root, scene, models, variants):
             if name in ("b1", "fast_b1", "tiled_b1"):
                 check(state.fingerprint == r.records[i]["after"], "B1 drift")
             decisions.append(dict(event=i, kept=policy.last_ids.tolist(), base=policy.last_base,
-                                  pool=policy.last_pool, after=state.fingerprint))
+                                  pool=policy.last_pool, after=state.fingerprint,
+                                  used_model=policy.used_model))
         results[name] = dict(points=len(state.points), final=state.fingerprint, committed=decisions,
                              end=compare(r, final, render(r, state)), frozen=[])
         row = results[name]["end"]["10"]["full"]
@@ -101,7 +103,7 @@ if __name__ == "__main__":
     p = ArgumentParser(description=__doc__)
     p.add_argument("--root", type=Path, default=Path("work/real"))
     p.add_argument("--models", type=Path, default=Path("results/b2/models"))
-    p.add_argument("--scenes", nargs="+", default=["bonn","vista"], choices=("bonn","vista"))
+    p.add_argument("--scenes", nargs="+", default=["bonn","vista"], choices=("bonn","vista","vista_new"))
     p.add_argument("--variants", nargs="+", default=list(VARIANTS), choices=VARIANTS + EXTENSION)
     p.add_argument("--output", type=Path, required=True)
     a = p.parse_args()

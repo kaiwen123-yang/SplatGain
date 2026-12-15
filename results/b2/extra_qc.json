@@ -1,0 +1,20 @@
+{
+  "raw_to_reference_ratio": 1.0100259697295508,
+  "paired_object_pixels": 149794,
+  "reference_object_pixels": 210780,
+  "query_object_pixels": 51508,
+  "duration_s": 3.338,
+  "raw_reprojection": {
+    "overlap": 7818.5,
+    "c2w_median_m": 0.08757881010265034,
+    "c2w_rgb_mae": 13.84902972900434,
+    "reference_to_projected_ratio": 0.986081386324867,
+    "w2c_median_m": 0.1568813361359171,
+    "w2c_rgb_mae": 24.41888743493346
+  },
+  "sequence_sha256": "c233cbf22b101848396236f2ff4a8150848e0d6ee3573db039128fa3d35fbf4c",
+  "maps": 18,
+  "queries": 6,
+  "input_files": 57,
+  "verified_png": 96
+}

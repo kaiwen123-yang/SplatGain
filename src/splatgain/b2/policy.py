@@ -9,9 +9,10 @@ from .features import KEEP, features
 from .network import choose, forward
 from .reallocate import refill, tiled_proposal
 
-OPPOSITE = {"vista": "bonn", "bonn": "vista"}
+OPPOSITE = {"vista": "bonn", "bonn": "vista", "vista_new": "bonn"}
 VARIANTS = ("b1", "fast_b1", "top36", "physical", "mlp", "plain", "unary", "interaction")
-EXTENSION = ("tiled_b1", "top36_fill", "physical_fill", "unary_fill", "interaction_fill")
+EXTENSION = ("tiled_b1", "top36_fill", "physical_fill", "unary_fill", "interaction_fill",
+             "route_interaction_fill", "route_unary_fill")
 
 
 class Policy:
@@ -20,7 +21,8 @@ class Policy:
             raise ValueError("Unknown mapping policy")
         self.tiled = variant in EXTENSION
         self.fill = variant.endswith("_fill")
-        variant = variant.removesuffix("_fill")
+        self.route = variant.startswith("route_")
+        variant = variant.removesuffix("_fill").removeprefix("route_")
         self.variant = variant
         self.cfg = Config()
         self.render = Renderer("cpu" if variant == "b1" else "fast_cpu", self.cfg.q)
@@ -47,10 +49,17 @@ class Policy:
                       KEEP, action["peak_pixels"][:n])
 
     def select_points(self, frame, a, pred):
-        chosen = self.select(frame, a, pred)
+        n = len(a["extra"])
+        self.used_model = False
+        if self.fill:
+            new = refill(frame, a, pred, self.cfg.quota-min(KEEP, n))
+        if self.route and (n < self.cfg.quota or len(new) < self.cfg.quota-KEEP):
+            chosen = np.arange(min(KEEP, n))
+        else:
+            self.used_model = self.params is not None and n > KEEP
+            chosen = self.select(frame, a, pred)
         if not self.fill:
             return chosen, (a["extra"] if len(chosen) == len(a["extra"]) else a["extra"][chosen])
-        new = refill(frame, a, pred, self.cfg.quota-len(chosen))
         extra = lift(frame, a["peak_pixels"][new], self.cfg.extra_sigma_px, .55)
         return np.r_[chosen, new], np.concatenate([a["extra"][chosen], extra])
 
