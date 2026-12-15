@@ -12,6 +12,7 @@ from .real.sequence import Frame, digest
 MAX_ADDITIONS = 48
 ASSOCIATION = .05
 FORMAT = "seedmap-v1"
+QUOTA_FORMAT = "seedmap-v2-quota"
 
 
 def _empty():
@@ -76,7 +77,10 @@ def _axes(local, valid, pixels, rotation):
 
 class SeedMap:
     """Projective running means plus RGB-D births. No hidden optimizer or query input."""
-    def __init__(self):
+    def __init__(self, *, max_additions=MAX_ADDITIONS):
+        if type(max_additions) is not int or not 0 < max_additions <= np.iinfo(np.int32).max:
+            raise ValueError("expected a positive integer addition budget")
+        self.max_additions = max_additions
         self.field = _empty()
         self.counts = np.empty(0, dtype=np.int64)
         self.last_time = -np.inf
@@ -101,9 +105,9 @@ class SeedMap:
         missing[pixels] = False
         candidates = np.flatnonzero(missing)
         add = candidates
-        if len(self.counts) and len(add) > MAX_ADDITIONS:
+        if len(self.counts) and len(add) > self.max_additions:
             # Midpoint of each equal-width interval in the raster-ordered candidate list.
-            add = add[((np.arange(MAX_ADDITIONS)+.5)*len(add)/MAX_ADDITIONS).astype(int)]
+            add = add[((np.arange(self.max_additions)+.5)*len(add)/self.max_additions).astype(int)]
         axes, normals = _axes(local, valid, add, frame.pose[:3, :3])
         width = .62*z.ravel()[add] / np.sqrt(camera.fx*camera.fy)
         scale = width[:, None] * [1., 1., .18]
@@ -140,8 +144,12 @@ class SeedMap:
         return render(field, pose, camera)
 
     def _state(self):
-        return dict(version=np.array(FORMAT), time=np.array(self.last_time), frames=np.array(self.frames),
-                    counts=self.counts, **{k:v.numpy() for k, v in vars(self.field).items()})
+        state = dict(version=np.array(FORMAT), time=np.array(self.last_time), frames=np.array(self.frames),
+                     counts=self.counts, **{k:v.numpy() for k, v in vars(self.field).items()})
+        # Keep the v1 bytes and fingerprints unchanged at the historical default.
+        if self.max_additions != MAX_ADDITIONS:
+            state.update(version=np.array(QUOTA_FORMAT), max_additions=np.array(self.max_additions,np.int64))
+        return state
 
     @property
     def fingerprint(self):
@@ -154,9 +162,13 @@ class SeedMap:
 
     @classmethod
     def load(cls, path):
-        mapper = cls()
         with np.load(path, allow_pickle=False) as data:
-            if data["version"].item() != FORMAT:
+            version = data["version"].item()
+            if version == FORMAT:
+                mapper = cls()
+            elif version == QUOTA_FORMAT:
+                mapper = cls(max_additions=data["max_additions"].item())
+            else:
                 raise ValueError("unknown map snapshot")
             mapper.last_time = float(data["time"].item())
             mapper.frames = int(data["frames"].item())
