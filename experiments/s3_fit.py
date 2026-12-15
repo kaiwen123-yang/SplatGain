@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT),str(ROOT/"src")]
 from experiments.s2_fit import SEEDS,BATCH,STEPS,FOLDS,OUT,MENU,CohortModel,actions
 from splatgain.contextual import Remove,Gated,objective
+from splatgain.real.sequence import digest
 
 # Architecture, observed features, label attribution, raw fraction, loss.
 DESIGNS = {name:(name,"proxy","proxy",0.,"huber") for name in
@@ -27,6 +28,10 @@ for arch in ("mlp","coupled"):
         "mean":("proxy","proxy",0.,"poisson"),
         "square":("proxy","proxy",0.,"square")}.items():
         DESIGNS[arch+"_"+tag] = (arch,*setting)
+
+
+INTERVAL = {arch+"_interval_"+w:(arch,"proxy","single",frac,"huber")
+            for arch in ("mlp","coupled","cross") for w,frac in (("joint",0.),("raw",1.))}
 
 
 def create(arch):
@@ -84,7 +89,7 @@ def job(args):
     dirs,test,seed,name = args
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
-    design = DESIGNS[name]
+    design = INTERVAL[name] if name in INTERVAL else DESIGNS[name]
     names = [n for n in FOLDS if n!=test]
     train = tuple(torch.from_numpy(np.concatenate(v)) for v in zip(*[
         example(dirs,n,design,True) for n in names],strict=True))
@@ -111,13 +116,21 @@ def main(a):
     if a.output.exists():
         raise FileExistsError(a.output)
     dirs = dict(proxy=a.proxy,single=a.single)
+    if a.suite=="interval":
+        hashes = json.loads((ROOT/"results/s3/interval.json").read_bytes())["clips"]
+        for n in FOLDS:
+            for key,which in (("proxy","old"),("single","new")):
+                with np.load(dirs[key]/(n+".npz"),allow_pickle=False) as f:
+                    if digest(f["targets"])!=hashes[n][which]:
+                        raise ValueError("interval source mismatch")
     orig = json.loads((OUT/"factorial.json").read_bytes())["clips"]
     clips = {}
     for n in FOLDS:
         events = [dict(r,choices={k:r["choices"][k] for k in ("wide","geometry_aligned")})
                   for r in orig[n]["events"]]
         clips[n] = dict(manifest=orig[n]["manifest"],events=events)
-    jobs = [(dirs,n,s,k) for k in DESIGNS for s in SEEDS for n in FOLDS]
+    suite = INTERVAL if a.suite=="interval" else DESIGNS
+    jobs = [(dirs,n,s,k) for k in suite for s in SEEDS for n in FOLDS]
     fits = []
     with ProcessPoolExecutor(a.workers) as pool:
         for ev,paths,identities,manifest in pool.map(job,jobs):
@@ -136,7 +149,7 @@ def main(a):
                     r["choices"][label] = v
             if len(fits)%12==0:
                 print(len(fits),ev["design"],flush=True)
-    result = dict(designs=DESIGNS,steps=STEPS,batch=BATCH,seeds=SEEDS,menu=MENU,
+    result = dict(designs=suite,steps=STEPS,batch=BATCH,seeds=SEEDS,menu=MENU,
                   torch=str(torch.__version__),fits=fits,clips=clips)
     with a.output.open("x",encoding="utf8",newline="") as f:
         json.dump(result,f,allow_nan=False,separators=(",",":"))
@@ -149,4 +162,5 @@ if __name__=="__main__":
     p.add_argument("--single",type=Path,required=True)
     p.add_argument("--output",type=Path,required=True)
     p.add_argument("--workers",type=int,default=5)
+    p.add_argument("--suite",choices=("main","interval"),default="main")
     main(p.parse_args())
