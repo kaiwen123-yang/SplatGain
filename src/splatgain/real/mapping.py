@@ -69,7 +69,7 @@ def lift(frame, flat, sigma_px, opacity):
     return np.column_stack([xyz, sigma, frame.rgb[y, x], np.full(len(z), opacity)]).astype(np.float32)
 
 
-def propose(state, frame, cfg, render):
+def propose(state, frame, cfg, render, *, return_prediction=False):
     """Base samples uncovered pixels, optional samples are covered RGB error peaks."""
     pred, _ = render(state.points, frame.K, frame.pose, frame.size)
     y, x = np.indices(frame.size)
@@ -85,9 +85,10 @@ def propose(state, frame, cfg, render):
     first = np.unique(tile_ids[ordered], return_index=True)[1]
     peaks = ordered[np.sort(first)]
     extra = peaks[:cfg.quota]
-    return dict(base=lift(frame, base, cfg.sigma_px, .78),
-                extra=lift(frame, extra, cfg.extra_sigma_px, .55), base_pixels=base,
-                peak_pixels=peaks, peak_scores=error[peaks])
+    action = dict(base=lift(frame, base, cfg.sigma_px, .78),
+                  extra=lift(frame, extra, cfg.extra_sigma_px, .55), base_pixels=base,
+                  peak_pixels=peaks, peak_scores=error[peaks])
+    return (action, pred) if return_prediction else action
 
 
 def optimize(state, frame, cfg, render, steps=None):
