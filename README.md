@@ -6,7 +6,9 @@ SplatGain aims to build a standalone online RGB-D Gaussian mapping system for em
 
 **[唯一现行规划 · IROS v2](docs/IROS_SYSTEM.md)**　从原始 RGB-D 到相机轨迹、可持续更新的各向异性高斯地图和实时渲染。自研跟踪、建图、结构编辑、联合优化和端侧调度。大型 Transformer 直接参与地图更新。GOFusion 只用于独立对照。尚未完成新系统、NX 部署或性能超越验证。
 
-**当前工作**　[从渲染公式推导专用 Transformer](docs/S1_TRANSFORMER.md)，已完成实采射线核验和两轮小规模合成结构对照。后续任务以现行规划页顶部为准。
+**最新结论**　[输入尺度核验](docs/S1_SCALE_CHECK.md)与[双尺度重放](docs/S1_SCALE_REPLAY.md)改变了旧实验的解释。VisTa3D 三段相对平移乘 0.256 仅作为工作假设。在此条件下，原 B2 门控 69 次均未调用网络。强制运行后，单次、最近四次和全程干预的效果可反号。见[逐次撤回](docs/S1_DELAY.md)与[更新结构和原文核对](docs/S1_DECISION.md)。
+
+**现有原型**　[RGB-D 运动估计](docs/S1_TRACKING.md)、[各向异性渲染](docs/S1_ANISOTROPIC.md)、[连续建图及重载](docs/S1_SEEDMAP.md)已在短片段和合成条件下分别验证。[专用 Transformer](docs/S1_TRANSFORMER.md)已完成两轮单帧和[一轮跨帧](docs/S1_HISTORY.md)小实验。尚无同资源胜过独立对照的证据。后续任务以现行规划页顶部为准。
 
 运行以下命令可用公开结果生成离线交互页。调整前景不透明度、切换背景并比较不同结构的新视角误差。请使用新的输出路径。
 
@@ -14,7 +16,9 @@ SplatGain aims to build a standalone online RGB-D Gaussian mapping system for em
 python3 experiments/s1_viewer.py --output work/S1.html
 ~~~
 
-**已有证据**　B1 为参考基线。四段实采中，B3 主模型相对 B1 的 10 cm 终态净正确射线为 Bonn +79、桌面 +2043、走廊 −37、厨房 +254。同底座建图总耗时增加 1.16% 至 3.11%，尚未达到等开销提升。
+**历史原尺度**　B1 为参考基线。四段实采中，B3 主模型相对 B1 的 10 cm 终态净正确射线为 Bonn +79、桌面 +2043、走廊 −37、厨房 +254。同底座建图总耗时增加 1.16% 至 3.11%。以上是原输入条件的记录。后续工作倍率尚无成对计时结论。
+
+具备原始片段和本地归档时，运行 python -B experiments/s1_sequence_viewer.py 生成本地离线回放。可按原时钟查看 128 帧、查询到达前与终态结果及两种平移尺度。图片仅保留在忽略目录。
 
 ## B3 共建入口
 
@@ -85,7 +89,7 @@ python experiments/paired_scene.py
 python experiments/replay_gofusion.py
 ~~~
 
-学习版在 CPU 运行。若未安装 PyTorch，测试会明确跳过 7 项。实采重放使用 Linux 或 WSL，建议安装 python -m pip install -e '.[real]'，配合 g++ 与可选的 CUDA 编译器。
+学习版在 CPU 运行。若未安装 PyTorch，相关测试会明确跳过。实采重放使用 Linux 或 WSL，建议安装 python -m pip install -e '.[real]'，配合 g++ 与可选的 CUDA 编译器。S1 自主跟踪与各向异性原型同时需要 OpenCV 和 PyTorch。
 
 ~~~sh
 python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
@@ -106,6 +110,6 @@ python experiments/paired_scene.py --learned
 
 ## 下一次有效实验
 
-先测目标硬件和独立对照的预算，建立从空地图启动的自研 3DGS 基线。在相机误差、真实缺面及二者并存的情况下，测量调整旧图与增加新高斯各自能修复多少几何错误。B3 的四段实采均已看过，新系统另留盲测场景。
+按照[六项并行验证](docs/IROS_SYSTEM.md)继续。优先确定相对尺度来源、定位早期写入改变后续地图的机制，检验缺测和遮挡下可回退的联合更新。现有四段实采均已看过，新系统另留盲测场景。
 
 本仓库只发布可公开的实现、合成结果、历史汇总和来源链接。原始采集、论文全文、设备配置、密钥及本地绝对路径不随仓库发布。每完成一项工作同步记录并推送，不设定时任务。
