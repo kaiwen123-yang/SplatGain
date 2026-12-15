@@ -1,0 +1,395 @@
+{
+  "clips": {
+    "bonn": [
+      {
+        "after": 3,
+        "differences": 0,
+        "first": 0,
+        "ms": [
+          225.047743,
+          97.320969
+        ],
+        "pixels": 403200
+      },
+      {
+        "after": 6,
+        "differences": 0,
+        "first": 1,
+        "ms": [
+          290.341209,
+          63.017993
+        ],
+        "pixels": 403200
+      },
+      {
+        "after": 9,
+        "differences": 0,
+        "first": 0,
+        "ms": [
+          347.892622,
+          76.782019
+        ],
+        "pixels": 403200
+      },
+      {
+        "after": 12,
+        "differences": 0,
+        "first": 1,
+        "ms": [
+          441.14814,
+          95.238021
+        ],
+        "pixels": 403200
+      },
+      {
+        "after": 15,
+        "differences": 0,
+        "first": 0,
+        "ms": [
+          467.673695,
+          96.052265
+        ],
+        "pixels": 403200
+      },
+      {
+        "after": 18,
+        "differences": 0,
+        "first": 1,
+        "ms": [
+          555.120437,
+          111.700612
+        ],
+        "pixels": 403200
+      },
+      {
+        "after": 21,
+        "differences": 0,
+        "first": 0,
+        "ms": [
+          576.023123,
+          106.753795
+        ],
+        "pixels": 403200
+      },
+      {
+        "after": 24,
+        "differences": 0,
+        "first": 1,
+        "ms": [
+          628.856212,
+          114.42538
+        ],
+        "pixels": 403200
+      }
+    ],
+    "meeting": [
+      {
+        "after": 3,
+        "differences": 0,
+        "first": 0,
+        "ms": [
+          235.68704,
+          104.524264
+        ],
+        "pixels": 403200
+      },
+      {
+        "after": 6,
+        "differences": 0,
+        "first": 1,
+        "ms": [
+          322.74792,
+          81.244477
+        ],
+        "pixels": 403200
+      },
+      {
+        "after": 9,
+        "differences": 0,
+        "first": 0,
+        "ms": [
+          398.902215,
+          86.725863
+        ],
+        "pixels": 403200
+      },
+      {
+        "after": 12,
+        "differences": 0,
+        "first": 1,
+        "ms": [
+          454.978519,
+          88.257893
+        ],
+        "pixels": 403200
+      },
+      {
+        "after": 15,
+        "differences": 0,
+        "first": 0,
+        "ms": [
+          510.784287,
+          92.778311
+        ],
+        "pixels": 403200
+      },
+      {
+        "after": 18,
+        "differences": 0,
+        "first": 1,
+        "ms": [
+          548.33727,
+          97.724035
+        ],
+        "pixels": 403200
+      }
+    ],
+    "vista": [
+      {
+        "after": 3,
+        "differences": 0,
+        "first": 0,
+        "ms": [
+          188.909088,
+          86.161692
+        ],
+        "pixels": 403200
+      },
+      {
+        "after": 6,
+        "differences": 0,
+        "first": 1,
+        "ms": [
+          229.994661,
+          47.687381
+        ],
+        "pixels": 403200
+      },
+      {
+        "after": 9,
+        "differences": 0,
+        "first": 0,
+        "ms": [
+          257.649195,
+          50.790043
+        ],
+        "pixels": 403200
+      },
+      {
+        "after": 12,
+        "differences": 0,
+        "first": 1,
+        "ms": [
+          292.679594,
+          52.932535
+        ],
+        "pixels": 403200
+      },
+      {
+        "after": 15,
+        "differences": 0,
+        "first": 0,
+        "ms": [
+          301.423454,
+          53.921463
+        ],
+        "pixels": 403200
+      },
+      {
+        "after": 18,
+        "differences": 0,
+        "first": 1,
+        "ms": [
+          322.221049,
+          57.004707
+        ],
+        "pixels": 403200
+      },
+      {
+        "after": 21,
+        "differences": 0,
+        "first": 0,
+        "ms": [
+          354.282131,
+          62.100106
+        ],
+        "pixels": 403200
+      },
+      {
+        "after": 24,
+        "differences": 0,
+        "first": 1,
+        "ms": [
+          384.604781,
+          62.156383
+        ],
+        "pixels": 403200
+      },
+      {
+        "after": 27,
+        "differences": 0,
+        "first": 0,
+        "ms": [
+          399.247277,
+          67.473891
+        ],
+        "pixels": 403200
+      },
+      {
+        "after": 30,
+        "differences": 0,
+        "first": 1,
+        "ms": [
+          423.026623,
+          72.225924
+        ],
+        "pixels": 403200
+      },
+      {
+        "after": 33,
+        "differences": 0,
+        "first": 0,
+        "ms": [
+          459.077109,
+          78.23795
+        ],
+        "pixels": 403200
+      },
+      {
+        "after": 36,
+        "differences": 0,
+        "first": 1,
+        "ms": [
+          477.086615,
+          79.996255
+        ],
+        "pixels": 403200
+      }
+    ],
+    "vista_b3": [
+      {
+        "after": 3,
+        "differences": 0,
+        "first": 0,
+        "ms": [
+          251.833521,
+          106.522567
+        ],
+        "pixels": 403200
+      },
+      {
+        "after": 6,
+        "differences": 0,
+        "first": 1,
+        "ms": [
+          320.665889,
+          80.257665
+        ],
+        "pixels": 403200
+      },
+      {
+        "after": 9,
+        "differences": 0,
+        "first": 0,
+        "ms": [
+          395.532903,
+          86.181397
+        ],
+        "pixels": 403200
+      },
+      {
+        "after": 12,
+        "differences": 0,
+        "first": 1,
+        "ms": [
+          456.849547,
+          92.928541
+        ],
+        "pixels": 403200
+      },
+      {
+        "after": 15,
+        "differences": 0,
+        "first": 0,
+        "ms": [
+          513.026614,
+          100.144352
+        ],
+        "pixels": 403200
+      },
+      {
+        "after": 18,
+        "differences": 0,
+        "first": 1,
+        "ms": [
+          560.108894,
+          100.622612
+        ],
+        "pixels": 403200
+      }
+    ],
+    "vista_new": [
+      {
+        "after": 3,
+        "differences": 0,
+        "first": 0,
+        "ms": [
+          230.016028,
+          101.702487
+        ],
+        "pixels": 403200
+      },
+      {
+        "after": 6,
+        "differences": 0,
+        "first": 1,
+        "ms": [
+          295.985012,
+          69.407778
+        ],
+        "pixels": 403200
+      },
+      {
+        "after": 9,
+        "differences": 0,
+        "first": 0,
+        "ms": [
+          372.05095,
+          81.627049
+        ],
+        "pixels": 403200
+      },
+      {
+        "after": 12,
+        "differences": 0,
+        "first": 1,
+        "ms": [
+          418.457991,
+          84.158337
+        ],
+        "pixels": 403200
+      },
+      {
+        "after": 15,
+        "differences": 0,
+        "first": 0,
+        "ms": [
+          462.061723,
+          88.660854
+        ],
+        "pixels": 403200
+      },
+      {
+        "after": 18,
+        "differences": 0,
+        "first": 1,
+        "ms": [
+          498.649775,
+          92.493622
+        ],
+        "pixels": 403200
+      }
+    ]
+  },
+  "scope": "Three map views per prefix, paired timings in ms: original then shared."
+}

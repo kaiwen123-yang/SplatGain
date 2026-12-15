@@ -26,3 +26,30 @@ python3 -B -m unittest discover -s tests -p test_s2_live.py -v
 ~~~
 
 需要 WSL 下的 OpenCV、NumPy、PyTorch 与 CUDA 渲染环境。输入与训练标签使用开发空间的匹配尺度缓存。与原模板的跨平台计时不可直接比较。
+
+## 共享一次投影和排序，保留七个深度分支
+
+[CPU/CUDA 核](../src/splatgain/tiled.cu) · [输入绑定](../src/splatgain/multidepth.py) · [配对实测](../experiments/s2_depth_bench.py) · [五段逐次计时](../results/s2/depth_bench.json) · [会议室新回放](../results/s2/live_shared.json) · [回归](../tests/test_s2_multidepth.py)
+
+以上实时路径的一组操作不改中心或点数。七种选择具有相同的深度与排序。每个相机投影一次，只有被选为候选的点需要额外的椭圆和峰值。分箱使用七种形状的包围盒并集，避免放宽后漏掉像素。每个像素独立维护七条剩余透射率，越过各自的 0.5 阈值后停止该条计算。仅当七条深度都确定时才跳出。只为提案生成深度，正式读出仍调用原始全通道渲染器。移动中心、增删和修改深度顺序时不能使用这个捷径。
+
+每段预热一次，随后在每个冻结时点交替两种方法的执行次序。比较三张历史视角所需的 21 次原通用渲染和 3 次七分支专用深度渲染。统计含候选准备、投影、排序、分箱、传输、CUDA 与读回，不含特征汇总。原通用渲染还计算 RGB 与深度矩，时间差同时包含省去这些输出和共享计算的效果。
+
+| 片段 | 原方法中位 ms | 共享方法中位 ms |
+|---|---:|---:|
+| Bonn | 454.41 | 96.69 |
+| 桌面 | 338.25 | 62.13 |
+| 走廊 | 395.25 | 86.41 |
+| 厨房 | 426.19 | 96.54 |
+| 会议室 | 426.94 | 90.52 |
+
+38 个时点逐次更快，合计 14.869 s 降至 3.168 s。共 15,321,600 个阈值深度逐值一致，配对总耗时比约 4.69。这个数字只描述候选深度计算。固定低分辨率方差 0.005625，测试中未覆盖非刚体位姿变化或多层增删。
+
+再跑同一会议室 12 条路径，验证 216 个渲染图像哈希、所有动作与状态、两时点的几何和 PSNR 都和原版一致。专用网络三种子平均决策 441.44 → 107.87 ms，逐帧均值 213.14 → 99.24 ms，各次 P95 平均 610.04 → 184.80 ms。新实测同批保持原图 57.37 ms，MLP 101.25 ms。未统一预热或独占设备，端到端两次回放不是交替重复测试。没有包含解码、独立评价或板载功耗。
+
+~~~bash
+export PYTHONPATH=src OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python3 -B experiments/s2_depth_bench.py --output work/s2/depth_bench_repeat.json
+python3 -B experiments/s2_live.py --shared --folder work/s2/paired01 --output work/s2/shared_repeat.json
+SPLATGAIN_TILED_CUDA=1 python3 -B -m unittest discover -s tests -p test_s2_multidepth.py -v
+~~~

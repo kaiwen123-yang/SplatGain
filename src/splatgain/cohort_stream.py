@@ -12,7 +12,7 @@ from .stream import RGBDStream
 
 
 class EditedStream:
-    def __init__(self, policy, backend, *, model=None, shadow=False):
+    def __init__(self, policy, backend, *, model=None, shadow=False, shared=False):
         if policy not in ("keep","wide","geometry","network") or ((policy=="network")!=(model is not None)):
             raise ValueError("expected a fixed control or a fitted model")
         if backend.blur_var!=.09/16:
@@ -24,15 +24,24 @@ class EditedStream:
         self.first = 0
         self.proposals = 0
         self.original = None
+        self.shared = None
+        if shared:
+            from .multidepth import MultiDepth
+            self.shared = MultiDepth(backend)
 
     def field(self):
         return {k:v.numpy() for k,v in vars(self.stream.mapper.field).items()}
 
     def features(self,field,idx,anchor):
-        trials = {k:apply(field,np.where(idx>=0,i,0),anchor.pose[:3,:3]) for i,k in enumerate(MENU)}
+        axis = anchor.pose[:3,:3]
+        if self.shared is None:
+            trials = {k:apply(field,np.where(idx>=0,i,0),axis) for i,k in enumerate(MENU)}
         rows = []
         for view,weight in self.batch:
-            z = {k:self.backend(f,view.K,view.pose,view.size)[0][...,5].copy() for k,f in trials.items()}
+            if self.shared is None:
+                z = {k:self.backend(f,view.K,view.pose,view.size)[0][...,5].copy() for k,f in trials.items()}
+            else:
+                z = self.shared(field,idx,axis,view)
             a,b = statistics(view,anchor,weight,z)
             rows.append(np.column_stack((a,b.reshape(48,-1))))
         return torch.from_numpy(np.stack(rows,1).astype(np.float32))[None]

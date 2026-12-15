@@ -36,9 +36,9 @@ def fitted(folder):
     return models
 
 
-def build(items,policy,backend,renderer,model=None,shadow=False):
+def build(items,policy,backend,renderer,model=None,shadow=False,shared=False):
     cv2.setRNGSeed(2407)
-    stream = EditedStream(policy,backend,model=model,shadow=shadow)
+    stream = EditedStream(policy,backend,model=model,shadow=shadow,shared=shared)
     logs,snapshots,hashes = [],[],[]
     for i,f in enumerate(items,1):
         t = perf_counter()
@@ -91,7 +91,7 @@ def run(args):
             jobs["shadow_"+k] = ("network",v,True)
     log,fields = {},{}
     for k,(policy,model,shadow) in jobs.items():
-        r,fields[k] = build(items,policy,low,full,model,shadow)
+        r,fields[k] = build(items,policy,low,full,model,shadow,args.shared)
         if model is not None:
             r["weights"] = sha256(b"".join(v.numpy().tobytes() for v in model.state_dict().values())).hexdigest()
         log[k] = r
@@ -117,13 +117,14 @@ def run(args):
                      for k,v in log.items()},flush=True)
     return dict(scope="Meeting-room transfer only. Causal edits computed on the current live map. Time excludes decoding.",
                 torch=str(torch.__version__),numpy=np.__version__,cv2=cv2.__version__,manifest=seq.sha,
-                inputs=ref["inputs"],arms=log)
+                inputs=ref["inputs"],shared=args.shared,arms=log)
 
 
 if __name__=="__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--work",type=Path,default=ROOT/"work")
     p.add_argument("--folder",type=Path,required=True)
+    p.add_argument("--shared",action="store_true")
     p.add_argument("--output",type=Path,required=True)
     a = p.parse_args()
     if a.output.exists():
