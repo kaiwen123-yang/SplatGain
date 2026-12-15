@@ -1,5 +1,7 @@
 # VisTa3D 真实 RGB-D 序列输入
 
+> **复核更正，2026-12-15。** 下述单位与相机矩阵是此前依据数据卡采用的读法。正确的相机方向、原始深度与参考深度接近，均不足以验证平移与深度在同一尺度。[独立 RGB-D 运动估计](S1_TRACKING.md)发现三段相对平移需要重点复核。保留原输入，另列平移乘 0.256 的敏感性结果。尚无作者确认的精确换算。
+
 [实采实验协议](REAL_PROTOCOL.md) · [准备脚本](../src/splatgain/real/vista.py) · [四帧数据检查](datasets/VISTA.md) · [作者数据卡与固定版本](https://huggingface.co/datasets/shaniaguo/VisTa3D/tree/6a24d271559ed378f8f0649fc6652a37e323c405/cubicle/Kodakminicartriage_cubicle) · [论文 §3–4](https://arxiv.org/html/2608.20740v2)
 
 **这是一段给定估计位姿的实采开发序列。** 选用 cubicle/Kodakminicartriage_cubicle 的开头 48 个有效位姿，保留原始 640×480 RGB、深度和时间间隔，共 5.908 秒。相邻时间差中位数 125 ms，范围 124–129 ms。原始帧号从 0001 编到 0048，每组前三帧建图，第四帧留出。共 36 个 map 和 12 个 query。选择位置和角色不依赖建图结果。
