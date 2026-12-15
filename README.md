@@ -1,9 +1,56 @@
 # SplatGain
 
-**相机位姿不够准时，机器人应该在哪里新增高斯？**
+**位姿不确定时，机器人应当在哪里新增高斯？**
 
-SplatGain 研究在线 RGB-D 建图中的写入决策。给定同一份旧地图，预测一次增密能修复哪些可见表面，又会破坏哪些原本正确的表面。在相同的总计算预算下，用独立参考检验净收益。
+SplatGain studies the geometric benefit and harm of a map update under pose uncertainty. The first benchmark compares insertions and skipped writes on identical rays.
 
-[总体规划](docs/PLAN.md) · [工作日志](logs/2026-12-15.md)
+在同一张旧图上做两次配对重放。一次允许新增高斯，一次保留原有优化但跳过该组写入。分别数出多少表面被补回、多少正确表面被改错。目标是在真实端到端预算内改善重访时的几何质量。
 
-目前处于研究与小规模验证阶段。投稿目标暂定 IROS 2027，尚无完整 SLAM 的质量、实时性或导航结论。
+**当前版本 B0** 提供可复跑的 CPU 合成基准、真实历史统计重放、公开实采样本核验和独立网络算子实验。尚未把所有模块接入 GOFusion 的在线 CUDA 建图过程。首选投稿方向是 IROS，暂无完整系统超过现有方法的证据。
+
+## 从这里开始
+
+| 目的 | 入口 |
+|---|---|
+| 了解方向、决策门槛和计划 | [总体规划](docs/PLAN.md) · [两次复现证据](docs/EVIDENCE.md) |
+| 决定先用哪些数据 | [89 条数据集与版本记录、论文划分和可用性](docs/datasets/README.md) · [VisTa3D 四帧核验](docs/datasets/VISTA.md) |
+| 直接运行或修改基线 | [B0 协议和成绩](docs/BASELINE.md) · [决策模块](src/splatgain/decision.py) · [GOFusion 存档重放](docs/GOFUSION.md) |
+| 推导方法 | [几何、配对风险与投影注意力](docs/THEORY.md) · [流匹配、可微优化与前馈反馈控制](docs/FLOW_CONTROL.md) |
+| 检查网络创新 | [注意力结构与等价性](docs/ATTENTION.md) · [条件流对照](docs/FLOW_TOY.md) · [创新边界](docs/NOVELTY.md) · [80 条文献索引](docs/references.csv) |
+| 开展协作 | [协作约定](AGENTS.md) · [工作日志目录](logs/) · [首日日志](logs/2026-12-15.md) |
+
+## 五分钟内可尝试的入口
+
+从仓库根目录运行。参考环境为 Python 3.12.10、NumPy 2.4.5、PyTorch 2.8.0+cpu、Pillow 12.2.0。基础回放只需要 NumPy。以下命令适用于已有虚拟环境，或先创建并激活独立的 Python 环境。
+
+~~~sh
+python -m pip install -e .
+python -m unittest discover -s tests -v
+python experiments/paired_scene.py
+python experiments/replay_gofusion.py
+~~~
+
+学习版在 CPU 运行。若未安装 PyTorch，测试会明确跳过 7 项。
+
+~~~sh
+python -m pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+python -m unittest discover -s tests -v
+python experiments/paired_scene.py --learned
+~~~
+
+可选脚本 python experiments/attention_toy.py 和 python experiments/flow_toy.py 会重算并写入各自的 results 参考文件，比较前注意查看差异。只读核验使用 unittest 和 paired_scene.py。需要检查公开真实深度时参考 [VisTa3D](docs/datasets/VISTA.md)，首次下载约 0.83 MB。核心测试不会访问网络。
+
+## 现在能复核什么
+
+| 证据 | 当前观察 | 不能推出的结论 |
+|---|---|---|
+| GOFusion 历史原排序重复运行 | desk 与 office 的选峰像素重合率为 42.36% 和 56.18% | 重新运行同配方不能替代同事件干预 |
+| 合成线性位姿扰动 | 学习权重的约束头与外置同权重几何校正 RMSE 均约 0.007225 | 把投影搬进注意力本身没有表现出独立收益 |
+| 288 个合成事件，固定 6 个候选、至多加 2 点 | 姿态流的期望策略相对跳过增加 0.783 个百分点，简单混合增加 0.713，但前者也破坏更多旧表面 | 不能证明等时优势，强风险惩罚甚至会导致全部拒绝 |
+| 真实薄物体输入 | 一段 4 帧的 21,795 个有参考位置中原始深度缺失 6,022 个 | 单物体输入质量与完整建图成绩需分开 |
+
+## 下一次有效实验
+
+在同一次 GOFusion 事件的写入前保存快照，先重放两次空操作量出噪声，再在独立参考上核对真实写入的双向几何变化。优先 ICL-NUIM 客厅的干净与加噪对照，以及 Bonn 静态扫描。若事后最优策略都未明显超过简单规则，停止扩展模型，先检查观测与动作定义。
+
+本仓库只发布可公开的实现、合成结果、历史汇总和来源链接。原始采集、论文全文、设备配置、密钥及本地绝对路径不随仓库发布。每完成一项工作同步记录并推送，不设定时任务。
