@@ -69,7 +69,11 @@ class Replay:
         base = old.add(action["base"])
         write = base.add(action["extra"])
         control = base.add(np.delete(action["extra"], list(drop), axis=0))
-        committed = optimize(write, frame, cfg, self.mapper)
+        committed = write
+        trajectory = []
+        for _ in range(cfg.steps):
+            committed = optimize(committed, frame, cfg, self.mapper, steps=1)
+            trajectory.append(committed)
         if committed.fingerprint != rec["after"]:
             raise ValueError(f"Actual update not reproducible at {i}")
         skip = optimize(control, frame, cfg, self.mapper)
@@ -81,6 +85,10 @@ class Replay:
         pairs = {"update": ("before", "after"), "base": ("before", "base"),
                  "insert": ("control", "insert"), "refine": ("insert", "after"),
                  "paired": ("skip", "after")}
+        for k, step in enumerate(trajectory, 1):
+            name = f"step_{k}"
+            states[name] = step
+            pairs[name] = ("insert" if k == 1 else f"step_{k-1}", name)
         h = cfg.horizon
         if i + h < len(self.frames):
             # Never regenerate future proposals from the alternate branch.
@@ -122,6 +130,7 @@ class Replay:
         scores = {name: {tol: aggregate_views([v[name][tol] for v in per_view.values()])
                          for tol in ("10cm", "5cm")} for name in pairs}
         row = dict(self.records[i], scores=scores, lookahead=self.cfg.horizon if "future" in pairs else 0,
+                   stage_hashes={k: v.fingerprint for k, v in states.items()},
                    intervention="all" if omit is None else list(drop), replay_exact=True,
                    null_exact=True, skip_hash=states["skip"].fingerprint,
                    replay_ms=1e3*(replayed-start), score_ms=1e3*(time.perf_counter()-replayed))

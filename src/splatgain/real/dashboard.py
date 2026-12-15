@@ -1,5 +1,6 @@
 """Generate a self-contained, offline viewer for paired event metrics."""
 import argparse
+import gzip
 import json
 import math
 from pathlib import Path
@@ -74,7 +75,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.output.resolve() in {p.resolve() for p in args.inputs}:
         parser.error("Refusing to overwrite an input file")
-    data = [json.loads(p.read_text(encoding="utf-8-sig")) for p in args.inputs]
+    data = [json.loads(gzip.decompress(p.read_bytes()) if p.suffix == ".gz"
+                       else p.read_bytes()) for p in args.inputs]
     html = build_html(data)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(html, encoding="utf-8")
@@ -186,7 +188,7 @@ function reset(){
   const events=scene()?.events||[];
   const keys=new Set(events.flatMap(e=>Object.keys(e.scores)));
   const branches=[...Object.keys(labels).filter(k=>keys.has(k)),...[...keys].filter(k=>!Object.hasOwn(labels,k))];
-  options('branch',branches.map(k=>[k,labels[k]||k]),el('branch').value||'paired');
+  options('branch',branches.map(k=>[k,labels[k]||(k.startsWith('step_')?'连续优化 · 第 '+k.slice(5)+' 步':k)]),el('branch').value||'paired');
   resetLevels();
 }
 function resetLevels(){

@@ -51,6 +51,9 @@ class RealReplayTests(unittest.TestCase):
         self.assertEqual(event["n_extra"], 3)
         self.assertEqual(event["after"], event["skip_hash"])
         self.assertEqual(event["lookahead"], 2)
+        self.assertEqual(event["stage_hashes"]["step_2"], event["after"])
+        geom = lambda k: event["scores"][k]["10cm"]["regions"]["full"]["net_count"]
+        self.assertEqual(geom("step_1") + geom("step_2"), geom("refine"))
         for key in ["paired", "future", "insert"]:
             roi = event["scores"][key]["10cm"]["regions"]["full"]
             self.assertEqual(roi["gain_count"] + roi["harm_count"], 0)
