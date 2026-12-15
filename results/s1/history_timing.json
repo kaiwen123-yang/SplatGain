@@ -1,0 +1,36 @@
+{
+  "units": "us, 1 CPU thread, one candidate, alternating order, warmup 16, 256 calls",
+  "torch": "2.8.0+cpu",
+  "feature_bytes": 108,
+  "raw_history_bytes": 1152,
+  "time": {
+    "features": {
+      "p50": 344.75,
+      "p95": 671.5
+    },
+    "profile": {
+      "p50": 10.3,
+      "p95": 18.5
+    },
+    "mlp": {
+      "p50": 164.3,
+      "p95": 353.2
+    },
+    "attention": {
+      "p50": 215.75,
+      "p95": 499.0
+    },
+    "profile_full": {
+      "p50": 368.29999999999995,
+      "p95": 690.0
+    },
+    "mlp_full": {
+      "p50": 527.45,
+      "p95": 965.7
+    },
+    "attention_full": {
+      "p50": 580.9,
+      "p95": 1045.2
+    }
+  }
+}
