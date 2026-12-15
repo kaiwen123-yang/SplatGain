@@ -42,7 +42,9 @@ def compile_tiled(device="cpu", build_dir="work/s1/tile_build"):
     return target
 
 
-def project(field, K, T_wc):
+def project(field, K, T_wc, *, blur_var=.09):
+    if not np.isfinite(blur_var) or blur_var <= 0:
+        raise ValueError("projection blur variance must be finite and positive")
     K, T = np.asarray(K, float), np.asarray(T_wc, float)
     if (K.shape != (3,3) or T.shape != (4,4) or not np.isfinite(K).all()
             or not np.isfinite(T).all() or min(K[0,0],K[1,1])<=0 or K[0,1] or K[1,0]
@@ -69,7 +71,7 @@ def project(field, K, T_wc):
     J[:,0,0], J[:,1,1] = fx/z, fy/z
     J[:,:,2] = -p[:,:2]*[fx,fy]/z[:,None]**2
     L = J @ axes
-    S = L @ L.swapaxes(1,2) + .09*np.eye(2)
+    S = L @ L.swapaxes(1,2) + blur_var*np.eye(2)
     uv = p[:,:2]*[fx,fy]/z[:,None] + K[:2,2]
     alpha = np.exp(-np.logaddexp(0., -fields["opacity_logit"][keep]))
     screen = np.column_stack((uv,z,S[:,0,0],S[:,0,1],S[:,1,1],alpha,fields["rgb"][keep]))
@@ -103,7 +105,8 @@ def pullback(context, grad):
 
 
 class Tiled:
-    def __init__(self, device="cpu", build_dir="work/s1/tile_build"):
+    def __init__(self, device="cpu", build_dir="work/s1/tile_build", *, blur_var=.09):
+        self.blur_var = float(blur_var)
         self.path = compile_tiled(device,build_dir)
         self.device = device
         self.fn = ct.CDLL(str(self.path)).render_tiled
@@ -121,7 +124,7 @@ class Tiled:
         h,w = map(int,size)
         if min(w,h)<=0 or h*w>16_000_000:
             raise ValueError("invalid image size")
-        data, ids, ctx = project(field,K,T_wc)
+        data, ids, ctx = project(field,K,T_wc,blur_var=self.blur_var)
         projection = (perf_counter_ns()-start)/1.e6
         g = None
         if upstream is not None:
