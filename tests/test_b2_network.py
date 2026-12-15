@@ -59,3 +59,33 @@ class LearnableSet(unittest.TestCase):
             m, p = forward(f,np.empty((1,0,2),int),np.empty((1,0,4),"f"),init(1),mode)
             self.assertTrue(np.isfinite(m).all())
             self.assertEqual(p.size, 0)
+
+    def test_edge_logit_gradient_with_one_neighbor(self):
+        try:
+            import torch
+        except ModuleNotFoundError as exc:
+            if exc.name == "torch":
+                self.skipTest("PyTorch needed for backward consistency")
+            raise
+        f = np.random.default_rng(33).normal(size=(1, 2, 13))
+        e = np.array([[[0, 1]]])
+        a = np.array([[[.7, .1, .25, np.log(.7)]]])
+        p = {k: torch.tensor(v, dtype=torch.float64) for k, v in init(7).items()}
+        p["edge_b"].requires_grad_(True)
+        def loss():
+            x, y = forward(torch.from_numpy(f), torch.from_numpy(e),
+                           torch.from_numpy(a), p, "interaction", torch)
+            return x[0, 0] + .5*y[0, 0]
+        loss().backward()
+        actual = p["edge_b"].grad.detach().numpy()
+        self.assertGreater(np.linalg.norm(actual), 1e-6)
+        with torch.no_grad():
+            base = p["edge_b"].clone()
+            finite = []
+            for direction in torch.eye(2, dtype=torch.float64):
+                p["edge_b"].copy_(base + direction*1e-5)
+                plus = loss().item()
+                p["edge_b"].copy_(base - direction*1e-5)
+                minus = loss().item()
+                finite.append((plus-minus)/2e-5)
+        np.testing.assert_allclose(actual, finite, atol=1e-8, rtol=1e-6)
