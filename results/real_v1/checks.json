@@ -1,0 +1,172 @@
+{
+  "bonn": {
+    "events": 24,
+    "queries": 8,
+    "checked_tables": 1900,
+    "report_sha256": "7739f33dd82f5e5c20c12025e6c793121b6ade2297c428e3bf97b66bc0612a16",
+    "probes_sha256": "de50f7d40f6f2f0000f4b784ac8d795090fbb124c789b57b5ec7f5a5be4fa87d",
+    "name": "bonn_static_close_far",
+    "exact_shared_scores": true,
+    "exact_recapture": true,
+    "spot_event": 4,
+    "max_cpu_gpu_delta_db": 1.7201088553520094e-08,
+    "placebo_exact": true,
+    "leave_one_out_count": 1104,
+    "probe_signs": {
+      "positive": 199,
+      "zero": 748,
+      "negative": 157
+    },
+    "nonadditive": 20,
+    "mapping_ms": 930.2748640001823,
+    "map_p95_ms": 41.814503600016906,
+    "offline_s": 28.177582269,
+    "full_10cm": {
+      "paired": {
+        "events": 23,
+        "signs": {
+          "positive": 18,
+          "zero": 0,
+          "negative": 5
+        },
+        "rays": 3366740,
+        "gain": 1902,
+        "harm": 766,
+        "net_pp": 0.033741839286669004
+      },
+      "insert": {
+        "events": 23,
+        "signs": {
+          "positive": 19,
+          "zero": 0,
+          "negative": 4
+        },
+        "rays": 3366740,
+        "gain": 1653,
+        "harm": 635,
+        "net_pp": 0.030236965135412894
+      },
+      "refine": {
+        "events": 23,
+        "signs": {
+          "positive": 10,
+          "zero": 0,
+          "negative": 13
+        },
+        "rays": 3366740,
+        "gain": 3481,
+        "harm": 3898,
+        "net_pp": -0.012385868822659308
+      },
+      "update": {
+        "events": 23,
+        "signs": {
+          "positive": 16,
+          "zero": 0,
+          "negative": 7
+        },
+        "rays": 3366740,
+        "gain": 6275,
+        "harm": 4259,
+        "net_pp": 0.059879883804511196
+      },
+      "future": {
+        "events": 21,
+        "signs": {
+          "positive": 17,
+          "zero": 0,
+          "negative": 4
+        },
+        "rays": 3073980,
+        "gain": 1774,
+        "harm": 1020,
+        "net_pp": 0.024528461473399307
+      }
+    }
+  },
+  "vista": {
+    "events": 36,
+    "queries": 12,
+    "checked_tables": 2860,
+    "report_sha256": "3d022ac62be8c0bd84f44f8affb14f5ff3e44fff900f142bf3c46188458be679",
+    "probes_sha256": "7112521f9eb59c1e35955a581a801815b76b7e36a3602a3199062f2262315e11",
+    "name": "vista_cartridge",
+    "exact_shared_scores": true,
+    "exact_recapture": true,
+    "spot_event": 4,
+    "max_cpu_gpu_delta_db": 5.535833125236422e-09,
+    "placebo_exact": true,
+    "leave_one_out_count": 1680,
+    "probe_signs": {
+      "positive": 912,
+      "zero": 636,
+      "negative": 132
+    },
+    "nonadditive": 33,
+    "mapping_ms": 1422.9784469999345,
+    "map_p95_ms": 50.37530699999593,
+    "offline_s": 61.091843874000006,
+    "full_10cm": {
+      "paired": {
+        "events": 35,
+        "signs": {
+          "positive": 32,
+          "zero": 0,
+          "negative": 3
+        },
+        "rays": 7961695,
+        "gain": 10976,
+        "harm": 3404,
+        "net_pp": 0.09510537643052139
+      },
+      "insert": {
+        "events": 35,
+        "signs": {
+          "positive": 32,
+          "zero": 0,
+          "negative": 3
+        },
+        "rays": 7961695,
+        "gain": 9914,
+        "harm": 2988,
+        "net_pp": 0.08699152630187416
+      },
+      "refine": {
+        "events": 35,
+        "signs": {
+          "positive": 19,
+          "zero": 0,
+          "negative": 16
+        },
+        "rays": 7961695,
+        "gain": 12241,
+        "harm": 12191,
+        "net_pp": 0.0006280069759014884
+      },
+      "update": {
+        "events": 35,
+        "signs": {
+          "positive": 34,
+          "zero": 0,
+          "negative": 1
+        },
+        "rays": 7961695,
+        "gain": 100179,
+        "harm": 26237,
+        "net_pp": 0.928721836242157
+      },
+      "future": {
+        "events": 33,
+        "signs": {
+          "positive": 32,
+          "zero": 0,
+          "negative": 1
+        },
+        "rays": 7506741,
+        "gain": 12840,
+        "harm": 4054,
+        "net_pp": 0.11704146979361615
+      }
+    }
+  }
+}
