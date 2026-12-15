@@ -11,7 +11,7 @@ except ImportError:
     torch = None
 if torch is not None:
     from experiments.s1_section import ACTIONS, batch, score, fixed
-    from splatgain.section import SectionModel, joint, remaining
+    from splatgain.section import SectionModel, joint, remaining, ray_factors, broadcast
 
 
 @unittest.skipUnless(torch is not None, "Optional PyTorch dependency unavailable")
@@ -92,6 +92,31 @@ class JointLayerChecks(unittest.TestCase):
         x = ref["x"][:,None].expand(-1,4,-1)
         result = score(ref, (logits,x))["all"]
         self.assertEqual((result["mse"], result["exact"]), (0.,16))
+
+    def test_signed_reduction_and_permutation(self):
+        obs, _ = batch(2308, 6)
+        f = ray_factors(obs["A"], obs["B"], "signed")
+        v = obs["features"]
+        y = broadcast(f, v)
+        torch.testing.assert_close(y, (f @ f.transpose(1, 2)) @ v)
+        p = torch.arange(23, -1, -1)
+        torch.testing.assert_close(broadcast(f[:, p], v[:, p]), y[:, p])
+        torch.testing.assert_close(broadcast(f.flip(2), v), y)
+        # Flipping a full column changes the chosen coordinate, not the effect.
+        torch.testing.assert_close(broadcast(-f, v), y)
+        self.assertLess(float((f @ f.transpose(1,2)).min()), 0.)
+
+    def test_zero_coupling_is_exact_mlp_and_controls_match_capacity(self):
+        obs, _ = batch(2308, 3)
+        obs["A"].zero_()
+        obs["B"].zero_()
+        base = SectionModel("mlp_solve")
+        target = base(obs, ACTIONS)
+        for kind in ("absolute","signed","shuffled"):
+            m = SectionModel(kind)
+            m.load_state_dict(base.state_dict(), strict=True)
+            self.assertTrue(torch.isfinite(ray_factors(obs["A"],obs["B"],kind)).all())
+            torch.testing.assert_close(m(obs,ACTIONS), target)
 
 
 if __name__ == "__main__":
