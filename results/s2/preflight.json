@@ -1,0 +1,160 @@
+{
+  "configs": [
+    {
+      "batch": 8,
+      "blocks": 6,
+      "capacity": 17066033152,
+      "checkpoint": {
+        "bitwise": true,
+        "bytes": 1098175,
+        "next_loss": 0.08069077134132385,
+        "weights": "c2958710df14078b4fb28803b4adae15eb10532bab996214d6a09112c0cda81b"
+      },
+      "effective_steps_s": 48.75965953357028,
+      "first": {
+        "gradient": 2.3514463901519775,
+        "load_ms": 5.714565000005223,
+        "loss": 0.6259490847587585,
+        "step_ms": 1614.3156720000036,
+        "total_ms": 1620.0302370000088
+      },
+      "free_after": 15578693632,
+      "free_before": 15775825920,
+      "heads": 4,
+      "last": {
+        "gradient": 0.10284805297851562,
+        "load_ms": 0.48381799999219766,
+        "loss": 0.10642431676387787,
+        "step_ms": 24.387402999991536,
+        "total_ms": 24.871220999983734
+      },
+      "map_write": [
+        {
+          "edited": 17573,
+          "explicit_buffer_bytes": 3106988,
+          "max_channel_delta": 5.577085931497176,
+          "uid": "0003",
+          "z_changed": 9499
+        },
+        {
+          "edited": 6741,
+          "explicit_buffer_bytes": 3793532,
+          "max_channel_delta": 2.933867262308261,
+          "uid": "0007",
+          "z_changed": 4333
+        },
+        {
+          "edited": 5330,
+          "explicit_buffer_bytes": 4180316,
+          "max_channel_delta": 2.581000075659813,
+          "uid": "0011",
+          "z_changed": 4231
+        },
+        {
+          "edited": 3913,
+          "explicit_buffer_bytes": 4524228,
+          "max_channel_delta": 3.1289999616294937,
+          "uid": "0015",
+          "z_changed": 2887
+        },
+        {
+          "edited": 5752,
+          "explicit_buffer_bytes": 4577292,
+          "max_channel_delta": 3.3089999178759752,
+          "uid": "0019",
+          "z_changed": 4440
+        },
+        {
+          "edited": 3551,
+          "explicit_buffer_bytes": 4945676,
+          "max_channel_delta": 3.426316223119164,
+          "uid": "0023",
+          "z_changed": 2505
+        }
+      ],
+      "parameters": 82092,
+      "reserved_peak": 77594624,
+      "timing": {
+        "load_ms": {
+          "mean": 0.581833809997363,
+          "n": 100,
+          "p50": 0.47816400000044723,
+          "p95": 1.1755393000086656
+        },
+        "step_ms": {
+          "mean": 19.926923010002895,
+          "n": 100,
+          "p50": 18.58563449999906,
+          "p95": 30.252700400014017
+        },
+        "total_ms": {
+          "mean": 20.508756820000258,
+          "n": 100,
+          "p50": 19.199826000004805,
+          "p95": 30.734383350015545
+        }
+      },
+      "training_peak": 75412992,
+      "warm": 20,
+      "width": 32
+    },
+    {
+      "batch": 1,
+      "blocks": 6,
+      "capacity": 17066033152,
+      "effective_steps_s": 34.60731312512262,
+      "first": {
+        "gradient": 4.555752277374268,
+        "load_ms": 0.40226900000561727,
+        "loss": 0.42506730556488037,
+        "step_ms": 65.49467400000708,
+        "total_ms": 65.8969430000127
+      },
+      "free_after": 14624489472,
+      "free_before": 15589179392,
+      "heads": 12,
+      "last": {
+        "gradient": 0.15341806411743164,
+        "load_ms": 0.4765219999853798,
+        "loss": 0.4099303185939789,
+        "step_ms": 21.548917000018264,
+        "total_ms": 22.025439000003644
+      },
+      "parameters": 42667788,
+      "reserved_peak": 1031798784,
+      "timing": {
+        "load_ms": {
+          "mean": 0.768788333317616,
+          "n": 3,
+          "p50": 0.4765219999853798,
+          "p95": 1.2960475999818755
+        },
+        "step_ms": {
+          "mean": 28.126838333349724,
+          "n": 3,
+          "p50": 27.049582000017836,
+          "p95": 34.90877260001355
+        },
+        "total_ms": {
+          "mean": 28.89562666666734,
+          "n": 3,
+          "p50": 28.43668799999932,
+          "p95": 35.44594649999908
+        }
+      },
+      "training_peak": 920516608,
+      "warm": 1,
+      "width": 768
+    }
+  ],
+  "device": "NVIDIA GeForce RTX 5080 Laptop GPU",
+  "load_once_ms": 135.75222599999393,
+  "prefixes": 23,
+  "rooms": [
+    "bonn",
+    "vista",
+    "vista_new"
+  ],
+  "scope": "FP32 48 regional tokens. Real cached features, no gradients through map. Width 768 only capacity smoke.",
+  "torch": "2.13.0+cu130"
+}
