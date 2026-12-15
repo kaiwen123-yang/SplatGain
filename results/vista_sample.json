@@ -1,0 +1,89 @@
+{
+  "scene": "cubicle/Kodakminicartriage_cubicle",
+  "revision": "6a24d271559ed378f8f0649fc6652a37e323c405",
+  "csv_rows": 554,
+  "poses": 424,
+  "K": [
+    [
+      386.12823486328125,
+      0.0,
+      320.0522155761719
+    ],
+    [
+      0.0,
+      385.7183532714844,
+      242.84375
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "rows": [
+    {
+      "stamp": "2026-04-21T20:43:13.533",
+      "csv_index": 100,
+      "pose_index": 0,
+      "reference": 8665,
+      "missing": 1182,
+      "near": 0,
+      "far": 66,
+      "correct": 7417
+    },
+    {
+      "stamp": "2026-04-21T20:43:31.386",
+      "csv_index": 241,
+      "pose_index": 141,
+      "reference": 3917,
+      "missing": 2622,
+      "near": 0,
+      "far": 47,
+      "correct": 1248
+    },
+    {
+      "stamp": "2026-04-21T20:43:48.362",
+      "csv_index": 382,
+      "pose_index": 282,
+      "reference": 5207,
+      "missing": 281,
+      "near": 0,
+      "far": 5,
+      "correct": 4921
+    },
+    {
+      "stamp": "2026-04-21T20:44:04.808",
+      "csv_index": 523,
+      "pose_index": 423,
+      "reference": 4006,
+      "missing": 1937,
+      "near": 0,
+      "far": 56,
+      "correct": 2013
+    }
+  ],
+  "object_counts": {
+    "reference": 21795,
+    "missing": 6022,
+    "near": 0,
+    "far": 174,
+    "correct": 15599
+  },
+  "sha256": {
+    "frames.csv": "8194581a467e3509ccedf598fabd7cd8f6ceb418aeb97df4944c2cb8a0abdb52",
+    "CameraTrajectory.txt": "3eaf6433c2f35a9f4e691a5946debc4a13d41beb7ef592bf03949ce4642c25ac",
+    "data/intrinsics.npy": "58d1bdb0a38ef4ddb5a15553e03925ec4b357304d2845b14562002e4fd6c318d",
+    "data/depth/2026-04-21T20:43:13.533.png": "cae5820b35a9855a1d9d28ff46cd82fa516bc6640ff01b4a04887c844de734ad",
+    "data/ground_truth_depth/2026-04-21T20:43:13.533.png": "a4b75ff04de0624c2cae45e1ebeb0056c5860912db6ef4f8c426da8e77d3c599",
+    "data/pcd_mask/2026-04-21T20:43:13.533.png": "14edfa1b6cfd6ecf60f14406dd67272d9373fb2bfe5e3d1709929fe36e605c21",
+    "data/depth/2026-04-21T20:43:31.386.png": "ccaaf0bb6940a8535de2800fb22eba665cc4ef280ed290d9dd2a1e68dc93e7a2",
+    "data/ground_truth_depth/2026-04-21T20:43:31.386.png": "68a9bdc436660f2320bb0801386cf43b6b978f0c7e8d546868c304cc5136b488",
+    "data/pcd_mask/2026-04-21T20:43:31.386.png": "3a2bc69db6f45512ed049a86e67eb97861e35b9b5f958add90400b79f7cb5b8b",
+    "data/depth/2026-04-21T20:43:48.362.png": "a384684c3756b6e12678f54dd040dcf8a3fd81223e267eef280f052522fd9a28",
+    "data/ground_truth_depth/2026-04-21T20:43:48.362.png": "3637c903f0060666e5877afea506ee84ab6705b837f7f6ced3df3a21753fe73e",
+    "data/pcd_mask/2026-04-21T20:43:48.362.png": "1b0915ceb1209d2fa134384cdb4a56a46051cfadfd246747b616ba3fbcbeed34",
+    "data/depth/2026-04-21T20:44:04.808.png": "7c45ffed45fa81f5d3fe5c8cfacd693347486170113469a3f45236867c375300",
+    "data/ground_truth_depth/2026-04-21T20:44:04.808.png": "52febdcd77b006cdc06c6a4010afa834c7b95d1213ea290e4f2a96d1eac149c6",
+    "data/pcd_mask/2026-04-21T20:44:04.808.png": "fd51190b2cccfd6241d168515e4e21a00601b815b2126f2783d21632f74959af"
+  }
+}
