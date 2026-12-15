@@ -1,0 +1,983 @@
+{
+  "clips": {
+    "bonn": {
+      "events": [
+        {
+          "added": 15498,
+          "field_hash": null,
+          "points": 15498,
+          "uid": "0008"
+        },
+        {
+          "added": 1672,
+          "field_hash": null,
+          "points": 17170,
+          "uid": "0011"
+        },
+        {
+          "added": 1338,
+          "field_hash": "e0b428046d6bc482cf80330d7a9c44291af79c431c530a643185ca22573b43c4",
+          "points": 18508,
+          "uid": "0014"
+        },
+        {
+          "added": 1860,
+          "field_hash": null,
+          "points": 20368,
+          "uid": "0020"
+        },
+        {
+          "added": 2539,
+          "field_hash": null,
+          "points": 22907,
+          "uid": "0023"
+        },
+        {
+          "added": 1564,
+          "field_hash": "84b32c0b00ecb4546ff0d9f1b1ad41f0472ec20d1e9cef7b0c306c9efcccafc6",
+          "points": 24471,
+          "uid": "0026"
+        },
+        {
+          "added": 2608,
+          "field_hash": null,
+          "points": 27079,
+          "uid": "0032"
+        },
+        {
+          "added": 1596,
+          "field_hash": null,
+          "points": 28675,
+          "uid": "0035"
+        },
+        {
+          "added": 1808,
+          "field_hash": "439b06024b566e8e88dd575bf7f31bcf09f95597ca5e7a663e0a3cd2523fb963",
+          "points": 30483,
+          "uid": "0038"
+        },
+        {
+          "added": 2289,
+          "field_hash": null,
+          "points": 32772,
+          "uid": "0044"
+        },
+        {
+          "added": 2091,
+          "field_hash": null,
+          "points": 34863,
+          "uid": "0047"
+        },
+        {
+          "added": 2294,
+          "field_hash": "c83b454e66c41ab1bfbd70e5f935c5cb14bf1119fe47ec4e49f37ff90fcf7d5e",
+          "points": 37157,
+          "uid": "0050"
+        },
+        {
+          "added": 2129,
+          "field_hash": null,
+          "points": 39286,
+          "uid": "0056"
+        },
+        {
+          "added": 1664,
+          "field_hash": null,
+          "points": 40950,
+          "uid": "0059"
+        },
+        {
+          "added": 1907,
+          "field_hash": "ed117491a010f38753880bc8be9171dd5ac2fb6a2a76f59326de672abae538e0",
+          "points": 42857,
+          "uid": "0062"
+        },
+        {
+          "added": 2732,
+          "field_hash": null,
+          "points": 45589,
+          "uid": "0068"
+        },
+        {
+          "added": 2765,
+          "field_hash": null,
+          "points": 48354,
+          "uid": "0071"
+        },
+        {
+          "added": 1781,
+          "field_hash": "1bf22845243695f9efaccd0e69fa4c086f39375f1db0f82c716d1dc67f17bb0a",
+          "points": 50135,
+          "uid": "0074"
+        },
+        {
+          "added": 1986,
+          "field_hash": null,
+          "points": 52121,
+          "uid": "0080"
+        },
+        {
+          "added": 1768,
+          "field_hash": null,
+          "points": 53889,
+          "uid": "0083"
+        },
+        {
+          "added": 1748,
+          "field_hash": "2e208da85afc0be1c11096c189862801a1c8d8295bb5e1e25b9a934a43d5c38a",
+          "points": 55637,
+          "uid": "0086"
+        },
+        {
+          "added": 2072,
+          "field_hash": null,
+          "points": 57709,
+          "uid": "0092"
+        },
+        {
+          "added": 1902,
+          "field_hash": null,
+          "points": 59611,
+          "uid": "0095"
+        },
+        {
+          "added": 1647,
+          "field_hash": "2f45579443a9351fe8355d355adbb7884a4c723abaeae573321ac3f5814314fb",
+          "points": 61258,
+          "uid": "0098"
+        }
+      ],
+      "factor": 1.0,
+      "inputs": [
+        "bc03be886b7f002aeace7141b714e3c9ba0f85a13fd8cbbf5a17f89fa27c9df4",
+        "382b460873b5bbc2bfcbcb7b06970a74e639d90c614bbc318a6ecc4bb58e1413",
+        "c991558044951ff6a03b5a94e1d11a798367863e5916cdad9cfcf2ae5be409d5",
+        "32f8008c00f77d3b00806fdd4253134b0d1ebf2ac0dfe3bb0ed30a9d506d4e62",
+        "37c6144424cb238737a81670fca433f7f050fb926abb5a0090930e9a94c3c306",
+        "e8358bfda44add1589026fb62e217421ffc9dd175162a20a3ea66c0bcb6fb119",
+        "c1a2f0df6518b5920fadf2d6d249a0b2c06a14b9297d96ef2b6198c7bd42b40e",
+        "21a1d159ef912ebbf08ad26e85b667a6a8cf471bbb9869d8a30d797fd15a610f",
+        "4d368e69c82c6b383f51e2c9fc21fbe61f8f967c913b3f93e13fafd98222e388",
+        "e7b423e9ee86a216473df78d5474886c580f2dc41327b15a7f9c17b12e8cc5bb",
+        "99be70540cb7fb326fadcd037afaed2446ba38c7a96f5e300ead32f7773ea868",
+        "5562907d242c76b5bd4a09fe7400c13dc7ced96b36234112706a40a1a9773c47",
+        "97f0ab6b4b358b22d2cd8c779569c19713e9d74631672d1d512a46fadc8e6bc1",
+        "8fd31190bb22be56e868b80354004a571b9da9fd0ac914593e57e0a78780aac2",
+        "d12edb6f6809a70a2d6a2e42aa684b916c7dee81c28d4cf0e7190c9389a22494",
+        "3e414f8d5b0b399b6490bb3e0fdf59f8b4a574fc445cfa09f113cdf68d8d5628",
+        "68ea8b0c6adc7dea3b70a5ff53590190793054c6d1ee917b787066c0b5a4a0c2",
+        "b568f2884f40ded5306cfe044af43e1a6d2ba84c52d1fafc859be5ea4b7c6258",
+        "fabe9017943e0824af7a29c03a43723ec09769e81da3430a2675f1e7d79e01f7",
+        "52c92a755ce848a86f5390f24829904f037521b534ffeb1b62839f14d0447785",
+        "2f7db7a409ceedbb015f2a1fa35bc7402332ec92304b5269c3625939161eeb5a",
+        "80b49217bec663c666b482d1560820ded7608c0753aacbc39f4a73aef33aaa96",
+        "574d31a0ed165dda1af88d284ca6f78c35663df7b75576d69d6e8f51ed339447",
+        "6a6231dd74f15da863a2f2ee04b432b12393786dd8c41f9fd6d58abfa28b1b46"
+      ],
+      "manifest": "8244c02641a1e29d550c36dfc1aaff2312b5160921fac7bea2058e759e66fa95",
+      "state": "85b9d70b11f4dd185cc5a22ee15449eccbd3918577415cbb63fe82c26f709374"
+    },
+    "meeting": {
+      "events": [
+        {
+          "added": 14867,
+          "field_hash": null,
+          "points": 14867,
+          "uid": "0001"
+        },
+        {
+          "added": 3072,
+          "field_hash": null,
+          "points": 17939,
+          "uid": "0002"
+        },
+        {
+          "added": 3072,
+          "field_hash": "8f6008de08d5cdd134cb9e14a2b7963ec50b13a08443c4783f2ee4cd32334cee",
+          "points": 21011,
+          "uid": "0003"
+        },
+        {
+          "added": 3072,
+          "field_hash": null,
+          "points": 24083,
+          "uid": "0005"
+        },
+        {
+          "added": 3072,
+          "field_hash": null,
+          "points": 27155,
+          "uid": "0006"
+        },
+        {
+          "added": 3072,
+          "field_hash": "e65becff98bd1d21ba30e0f6c685f1f3707962d4fcc24ccb15c4cae2df8a2728",
+          "points": 30227,
+          "uid": "0007"
+        },
+        {
+          "added": 3072,
+          "field_hash": null,
+          "points": 33299,
+          "uid": "0009"
+        },
+        {
+          "added": 2699,
+          "field_hash": null,
+          "points": 35998,
+          "uid": "0010"
+        },
+        {
+          "added": 2379,
+          "field_hash": "c2290879def3e27f60b03b90425fceca990a83b0b51c3faaa1b6b9f7d69a6d4a",
+          "points": 38377,
+          "uid": "0011"
+        },
+        {
+          "added": 2366,
+          "field_hash": null,
+          "points": 40743,
+          "uid": "0013"
+        },
+        {
+          "added": 1945,
+          "field_hash": null,
+          "points": 42688,
+          "uid": "0014"
+        },
+        {
+          "added": 1959,
+          "field_hash": "804623a7fc8678e9641554844dd198c341808ef4b42f3cb67e15c2fa37842ee6",
+          "points": 44647,
+          "uid": "0015"
+        },
+        {
+          "added": 2101,
+          "field_hash": null,
+          "points": 46748,
+          "uid": "0017"
+        },
+        {
+          "added": 1662,
+          "field_hash": null,
+          "points": 48410,
+          "uid": "0018"
+        },
+        {
+          "added": 1772,
+          "field_hash": "292059e87d4d0188c91be9441d4c5012582db2a7a54ed15c51e8ce73ec52b100",
+          "points": 50182,
+          "uid": "0019"
+        },
+        {
+          "added": 2359,
+          "field_hash": null,
+          "points": 52541,
+          "uid": "0021"
+        },
+        {
+          "added": 1240,
+          "field_hash": null,
+          "points": 53781,
+          "uid": "0022"
+        },
+        {
+          "added": 1312,
+          "field_hash": "b31f22f9dd37b885a47cd908257c63074729f4db2e22bcfd2e261c2b76527895",
+          "points": 55093,
+          "uid": "0023"
+        }
+      ],
+      "factor": 0.256,
+      "inputs": [
+        "4cf907a5c60605d4bc73ab8df0c76e47a6a8a7492bee7192c3d0312b01ea3fe2",
+        "ae409f9f2fd9b6287c1862a47010038367925e0e835d09933593f09252dce26a",
+        "9f3968cb04dfdd7eb52cabbb83de582d8c1a9a69421fe7a990bfff6fe39d744a",
+        "8cfeee813ac6b57efb1c9470550157df2887b49222777a3e366186515958e33e",
+        "9d6f6090777a52df85a93bfa2df13284d6166019a830102443f1b04811d28af4",
+        "095df895bb7cbe8d6357135f733ed3fda09fc4d5d3b44965a602e8fb755c1b4f",
+        "2d3f242112287c9b1fa8993d3145d0ad04f353c0333ae1524535274dd67e4cef",
+        "7995975875f087d4396e76da397d5261a943b7aeb3fe7a310dc85a6fc431db02",
+        "3ba42612e69e4d28c53b6850463091a61b84d94a0d429b5f1d7d4e503620b77b",
+        "92b54de5feed5c038e438aabb7fabe090b3d2d507680a9b95174c2bca85996b3",
+        "4e1ff7f1495470d455c632e8900eab9d24145f947b8e96671ece4c71d2e1a62f",
+        "3c42092f3979124bd98eb336e3d8f9284308157b7297fb068c20ba551ab7fd68",
+        "1f5a47a2b535c589d2b4a9f56382168e4b1e35d42f0b3b123353c06a432876a7",
+        "ae79c7ee386a4d814d44c9ffbec7ae0c1c605ab9d7bcc22d954dbbc5df1e630f",
+        "c94fd6722e01b9272d0344c0819c4b0f962307a4cd4c84cacf7dd2fcb6699e19",
+        "f2f0d5484eef2b8f847d59296d2d84fb971f1379308094c27351fdae3f0c597e",
+        "116ee713f1244e724dfc66fb5c076979f4bef57a543e438262a4affc18414da3",
+        "0f0b3d757618e2435a29941f067e7d3aea3725979b326d1d322f15b3b86d9d2a"
+      ],
+      "manifest": "c0127ef29db2b562794d7d79c7ffb5436aeaf74f195638eddbaa53e2e058b843",
+      "state": "ffb94702329ad0c13f5a3cd6597e2227af7da6952390376161b94901dd6b71f4"
+    },
+    "office": {
+      "events": [
+        {
+          "added": 11192,
+          "field_hash": null,
+          "points": 11192,
+          "uid": "0001"
+        },
+        {
+          "added": 1367,
+          "field_hash": null,
+          "points": 12559,
+          "uid": "0002"
+        },
+        {
+          "added": 1089,
+          "field_hash": "72f7fdda085f0eae33abb155fca0a215b5b9e2d5c1ca0d5a6ee270f75c29b4d3",
+          "points": 13648,
+          "uid": "0003"
+        },
+        {
+          "added": 2853,
+          "field_hash": null,
+          "points": 16501,
+          "uid": "0005"
+        },
+        {
+          "added": 2014,
+          "field_hash": null,
+          "points": 18515,
+          "uid": "0006"
+        },
+        {
+          "added": 2195,
+          "field_hash": "2902afdfb37db0efe5fd1e81d3fc89bc25cf2f0150b0c1700046622e0ddc4029",
+          "points": 20710,
+          "uid": "0007"
+        },
+        {
+          "added": 3072,
+          "field_hash": null,
+          "points": 23782,
+          "uid": "0009"
+        },
+        {
+          "added": 2777,
+          "field_hash": null,
+          "points": 26559,
+          "uid": "0010"
+        },
+        {
+          "added": 2308,
+          "field_hash": "8928137d7391575103ddaadcd1e520cbc480f971c88e2b5a962fb2cb4226d799",
+          "points": 28867,
+          "uid": "0011"
+        },
+        {
+          "added": 3072,
+          "field_hash": null,
+          "points": 31939,
+          "uid": "0013"
+        },
+        {
+          "added": 2660,
+          "field_hash": null,
+          "points": 34599,
+          "uid": "0014"
+        },
+        {
+          "added": 2118,
+          "field_hash": "2ed22a13f99f15dfaf79d5d4a949a7d0237aa59cf11e485ae4801ccc3e1e219e",
+          "points": 36717,
+          "uid": "0015"
+        },
+        {
+          "added": 2166,
+          "field_hash": null,
+          "points": 38883,
+          "uid": "0017"
+        },
+        {
+          "added": 1699,
+          "field_hash": null,
+          "points": 40582,
+          "uid": "0018"
+        },
+        {
+          "added": 1563,
+          "field_hash": "07401705deaf56401c8b39c1bb4b918fa96f870066afdba22c3111cf0bca343e",
+          "points": 42145,
+          "uid": "0019"
+        },
+        {
+          "added": 2537,
+          "field_hash": null,
+          "points": 44682,
+          "uid": "0021"
+        },
+        {
+          "added": 2366,
+          "field_hash": null,
+          "points": 47048,
+          "uid": "0022"
+        },
+        {
+          "added": 1979,
+          "field_hash": "5fb43ba2a2ae400373bfa2ba22e743e407662e754cf871a9fbb3e870560f691b",
+          "points": 49027,
+          "uid": "0023"
+        }
+      ],
+      "factor": 0.256,
+      "inputs": [
+        "70b00381f31bd05c5197fcd331ce0d9e3421555fa377f0cc4b76a2da396c9b5f",
+        "38822d209ce4278c69d2ced5e7ca6404a679a34293e51b37c03d39126fddafdf",
+        "643dcff56ccfd302b36e6d03b2006d3b54bf7a5387b93bae8fa6ceacea035341",
+        "4e48cd30e9a4ed78aeed6acb9126b21532cf31c34739f8dab68b7cb11d093f4c",
+        "4565c543c04bc67f7ee3cac3456e9fcfbc89b931a58027e8e581d26813db3499",
+        "9574f370ffce4adf842d3fa80b09daaebdd53cf03c7e7c120531842b953ebf9f",
+        "bdcbdb73e610a17b137e2041d39945e0ad34fcc08bb1f34cb6a6a56b45603aec",
+        "721bd1972969401d6ec9a2361e6528eec1697ea02d36cc2602fa7d05e3cb1de8",
+        "199e6163a2dee4f86dbbf6f64254449e4a9c9fb3c313eaf11ab9af523a887921",
+        "8f55e580d697bba736029095688e937036982ec99ceea27218e1ac6351c68534",
+        "7a2f6a912574b1de920cbcfb88d7e6d6fda426847b99679856b818a4eba60b0d",
+        "6b699e9fd98d6620124178a2d32e18abcab51030f5d403439659266839edb2af",
+        "d34d8f457fcfa12c39e0e14a513537982d47762c61cc7b2a6ffb987253d96943",
+        "45119ca2ebe1f33b33e761a808cf7e5755881b7ccecbdaf153967acbfe856df1",
+        "ba1eaa85f2d670c6fe7e6294132fb2fc0e3d893ccc4c4626a87ef62bb7ebd7d4",
+        "e29b76ed84c45d9605f6357a7f6d69179c96d7bd85e2f498e7ea1ad119425a5d",
+        "06238e532110e4f0d257232d0e98593579a7f596a4ba8765cad52024d0b1a0d7",
+        "2c95bf848e3187be0e386ab484f383e54d2f6717245409a5deb273b7d25bf47b"
+      ],
+      "manifest": "dfa04d01ca9a608e1ad6a4ec1dfa0e6bb926f3a6dd43a8fc6d15dab8d5f37d4b",
+      "state": "0d0b477835153712a254d06fcfb6558b85449ded93f17972869931990a4e226e"
+    },
+    "vista": {
+      "events": [
+        {
+          "added": 13305,
+          "field_hash": null,
+          "points": 13305,
+          "uid": "0001"
+        },
+        {
+          "added": 1252,
+          "field_hash": null,
+          "points": 14557,
+          "uid": "0002"
+        },
+        {
+          "added": 1404,
+          "field_hash": "6475149301e2491f4bad029ba836dda9aec8f2345fd1a3b9c15a3b515ad02977",
+          "points": 15961,
+          "uid": "0003"
+        },
+        {
+          "added": 1190,
+          "field_hash": null,
+          "points": 17151,
+          "uid": "0005"
+        },
+        {
+          "added": 1012,
+          "field_hash": null,
+          "points": 18163,
+          "uid": "0006"
+        },
+        {
+          "added": 1017,
+          "field_hash": "1e29faebd62c8916c94121427e8c019ef4bb2d81437d3916b6dbabc4af27d807",
+          "points": 19180,
+          "uid": "0007"
+        },
+        {
+          "added": 1527,
+          "field_hash": null,
+          "points": 20707,
+          "uid": "0009"
+        },
+        {
+          "added": 909,
+          "field_hash": null,
+          "points": 21616,
+          "uid": "0010"
+        },
+        {
+          "added": 745,
+          "field_hash": "8476d676da196e0510e4a1e7122526b4a7416e727bb479ad04ea46d80f26c785",
+          "points": 22361,
+          "uid": "0011"
+        },
+        {
+          "added": 1243,
+          "field_hash": null,
+          "points": 23604,
+          "uid": "0013"
+        },
+        {
+          "added": 772,
+          "field_hash": null,
+          "points": 24376,
+          "uid": "0014"
+        },
+        {
+          "added": 966,
+          "field_hash": "4d5d2933a7bc97962f2f16a2f91ea212ea98dc4f928f04997e7310087cbe33aa",
+          "points": 25342,
+          "uid": "0015"
+        },
+        {
+          "added": 707,
+          "field_hash": null,
+          "points": 26049,
+          "uid": "0017"
+        },
+        {
+          "added": 607,
+          "field_hash": null,
+          "points": 26656,
+          "uid": "0018"
+        },
+        {
+          "added": 570,
+          "field_hash": "855e6907777f44044b5db096c04a3bb3f8dc97ebcb0a12a8a2ff206b9403d4f9",
+          "points": 27226,
+          "uid": "0019"
+        },
+        {
+          "added": 782,
+          "field_hash": null,
+          "points": 28008,
+          "uid": "0021"
+        },
+        {
+          "added": 841,
+          "field_hash": null,
+          "points": 28849,
+          "uid": "0022"
+        },
+        {
+          "added": 776,
+          "field_hash": "5b11a1f3038f6e73641e05b011e730df64893f507dc065314cb4fc8a94a7b430",
+          "points": 29625,
+          "uid": "0023"
+        },
+        {
+          "added": 844,
+          "field_hash": null,
+          "points": 30469,
+          "uid": "0025"
+        },
+        {
+          "added": 803,
+          "field_hash": null,
+          "points": 31272,
+          "uid": "0026"
+        },
+        {
+          "added": 938,
+          "field_hash": "a133bbedda29421529e4dadebc519793cac40f291793643beca655df1b332a6e",
+          "points": 32210,
+          "uid": "0027"
+        },
+        {
+          "added": 755,
+          "field_hash": null,
+          "points": 32965,
+          "uid": "0029"
+        },
+        {
+          "added": 651,
+          "field_hash": null,
+          "points": 33616,
+          "uid": "0030"
+        },
+        {
+          "added": 621,
+          "field_hash": "3a9935b6cfe7ebad9845c1e22ae72d4bb35dde9bbda09d20f5dccd93de1c1a80",
+          "points": 34237,
+          "uid": "0031"
+        },
+        {
+          "added": 575,
+          "field_hash": null,
+          "points": 34812,
+          "uid": "0033"
+        },
+        {
+          "added": 656,
+          "field_hash": null,
+          "points": 35468,
+          "uid": "0034"
+        },
+        {
+          "added": 554,
+          "field_hash": "d57c051b363e6b89e03981150b58f7e1a79d5c5b6bec67899045af22871f4b90",
+          "points": 36022,
+          "uid": "0035"
+        },
+        {
+          "added": 787,
+          "field_hash": null,
+          "points": 36809,
+          "uid": "0037"
+        },
+        {
+          "added": 725,
+          "field_hash": null,
+          "points": 37534,
+          "uid": "0038"
+        },
+        {
+          "added": 874,
+          "field_hash": "1b08e48869a7098ee44f494847cb59ccc3115311a8d4c01965a9e316edc4b8f2",
+          "points": 38408,
+          "uid": "0039"
+        },
+        {
+          "added": 1071,
+          "field_hash": null,
+          "points": 39479,
+          "uid": "0041"
+        },
+        {
+          "added": 1191,
+          "field_hash": null,
+          "points": 40670,
+          "uid": "0042"
+        },
+        {
+          "added": 949,
+          "field_hash": "d35c4b9144d96b21028f215abb22692ed62b7fe2d851a9091ec7c1a429267fbb",
+          "points": 41619,
+          "uid": "0043"
+        },
+        {
+          "added": 1017,
+          "field_hash": null,
+          "points": 42636,
+          "uid": "0045"
+        },
+        {
+          "added": 1021,
+          "field_hash": null,
+          "points": 43657,
+          "uid": "0046"
+        },
+        {
+          "added": 836,
+          "field_hash": "39f5e3e6d6ca4b0b0d8dea012997849e0421b307d1fcd66ec96255b6880b345a",
+          "points": 44493,
+          "uid": "0047"
+        }
+      ],
+      "factor": 0.256,
+      "inputs": [
+        "28bca9025d6ac22ed29ef4f278c864a721aa220f1b864c9867acb4c7a97914a4",
+        "42298b8cbc96c5967f65c66ab025b61dfab19c6024b050c3e5ebb83cc9416102",
+        "8d68c630852afd4fc643e832eb982d7d54467b2fa687d1a0ce8d34246db1c7ba",
+        "3b14f6029079c37ea3c8c808e9a51b916d360da4b0fbd737c7145564276f3bcb",
+        "2c2c8d73afca275e2f0911b9d583d588b3c0b1f8940ff954dcbcd5df8635b83c",
+        "56e8c3ce54d03c803904ffe9da0b92d12a243a5131cbbbccf12c5d640982b6cc",
+        "1b0b54457f30f3b78e5f0d3e32339215a6c6d4386da74e7b0850378c2eadcd91",
+        "205b3cf541fecc483f181d3387dda89e9d7124886d1830d44ada3315aeed0a84",
+        "e4c672692678a02a2280633a76de9769f3f47008947bd86c1c12fbb2049d42c0",
+        "4fe847081c0c01316bbeb54030cca9d11f03b2598b0212cfe37579c4880f75a7",
+        "7fcfb8fe1487432564511130369929b18cb0b7a66e981f7309e13e19086ee11f",
+        "da36b6fc2030afde888a693bce5f50d919c49b1456864f24d91010072420dc40",
+        "8c125ce1ad54081b230fa77ba0a68d6a8c5aefbc79f24963d71602a8d8a95580",
+        "3747b7ea0cb30ad770097793b0a2a195399ecd92a340ccb090702d218b14bb77",
+        "30ee50126dc493c2a24adc84a8b7cda7f72aa65687b973f7931b9542df34144b",
+        "828c1a6f96ab8ad8add6d2baa9972cf24e38bb7c4a65e91cee7cd50fd5ce9e78",
+        "3901b74a486976ca028c302dd6c59256a28962d0b4d7ce368ca679b3d6e7de6a",
+        "a621a9e6ee473eea9790db95312144ffb5d10c9d9a2737590e39a37112cef0b9",
+        "5b19dc3a2f403367b17dd5bdf7571454f82d8e239c7b1946be1f63f713763df6",
+        "74f5140ac376d72218c9c9537396d6de8a6082263bf5778f8a0f20edfee1936b",
+        "284021b64b67aef5acf1b4b097d6ddbc866a046796d509309d0c3b3d23a59511",
+        "502370168627f8603026bb51d95de36e0e3c62787ac7e77dd086433fa80c26fc",
+        "a403f139c09ccdc1f2e281a36423fcbf7ad95aa1e01197824a7eaccd6c24bb79",
+        "c9aa0f3254382ec4f0de1e021550e8b5c372e68315a77df1ee1b47027810c60b",
+        "32a07590211bd3678f816e143dee79e22da114adaa1577d32ecfe016150ac802",
+        "1389209f55aa088885317fdea3f4e8c62325ceb43254401662ad8a6e01175f88",
+        "8ae434c433e36c9331078f50ebb02b2f931b9280262d7b0a9a5608dcc040e8c3",
+        "198671df40ba48aadff34c5b00bfa4968af3a81a2379145e7f774471dc4ce103",
+        "d613330b8f4a5e1c7d785705007fab85d22c3312c49c90c8cea761078dc74834",
+        "05bfcbb8e7d3b4a8c9e17e92d07721c615c4122e2c38dd45941082776936f283",
+        "e92199b89a2ab785db5212f99b101d0a0e5a4450d88233a4f5ca5c9a727b86e3",
+        "1eefa686d12d6b3a523c92200b750d6b1e3f97dae0d031e68bb232b5f85a024b",
+        "76623222c719d24ffe31f4694662b588a9ec8eccca23bf9b02c59fc600380bac",
+        "c8377945db955b5ea687b695df33717b314a91cccc27e4eeadb1c4459bf79e93",
+        "3aa635533f358137bb479d8d8310ea58132ce16840af80bdbcf64c8075f1702c",
+        "e887c2ccb32ea967c061b3a883759014e83f3f831ccd599ebc9f8bad0966fcbe"
+      ],
+      "manifest": "f82dd2a64688d287412afb4354769317b7e9f5bbc762c01695bb487a544f9224",
+      "state": "5c76ba58f10fc5506a94252d748ac788e3fec322dcec1fd8f543d2c6ce0253ab"
+    },
+    "vista_b3": {
+      "events": [
+        {
+          "added": 14548,
+          "field_hash": null,
+          "points": 14548,
+          "uid": "0001"
+        },
+        {
+          "added": 3072,
+          "field_hash": null,
+          "points": 17620,
+          "uid": "0002"
+        },
+        {
+          "added": 3072,
+          "field_hash": "d81e069485993a4b0b26a9689856c518d4892faad215410a3cc7e8fae7e3215c",
+          "points": 20692,
+          "uid": "0003"
+        },
+        {
+          "added": 3072,
+          "field_hash": null,
+          "points": 23764,
+          "uid": "0005"
+        },
+        {
+          "added": 3072,
+          "field_hash": null,
+          "points": 26836,
+          "uid": "0006"
+        },
+        {
+          "added": 2850,
+          "field_hash": "e9c3f09db0e1b12435a4272729695804fdfb1b221b85c7db6c4164d0408ece32",
+          "points": 29686,
+          "uid": "0007"
+        },
+        {
+          "added": 3072,
+          "field_hash": null,
+          "points": 32758,
+          "uid": "0009"
+        },
+        {
+          "added": 2564,
+          "field_hash": null,
+          "points": 35322,
+          "uid": "0010"
+        },
+        {
+          "added": 2026,
+          "field_hash": "00c8a96d5b978a66bfa1cc49505239911fc9f06390deb7a77c1286ccd10a551b",
+          "points": 37348,
+          "uid": "0011"
+        },
+        {
+          "added": 2526,
+          "field_hash": null,
+          "points": 39874,
+          "uid": "0013"
+        },
+        {
+          "added": 2117,
+          "field_hash": null,
+          "points": 41991,
+          "uid": "0014"
+        },
+        {
+          "added": 3072,
+          "field_hash": "02a81ea74468ec41912d5d88f7e4f0f3f1fd3713ddb39c508cb61ba12e08508d",
+          "points": 45063,
+          "uid": "0015"
+        },
+        {
+          "added": 3072,
+          "field_hash": null,
+          "points": 48135,
+          "uid": "0017"
+        },
+        {
+          "added": 2543,
+          "field_hash": null,
+          "points": 50678,
+          "uid": "0018"
+        },
+        {
+          "added": 1379,
+          "field_hash": "34150c25c132df972e718f96b5447e603b92d842721d8034c19e4b4c857cbd90",
+          "points": 52057,
+          "uid": "0019"
+        },
+        {
+          "added": 2564,
+          "field_hash": null,
+          "points": 54621,
+          "uid": "0021"
+        },
+        {
+          "added": 1199,
+          "field_hash": null,
+          "points": 55820,
+          "uid": "0022"
+        },
+        {
+          "added": 1117,
+          "field_hash": "8023199fada6c33dfdbf87c75c3240714dee2cc28aee6a065e9d110c04166fb6",
+          "points": 56937,
+          "uid": "0023"
+        }
+      ],
+      "factor": 0.256,
+      "inputs": [
+        "07dc09d902dbbeaf071c70b29f124a3f401792124098f9171d2685b3feab67e3",
+        "555ba74a3936febb9d50c9a1e8acbbb436dd1857729adf6f4818df0e0a312d48",
+        "a4410aca4921bf86bda4946a6b47a705afd7fcff2182c8a199f2356f183b84dc",
+        "41491db3fbf0566eadebcd67a7c7fde3bd450280eab256612c91764e94949f4b",
+        "2c264fc6d360813ed806bd50d9e0f8172ddda12aafd1b9be2f84d6118ae80f39",
+        "d7f6362f59576bb28914a9be99b2d4829c7a6f8b5d4eeb0ad3d0462ee2e1fae6",
+        "fd991805ab3918a0e309869d370f2df1cac40ef6901d88dc3f69164f7751b1ab",
+        "30f62e911c27783031330a71f1156201d3c032a8c37245b417d2b029a3bece47",
+        "f71d0097323477317050a916fd2e2ca21a048b501fcbc346fa1489c51fb76a3e",
+        "20ce6033415a35166ea23a5031cf6250776da277ded33c2e1b97ce30852e52fd",
+        "f813f2c11c9d39c9f69ff8d1093cb8af261280f26ac14e863551e2a3df7a6636",
+        "9c43372b810f55ade9115b933cc0802290618afd63ce21839b7cb382b01a96f8",
+        "977a0fe8f9fe6e0c290c182fea951cb19f20fc095786cd0a55306cf96744afd0",
+        "c879f63bdf17f98dddceb8b0de97891257dfb91542cc55e1bab959b390e888f3",
+        "73f47fc3bba824922aa941a7e1579dfec3afcc4383285fdfdd1f2ae0c4c4e649",
+        "5dfe875fbb4baa30e256827f83e1d787d23869129c7a486fec34c418f6456440",
+        "71582efc7053497642832000ed3d343b0652d06da5c8bb883aa300bbd3632e61",
+        "193bd053fdf90dc50527daed66567036e87775968d185d95cd04c3c6db55e1e8"
+      ],
+      "manifest": "ac3e0b33f4efd45328b33c7aa004d21b4094d3cd63eb684e050293205f9ddeeb",
+      "state": "fc827c3e89b83abf100d45f6eba45bd249e8c5acf3ed28a8347d1ba727383b82"
+    },
+    "vista_new": {
+      "events": [
+        {
+          "added": 14562,
+          "field_hash": null,
+          "points": 14562,
+          "uid": "0001"
+        },
+        {
+          "added": 2837,
+          "field_hash": null,
+          "points": 17399,
+          "uid": "0002"
+        },
+        {
+          "added": 2183,
+          "field_hash": "fe3ae2469c9a7181967fefdce8cba2994cd0e61a4318aa01b814896944924f15",
+          "points": 19582,
+          "uid": "0003"
+        },
+        {
+          "added": 2350,
+          "field_hash": null,
+          "points": 21932,
+          "uid": "0005"
+        },
+        {
+          "added": 1981,
+          "field_hash": null,
+          "points": 23913,
+          "uid": "0006"
+        },
+        {
+          "added": 2353,
+          "field_hash": "3f8b0cf75926271fe7a158227e03401eb4815e9edd08c27d5ea1981227bef408",
+          "points": 26266,
+          "uid": "0007"
+        },
+        {
+          "added": 3072,
+          "field_hash": null,
+          "points": 29338,
+          "uid": "0009"
+        },
+        {
+          "added": 2591,
+          "field_hash": null,
+          "points": 31929,
+          "uid": "0010"
+        },
+        {
+          "added": 2242,
+          "field_hash": "90bd8b25a27c0cdf72d0c1f276303b604282010e8f348ad9422fda2af214b758",
+          "points": 34171,
+          "uid": "0011"
+        },
+        {
+          "added": 2536,
+          "field_hash": null,
+          "points": 36707,
+          "uid": "0013"
+        },
+        {
+          "added": 1691,
+          "field_hash": null,
+          "points": 38398,
+          "uid": "0014"
+        },
+        {
+          "added": 1582,
+          "field_hash": "10902b3c137589b26a09ecf8831e44f3637c188a1a16711930d5a08004f6c053",
+          "points": 39980,
+          "uid": "0015"
+        },
+        {
+          "added": 2853,
+          "field_hash": null,
+          "points": 42833,
+          "uid": "0017"
+        },
+        {
+          "added": 1942,
+          "field_hash": null,
+          "points": 44775,
+          "uid": "0018"
+        },
+        {
+          "added": 1372,
+          "field_hash": "7eaef5bc20c13d376a36bae7dd2f1a1ae835727f378ed4f8f5d53b9f572705ea",
+          "points": 46147,
+          "uid": "0019"
+        },
+        {
+          "added": 2321,
+          "field_hash": null,
+          "points": 48468,
+          "uid": "0021"
+        },
+        {
+          "added": 1676,
+          "field_hash": null,
+          "points": 50144,
+          "uid": "0022"
+        },
+        {
+          "added": 1748,
+          "field_hash": "0cd3faca599c8247b4b684cea211adbd91a464b87088d7958acb521b6e66e65e",
+          "points": 51892,
+          "uid": "0023"
+        }
+      ],
+      "factor": 0.256,
+      "inputs": [
+        "6428e648cb2d191a7907e083c735609b2b12313009342e8d031244059cce7361",
+        "21ca2c6a7b02ec27fd875948c36399a41c2fc578b5cb349c133b9bf2faf60c81",
+        "14a753ba5432b63c87a759ef440126ed46352fdd3f9166179d9cbfb04ba02abe",
+        "d9d9aa4b98ae08ba8b95920625026a3aac18c1965b80d514099f717ab4fa0f38",
+        "cfc3d46c3468f5a43b9787d3d78199f60e1c1e6f852f3a911fcf4839e1214fd8",
+        "a57b9d217cf9f40b5cccc6c1324ccb1661f2d3d075ad893c06dccc4f172b1521",
+        "465ba56c60e847658519cd0e2d5075efccf7b94ba78f489c786d098184d0c355",
+        "e32113a1d25536d1df292587f17da2b892824e723f60cd8983c63cd64640d8a1",
+        "4473fc0b491cebc17c8e0a9a526356ff60953f857df9f18896bfe60329337653",
+        "14ce96e3476997a0155bcf4fe068967530f1434814d46d8c26c882516019d9e3",
+        "584521e2e8931f595e344e773b8a31dd056199703a801e3e967d59a62910d17a",
+        "6e5e6ffd332328270abef1cdb1bacce497289df59f17c5d9eed09c7176f7b326",
+        "7d78552c8975de8fec79c5bc3a709e9d85d896c243a3880b2126c64fd10534c8",
+        "6177ca1cc6a72ddb945445b30c859ed1b4d5bc52d0a9e540828ddadb7bb24bdb",
+        "10dc47e3b5ddd6d5c492046f08a6a0bc216b1526db88603321eb56c6c87a63e8",
+        "76d39fb60c3de5941e67696346a03c47773a10e1ae8ff34b38ac7d9095892465",
+        "48640e4d2d2200da62b872664f5f1c2b6bf9fea5b767f23d186928bead12aaf9",
+        "2ffba0331887498bb86876e9ac8dfb730aa255d96feb7aa88a51184f6539dceb"
+      ],
+      "manifest": "c233cbf22b101848396236f2ff4a8150848e0d6ee3573db039128fa3d35fbf4c",
+      "state": "144a51df25c5a170d0da232ad7b0f808c5908e3f750e339cb5bd41ab9e33d223"
+    }
+  },
+  "split": "5766ec87197a2c14d8b177339d6cdcb3c0e36d2d637d7052eeb8a1b81fa92b6a"
+}
