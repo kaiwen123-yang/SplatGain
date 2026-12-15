@@ -76,10 +76,11 @@ def _pack(query, a, b, tol):
     return item, report
 
 
-def inspect_event(sequence, archive, event, *, branch="paired", query_id=None, device="cpu", cm=10):
+def inspect_event(sequence, archive, event, *, branch="paired", query_id=None, device="cpu", cm=10,
+                  cached_replay=None, expected=None):
     if cm not in (5, 10) or (branch not in _BRANCH and not branch.startswith("step_")):
         raise ValueError("Unknown tolerance or branch")
-    replay = Replay(sequence, archive, device)
+    replay = cached_replay if cached_replay is not None else Replay(sequence, archive, device)
     if not 0 <= event < len(replay.records):
         raise ValueError("Event index out of range")
     queries = [q for q in replay.queries if query_id is None or q.uid == query_id]
@@ -101,6 +102,8 @@ def inspect_event(sequence, archive, event, *, branch="paired", query_id=None, d
                 branch=branch, q=replay.cfg.q, device=device,
                 horizon=replay.cfg.horizon if branch == "future" else 0,
                 aggregate=aggregate_views(reports)["regions"]["full"], frames=frames)
+    if expected is not None and data["aggregate"] != expected:
+        raise ValueError("Pixel overlay metrics differ from the event report")
     return _HTML.replace("__DATA__", json.dumps(
         data, ensure_ascii=False, allow_nan=False, separators=(",", ":")).replace("<", "\\u003c"))
 

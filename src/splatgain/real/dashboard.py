@@ -60,12 +60,12 @@ def _scene(data):
                 events=sorted(events, key=lambda x: x["index"]))
 
 
-def build_html(datasets):
+def build_html(datasets, *, linked_pixels=False):
     """Embed a compact allow-list of JSON fields, safe against closing-script tags."""
     blob = json.dumps([_scene(d) for d in datasets], ensure_ascii=False,
                       allow_nan=False, separators=(",", ":"))
     blob = blob.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
-    return _PAGE.replace("__SCENES__", blob)
+    return _PAGE.replace("__SCENES__", blob).replace("__LINKED__", "true" if linked_pixels else "false")
 
 
 def main(argv=None):
@@ -147,6 +147,7 @@ footer{padding:18px 0 0}footer p{margin-top:6px}
 <div id="chart"></div>
 <input id="slider" type="range" min="0" step="1" aria-label="按评测顺序选择事件">
 <div id="selected" class="summary" aria-live="polite"></div>
+<a id="inspect" hidden target="_blank" rel="noopener" style="color:#006356;font-weight:700"></a>
 <p class="hint">横轴按已评测事件排列。点击图表、拖动滑块或在下表中选择事件。累计值按截至该事件的有效深度射线数加权。</p>
 </section>
 <section><div class="row"><h2>深度状态转移</h2>
@@ -336,6 +337,12 @@ function selectEvent(i){
     e.map_ms!=null?'建图记录 '+fmt(e.map_ms,1)+' ms':''].filter(Boolean).join(' · ');
   el('selected').innerHTML='<b>事件 #'+e.index+'</b> · 净变化 <strong class="'+tone(t.net)+'">'+signed(t.net)+
     ' pp</strong> · 累计 '+signed(avg)+' pp · ΔPSNR '+signed(t.delta)+' dB<p class="hint">'+esc(annotation)+'</p>';
+  if(__LINKED__){
+    const detail=el('inspect');
+    detail.hidden=false;
+    detail.href='pixels/'+Number(el('scene').value)+'/'+e.index+'.html';
+    detail.textContent='打开事件 #'+e.index+' 逐像素对照 · 有无增密、同等优化、10 cm、全图 ↗';
+  }
   el('events').querySelectorAll('tr[data-pick]').forEach(row=>{
     const active=Number(row.dataset.pick)===pick;
     row.setAttribute('aria-selected',String(active));
