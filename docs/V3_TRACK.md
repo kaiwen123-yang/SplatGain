@@ -107,3 +107,61 @@ python -B experiments/v3_track_loop.py "$root" --source "$out"
 python -B experiments/v3_track_recovery_map.py "$root" --source "$out" --base "work/base/${seq}_40/track.csv" --arms R0 R5 R7 R0L R5L
 python -B experiments/v3_track_recovery_report.py "$seq" --root work/v3/tum --source work/track --base work/base --output work/track/desk2_restore
 ~~~
+
+## fr1/room 的真实重访、图优化与时序
+
+[完整留出轨](../results/v3/track/room/trajectories.csv)的 1319 个传感器时刻均有输出。C0、C1、C2、C3、C4、C5、C7 的 ATE 分别 26.25、38.47、23.28、25.08、25.95、24.79、21.89 cm。C7 把相邻匹配平移 RPE 从 6.28 增至 14.88 mm。R0 的备用逻辑在这段没有触发，留出轨与 C0 的输出文件逐字节一致。
+
+[重访证据](../results/v3/track/graph/revisit.csv)在轨迹封存后用动捕核验。第一次双票出现在第 1104 对，旧锚 136 与 144。相对第 136 对，间隔 32.57 s，过程中最远离开 2.158 m，回到距原机位 0.227 m 处，方向仍差 35.25°。C7 相对该旧锚的误差从 41.92 cm / 21.70° 降至 2.11 cm / 1.15°。本段有 12 个双票时刻，24 个支持约束在参考下均未超 10 cm 或 5°。[未通过的候选](../results/v3/track/room/loops.csv)保留。对局部运动的直接修正没有同步搬动历史图。
+
+增加两种图优化对照，均固定 C5 建图关键帧间相对运动，以及 C7 每次已通过的两个支持视角。回环边取已融合的 C7 投票姿态相对两个旧锚的变换，两个半权重因子共享一次投票结果。没有假设两次证据统计独立。固定第一帧，优化其他关键帧六维右增量。局部边平移与旋转尺度分别为 15 mm、1°，回环边增至两倍，并对六维归一化残差平方和 q 用 9 log(1+q/9) 鲁棒损失。稀疏法方程最多进行 12 次试步。解析雅可比对中心差分逐列核验。尺度是开发参数，未做噪声校准。
+
+- C7G 只在整段结束后做一次[全图求解](../results/v3/track/graph/solver.csv)并重融合，只提供[末图](../results/v3/track/graph/maps.csv)。此处[ATE](../results/v3/track/graph/poses.csv)只算有动捕的建图关键帧。
+- C7P 每次双票到达时只在已经观测到的图上优化、重新融合该前缀。两次双票之间延续当前已修订关键帧和 C5 的后续相对运动。[逐次修订](../results/v3/track/graph/updates.csv)记录算量。[前缀与末图](../results/v3/track/graph/prefix.csv)和[逐查询](../results/v3/track/graph/prefix_views.csv)使用原数据时序。本实验不模拟入队拥塞或真实交付截止。C7P 在每段第一次回环前逐项校验与 C5 的到达前评分一致。
+
+| 输入 | C5 / C7 / C7G 关键帧 ATE cm | C7P 修订次数 | 额外重融合帧数 | C7P 到达前 / 末图 2 cm % | 末图过近 % |
+|---|---:|---:|---:|---:|---:|
+| desk | 5.74 / 4.01 / 3.46 | 14 | 760 | 22.96 / 17.61 | 22.97 |
+| xyz | 5.10 / 3.86 / 3.80 | 7 | 322 | 50.96 / 48.53 | 10.35 |
+| desk2 原 C0 支持 | 9.66 / 8.18 / 6.96 | 3 | 155 | 21.43 / 18.63 | 21.78 |
+| desk2 恢复支持 | 10.06 / 7.21 / 6.74 | 7 | 368 | 23.19 / 18.87 | 24.45 |
+| room | 24.84 / 21.99 / 10.02 | 12 | 1868 | 7.93 / 11.98 | 42.09 |
+
+C7P 与 C7G 的五组终图正确计数一致，部分浮点误差和相差末位，未宣称相同位级状态。room 的 [C7 末图](../results/v3/track/room/maps.csv)为 8.88 / 20.30 / 31.53%，C7P 为 11.98 / 28.02 / 43.90%，按 2、5、10 cm 列示。第一次回环前已完成 27/33 个查询，C7P 的到达前 2 cm 只有 7.93%，低于 C7 的 8.29%。首次重放 139 张在并发开发机上花费 3.61 秒，未计前端、成图发布和消费者渲染。不能把这种全前缀重放当作嵌入式实时结果。
+
+## 固定末图，仅改离线评估坐标系
+
+用三种坐标系重渲染同一张冻结末图，逐项验证原首帧评分和地图指纹不变。first 固定第一帧。centres 以有参考的建图关键帧中心做无尺度刚体最小二乘。orientations 先取各关键帧姿态相对旋转的弦距均值，再按中心均值定平移。只将变换的逆作用于离线查询相机。拟合不读查询，只使用建图相机和动捕对应，不能作为在线得分。[对照](../results/v3/track/graph/gauge.csv) · [逐视角](../results/v3/track/graph/gauge_views.csv)
+
+| 末图 2 cm % | 首帧 | 中心对齐 | 朝向均值对齐 |
+|---|---:|---:|---:|
+| desk C0 | 26.77 | 34.81 | 25.88 |
+| desk C5 | 24.33 | 40.61 | 35.86 |
+| desk C7 | 21.88 | 51.08 | 50.92 |
+| desk C7G | 17.61 | 48.93 | 46.06 |
+| xyz C0 | 42.83 | 10.10 | 5.07 |
+| xyz C5 | 48.14 | 24.56 | 6.82 |
+| xyz C7 | 48.55 | 29.98 | 50.00 |
+| xyz C7G | 48.53 | 32.51 | 51.11 |
+
+desk 上仅改评分坐标就能令 C0 与 C7 排序反转，表明首次建图锚与整段对齐之间的偏差足以改变判断。xyz 上降低中心误差可能增加朝向误差，例如 C7 的关键帧中心 RMSE 从 8.03 降至 3.86 cm，旋转 RMSE 从 2.81 增至 4.80°。结果不能证明坐标偏差解释所有错误，更不能挑选有利的对齐方式替代既定首帧评测。
+
+### 复跑图优化
+
+按前述协议取得 desk、xyz、1_desk2、1_room 和 recovery/1_desk2 五份 C5/C7 对照后运行。1_room 的输入目录以 rgbd_dataset_freiburg1_room 结尾。恢复轨的子目录 C5 和 C7 分别表示 R5 和 R7。C7G 不包含 C7 在原 C5 失跟期间独立恢复的帧。
+
+~~~bash
+for key in desk xyz 1_desk2 1_room recovery/1_desk2; do
+    seq=${key##*/}
+    if [ "$key" = desk ] || [ "$key" = xyz ]; then seq=1_$key; fi
+    root=work/v3/tum/rgbd_dataset_freiburg$seq
+    out=work/track/$key
+    python -B experiments/v3_track_graph.py "$root" --source "$out"
+    python -B experiments/v3_track_prefix.py "$root" --source "$out"
+    if [ "$key" = desk ] || [ "$key" = xyz ]; then
+        python -B experiments/v3_track_gauge.py "$root" --source "$out" --base work/base/${key}_40/track.csv
+    fi
+done
+python -B experiments/v3_track_report.py 1_room --root work/v3/tum --source work/track --base work/base --output work/track/room_table
+python -B experiments/v3_track_graph_report.py desk xyz 1_desk2 recovery/1_desk2 1_room --root work/v3/tum --source work/track --output work/track/graph_table --prefix
+~~~
