@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SplatGain · 联合更新的后续影响</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;background:#f4f5f1;color:#142e35;max-width:1560px;padding:26px 4vw 36px;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header,nav,.controls,section,.legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap}header,nav{justify-content:space-between}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,2vw,36px);letter-spacing:-.7px;line-height:1.3}h2{font-size:18px;margin:0 0 12px}
+small,p,footer,label{color:#566b70}small{font-size:13px}.caption{margin-top:6px}b.tag{letter-spacing:2px;color:#177165;font-size:12px}
+nav{border-top:1px solid #ced9d8;border-bottom:1px solid #ced9d8;padding:15px 0;margin:20px 0}
+input,button,select{font:inherit}button,select{cursor:pointer;border:1px solid #bfcdca;color:inherit;background:#fff;padding:7px 12px;border-radius:7px}
+button:hover,select:hover{border-color:#017f71}button.active{background:#163c42;border-color:#163c42;color:white}
+.controls{gap:8px}section{align-items:stretch}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.panel,.stats article{background:#fff;border:1px solid #dbe1dd;border-radius:12px;padding:16px 20px}
+.stats strong{font-size:clamp(20px,2.3vw,36px);display:block;font-weight:650;line-height:1.4}
+main{display:grid;grid-template-columns:minmax(360px, 5fr) minmax(445px,7fr);gap:16px;margin:18px 0}
+article{min-width:0}.pos{color:#007561}.neg{color:#b2472a}
+table{width:100%;border-collapse:collapse;white-space:nowrap}td,th{text-align:right;padding:9px 5px}td:first-child,th:first-child{text-align:left}
+th{color:#667d80;font-size:13px;font-weight:500}tr{border-bottom:1px solid #e6ebe7}
+#arms tr{cursor:pointer}#arms button{padding:0;background:none;border:0;text-align:left;color:inherit}
+#arms tr.pick{background:#e1f1ec;box-shadow:inset 3px 0 #177165}#arms tr:hover{background:#edf5f4}
+#arms td:first-child{padding-left:10px}.legend{font-size:13px;margin-bottom:8px;color:#557275;gap:8px}
+.key{display:inline-block;width:16px;height:9px;background:#5989a4;border-radius:2px}.key.late{background:#19434b}
+.row{display:grid;grid-template-columns:122px 1fr 86px 86px;gap:8px;align-items:center;padding:11px 0;border-bottom:1px solid #edf0ec;text-align:right}
+.row span:first-child{text-align:left}.row button{padding:0;border:0;background:transparent;text-align:left}.row button:hover{text-decoration:underline}
+.row.head{color:#698085;font-size:12px;padding:2px 0 8px}.plot{position:relative;height:28px;background:linear-gradient(90deg,transparent calc(50% - .5px),#c4cfcc calc(50% - .5px),#c4cfcc calc(50% + .5px),transparent calc(50% + .5px))}
+.bar{position:absolute;height:9px;background:#5989a4;top:3px;border-radius:2px}.bar.late{background:#19434b;top:16px}
+.tiny{font-size:13px;margin-top:13px}.notes{background:#e6eeeb;padding:16px 20px;border-radius:10px;margin-bottom:14px}
+footer{font-size:13px}.scroll{overflow-x:auto}
+@media(max-width:1090px){main{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.row{grid-template-columns:82px 1fr 65px 65px;font-size:12px;gap:3px}.panel,.stats article{padding:12px}.stats{gap:9px}nav{margin:12px 0}body{padding:12px}td,th{font-size:13px}select,button{padding:6px}}
+</style>
+<header><div><b class="tag">SPLATGAIN　 /　 S8　 ·　 2026.12.16</b><h1>同一视角，地图更新后能保留多少收益？</h1>
+<p class="caption">五段已见 RGB-D　·　无人工扰动　·　相对原始建图器　·　独立查询为 640 × 480</p></div>
+<div class="controls"><button id="single">只干预一次</button><button id="repeated">每批持续更新</button></div></header>
+<nav>
+<div class="controls"><label>空间 <select id="room"><option value="all">五段合计</option></select></label>
+<label>指标 <select id="metric"></select></label></div><small id="unit"></small>
+</nav>
+<div class="stats">
+<article><small>到达前增量</small><strong id="early"></strong></article>
+<article><small>末图回看增量</small><strong id="late"></strong></article>
+<article><small>末图改善 / 持平 / 退化</small><strong id="wins"></strong></article>
+<article><small>有效射线或像素</small><strong id="den"></strong></article>
+</div>
+<main>
+<article class="panel"><h2>选择方法比较</h2><div class="scroll"><table><thead><tr><th>更新方式</th><th>到达前</th><th>末图回看</th></tr></thead><tbody id="arms"></tbody></table></div>
+<p class="tiny" id="detail"></p></article>
+<article class="panel"><h2 id="title"></h2>
+<div class="legend"><i class="key"></i> 到达前　<i class="key late"></i> 末图回看　·　零点居中，向右为正</div>
+<div class="row head"><span id="rowtype"></span><span></span><span>到达前</span><span>末图回看</span></div>
+<div id="plot"></div>
+<p class="tiny">选房间可查看逐帧结果。数字颜色按改善方向显示，过近和漏面越少越好。</p></article>
+</main>
+<div class="notes" id="note"></div>
+<footer>Bonn 用不依赖动捕时差补偿的输入，无物体标注。VisTa3D 参考相机平移乘 0.256，仍是工作假设。到达前看对应查询之前的完整地图，末图用同一查询相机回看整段末图。均未模拟排队。物体和边缘可能重叠。所有增量只与同时间点原系统相比，5 个短片段不能代表独立新环境或板端结果。</footer>
+<script>
+const D=__RESULTS__, el=k=>document.getElementById(k), put=(k,t)=>el(k).textContent=t
+const about={
+ branch:"每个合法新增方案各做两轮连续重估，选观测代价较低者，修正后的相机影响后续轨迹。",
+ refresh:"锁定逐方案求出的修正和新增开关，重新计算像素到旧点的对应，再重新选可新增位置。",
+ sequential:"先不加格内新点，估计相机与旧面，再用同一连续解选择新增方案。",
+ profile:"以共享雅可比消去相机和旧面变量，按两组结构差的一次近似选动作。",
+ reset:"当前地图使用修正后的相机写入，下一帧跟踪从原有轨迹继续。已写入地图的形状和点仍会影响后续匹配。",
+ handoff:"写入更新地图。仅在同批第一张 RGB-D 上颜色和深度都改善，才把相机修正传给后继跟踪。全体 38 批只通过了 1 批。",
+ veto:"若较早的验证帧未通过，同时放弃局部写入与相机修正。全体 38 批都退回原系统，零差异来自没有执行。"
+}
+for(let [k,t] of Object.entries(D.rooms))el("room").add(new Option(t,k))
+for(let [k,t] of Object.entries(D.metrics))el("metric").add(new Option(t,k))
+let mode="repeated", picked="branch"
+const fmt=n=>n.toLocaleString("zh-CN")
+function draw(){
+ const k=el("metric").value,ix=D.keys.indexOf(k), db=k.endsWith("sse"), lower=k==="all_near"||k==="all_miss", room=el("room").value
+ const sign=lower?-1:1, color=n=>n==null||Math.abs(n)<1e-10?"":n*sign>0?"pos":"neg"
+ const label=n=>n===null?"—":(n>0?"+":"")+(db?n.toFixed(4):fmt(n))
+ const rows=D.views.filter(v=>(room==="all"||v.room===room)&&v[mode].standard[0][ix]!=null)
+ let keys=Object.keys(D.views[0][mode]).filter(k=>k!=="standard")
+ if(!keys.includes(picked))picked="branch"
+ function diff(group,arm,c){
+  if(!group.length)return null
+  const sum=m=>group.reduce((n,v)=>n+v[mode][m][c][ix],0)
+  let a=sum(arm),b=sum("standard")
+  return db?10*Math.log10(b/a):a-b
+ }
+ function pair(g,arm){return [0,1].map(c=>diff(g,arm,c))}
+ let val=pair(rows,picked)
+ for(let [j,id] of ["early","late"].entries()){put(id,label(val[j]));el(id).className=color(val[j])}
+ const changes=rows.map(v=>Math.sign(diff([v],picked,1))*sign)
+ put("wins",rows.length?[1,0,-1].map(q=>changes.filter(a=>a===q).length).join(" / "):"—")
+ const count=k.startsWith("obj")?"obj_rays":k.startsWith("edge")?"edge_rays":"all_rays"
+ const den=k==="sse"?rows.length*640*480:rows.reduce((s,v)=>s+v[mode].standard[0][D.keys.indexOf(count)],0)
+ put("den",den?fmt(den):"—")
+ put("unit",rows.length+" 张查询　·　"+(db?"PSNR 差，dB，越高越好":lower?"错误数变化，越低越好":"正确数变化，越高越好"))
+ el("arms").replaceChildren()
+ for(let arm of keys){
+  let row=document.createElement("tr")
+  row.innerHTML="<td><button>"+D.arms[arm]+"</button></td>"+pair(rows,arm).map(n=>'<td class="'+color(n)+'">'+label(n)+'</td>').join("")
+  row.classList.toggle("pick",arm===picked);row.onclick=()=>{picked=arm;draw()};el("arms").append(row)
+ }
+ put("detail",about[picked])
+ put("title", D.arms[picked]+"　·　"+(room==="all"?"各空间":D.rooms[room]))
+ put("rowtype",room==="all"?"空间":"查询帧")
+ const blocks=room==="all"?Object.entries(D.rooms).map(([id,name])=>[id,name,pair(rows.filter(v=>v.room===id),picked)]):rows.map(v=>[null,v.uid,pair([v],picked)])
+ const max=Math.max(1e-12,...blocks.flatMap(b=>b[2].map(n=>Math.abs(n))))
+ el("plot").replaceChildren()
+ for(let [id,name,values] of blocks){
+  let row=document.createElement("div"); row.className="row"
+  let s=document.createElement(id?"button":"span");s.textContent=name
+  if(id)s.onclick=()=>{el("room").value=id;draw()};row.append(s)
+  let chart=document.createElement("div");chart.className="plot";row.append(chart)
+  values.forEach((n,i)=>{
+   let bar=document.createElement("i"),w=Math.abs(n)*49/max;bar.className="bar"+(i?" late":"")
+   bar.style.left=(n<0?50-w:50)+"%";bar.style.width=w+"%";chart.append(bar)
+   let cell=document.createElement("span");cell.className=color(n);cell.textContent=label(n);row.append(cell)
+  });el("plot").append(row)
+ }
+ if(!rows.length)put("plot","此空间没有物体掩膜，不能计算这个分区。")
+ for(let key of ["single","repeated"])el(key).classList.toggle("active",mode===key)
+ put("note",mode==="single"?"每个查询从原轨迹克隆，只有最近一个输入使用所选方法。后续按原规则更新，末图仍用该查询视角评分。不同查询的末图来自不同分支。":"每三个建图输入重新决策。每个方法从空图运行到末帧，轨迹与新增候选可以随历史改变。同一房间的各次回看共用该方法的一张末图。")
+}
+for(let k of ["single","repeated"])el(k).onclick=()=>{mode=k;draw()}
+el("room").onchange=el("metric").onchange=draw;draw()
+</script></html>
