@@ -81,3 +81,32 @@ done
 python -B experiments/v3b_track_contrast.py 1_desk 1_xyz 1_desk2 1_room --root "$TUM" --stage1 "$FIRST" --source work/track --arms write window full pin --output work/track/contrast_report
 python -B experiments/v3b_track_loops.py 1_desk 1_xyz 1_desk2 1_room --root "$TUM" --source work/track --arms full pin --output work/track/loop_report
 ~~~
+
+## 不改变地图尺寸的快速前端
+
+[FastFrontend](../src/splatgain/v3b_track_fast.py) 继续接收 640×480 传感器帧。相邻估姿使用半尺度图像金字塔、220 个角点的双向光流和点面修正，失败可回退全分辨率配准、广域匹配和 R0。关键帧直连在半尺度下最多取 320 个角点。每 16 对或出现直连冲突时做多视角核验，历史来源按 24 像素步长取样。每 32 对尝试局部 BA 和回环。旧图候选按二进制描述子分组直方图选前 12 张，重新比较 ORB 匹配并在前四名中做双向 SIFT 和深度验收。没有改变原图及写图格点尺寸。
+
+保留首次 fast 和后续 fast_direct。后者只把直接关键帧配准恢复为全分辨率的原 register，必须显式传 FastFrontend(direct_full=True)。默认 FastFrontend() 和完整前端 full 均未启用该变化。两条开发序列在三种设置下分别接受 559/559 和 1319/1319。比较时未接旧地图，未等待实际传感器时钟，未调用 GPU。D54 nice 19 的单线程 CPU 开发重放与其他任务共享机器，每种设置一次，不能当成独占性能或板端时延。
+
+| 输入 | 发出 ATE cm | 双票通过次数 | 前端普通帧 / 关键帧 P50 ms | 含解码普通帧 / 关键帧 P50 ms | 含解码普通帧 / 关键帧 P95 ms |
+|---|---:|---:|---:|---:|---:|
+| desk full | 4.39 | 6 | 44.23 / 373.56 | 未单录 | 未单录 |
+| desk fast | 5.55 | 1 | 12.57 / 82.91 | 28.72 / 99.87 | 57.39 / 215.97 |
+| desk fast_direct | 5.99 | 1 | 12.05 / 111.61 | 26.23 / 125.52 | 43.34 / 218.13 |
+| room full | 18.93 | 14 | 40.44 / 345.46 | 未单录 | 未单录 |
+| room fast | 27.21 | 0 | 12.22 / 63.83 | 26.63 / 80.40 | 43.04 / 154.68 |
+| room fast_direct | 23.97 | 2 | 12.28 / 102.05 | 27.00 / 117.13 | 39.13 / 196.31 |
+
+[时钟](../results/v3b/track/fast/clocks.csv)的 dt_ms 为 push 调用内部记录，sensor_ms 包含读入、解码和前端。两者均未含后续地图积分与消费者，首次 full 没有独立的逐包解码计时。分位数各自统计，不可相加。[轨迹](../results/v3b/track/fast/issued.csv)的分母保留全部非查询时刻。保留两次快速实验的[事件和谱信息](../results/v3b/track/fast/events.csv)。
+
+room 的 fast 在第 1056 对找到了两份通过独立几何检验的旧图，提议相机与先验却分别相差 569 和 568 mm，均被原 450 mm 门槛拦截。随后也未获得双票通过。恢复全分辨率关键帧直连后，虽重新提交了两次回环，但[实际提交姿态相对旧锚](../results/v3b/track/fast/votes/summary.csv)的 4 个残差全部超出 10 cm 或 5°，均值 32.71 cm、18.42°。直接将通过票数当成几何纠正次数会高估收益。两种快速版本都未同时保持 full 的回环和估姿质量，不能据此主张实时建图改善。
+
+~~~bash
+for seq in 1_desk 1_room; do
+    for mode in fast fast_direct; do
+        python -B experiments/v3b_track.py "$TUM/rgbd_dataset_freiburg$seq" --out work/track/$seq/$mode --mode "$mode"
+    done
+done
+python -B experiments/v3b_track_contrast.py 1_room 1_desk --root "$TUM" --stage1 "$FIRST" --source work/track --arms full fast fast_direct --output work/track/fast_report
+python -B experiments/v3b_track_loops.py 1_room 1_desk --root "$TUM" --source work/track --arms full fast fast_direct --output work/track/fast_votes
+~~~

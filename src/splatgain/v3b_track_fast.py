@@ -122,9 +122,10 @@ def compact(obs):
 
 
 class FastFrontend(Frontend):
-    def __init__(self, *, horizon=16, capacity=160, loop_stride=32):
+    def __init__(self, *, horizon=16, capacity=160, loop_stride=32, direct_full=False):
         super().__init__("full", horizon=horizon, capacity=capacity, loop_stride=loop_stride)
         self.tracker = LightTracker()
+        self.direct_full = bool(direct_full)
 
     _extract = staticmethod(compact)
 
@@ -132,9 +133,8 @@ class FastFrontend(Frontend):
     def _sample(obs, pose, i):
         return sample(obs, pose, i, step=24)
 
-    @staticmethod
-    def _direct(a, b):
-        return align(a, b, count=320)
+    def _direct(self, a, b):
+        return register(a, b) if self.direct_full else align(a, b, count=320)
 
     def _ranks(self, records, eligible, features):
         keys = sorted(((float(features.vector @ records[j].features.vector), j)

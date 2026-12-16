@@ -44,3 +44,12 @@ class Fast(unittest.TestCase):
                 rows.append(pose)
             paths.append(np.asarray(rows))
         np.testing.assert_allclose(*paths, atol=1.e-12)
+
+    def test_full_direct_is_an_explicit_opt_in(self):
+        from unittest.mock import patch
+        with patch("splatgain.v3b_track_fast.align", return_value="light") as light, \
+                patch("splatgain.v3b_track_fast.register", return_value="original") as direct:
+            self.assertEqual(FastFrontend()._direct(None, None), "light")
+            self.assertEqual(FastFrontend(direct_full=True)._direct(None, None), "original")
+            light.assert_called_once_with(None, None, count=320)
+            direct.assert_called_once_with(None, None)

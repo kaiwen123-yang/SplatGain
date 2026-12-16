@@ -25,9 +25,10 @@ def run(root, out, mode, horizon, capacity, stride, attach):
     cv2.setRNGSeed(0)
     out.mkdir(parents=True, exist_ok=False)
     packets, _ = pairs(root)
-    if mode == "fast":
+    if mode in ("fast", "fast_direct"):
         from splatgain.v3b_track_fast import FastFrontend
-        front = FastFrontend(horizon=horizon, capacity=capacity, loop_stride=stride)
+        front = FastFrontend(horizon=horizon, capacity=capacity, loop_stride=stride,
+                             direct_full=mode == "fast_direct")
     else:
         front = Frontend(mode, horizon=horizon, capacity=capacity, loop_stride=stride)
     if attach:
@@ -86,12 +87,12 @@ def run(root, out, mode, horizon, capacity, stride, attach):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("root", type=Path)
-    p.add_argument("--mode", choices=Frontend.MODES+("fast",), default="full")
+    p.add_argument("--mode", choices=Frontend.MODES+("fast", "fast_direct"), default="full")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--horizon", type=int, default=16)
     p.add_argument("--capacity", type=int, default=160)
     p.add_argument("--stride", type=int)
     p.add_argument("--map", action="store_true")
     a = p.parse_args()
-    stride = a.stride if a.stride is not None else (32 if a.mode == "fast" else 16)
+    stride = a.stride if a.stride is not None else (32 if a.mode.startswith("fast") else 16)
     run(a.root, a.out, a.mode, a.horizon, a.capacity, stride, a.map)
