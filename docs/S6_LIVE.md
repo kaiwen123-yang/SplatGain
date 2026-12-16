@@ -1,5 +1,7 @@
 # 自主轨迹、按需取证和续期规则实跑
 
+> **后续核验。** [S7 输入审计](S7_SENSOR.md)确认旧 Bonn 建图深度提前用过动捕时差配准。下文的自主跟踪限于完成预处理之后。[编辑实际作用范围](S7_DELIVERY.md)是形状、渲染与后续取证，未改写位姿、中心关联及后续增点。
+
 [运行入口](../experiments/s6_live.py) · [实际更新器](../src/splatgain/online.py) · [停止与原状恢复](../src/splatgain/duration.py)
 
 ## 数据口径

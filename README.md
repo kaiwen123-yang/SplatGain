@@ -8,7 +8,9 @@ SplatGain aims to build a standalone online RGB-D Gaussian mapping system for em
 
 **当前结果**　自研原型已能只读 RGB-D 完成跟踪、连续更新与 640×480 CUDA 渲染。推荐的实验对照为内部步长 4、每帧新增上限 3072。给定相机时，会议室终态正确率从全格点同上限的 72.87% 提高到 92.74%，自行估计运动时为 92.58%。同时过近误差增加。见[会议室迁移](docs/S1_TRANSFER.md)、[几何宽度对照](docs/S1_LATTICE.md)与[独立 GOFusion 实跑](docs/S0_EXTERNAL.md)。
 
-**最新进度**　[三天日程](docs/IROS_SYSTEM.md#首轮逐日安排)合并数据监督与新算法开发，12 月 18 日晚验收。已完成[六种监督对照](docs/S2_SUPPORT.md)、[十组几何操作](docs/S2_GEOMETRY.md)及[六层模型首次确认](docs/S2_MODEL.md)。模型在新办公室未通过，仍以不改图为强对照。发现[投影平滑方差的分辨率错配](docs/S2_ALIGNMENT.md)，修正后在三个开发片段改善，Bonn 退化。未据此更改确认结果。
+**最新进度**　[第六批 S7 复核](docs/S7_REVIEW.md)按原系统里程碑重新检查了合成门框、实采配准与新增点、监督冲突、物体外观和可读地图交付。开发阶段内部截止为北京时间 12 月 17 日 23:59，科研主张尚未通过。S6 的形状编辑不能改变自动跟踪与后续增点。Bonn 旧输入有动捕时差补偿，见[两套无动捕输入重放](docs/S7_SENSOR.md)。[首次办公室确认失败](docs/S2_MODEL.md)仍保留。
+
+**复核入口**　[五段逐帧读数与本机回放](docs/S7_VIEWS.md) · [位姿和新增点移植](docs/S7_CROSS.md) · [合成联合求解](docs/S7_COMPETITION.md) · [全像素复算](docs/S7_PHASE.md) · [超时损失](docs/S7_DELIVERY.md) · [两阶段发布](docs/S7_PUBLISH.md) · [S6 离线交互对照](results/s6/compare.html)。公开仓库只含程序和数值，逐帧图像留在本机。
 
 **运行与限制**　[六层模型持续写回及七分支共享渲染](docs/S2_LIVE.md)已在会议室接通纯传感器路径。专用版在该段仍低于 MLP，未替换默认系统。当前快速路径未使用大型 Transformer。[本机训练与容量检查](docs/S2_PREFLIGHT.md)只用 48 个区域，不代表长序列显存。VisTa3D 的 0.256 仍为工作倍率，见[新空间和惯性](docs/S1_METRIC.md)。[原始与参考深度](docs/S1_SUPERVISION.md)及[历史归因](docs/S1_ATTRIBUTION.md)须分别复核。
 

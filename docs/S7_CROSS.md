@@ -59,7 +59,7 @@
 
 ## 复现
 
-需要与 S7-C 相同输入，无需网络权重。后三份脚本核对原始路径、同帧合法性和分母。项目根目录在 WSL 使用下面的命令，输出需为新文件。
+需要与 S7-C 相同输入，无需网络权重。三份脚本核对原始路径、同帧合法性和分母。项目根目录在 WSL 使用下面的命令，输出需为新文件。
 
 ~~~bash
 export PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
@@ -68,3 +68,5 @@ python3 -B experiments/s7_refresh.py --device cuda --source work/s7/cross.csv --
 python3 -B experiments/s7_continuous.py --device cuda --output work/s7/continuous.csv
 python3 -B -m unittest discover -s tests -p test_s7_cross.py -v
 ~~~
+
+两份后继实验再用 --device cpu 重跑。88 行移植表与 380 行持续表各自的 CPU 和 CUDA 地图指纹、几何计数及其他非颜色字段全部一致。颜色通道平方误差和有浮点尾数差，最大绝对差 7.28×10⁻¹²。首份 950 行仅在本机 CUDA 执行。
