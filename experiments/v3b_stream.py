@@ -1,0 +1,236 @@
+"""Sensor-time or unpaced live RGB-D mapping with validated versioned refinements.
+
+Only the optional audit after shutdown opens held views or motion capture.
+All online decisions are prefix-causal. Journal records contain sparse edits,
+never full map copies. Run each trial in its own process.
+"""
+from argparse import ArgumentParser
+from copy import copy
+from dataclasses import replace
+from pathlib import Path
+import json
+from time import sleep, perf_counter, process_time
+import resource
+
+import cv2
+import numpy as np
+import torch
+
+from experiments.v3_bench import setup, save, low, arrays
+from experiments.v3_map_projection import bounded_field
+from splatgain.stream import read_frames
+from splatgain.real.sequence import Frame
+from splatgain.tiled import Tiled
+from splatgain.v3.tum import pairs, role
+from splatgain.v3b_atlas import Atlas
+from splatgain.v3b_patch import Patch
+from splatgain.v3b_publish import Hub
+from splatgain.v3b_track import Frontend
+
+
+def tick(seq,i):
+    # Registration can start only when both synchronized packets have arrived.
+    return (max(seq[i][:2])-max(seq[0][:2]))*1000
+
+
+def loader(a):
+    if not a.model:
+        return None
+    if a.legacy:
+        from experiments.v3_learn_eval import load
+    else:
+        from splatgain.v3b_learn import load
+    return load(a.model,a.device)
+
+
+def candidate(a, network, previous, state, view, split_budget):
+    from splatgain.v3_learn_data import packet, move, write
+    from splatgain.v3b_map_guard import review
+    model, route, tokens = network
+    history = [obs.frame for obs in state.history[:-1]]
+    x = move(packet(previous.model,state.model,view,history[-1],sites=(tokens-1)//5),a.device)
+    with torch.no_grad():
+        pred = model(x,tokens,route)
+        edited, gather, stats = write(state.model,x,pred,max_splits=split_budget)
+        rows = x['ids'].cpu().numpy()
+        if a.guard:
+            edited,gather,witness = review(state.model,edited,gather,history[-7:-1],touched=rows)
+            stats.update({'witness_'+k:v for k,v in witness.items()})
+        if not a.legacy:
+            stats.update(deferred=int(pred.defer.sum()), camera_gain=float(pred.camera_gain))
+        stats.update(pose_mm=float(pred.pose[:3].norm())*1000,sites=len(rows))
+        applied = stats.get('witness_accepted',stats['edited']+stats['drop']+stats['split'])
+        patch = Patch.capture(state,edited,gather,rows) if applied else None
+        result = state.apply(edited,gather) if applied else state
+        if a.delay:
+            from splatgain.v3b_learn import DelayBuffer
+            buffer = DelayBuffer(max_splits=a.splits)
+            stats['pending'] = buffer.record(state.uid,result.uid,x,pred,gather,state.epoch)
+            result=replace(result,pending=buffer)
+        return result, dict(**stats,patch=patch,applied=applied)
+
+
+def renderer(a):
+    if a.renderer == 'gsplat':
+        from splatgain.v3_map import Keyframes, render, parameters
+        @torch.no_grad()
+        def draw(model, view):
+            p = parameters(model)
+            c = Keyframes.from_frames([view])
+            img,z,opacity = render(p,c)
+            # RGB, accumulated depth and alpha. Final audit uses first-hit depth separately.
+            return torch.cat((img[0],z[0,...,None],opacity[0,...,None]),-1).cpu().numpy()
+    else:
+        engine = Tiled(a.device)
+        def draw(model, view):
+            field = bounded_field(arrays(model),view.K,view.pose,view.size)
+            return engine(field,view.K,view.pose,view.size)[0]
+    return draw
+
+
+def emit(out, hub, rows, writes, patches):
+    save(out/'track.csv',rows)
+    save(out/'writes.csv',writes)
+    sparse = {}
+    for r in hub.events:
+        patch = r.pop('patch',None)
+        if patch is not None and r['status']=='accepted':
+            patches[(r['index'],'post')]=patch
+    for (i,when), item in patches.items():
+        for k,v in vars(item).items():
+            sparse[f'{i}_{when}_{k}']=v
+    np.savez(out/'patches.npz',**sparse)
+    if hub.events:
+        save(out/'events.csv',hub.events)
+    (out/'epochs.json').write_text(json.dumps(hub.epochs)+'\n')
+
+
+def run(a):
+    setup()
+    cv2.setRNGSeed(0)
+    out = a.out
+    out.mkdir(parents=True,exist_ok=False)
+    root = a.tum/('rgbd_dataset_freiburg'+a.scene)
+    seq, _ = pairs(root)
+    init = perf_counter()
+    net = loader(a)
+    draw = renderer(a) if a.render else None
+    tracker = Frontend(mode=a.front,horizon=a.window)
+    if a.device=='cuda':
+        torch.cuda.synchronize()
+        torch.cuda.reset_peak_memory_stats()
+    init_ms = 1000*(perf_counter()-init)
+    steps, trace, patches = [], [], {}
+    cpu = process_time()
+    hub = Hub(Atlas.empty(a.window))
+    try:
+        for i,(t,d,line) in enumerate(seq):
+            if role(i,40)=='query':
+                continue
+            due = tick(seq,i) if a.paced else hub.now()
+            if a.paced:
+                sleep(max(0.,(due-hub.now())*.001))
+            stamp = hub.now()
+            frame = next(read_frames([line],root))
+            key = i%8==0
+            ticket,previous = hub.snapshot(freeze=key)
+            if key and a.feedback and previous.key>=0:
+                tracker.attach_map(previous.model)
+            T,changes,info = tracker.push(i,frame)
+            valid = T is not None
+            trace.append(dict(index=i,rgb_time=t,depth_time=d,status=info['status'],
+                T_wc=json.dumps(T.tolist(),separators=(',',':')) if valid else '',
+                due_ms=due,backlog_ms=stamp-due,tracking_ms=hub.now()-stamp,
+                prior_key=ticket.key,prior_epoch=ticket.epoch,prior_edit=ticket.edit,
+                **{k:info.get(k,'') for k in ('map_attached','map_rays','map_accepted','recovery','loop','ba')}))
+            if not key:
+                continue
+            row=dict(index=i,integrated=int(valid),revisions='{}')
+            steps.append(row)
+            if not valid:
+                hub.unfreeze()
+                continue
+            full=Frame(frame.uid,t,frame.K,T,frame.rgb,frame.depth)
+            view=low(full,T)
+            start=hub.now()
+            state,stats=previous.revise(changes,a.anchors)
+            row.update(**stats,revision_ms=hub.now()-start)
+            row['revisions']=json.dumps({k:v.tolist() for k,v in changes.items()},separators=(',',':'))
+            split_budget=a.splits
+            if state.pending is not None:
+                buffer=copy(state.pending)
+                state=replace(state,pending=None)
+                ids=buffer.items['uid'] if buffer.items else []
+                model,gather,info=buffer.review(state.model,state.uid,view,state.epoch)
+                row.update({'delayed_'+k:v for k,v in info.items()})
+                split_budget-=info['accepted_splits']
+                if model is not state.model:
+                    patches[i,'pre']=Patch.capture(state,model,gather,np.searchsorted(state.uid,ids))
+                    state=state.apply(model,gather)
+            state_before=state
+            state, report=state.integrate(i,view)
+            tag=hub.publish(state)
+            row.update(points=len(state.uid),epoch=state.epoch,edits=state.edits,added=report['added'],
+                       base_ms=hub.now()-due,history=len(state.history))
+            def consumer(m,f=full):
+                img=draw(m,f)
+                if not np.isfinite(img).all():
+                    raise ValueError('nonfinite host image')
+                return img,dict(channels=img.shape[-1],render_points=len(m.counts))
+            if draw:
+                hub.request(due,consumer,tag)
+            if net and len(state.history)>=2:
+                def solve(before=state_before,current=state,v=view,budget=split_budget):
+                    return candidate(a,net,before,current,v,budget)
+                hub.propose(tag,due,due+a.budget if a.paced else float('inf'),solve,
+                            consumer if draw else None,sync=a.sync)
+            if i%320==0:
+                print(a.scene,i,state.epoch,report['points'],round(hub.now()),flush=True)
+        hub.finish()
+    except BaseException:
+        try:
+            hub.finish()
+        finally:
+            emit(out,hub,trace,steps,patches)
+        raise
+    wall=hub.now()
+    cpu_s=process_time()-cpu
+    emit(out,hub,trace,steps,patches)
+    result=hub.main
+    audit=result.audit()
+    result.model.save(out/'map.npz')
+    np.savez(out/'ids.npz', uid=result.uid,owner=result.owner,parent=result.parent,seen=result.seen)
+    totals=dict(scene=a.scene,front=a.front,anchors=a.anchors,feedback=int(a.feedback),
+        model=a.model.parent.name if a.model else 'seed', legacy=int(a.legacy),guard=int(a.guard),
+        delay=int(a.delay),sync=int(a.sync),paced=int(a.paced),budget=a.budget,renderer=a.renderer if a.render else 'none',
+        attempts=len(trace),poses=sum(bool(r['T_wc']) for r in trace),
+        scheduled=len(steps),integrations=result.model.frames,edited_versions=result.edits,
+        loops=sum(r['loop']=='accepted' for r in trace),revisions=sum(r.get('revised',0) for r in steps),
+        map_feedback=sum(int(r['map_accepted'] or 0) for r in trace),
+        **audit,init_ms=init_ms,wall_ms=wall,cpu_s=cpu_s,rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+        allocated=torch.cuda.max_memory_allocated() if a.device=='cuda' else 0,sha=result.model.fingerprint)
+    save(out/'done.csv',[totals])
+    print(totals,flush=True)
+
+
+if __name__=='__main__':
+    p=ArgumentParser(description=__doc__)
+    p.add_argument('scene')
+    p.add_argument('--tum',type=Path,required=True)
+    p.add_argument('--out',type=Path,required=True)
+    p.add_argument('--model',type=Path)
+    for flag in ['legacy','guard','sync','paced','render','feedback','delay']:
+        p.add_argument('--'+flag,action='store_true')
+    p.add_argument('--anchors',choices=['write','rigid','fixed'],default='fixed')
+    p.add_argument('--front',default='full')
+    p.add_argument('--window',type=int,default=16)
+    p.add_argument('--splits',type=int,default=16)
+    p.add_argument('--budget',type=float,default=250.)
+    p.add_argument('--renderer',choices=['tiled','gsplat'],default='gsplat')
+    p.add_argument('--device',choices=['cuda','cpu'],default='cuda')
+    a=p.parse_args()
+    if a.delay and (a.legacy or not a.model):
+        p.error('delayed review requires stage-two weights')
+    if a.window<2 or a.splits<0 or a.budget<=0 or (a.paced and not a.render):
+        p.error('invalid timing or cache settings')
+    run(a)
