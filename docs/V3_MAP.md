@@ -415,3 +415,43 @@ python -B experiments/v3_map_near_report.py --source work/opt --benchmark "$BENC
 ~~~bash
 bash experiments/v3_map_live_bench.sh "$TUM" "$TRACK" work/opt/live work/opt/livebench
 ~~~
+
+## fr2/xyz 持续更新与同点数末图诊断
+
+[在线写入](../results/v3/opt/fr2_live/live_events.csv) · [逐查询](../results/v3/opt/fr2_live/live_scores.csv) · [合并](../results/v3/opt/fr2_live/live_summary.csv) · [冻结后同点数干预](../experiments/v3_map_count.py)
+
+固定 fr2/xyz 的 C7 传感器轨迹，重放 452 个预定时刻，每 5 次写图和最后一个时刻执行至多 4 步 Adam。四种策略各有 91 次窗口机会，共 1808 个写图时刻、720 条评分。相机不随地图策略变化。当前地图的改变会影响后续匹配和出生，因此点数可以不同。此序列归训练空间，不能用来证实跨场景学习效果。
+
+| 时点和策略 | 平均点数 | PSNR dB | L1 cm | 2 cm % | 5 cm % | 10 cm % | 过近 % | 过远 % | 漏面 % |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 到达前 L0 | 91898 | 13.25 | 6.21 | 67.67 | 83.89 | 89.34 | 9.86 | 0.57 | 0.23 |
+| 到达前 L5 | 129584 | 16.68 | 4.19 | 71.57 | 89.57 | 94.51 | 2.48 | 2.81 | 0.20 |
+| 末图 L0 | 139973 | 13.93 | 7.77 | 52.21 | 78.40 | 86.80 | 12.98 | 0.19 | 0.04 |
+| 末图 L1 | 139973 | 13.48 | 7.77 | 52.21 | 78.40 | 86.80 | 12.98 | 0.19 | 0.04 |
+| 末图 L5 | 198697 | 16.46 | 4.97 | 65.36 | 87.31 | 93.05 | 3.47 | 3.46 | 0.02 |
+| 末图 L5V | 195469 | 16.68 | 4.99 | 64.76 | 87.50 | 93.16 | 3.26 | 3.54 | 0.04 |
+
+L5 比 L0 多用 58724 个高斯。将两份末图冻结，再将 L5 按 L0 最终点数做如下读出。uniform 为按稳定 ID 等间距取样，support 优先保留匹配次数多的行，在同次数的候选内等间距取样。area 使用 uniform 的同一批点，额外把切向标准差乘以点数比的平方根。这只补偿名义面积，不能保证重叠、遮挡或真实命中完全相同。三种干预都在封存后做，原始轨迹、历史拟合和候选筛选仍不同，不是在线点数上限或等耗时结论。
+
+| 轨迹与封存后干预 | 点数 | PSNR dB | 命中 L1 cm | 2 cm % | 过近 % | 过远 % | 漏面 % |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| [fr2/xyz](../results/v3/opt/count/2_xyz_count_summary.csv) L0 | 139973 | 13.93 | 7.77 | 52.21 | 12.98 | 0.19 | 0.04 |
+| fr2/xyz uniform | 139973 | 15.86 | 5.16 | 67.26 | 2.92 | 4.58 | 0.05 |
+| fr2/xyz area | 139973 | 16.25 | 5.00 | 64.18 | 3.87 | 3.12 | 0.02 |
+| fr2/xyz support | 139973 | 11.90 | 3.88 | 65.32 | 2.01 | 2.96 | 4.39 |
+| [fr1/desk](../results/v3/opt/count/desk_count_summary.csv) L0 | 192919 | 13.06 | 10.74 | 21.88 | 20.19 | 1.48 | 0.76 |
+| fr1/desk uniform | 192919 | 13.04 | 7.44 | 31.00 | 7.83 | 5.36 | 2.04 |
+| [fr1/xyz](../results/v3/opt/count/xyz_count_summary.csv) L0 | 115189 | 14.31 | 6.51 | 48.55 | 10.02 | 1.31 | 0.60 |
+| fr1/xyz uniform | 115189 | 13.00 | 6.86 | 36.36 | 3.31 | 8.41 | 1.35 |
+
+同点数下，fr2/xyz 的 2 cm 和颜色收益仍在，但过远明显增加。按匹配次数优先保留点，在 fr2/xyz 上得到最低命中 L1，同时漏面上升且颜色退化。仅以命中像素为分母会掩盖这项损失。fr1/desk 的初始改善主要在几何，fr1/xyz 的失败也不能靠抽稀逆转。三组共 615 个读数，逐图明细见 [fr2/xyz](../results/v3/opt/count/2_xyz_count.csv)、[fr1/xyz](../results/v3/opt/count/xyz_count.csv) 和 [fr1/desk](../results/v3/opt/count/desk_count.csv)。
+
+~~~bash
+python -B experiments/v3_map_live.py "$TUM/rgbd_dataset_freiburg2_xyz" \
+    --track "$TRACK/2_xyz/C7/track.csv" --folder work/opt/live/2_xyz_C7
+python -B experiments/v3_map_live_report.py --source work/opt --output work/opt/fr2_live 2_xyz_C7
+for key in 2_xyz 1_xyz 1_desk; do
+    python -B experiments/v3_map_count.py "$TUM/rgbd_dataset_freiburg$key" \
+        --folder "work/opt/live/${key#1_}_C7"
+done
+~~~
