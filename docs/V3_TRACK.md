@@ -269,3 +269,17 @@ scene=3_long_office_household
 python -B experiments/v3_track_cost.py work/v3/tum/rgbd_dataset_freiburg$scene --source work/track/$scene --output work/track/$scene/timed
 python -B experiments/v3_track_cost_report.py "$scene" --source work/track --output work/track/office_cost
 ~~~
+
+## 轨迹队列与断点
+
+[独立场景队列](../experiments/v3_track_queue.py)从已封存的 C0 留出轨迹开始，按场景分配进程，C5 应先于 C7。超时时长不决定成败。每次新尝试保留单独目录和日志，程序异常或轨迹验证失败时默认再试一次。验收时间戳、位姿刚体性、失跟数、关键帧事件、BA 修订和回环计数后发布。已完成的分支通过对应输入轨迹、各索引文件、相关实现和输出 CSV 的摘要验证后复用。摘要未逐张覆盖 PNG，原始归档需另行核验。恢复粒度为完整分支，中途失败的单条轨迹需要从该分支第一帧开始重新计算。旧任务用 --audit 做只读结构检查，不补造历史来源。
+
+[真实恢复检查](../results/v3/track/restart.csv)在新目录重算 desk C3，随后同参数再次请求。第一次完成一次重放，第二次复用且未启动工作进程，两次轨迹与原始 559 行输出的 SHA-256 均相同。单测另注入启动失败，验证保留失败记录、第二次成功以及输入和输出变化后的拒绝。
+
+~~~bash
+for n in 1 2; do
+    python -B experiments/v3_track_queue.py desk --root work/v3/tum --base work/base --source work/track/proof --arms C3 --output "work/track/check_$n.csv"
+    cmp work/track/desk/C3/track.csv work/track/proof/desk/C3/track.csv
+done
+python -B experiments/v3_track_queue.py desk xyz 1_desk2 1_room 2_xyz 3_long_office_household --root work/v3/tum --base work/base --source work/track --audit --output work/track/audit.csv
+~~~
