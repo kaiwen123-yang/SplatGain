@@ -71,6 +71,9 @@ def candidate(a, network, previous, state, view, split_budget):
 
 
 def renderer(a):
+    if a.renderer == 'covariance':
+        from splatgain.v3b_device import render_covariance
+        return render_covariance
     if a.renderer == 'gsplat':
         from splatgain.v3_map import Keyframes, render, parameters
         @torch.no_grad()
@@ -115,7 +118,11 @@ def run(a):
     init = perf_counter()
     net = loader(a)
     draw = renderer(a) if a.render else None
-    tracker = Frontend(mode=a.front,horizon=a.window)
+    if a.front=='fast':
+        from splatgain.v3b_track_fast import FastFrontend
+        tracker=FastFrontend(horizon=a.window)
+    else:
+        tracker = Frontend(mode=a.front,horizon=a.window)
     if a.device=='cuda':
         torch.cuda.synchronize()
         torch.cuda.reset_peak_memory_stats()
@@ -131,6 +138,10 @@ def run(a):
             if a.paced:
                 sleep(max(0.,(due-hub.now())*.001))
             stamp = hub.now()
+            if i%a.stride:
+                trace.append(dict(index=i,rgb_time=t,depth_time=d,status='decimated',T_wc='',
+                                  due_ms=due,backlog_ms=stamp-due,tracking_ms=0.))
+                continue
             frame = next(read_frames([line],root))
             key = i%8==0
             ticket,previous = hub.snapshot(freeze=key)
@@ -179,11 +190,14 @@ def run(a):
                 return img,dict(channels=img.shape[-1],render_points=len(m.counts))
             if draw:
                 hub.request(due,consumer,tag)
-            if net and len(state.history)>=2:
+            if net and len(state.history)>=2 and (not a.skip_stale or hub.now()<due+a.budget):
                 def solve(before=state_before,current=state,v=view,budget=split_budget):
                     return candidate(a,net,before,current,v,budget)
                 hub.propose(tag,due,due+a.budget if a.paced else float('inf'),solve,
                             consumer if draw else None,sync=a.sync)
+            elif net and len(state.history)>=2:
+                hub.events.append(dict(kind='edit',index=i,epoch=tag.epoch,edit=0,
+                                       due=due,status='late_before_dispatch'))
             if i%320==0:
                 print(a.scene,i,state.epoch,report['points'],round(hub.now()),flush=True)
         hub.finish()
@@ -203,10 +217,11 @@ def run(a):
     totals=dict(scene=a.scene,front=a.front,anchors=a.anchors,feedback=int(a.feedback),
         model=a.model.parent.name if a.model else 'seed', legacy=int(a.legacy),guard=int(a.guard),
         delay=int(a.delay),sync=int(a.sync),paced=int(a.paced),budget=a.budget,renderer=a.renderer if a.render else 'none',
+        stride=a.stride,skip_stale=int(a.skip_stale),window=a.window,
         attempts=len(trace),poses=sum(bool(r['T_wc']) for r in trace),
         scheduled=len(steps),integrations=result.model.frames,edited_versions=result.edits,
-        loops=sum(r['loop']=='accepted' for r in trace),revisions=sum(r.get('revised',0) for r in steps),
-        map_feedback=sum(int(r['map_accepted'] or 0) for r in trace),
+        loops=sum(r.get('loop')=='accepted' for r in trace),revisions=sum(r.get('revised',0) for r in steps),
+        map_feedback=sum(int(r.get('map_accepted') or 0) for r in trace),
         **audit,init_ms=init_ms,wall_ms=wall,cpu_s=cpu_s,rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
         allocated=torch.cuda.max_memory_allocated() if a.device=='cuda' else 0,sha=result.model.fingerprint)
     save(out/'done.csv',[totals])
@@ -226,11 +241,13 @@ if __name__=='__main__':
     p.add_argument('--window',type=int,default=16)
     p.add_argument('--splits',type=int,default=16)
     p.add_argument('--budget',type=float,default=250.)
-    p.add_argument('--renderer',choices=['tiled','gsplat'],default='gsplat')
+    p.add_argument('--stride',choices=(1,2,4),type=int,default=1)
+    p.add_argument('--skip-stale',action='store_true')
+    p.add_argument('--renderer',choices=['tiled','gsplat','covariance'],default='gsplat')
     p.add_argument('--device',choices=['cuda','cpu'],default='cuda')
     a=p.parse_args()
     if a.delay and (a.legacy or not a.model):
         p.error('delayed review requires stage-two weights')
-    if a.window<2 or a.splits<0 or a.budget<=0 or (a.paced and not a.render):
+    if a.window<2 or a.splits<0 or a.budget<=0 or (a.paced and not a.render) or (a.skip_stale and not a.paced):
         p.error('invalid timing or cache settings')
     run(a)
