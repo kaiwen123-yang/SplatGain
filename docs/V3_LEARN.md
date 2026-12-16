@@ -72,3 +72,37 @@ for s in desk xyz; do
   done
 done
 ~~~
+
+## 真实训练数据和容量边界
+
+首组使用 TUM freiburg3_long_office_household。只读事先排除 39、79 等查询后的传感器轨迹，查询图、动捕参考和扫描真值不进训练。全部 freiburg1 序列保留给开发评估，同一办公室内的两段不能当作两个独立泛化场景。freiburg2 的 xyz 和 desk 一并归入训练侧。训练窗口、权重和可恢复优化器留在本地。
+
+[窗口清单](../results/v3/learn/preflight/windows.csv)逐个记录上一、当前、下一已接受关键帧、输入轨迹和候选 ID 摘要。fr3 有 2488 个同步对，留出 62 个，2426 次自主跟踪接受 2425 次。按第 8 对的建图节奏，311 个待建图时刻产生 309 个三帧窗口。均匀取 96 个窗口，每个缓存 1638 个位置，总计 157248 个候选位置，其中新生 78252 个。按训练步与种子确定等间隔子样本相位，1024 token 取 204 个位置。训练只让未来观测提供损失。缓存包含真实 Adam-8 中间迭代、一阶与二阶矩。每步等概率抽取两个干净状态、一个半程状态和一个逆向错误状态中的一个，后两项均以剩余校正作恢复目标。逆向错误来自真实传感器图上的人为干预。
+
+[首轮](../results/v3/learn/preflight/first_incomplete.csv)在 24 层 1024 token 的随机初始化没有改图。原检查把合法的全保持抛为异常，首轮只写出了前 8 条。保留这次失败。[同帧同种子复测](../results/v3/learn/preflight/capacity_post.csv)分开记录初始化和一次预定训练步后的硬动作。[第三轮审计](../results/v3/learn/preflight/capacity_audit.csv)再记预算约束前的动作、连续量均方根和地图 SHA-256。以最后一张表的 kept_initial 为初始化未改图，按 changed 与 post_changed 分别判断。第二轮的 ok 仅表示该档在训练前后至少有一次改图。前两轮与第三轮公共字段剔除时间和状态定义后，12 层 8192 token 的梯度范数为 32.578472 与 32.577721，保留误差，不主张位级一致。
+
+| 深度 | 参数数 | 1024 token | 2048 | 4096 | 8192 |
+|---|---:|---:|---:|---:|---:|
+| 6 | 43200803 | 0.668 | 1.046 | 1.826 | 3.382 |
+| 12 | 85728035 | 1.310 | 1.958 | 3.414 | 6.321 |
+| 24 | 170782499 | 2.593 | 3.784 | 6.591 | 12.200 |
+
+表中为 RTX PRO 6000 Blackwell Server Edition、PyTorch 2.8.0+cu128、宽 768、12 个头、单张真实训练窗口前向、反向和 AdamW 第一次更新的 PyTorch 峰值分配 GiB。编码器线性层使用 BF16 自动混合精度，主参数和相机求解为 FP32。计时来自并发开发，显存不含整机占用与完整训练缓存。每种深度在 1024 token 检验序列化模型、优化器和继续下一步，恢复前后损失差为 0。
+
+第 8 对初始化时，24 层四档连续提案归一化均方根约 0.46，所有离散选择都保持原融合。一次优化后同一训练样本的 1024 token 档全部请求分裂，2048 档全部选择连续编辑。上限前后分别见 raw 与实际硬动作。该现象反映初期决策失衡，只能说明梯度和真实写回通路可用。
+
+~~~bash
+s=3_long_office_household
+for kind in capacity build; do
+  out="$OUT/cache"
+  if [ "$kind" = capacity ]; then out="$OUT/capacity_audit.csv"; fi
+  python -B experiments/v3_learn_packet.py "$kind" --scene "$s" --root "$TUM" \
+    --track "$BASE/${s}_40/track.csv" --output "$out"
+done
+for route in full no_history; do
+  python -B experiments/v3_learn_train.py teach --cache "$OUT/cache" \
+    --scenes "$s" --samples 96 --route "$route"
+done
+python -B experiments/v3_learn_manifest.py --scenes "$s" --track-root "$BASE" \
+  --cache "$OUT/cache" --output "$OUT/windows.csv"
+~~~
