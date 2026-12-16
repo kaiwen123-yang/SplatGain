@@ -353,3 +353,93 @@ python -B experiments/v3_learn_batch.py eval --root "$TUM" --track-root "$BASE" 
 python -B experiments/v3_learn_report.py --source "$OUT/first" \
   --target "$OUT/more_ablations" --label fit --seeds 29 47 --jobs $jobs
 ~~~
+
+## 混合训练选样记录
+
+[三序列清单](../results/v3/learn/mixed/windows.csv)按每个窗口记录输入的轨迹和位置摘要。fr2/xyz 首次离线评分遇到重复动捕时间戳，原进程没有留出完整轨迹文件。准备程序同时检查归档完成状态、完整 track.csv 和 metrics.csv，未读取失败目录。上游修复并复跑后，重新核实每个输入戳、失败分母、角色和缓存对应关系。fr2/desk 仅有 2169 个匹配到动捕的跟踪输入，训练没有借此筛选时刻。
+
+| 训练侧轨迹 | 同步 RGB-D 对 | 排除查询后接受 / 尝试 | 三帧窗口 | 时间分散选中 | 缓存位置里的出生数 |
+|---|---:|---:|---:|---:|---:|
+| fr2/xyz | 3615 | 3525 / 3525 | 450 | 96 | 27578 |
+| fr2/desk | 2893 | 2821 / 2821 | 360 | 96 | 75106 |
+| fr3/long_office_household | 2488 | 2425 / 2426 | 309 | 96 | 78252 |
+
+全部 1119 个窗口的三个索引均为 8 的倍数，严格按时间递增，排除了全部 39 加 40k 的查询。288 个选中窗口共 471744 个缓存位置。训练步再以相位抽取其中 204 个位置。混合训练的张量、权重和完整恢复状态保持本地。三段只按训练来源分别计数，不推定三个独立房间，也没有把同一空间的其他轨迹当作盲测。
+
+混合运行中的训练按种子 11、29、47 和几何、普通、MLP 的顺序接续。阶段模型第 384 步保留与单一训练来源的同步数对照，最终目标 576 步。两个评测队列分别消费已完成的模型。可用训练启动器的退出标记配合评测器的 --follow-fit 让两项交叠，日志中对并发计时不作正式吞吐结论。
+
+## 8192 token 再测两组种子
+
+[大窗口三种子同口径回放](../results/v3/learn/wide_all/mean.csv) · [逐种子对照](../results/v3/learn/wide_all/paired.csv) · [相对 1024 token 的变化](../results/v3/learn/wide_all/delta_mean.csv)。完整表包含上面已报告过的种子 11，每次运行只计一次。
+
+| 末图均值 | 几何 | 全注意力 | MLP |
+|---|---:|---:|---:|
+| desk 2 cm | 25.313 | 25.289 | 25.244 |
+| desk 5 cm | 58.725 | 58.920 | 58.795 |
+| desk 过近 | 16.045 | 15.943 | 16.038 |
+| xyz 2 cm | 48.170 | 46.450 | 46.856 |
+| xyz 5 cm | 77.318 | 77.879 | 77.567 |
+| xyz 过近 | 9.124 | 8.692 | 8.860 |
+| xyz 边缘 2 cm | 19.466 | 18.036 | 18.456 |
+| xyz PSNR dB | 14.399 | 14.332 | 14.416 |
+
+窗口放大后的 2 cm 变化在 desk 的三个模型各三个种子全负。xyz 的几何模型比原 1024 token 自身平均高 3.832 个百分点，但 PSNR 平均降低 0.341 dB。相同 8192 token 下，几何网络在 xyz 的 2 cm 比普通注意力平均高 1.720 个百分点，5 cm 和过近均更差，种子间不一致。
+
+**反例为种子 29。** 几何模型在 xyz 仅 42.223%，同种子全注意力 47.883%，MLP 44.351%。98 次编辑共有 160524 个位置，该模型选择删除 86918 次，其中拒绝出生 42227 次。末图仅 130983 点，种子 11 则为 181185 点。这是强烈的动作分布差异。此处未单独固定删除选择，不能据此将全部几何变化归因为删除。各臂相同 token 数和每批最多 256 次分裂，实际注意力计算量及最终点数不同。
+
+~~~bash
+for seed in 11 29 47; do
+  for arm in geo plain mlp; do
+    for s in desk xyz; do
+      dir="$OUT/wide/1_${s}_${arm}_${seed}"
+      if [ -f "$dir/scores.csv" ]; then continue; fi
+      python -B experiments/v3_learn_eval.py --root "$TUM" --scene "1_$s" --arm "$arm" \
+        --checkpoint "$OUT/first/${arm}_${seed}/model.pt" --track "$BASE/${s}_40/track.csv" \
+        --eval-tokens 8192 --max-splits 256 --folder "$dir"
+    done
+  done
+done
+python -B experiments/v3_learn_report.py --source "$OUT/wide" --target "$OUT/wide_all" \
+  --jobs geo plain mlp --label token8192
+python -B experiments/v3_learn_compare.py --inputs "$OUT/report" "$OUT/wide_all" \
+  --target "$OUT/wide_all"
+python -B experiments/v3_learn_delta.py --reference "$OUT/fr3_main" \
+  --treatment "$OUT/wide_all" --output "$OUT/wide_all"
+~~~
+
+## 固定每次提议后量化单次真实干预
+
+[825 次完整 CPU 光栅读出](../results/v3/learn/frozen_cpu/summary.csv) · [分种子分解](../results/v3/learn/frozen_cpu/effects_by_seed.csv) · [逐查询分解](../results/v3/learn/frozen_cpu/effects.csv)
+
+在 14 个 desk 和 19 个 xyz 的查询前，取原始相邻轨和标准融合前缀最后一次写图，冻结同一份输入图与 204 个待编辑位置。每次从同一前缀分别写入 25 个克隆，包含原始和三个求解器、九个网络、几何模型各三个种子的四类反事实。跨时刻只推进原始前缀。每次网络只看历史窗口，不带先前编辑分支的隐状态。推断与评分使用 CPU FP32 网络与原 Tiled CPU 光栅，全部写图封存后才读取下一查询。对照先前 CUDA 的四个非学习分支，输入和候选摘要均为 132/132 一致。输出图仅 33/132 摘要完全相同，三种距离正确数均为 132/132 一致。这里保留数值差异，不作位级复现声明。
+
+| 相对原始 2 cm 净正确射线 | 解析 | Adam-8 | LM | MLP | 全注意力 | 几何 |
+|---|---:|---:|---:|---:|---:|---:|
+| desk | +181 | +678 | +178 | +533.3 | +505.7 | +647.3 |
+| xyz | −421 | −145 | −308 | +376.3 | +395.0 | +732.7 |
+
+小数为三种子平均，分母为 desk 3208480 和 xyz 4416436 条有效参考深度射线。几何在两段的净值仅约 +0.020 和 +0.017 个百分点。相对普通注意力，两个场景都是两胜一负，不能从三种子均值判断稳定优势。几何模型两段过近射线分别多 148 和约 39 条。与原始融合相比，desk 的持续末图仍为负。
+
+**条件分解。** 在几何模型已得出的同一提案上，连续分支撤回删除，将分裂换成母点连续更新；结构分支保留删除、分裂，置零连续增量与相机增量。以下均相对未编辑的同一前缀，交互项为完整效果减两项之和。相机条件贡献只去掉已定动作中的相机增量，不能再次与前三项相加。
+
+| 2 cm 平均净值 | 完整 | 仅连续 | 仅结构 | 交互项 | 相机条件贡献 | 复核后 |
+|---|---:|---:|---:|---:|---:|---:|
+| desk | +647.3 | +506.7 | +119.0 | +21.7 | +130.3 | +604.3 |
+| xyz | +732.7 | +757.0 | −85.0 | +60.7 | −31.7 | +315.0 |
+
+xyz 单次结构变化的平均直接贡献为负，非加性交互为正。三种子的仅结构净值为 −21、−306、+72。相机分量同样可能反号。增加独立历史否决后，xyz 三种子的 2 cm 净值均减少。这些条件干预不能回答重新计算最优动作后的效果，也不能解释所有后继分歧。
+
+~~~bash
+args=()
+for arm in geo plain mlp; do
+  for seed in 11 29 47; do
+    args+=(--checkpoint "${arm}_${seed}=$OUT/first/${arm}_${seed}/model.pt")
+  done
+done
+for s in desk xyz; do
+  python -B experiments/v3_learn_frozen.py both --device cpu --root "$TUM" \
+    --scene "1_$s" --track "$BASE/${s}_40/track.csv" --folder "$OUT/frozen_cpu/$s" \
+    "${args[@]}" --decompose geo_11 --decompose geo_29 --decompose geo_47
+done
+python -B experiments/v3_learn_effects.py --source "$OUT/frozen_cpu" --target "$OUT/frozen_report"
+~~~
