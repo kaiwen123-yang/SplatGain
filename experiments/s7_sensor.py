@@ -8,16 +8,13 @@ from types import SimpleNamespace
 import json
 import sys
 
-import cv2
 import numpy as np
-import torch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "src")]
-from experiments.s3_trace import sensor
-from experiments.s4_deadline import Frame, RGBDStream, Tiled, digest, frames
+from splatgain.real.sequence import Frame, digest
+from splatgain.tiled import Tiled
 from splatgain.birth import apply, assignment, regions
-from splatgain.duration import advance, remember
 from splatgain.footprint import radius
 from splatgain.geometry import so3_exp, so3_log
 from splatgain.real import bonn
@@ -46,6 +43,7 @@ def motion(history, rgb_time, dt):
 
 
 def bonn_pairs(seq, records):
+    import cv2
     root = seq.root / "static_close_far"
     times, paths = bonn._images(root, "depth")
     seen = set()
@@ -64,6 +62,8 @@ def bonn_pairs(seq, records):
 
 def bonn_replay(seq, items):
     """Same static calibration and image packets. No motion-capture pose in either new arm."""
+    import cv2
+    from splatgain.stream import RGBDStream
     rays = bonn._depth_rays()
     samples = list(bonn_pairs(seq, seq.maps))
     results = {}
@@ -91,6 +91,9 @@ def bonn_replay(seq, items):
 
 def frozen(items, logs, keys=None):
     """Resolve committed commands and expiries without fitting or loading a network."""
+    import cv2
+    from splatgain.stream import RGBDStream
+    from splatgain.duration import advance, remember
     cv2.setRNGSeed(2407)
     system = RGBDStream(stride=4, max_additions=3072)
     if keys is None:
@@ -172,7 +175,8 @@ def split(ref, raw):
     good = ref > 0
     common = good & (raw >= .12) & (raw <= 8)
     # Original edge flag, plus a fixed two-pixel margin for misregistration.
-    edge = cv2.dilate(_edges(ref, good, .1).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+    band = np.pad(_edges(ref, good, .1), 2, constant_values=False)
+    edge = np.lib.stride_tricks.sliding_window_view(band, (5, 5)).any(axis=(-1, -2))
     gap = raw.astype(float) - ref
     bands = {"le5": abs(gap) <= .05, "5to10": (abs(gap) > .05) & (abs(gap) <= .10),
              "near10": gap < -.10, "far10": gap > .10}
@@ -195,6 +199,7 @@ def shifts(raw):
 
 
 def compare(n, seq, states, logs, origin, factor, backend, tables):
+    from experiments.s3_trace import sensor
     audit = None
     if n != "meeting":
         audit = json.loads((S6 / "paired2" / f"{n}.json").read_bytes())["arms"]
@@ -280,7 +285,8 @@ def score_bonn(seq, trials, origin, backend, tables, logs):
 
 def unassisted_inputs(work, mode):
     """Construct packets from the two raw indices and static calibration only."""
-    from splatgain.stream import SensorFrame
+    import cv2
+    from splatgain.stream import SensorFrame, RGBDStream
     if mode not in ("identity", "previous"):
         raise ValueError("unknown unassisted alignment")
     root = work / "real/bonn/static_close_far"
@@ -317,6 +323,8 @@ def unassisted_inputs(work, mode):
 
 
 def branch(items, agent):
+    import cv2
+    from splatgain.stream import RGBDStream
     cv2.setRNGSeed(2407)
     system = RGBDStream(stride=4, max_additions=3072)
     states, trace, events = [], [], []
@@ -337,6 +345,7 @@ def branch(items, agent):
 
 def live_bonn(work, mode, tables):
     """Seal all sensor-only branches before opening any query or pose manifest."""
+    from experiments.s3_trace import sensor
     from experiments.s6_decisions import load
     from splatgain.multiview import Probe
     from splatgain.online import StreamPolicy
@@ -424,6 +433,9 @@ def save(tables, output):
 
 
 def run(work, output, live):
+    import torch
+    import cv2
+    from experiments.s4_deadline import frames
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
     cv2.setNumThreads(1)

@@ -14,8 +14,6 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "src")]
-from experiments.s2_geometry import query_pose
-from experiments.s5_targets import room, Tiled, MultiDepth, lift, FOLDS, digest
 from splatgain.birth import MENU, apply
 from splatgain.real.metrics import _edges
 
@@ -74,6 +72,8 @@ def sealed(path):
 
 
 def evaluate(a):
+    from experiments.s2_geometry import query_pose
+    from experiments.s5_targets import room, Tiled, MultiDepth, lift, FOLDS, digest
     from experiments.s6_calls import protect, maps_for
     extras, sparse = sealed("s6/extra")["clips"], sealed("s6/sparse")["episodes"]
     calls, audit = sealed("s6/calls")["episodes"], sealed("s6/audit")["clips"]
