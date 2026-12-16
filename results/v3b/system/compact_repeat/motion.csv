@@ -1,0 +1,3 @@
+scene,arm,origin,attempts,failed,loss_episodes,recovered,failure_pct,recovery_pct,wide,matched,ate_rmse_m,rpe_translation_rmse_m,rpe_rotation_rmse_rad,first_rmse_cm,first_rmse_deg
+1_desk,compact_2,0,559,0,0,0,0.0,,0,559,0.052049241907460145,0.00899612458339106,0.009466751480026132,9.832950276025311,4.312149209293343
+1_desk,std_2,0,559,0,0,0,0.0,,0,559,0.05157462153054861,0.009074630188546533,0.009487638127207031,9.7402566188569,4.35450561380065
