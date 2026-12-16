@@ -38,6 +38,12 @@ def metrics(done, events, writes, frames):
     status = Counter(r['status'] for r in events)
     edit = [r for r in events if r['kind']=='edit']
     accepted = {int(r['index']):r for r in edit if r['status']=='accepted'}
+    for frame in frames:
+        if int(frame.get('prior_edit') or 0):
+            prev=int(frame['prior_key'])
+            if (prev not in accepted or int(accepted[prev]['epoch'])!=int(frame['prior_epoch'])
+                    or prev>=int(frame['index'])):
+                raise ValueError('invalid map feedback version')
     ready = [r for r in events if r['status']=='ready']
     drawn = [r for r in events if r['kind']=='render']
     changed = [r for r in ready if int(r['edit']) and int(accepted[int(r['index'])]['applied'])]
@@ -65,8 +71,11 @@ def metrics(done, events, writes, frames):
                edit_wrong_epoch=sum(r['status']=='wrong_anchor' for r in edit),
                edit_obsolete=sum(r['status']=='obsolete' for r in edit),
                peak_history=max(int(r['history']) for r in anchors.values()),
+               feedback_after_commit=sum(int(r.get('prior_edit') or 0)>0 and int(r.get('map_rays') or 0)>0
+                                         for r in frames),
                feedback_after_edit=sum(int(r.get('prior_edit') or 0)>0 and int(r.get('map_rays') or 0)>0
-                                       for r in frames),draws=len(drawn),ready=len(ready),
+                                       and int(accepted[int(r['prior_key'])]['applied'])>0 for r in frames),
+               draws=len(drawn),ready=len(ready),
                refined_ready=len(changed),ready_sources=len(set(r['index'] for r in ready)),
                rejected_epoch=sum(r['status']=='wrong_anchor' for r in drawn),
                replaced=status['superseded'],expired_render=sum(r['status']=='obsolete' for r in drawn))
