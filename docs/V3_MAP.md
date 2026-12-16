@@ -267,3 +267,32 @@ python -B experiments/v3_map_report.py --source work/opt --output work/opt/exten
   room_{supplied,adjacent,C7} desk2_{R0,R7}
 python -B experiments/v3_map_support.py --root "$TUM" --source work/opt
 ~~~
+
+## 按真实所有者激活子图
+
+[程序](../experiments/v3_map_submap.py) · [逐图结果与激活记录](../results/v3/opt/submaps/)
+
+固定 C6 已修订的锚、历史帧、物理高斯 ID 与点数。按每 8 次预定建图时刻归属子图。D7A 取最近两个非空子图，D7S 取最新一个和最近五张支持帧中被再次观测最多的较早子图。这里的票数按稳定 ID 的观测次数计算，不能把重放后非连续的逻辑 ID 当成行号。均采用 D5 的 32 步与相同视角，不执行增删。渲染整图以保留遮挡，只允许被选子图接受可见性初始化和梯度。输出之前还原非活跃行，逐项核对位级不变。它检验的是改动范围，仍然需要全图光栅化和梯度，不能直接宣称节省了计算。
+
+| 轨迹 | D7A / D7S 活跃点 | 全图点数 | D0 / D5 / D7A / D7S 的 2 cm % | D0 / D5 / D7A / D7S 的命中 L1 cm |
+|---|---:|---:|---:|---:|
+| [desk](../results/v3/opt/submaps/desk_submap_summary.csv) | 36026 / 36026 | 205599 | 24.24 / 22.67 / 24.23 / 24.23 | 9.80 / 9.22 / 9.79 / 9.79 |
+| [xyz](../results/v3/opt/submaps/xyz_submap_summary.csv) | 2344 / 21086 | 145698 | 48.26 / 10.87 / 48.26 / 48.45 | 7.32 / 12.51 / 7.31 / 7.20 |
+| [desk2](../results/v3/opt/submaps/desk2_submap_summary.csv) | 30019 / 33691 | 178633 | 22.92 / 22.81 / 23.06 / 22.86 | 14.19 / 13.13 / 13.77 / 14.04 |
+| [room](../results/v3/opt/submaps/room_submap_summary.csv) | 12637 / 25076 | 507316 | 8.84 / 6.72 / 8.84 / 8.86 | 44.49 / 48.36 / 44.45 / 44.46 |
+
+限制可写范围保住了 xyz 的大部分细几何，仍未解决 room 的系统性漂移。desk 的 D7A 与 D7S 都选中子图 7、8，属于同一选择的两次执行。不能把这两行当作不同策略在该场景都获胜。
+
+~~~bash
+for key in desk xyz 1_desk2 1_room; do
+    seq=${key#1_}
+    root="$TUM/rgbd_dataset_freiburg1_$seq"
+    out="work/opt/${seq}_C6"
+    if [ "$seq" = room ]; then
+        run_map --anchors "$TRACK/$key/C6" --arms D4 D5 --steps 32 --stem joint
+    fi
+    python -B experiments/v3_map_submap.py "$root" --folder "$out" --anchors "$TRACK/$key/C6"
+done
+~~~
+
+按前述命令先生成 desk、xyz、desk2 的 C6 对照，子图脚本重新校验初始地图，并保留原 D5 的 32 步输出作为完整窗口对照。在每段的工作目录生成 submap.csv、submap_summary.csv、submap_policy.csv，公开版文件名前加序列名。
