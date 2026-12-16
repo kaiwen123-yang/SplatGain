@@ -126,3 +126,41 @@ python -B experiments/v3_learn_batch.py eval --root "$TUM" --track-root "$BASE" 
 ~~~
 
 批处理逐项核实完成文件，失败后先保存异常记录，再从模型和 AdamW 状态继续。样本由训练步与种子重建。基础数据与模型权重不入库。
+
+## fr3 训练后对 fr1 两段开发轨迹的三种子实测
+
+[按架构和控制汇总](../results/v3/learn/fr3_main/mean.csv) · [同种子差值](../results/v3/learn/fr3_main/paired.csv) · [全部查询](../results/v3/learn/fr3_main/scores.csv) · [动作明细](../results/v3/learn/fr3_main/events.csv) · [七种消融的训练曲线](../results/v3/learn/train_ablations/curves.csv)
+
+| 序列与模型 | 末图 PSNR | 命中 L1 cm | 2 cm | 5 cm | 10 cm | 过近 | 末图平均点数 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| desk 几何 | 12.342 | 9.407 | 26.678 | 59.794 | 79.827 | 15.544 | 214984 |
+| desk 全注意力 | 12.347 | 9.401 | 26.644 | 59.764 | 79.853 | 15.493 | 215602 |
+| desk 池化 MLP | 12.338 | 9.415 | 26.608 | 59.739 | 79.821 | 15.550 | 216273 |
+| xyz 几何 | 14.741 | 7.740 | 44.338 | 76.718 | 85.975 | 9.781 | 158866 |
+| xyz 全注意力 | 14.731 | 7.738 | 44.123 | 76.839 | 86.054 | 9.683 | 161470 |
+| xyz 池化 MLP | 14.736 | 7.726 | 44.481 | 76.840 | 86.032 | 9.722 | 161213 |
+
+每次独立累计查询有效射线再取种子均值，确定性基线不复制三份。几何模型相对全注意力的 2 cm 在两个场景都是三种子两胜一负，desk 差异在 −0.165 至 +0.154 个百分点，xyz 在 −1.053 至 +1.031 个百分点。xyz 种子平均的 2 cm 比原始融合高 1.51 个百分点，低于 MLP，且三种子 5 cm 全部低于全注意力。desk 三方案均低于原始融合的 2 cm。尚未识别稳定的几何结构独立优势。
+
+**动作分布暴露的问题。** 这两段中三个架构和三个种子都没有选择过保持，也没有请求传播。每个位置仍然只能提交一种动作。网络选出分裂、删除、原位置更新，分裂分支还会写入连续参数。几何模型 desk 和 xyz 平均分裂 7416 和 5133 次，拒绝出生 534 和 1516 次。在线时每次分裂上限为 256，在 1024 token 的 204 个位置下没有触顶。平均末图较原程序多约 5196 与 3425 个点。各臂第一处干预后独立发展，持续分数含拓扑和输入分歧，不能归为等点数或等耗时的改进。
+
+消融均以 11 为种子重新训练 384 步。no_history 关闭历史视图与跨步状态，并独立用当前帧重建教师。no_camera 关闭共享位姿修正和稀疏相机边。no_competition 清除提案特征和竞争项 B。no_solve 令 A 为零，保留单点直接收益。no_future 不用后续观测计算目标。wrong_visibility 错位合成权重偏置。off 使用逐 token 非线性替代注意力通信，各自保留递归头和共享求解器。分别报告训练曲线和闭环实测。
+
+~~~bash
+python -B experiments/v3_learn_report.py --source "$OUT/first_eval" --target "$OUT/fr3_main" \
+  --jobs geo plain mlp --label fr3
+python -B experiments/v3_learn_compare.py --inputs "$OUT/report" "$OUT/fr3_main" \
+  --target "$OUT/fr3_main"
+python -B experiments/v3_learn_batch.py fit --scenes 3_long_office_household \
+  --cache "$OUT/cache" --preflight "$OUT/capacity_audit.csv" --fit "$OUT/first" \
+  --steps 384 --seeds 11 --jobs no_history no_camera no_competition no_solve no_future wrong_visibility off
+~~~
+
+## 混合训练运行接口
+
+在三个训练序列均有解压传感器输入和独立相邻跟踪记录后，以下命令核对时间、角色、输出与失败分母，逐个建立窗口和教师。若已有独立准备进程，可用 --prepare-markers 指向存有 prepare-场景名.exit 的工作目录，成功状态为 0。程序会等输入落盘、验证窗口清单、检查实际空闲显存，再串行执行训练矩阵。每个种子和架构独立保存，执行相同命令时跳过完整项并恢复未完成项。等待以文件状态为准，不按时长中止任务。默认每个训练序列取 96 个时间分散窗口，576 步均匀轮转，96 步留一次恢复点。
+
+~~~bash
+python -B experiments/v3_learn_mix.py --root "$TUM" --track-root "$BASE" \
+  --cache "$OUT/cache" --preflight "$OUT/capacity_audit.csv" --output "$OUT/mix"
+~~~
