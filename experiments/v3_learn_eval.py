@@ -102,8 +102,9 @@ def run(args):
         if args.propagate:
             raise ValueError('refit requires the unmodified track')
         from experiments import v3_map_fit as D
+        from experiments.v3_map_seed import inputs
         root = args.root/('rgbd_dataset_freiburg'+scene)
-        frames = [v for _,v in D.inputs(root,packets,args.track) if v is not None]
+        frames = [v for _,v in inputs(root,packets,args.track) if v is not None]
         state.save(args.folder/'before_refit.npz')
         views = D.Keyframes.from_frames(frames)
         D.refit(state,views,D.schedule(frames,args.final_refit),5,

@@ -170,20 +170,27 @@ def write(trial, sample, update, *, max_splits=256):
     Persistent IDs for stateful clients are returned separately as a gather
     from the previous trial, with each split child carrying the parent's ID.
     """
-    action = update.logits.argmax(1).cpu()
+    if not all(torch.isfinite(v).all() for v in (
+            update.pose,update.propagation,update.joint,update.gains)):
+        raise ValueError('nonfinite commit')
+    return write_ready(trial,sample,proposal(sample,update).detach().cpu(),
+                       update.logits.detach().cpu(),max_splits=max_splits)
+
+
+def write_ready(trial,sample,new,logits,*,max_splits):
+    """Same atomic checks for a batch of already reprojected proposals."""
+    action = logits.argmax(1).cpu()
     ids = sample['ids'].cpu()
     if len(ids.unique()) != len(ids) or len(ids)==0 or int(ids.max())>=len(trial.counts) or int(ids.min())<0:
         raise ValueError('invalid site identities')
     original = packed(trial.field)
     if not torch.equal(sample['p'].cpu(),original[ids]):
         raise ValueError('stale edit coordinates')
-    new = proposal(sample, update).detach().cpu()
-    if not all(torch.isfinite(v).all() for v in (
-            new,update.logits,update.pose,update.propagation,update.joint,update.gains)):
+    if not torch.isfinite(new).all() or not torch.isfinite(logits).all():
         raise ValueError('nonfinite commit')
     winners = torch.nonzero(action==3).flatten()
     if len(winners)>max_splits:
-        margin = (update.logits[:,3]-update.logits[:,:3].amax(1)).detach().cpu()
+        margin = (logits[:,3]-logits[:,:3].amax(1)).detach().cpu()
         order = torch.argsort(margin[winners],descending=True,stable=True)
         action[winners[order[max_splits:]]] = 1
     kept = torch.ones(len(original),dtype=torch.bool)
