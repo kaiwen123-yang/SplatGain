@@ -13,5 +13,7 @@ config.update(use_wandb=False, workdir=os.environ['OUT'], run_name='desk_'+os.en
 config['data'].update(basedir=os.environ['TUM'], num_frames=int(os.getenv('FRAMES', '-1')))
 if os.getenv('GT') == '1':
     config['tracking']['use_gt_poses'] = True
+if os.getenv('SENSOR_YAML'):
+    config['data']['gradslam_data_cfg'] = os.environ['SENSOR_YAML']
 if os.getenv('RESUME'):
     config.update(load_checkpoint=True, checkpoint_time_idx=int(os.environ['RESUME']))

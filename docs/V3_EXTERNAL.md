@@ -68,3 +68,25 @@ python -B experiments/v3_external.py --root "$root" --install "$INSTALL" --corre
 ~~~
 
 读取时沿用上一节的两次原生复核，加 --keep-failures 保留部分失败组中实际存在的地图。全部失败的组仅保留回执。v3_external_collect.py 对每一序列独立使用 --runs 传该序列各次目录名，重开帧目录以 _reopen 结尾，合并失败与评分。四条 fr1 共 52 次稀疏启动，33 次成功、19 次失败，另有原生全序列。外部单次质量没有重复试验置信区间。
+
+## SplaTAM 同输入留出复测
+
+使用上游地图优化，另将 72 张写图传感器包和已给定的 72 个姿态导为单独清单，排除全部 14 张查询。第二组把相机换成 C0 跟踪的 72 个值。两组都通过 use_gt_poses 固定写图相机，原生全流自主跟踪另表。加载保存的各向同性高斯，核对焦距和所有写图相机，计算 W2C 与输入 C2W 乘积相对单位矩阵的最大分量差，均小于 3.2×10⁻⁷。使用公共 Tiled 的三通道颜色和首命中深度，区别于上游训练视角的加权评价。
+
+| desk，原投影 | 点数 | PSNR dB | LPIPS↓ | 命中 L1 cm↓ | 2 cm % | 过近 %↓ | 漏面 %↓ |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| [SplaTAM 给定](../results/v3/external/splatam/supplied/summary.csv) | 1246057 | 16.54 | 0.266 | 4.74 | 61.28 | 3.80 | 0.68 |
+| [SplatGain D5 给定](../results/v3/joint/mapping.csv) | 198577 | 16.71 | 0.303 | 4.43 | 63.26 | 3.99 | 0.48 |
+| [SplaTAM C0](../results/v3/external/splatam/c0/summary.csv) | 1181080 | 12.19 | 0.412 | 7.53 | 43.24 | 5.61 | 2.24 |
+| [SplatGain C0 快速融合](../results/v3/bench/mapping.csv) | 209788 | 12.35 | 0.452 | 9.39 | 26.77 | 15.39 | 1.46 |
+
+原投影下，自研给定轨训练视角以外的深度略好、过近和感知距离略差。C0 用同一相机输入，SplaTAM 深度明显领先。D5 在 C0 上的 2 cm 只有 20.73%。这组只匹配相机、输入和查询，资源和迭代策略不相同。SplaTAM 上游 eval 报出的两组 0 ATE 只是收到指定姿态，不能当跟踪成绩。
+
+在已装好依赖的两个独立环境中依次执行。给定用空的附加参数，自估轨加 --track work/base/desk_40/track.csv 并换新目录。
+
+~~~bash
+export PYTHONPATH=src:.
+python -B experiments/v3_splatam_pair.py --root "$root" --target "$TARGET"
+(cd "$SPLATAM" && TUM="$TARGET" OUT="$TARGET" SENSOR_YAML="$TARGET/sensor.yaml" ARM=supplied GT=1 FRAMES=-1 WANDB_MODE=disabled python -Bu scripts/splatam.py "$SPLATGAIN/experiments/v3_splatam_config.py")
+python -B experiments/v3_splatam_pair.py --root "$root" --target "$TARGET" --params "$TARGET/desk_supplied/params.npz"
+~~~

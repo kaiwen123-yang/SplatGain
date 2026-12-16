@@ -6,6 +6,24 @@ from experiments.v3_external_recover import allocate_next
 
 
 class IndependentRuns(unittest.TestCase):
+    def test_splatam_receipts(self):
+        root = Path(__file__).resolve().parents[1]/'results/v3'
+        for name, arm in [('supplied', 'supplied'), ('c0', 'C0')]:
+            folder = root/'external/splatam'/name
+            with (root/'bench/queries.csv').open() as f:
+                same = [(r['index'], r['valid']) for r in csv.DictReader(f)
+                        if r['sequence']=='rgbd_dataset_freiburg1_desk' and r['arm']==arm]
+            with (folder/'views.csv').open() as f:
+                data = list(csv.DictReader(f))
+            with (folder/'summary.csv').open() as f:
+                a, b = csv.DictReader(f)
+            self.assertEqual(a['input_frames'], '72')
+            self.assertLess(float(a['max_pose_err']), 1e-4)
+            self.assertEqual(a['mean_points'], b['mean_points'])
+            for projection in ['bounded', 'raw']:
+                self.assertEqual([(r['index'], r['valid']) for r in data
+                                  if r['projection']==projection], same)
+
     def test_camera_guard_only_at_known_location(self):
         s = 'if(frame_){\n              frame_->vecDepthFrames.push_back(posedCameraMeasurements);'
         changed = allocate_next(s)
