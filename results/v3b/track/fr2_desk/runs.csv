@@ -1,0 +1,2 @@
+scene,arm,mode,attempts,accepted,anchored,restored,wide,relocation,direct,verified,ba,loops,revisions,anchors_changed,peak_cache,max_batch,oldest_pairs,trans_better,trans_worse,rot_better,rot_worse,map_used,map_accepted,wall_s,p50_ms,p95_ms,p99_ms
+2_desk,full,full,2821,2821,362,0,0,0,353,184,175,3,219,190,160,15,120,59,60,66,53,0,0,323.46158350631595,41.23280197381973,449.14476200938225,691.0458788275726

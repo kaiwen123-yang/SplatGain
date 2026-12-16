@@ -46,3 +46,11 @@ python -B -m unittest discover -s tests -p 'test_v3b_track*.py' -v
 ~~~
 
 TUM 指向解压出的传感器目录，FIRST 指向原有 base 和 track 两个子目录的父目录。完整姿态矩阵只保存在工作区，公开结果仅为误差、时间及事件统计。使用新的输出目录，不将不同轮次的状态拼接。
+
+## fr2/desk 长程漂移
+
+这条属于已有训练空间，此处只做传感器跟踪实验，不作为新空间验证。保留 2821 个非查询输入，全部输出。参考只覆盖 2169 个时刻，另 652 个无动捕，和跟踪失效分开。[发出时轨迹](../results/v3b/track/fr2_desk/issued.csv)在共同参考上的 ATE 分别为 C0 45.27、C2 12.24、C7 31.93、full 11.28 cm。前阶段同一输入的[固定关键帧 C1](../results/v3/track/fr2_desk/trajectories.csv)为 9.91 cm，比本轮 full 低。C2 与 full 的相邻有效平移 RPE 分别 4.24、4.28 mm，旋转 RPE 分别 0.00494、0.00501 rad。
+
+[362 份建图锚](../results/v3b/track/fr2_desk/anchors.csv)有 275 个可评分。175 次 BA 和 3 次图优化产生 219 条[历史修订](../results/v3b/track/fr2_desk/changes.csv)，涉及 190 个锚。119 条有动捕，其中位置更好 59 条、更差 60 条，转角更好 66 条、更差 53 条。锚点 ATE 从 11.3076 变为 11.3079 cm，延迟修订没有带来明确的终态位姿改善。窗口最多 16 个历史槽，估姿归档最多 160 张，单事件最多改动 15 个旧锚。运行时复算所有修订的旧版本和最终版本，均一致。P95 为 449 ms，未测独占或消费者时限。
+
+沿用首组命令，把序列和汇总输入改为 2_desk。原始数据仍在工作区，逐次拒绝见[候选](../results/v3b/track/fr2_desk/loops.csv)与[事件](../results/v3b/track/fr2_desk/events.csv)。

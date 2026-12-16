@@ -44,7 +44,7 @@ def recover(history, obs):
     return (proposal if report["status"] == "accept" else None), report["status"]
 
 
-def active_graph(active, current, targets):
+def active_graph(active, current, targets, *, pinned=False):
     """Fix one boundary anchor, retain local increments and still-active loop factors.
 
     Loop targets are expressed in the frozen world of the two older supporters.
@@ -62,7 +62,19 @@ def active_graph(active, current, targets):
         votes = active[j].targets if j < len(active) else targets
         for absolute in votes:
             edges.append(Factor(0, j, np.linalg.solve(initial[0], absolute), True))
-    return solve(initial, edges, steps=8)
+    soft, report = solve(initial, edges, steps=8)
+    if not pinned:
+        return soft, report
+    from .v3b_track_pin import pin
+    constrained, info = pin(initial, edges, targets)
+    move, turn = change(current, soft[-1])
+    before = np.mean([change(soft[-1], T) for T in targets], axis=0)
+    after = np.mean([change(constrained[-1], T) for T in targets], axis=0)
+    info.update(soft_mm=move*1000, soft_deg=np.degrees(turn), raw_cost=report["initial_cost"],
+                soft_cost=report["final_cost"], soft_error_mm=before[0]*1000,
+                soft_error_deg=np.degrees(before[1]), pin_error_mm=after[0]*1000,
+                pin_error_deg=np.degrees(after[1]))
+    return constrained, info
 
 
 def _native(row):
@@ -75,8 +87,9 @@ class Frontend:
     C0 and C2 retain the old odometry and fixed-link guard. R0 adds a local
     recovery to C0. write uses the window only for map cameras. window adds
     local BA and carries its correction. full adds verified loop factors.
+    pin is a separate constrained-endpoint ablation.
     """
-    MODES = ("C0", "C2", "R0", "write", "window", "full")
+    MODES = ("C0", "C2", "R0", "write", "window", "full", "pin")
 
     def __init__(self, mode="full", *, horizon=16, capacity=160, loop_stride=16):
         if mode not in self.MODES or not 2 <= horizon < capacity or loop_stride < 8 or loop_stride % 8:
@@ -151,7 +164,7 @@ class Frontend:
         active = [a for a in self.anchors if a.index >= i-8*self.horizon]
         previous = list(self.anchors)[-1] if self.anchors else None
         updates = {}
-        if self.mode in ("C2", "write", "window", "full") and previous is not None:
+        if self.mode in ("C2", "write", "window", "full", "pin") and previous is not None:
             M, report = register(self.frames[-1], obs)
             info["direct"] = report["status"]
             if M is not None:
@@ -162,7 +175,7 @@ class Frontend:
                     current, info["prior"] = direct, "direct"
                 else:
                     info["direct"] = "guard"
-        if self.mode in ("write", "window", "full") and active and self.check is not None:
+        if self.mode in ("write", "window", "full", "pin") and active and self.check is not None:
             clouds = [a.cloud for a in active[-8:] if a.cloud is not None]
             forecast = predict([(o.time, T) for _, o, T in self.history], obs.time)
             current, receipt = register_window(clouds, obs, current, forecast, self.check, model)
@@ -180,16 +193,20 @@ class Frontend:
                     current = revised[2]
         increment = None if previous is None else np.linalg.solve(previous.pose, current)
         votes = ()
-        if self.mode == "full" and len(active) >= 2 and i % self.loop_stride == 0:
+        if self.mode in ("full", "pin") and len(active) >= 2 and i % self.loop_stride == 0:
             targets, status = self._loop(i, features, current, active)
             info["loop"] = status
             if targets:
-                poses, details = active_graph(active, current, targets)
+                poses, details = active_graph(active, current, targets, pinned=self.mode == "pin")
                 shift, turn = change(current, poses[-1])
                 before = np.mean([np.linalg.norm(delta(current, v)) for v in targets])
                 after = np.mean([np.linalg.norm(delta(poses[-1], v)) for v in targets])
                 info.update(loop_mm=1000*shift, loop_deg=np.degrees(turn), **details)
-                if (details["final_cost"] < details["initial_cost"] and after < before
+                stable = details["final_cost"] < details["initial_cost"]
+                if self.mode == "pin":
+                    stable = (details["final_cost"] <= details["initial_cost"]
+                              and details["max_edge_mm"] <= 60. and details["max_edge_deg"] <= 3.)
+                if (stable and after < before
                         and shift <= .45 and turn <= np.radians(30.)):
                     for a, T in zip(active[1:], poses[1:-1], strict=True):
                         self._change(a, T, updates)
@@ -234,7 +251,7 @@ class Frontend:
                 prior, info["r0"] = recover(self.history, obs)
                 if prior is not None:
                     info["recovery"] = "R0"
-                elif self.mode == "full" and self.anchors:
+                elif self.mode in ("full", "pin") and self.anchors:
                     features = extract(obs)
                     proposals, info["relocalize"] = self._loop(i, features, None, [], force=True)
                     if proposals:
@@ -250,7 +267,7 @@ class Frontend:
             return None, {}, _native(info)
         pose, revisions = prior, {}
         if i % 8 == 0:
-            if features is None and self.mode == "full":
+            if features is None and self.mode in ("full", "pin"):
                 features = extract(obs)
             pose, revisions = self._key(i, obs, prior, features, model, info)
         elif i % 8 == 4:
