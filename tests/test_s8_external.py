@@ -19,6 +19,12 @@ class TraceTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 align([1000,5000],log,1)
 
+    def test_reversed_integrations_are_not_a_valid_replay(self):
+        log = ("SG8 RETURN 5000 5000\nSG8 COUNT 5000 1\n"
+               "SG8 RETURN 1000 1000\nSG8 COUNT 1000 2")
+        with self.assertRaisesRegex(ValueError, "unreconciled trace"):
+            align([1000, 5000], log, 2)
+
     def test_lookahead_only(self):
         line = "mapping_cam_it->second.front().timeStamp >= currentStateUpdate.timestamp"
         self.assertEqual(inclusive(line+"\nother>=time"),line.replace(">=",">")+"\nother>=time")

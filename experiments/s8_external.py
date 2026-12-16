@@ -38,7 +38,7 @@ def align(stamps, log, counter):
             if int(other)!=len(counted):
                 raise ValueError("out of order count")
     if (sorted(counted+dropped)!=list(range(len(stamps))) or len(counted)!=counter
-            or called!=counted):
+            or called!=counted or counted!=sorted(counted)):
         raise ValueError(f"unreconciled trace: {called} {counted} {dropped}")
     return counted, dropped
 
