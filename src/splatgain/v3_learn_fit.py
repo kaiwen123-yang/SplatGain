@@ -134,7 +134,6 @@ def unroll(model, packet, later, teacher, tokens, route, steps=1):
     if not 1<=steps<=4:
         raise ValueError('unroll length must be 1..4')
     state,loss,stats = None,0.,0.
-    original = packet['p']
     for i in range(steps):
         value,logs,out = fit_step(model,packet,later,teacher,tokens,route,state)
         state = out.memory
@@ -156,3 +155,39 @@ def corrupted(packet, ref, mode):
         raise ValueError('unknown state')
     d = ref['mid'] if mode=='mid' else -.75*ref['mid']
     return dict(packet,p=edit(packet['p'],d)),(ref['x']-d).clamp(-1,1)
+
+
+def verify_action(packet, result, independent):
+    """Veto a proposed non-keep without replacing it by a better-looking edit.
+
+    The independent past frame is never used in the predictor or the profile.
+    Positive net reconstruction savings are required on the fitting views;
+    an available third view may veto damage. Unknown support is logged.
+    """
+    from dataclasses import replace
+    p = packet['p']
+    changed = proposal(packet,result)
+    action = result.logits.argmax(1)
+    requested = action!=0
+    def observed(views):
+        c = costs(p,changed,views)
+        return c[:,0]-c.gather(1,action[:,None]).flatten()
+    fitting = observed(objective(packet))>0.
+    conflict = torch.zeros_like(fitting)
+    supported = torch.zeros_like(fitting)
+    if independent is not None:
+        # Same 2x2 stencil with precisely one old camera, at least two
+        # accepted map observations before the current frame.
+        supported = independent['inside'].sum(1)>0
+        raw = loss_at(p,[(1.,independent)])
+        alternatives = [loss_at(changed,[(1.,independent)],k)
+                        for k in ('edit','drop','split')]
+        held = torch.stack([raw,*alternatives],1)
+        conflict = supported & (held.gather(1,action[:,None]).flatten()>raw)
+    accept = requested & fitting & ~conflict
+    keep = torch.zeros_like(result.logits)
+    keep[:,0] = 1
+    safe = replace(result,logits=torch.where(accept[:,None],result.logits,keep))
+    return safe,dict(requested=int(requested.sum()),local_reject=int((requested&~fitting).sum()),
+                     third_reject=int((requested&fitting&conflict).sum()),
+                     unknown=int((requested&fitting&~supported).sum()))

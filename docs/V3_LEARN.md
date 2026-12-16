@@ -106,3 +106,23 @@ done
 python -B experiments/v3_learn_manifest.py --scenes "$s" --track-root "$BASE" \
   --cache "$OUT/cache" --output "$OUT/windows.csv"
 ~~~
+
+## 从训练窗口到持续写回
+
+[首次三种子训练](../results/v3/learn/train_fr3/fit.csv)和[每 32 步曲线](../results/v3/learn/train_fr3/curves.csv)来自九次独立拟合。geo 为带可见性与稀疏邻接的几何模型，plain 为全注意力模型，mlp 为池化感知机。每个模型 6 层、宽 768、12 个头对应的分块宽度、43200803 个参数，1024 token，使用相同输入、消元与动作接口。AdamW 学习率 0.00008，权重衰减 0.01，梯度范数上限 1，每次 384 步，每 128 步写可恢复检查点，种子为 11、29、47。每步只取一个窗口，在不换拓扑的两次展开间重新计算可导参数、合成残差和相机记忆。训练时不把第一次动作直接硬删后再对不一致的行号求梯度。持续评估时每个关键帧只调用一次网络，硬编辑真实地图，再在下一次写入重新配对。相同输入时刻的多步训练和跨时刻的连续写图有分布差异。
+
+监督使用当前、前一关键帧和后续传感器建图帧的 1、0.5、1 倍局部重建成本。动作标签来自同一前缀的 Adam-8 更新与克隆渲染对比，增量监督取其剩余步。分裂额外代价 0.002，其他非保持动作 0.0005。监督四类动作交叉熵、连续量平滑 L1、概率加权重建差、延迟收益与传播请求。传播请求由训练时一次校正对后续局部损失的影响给出代理标签，没有使用真值姿态。该标签不能确定长期位姿修正是否应当传播。
+
+三个种子的干净、半程、逆向错误抽样次数在三种架构逐种子一致。几何网络前 32 步平均训练损失为 1.864、1.668、1.886，最后 32 步为 0.902、0.975、1.012。普通注意力为 0.868、0.944、0.895。训练协议本身可运行，训练目标改善不能代替开发集和未见空间的真实地图比较。
+
+~~~bash
+python -B experiments/v3_learn_batch.py fit --scenes 3_long_office_household \
+  --cache "$OUT/cache" --preflight "$OUT/capacity_audit.csv" --fit "$OUT/first" \
+  --steps 384 --seeds 11 29 47
+python -B experiments/v3_learn_report.py --source "$OUT/first" --label fit \
+  --jobs geo plain mlp --target "$OUT/train_fr3"
+python -B experiments/v3_learn_batch.py eval --root "$TUM" --track-root "$BASE" \
+  --fit "$OUT/first" --output "$OUT/first_eval" --dev desk xyz desk2 room
+~~~
+
+批处理逐项核实完成文件，失败后先保存异常记录，再从模型和 AdamW 状态继续。样本由训练步与种子重建。基础数据与模型权重不入库。

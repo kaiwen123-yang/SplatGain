@@ -1,6 +1,5 @@
 """Pool paired query rays and report every write. No machine-specific data."""
 import argparse
-from collections import defaultdict
 from math import log10
 from pathlib import Path
 from statistics import mean
@@ -8,11 +7,13 @@ from statistics import mean
 from experiments.s9_report import read, save
 
 
-def summarize(source, target, label, jobs, seeds):
+def summarize(source, target, label, jobs, seeds, scenes):
+    pairs = dict(desk=573,xyz=792,desk2=620,room=1352)
     scores,events,summary = [],[],[]
     expected = {}
     for method in jobs:
-        for scene in ('1_desk','1_xyz'):
+        for short in scenes:
+            scene = '1_'+short
             for seed in (seeds if method not in ('seed','analytic','adam','lm') else [0]):
                 job = f'{scene}_{method}_{seed}'
                 folder = source/job
@@ -21,7 +22,7 @@ def summarize(source, target, label, jobs, seeds):
                 actions = read(folder/'events.csv')
                 if any(row['scene']!=scene for row in views+actions):
                     raise ValueError('mismatched sequence')
-                if len(actions)!=dict(desk=72,xyz=99)[scene[2:]]:
+                if len(actions)!=(pairs[short]+7)//8:
                     raise ValueError('incomplete event schedule')
                 scores.extend(dict(**key,**r) for r in views)
                 events.extend(dict(**key,**r) for r in actions)
@@ -29,7 +30,7 @@ def summarize(source, target, label, jobs, seeds):
                     rows = [r for r in views if r['clock'] in (clock,'both')]
                     support = [(r['index'],r['success'],r['all_rays'],r['edge_rays'],
                                 r['channels']) for r in rows]
-                    if len(support)!=(14 if scene=='1_desk' else 19):
+                    if len(support)!=pairs[short]//40:
                         raise ValueError('incomplete query grid')
                     if support!=expected.setdefault(scene,support):
                         raise ValueError('unequal query denominators')
@@ -97,8 +98,9 @@ if __name__=='__main__':
     p.add_argument('--jobs',nargs='+',required=True)
     p.add_argument('--seeds',type=int,nargs='+',default=[11,29,47])
     p.add_argument('--label',required=True)
+    p.add_argument('--dev',nargs='+',default=['desk','xyz'])
     args = p.parse_args()
     if args.label=='fit':
         training(args.source,args.target,args.jobs,args.seeds)
     else:
-        summarize(args.source,args.target,args.label,args.jobs,args.seeds)
+        summarize(args.source,args.target,args.label,args.jobs,args.seeds,args.dev)

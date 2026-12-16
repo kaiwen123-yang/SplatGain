@@ -19,7 +19,7 @@ from splatgain.tiled import Tiled
 from splatgain.v3.tum import pairs, poses, role
 from splatgain.v3_learn import Operator, rot
 from splatgain.v3_learn_data import DEV, guard, move, packet, sensor_stream, write
-from splatgain.v3_learn_fit import solve
+from splatgain.v3_learn_fit import solve, verify_action
 
 
 def load(path,device):
@@ -51,6 +51,7 @@ def run(args):
     sites = (tokens-1)//5
     memory,history,state,prior = None,None,SeedMap(max_additions=3072),np.eye(4)
     events,sealed = [],{}
+    older = None
     packets,_ = pairs(args.root/('rgbd_dataset_freiburg'+scene))
     queries = [i for i in range(len(packets)) if role(i,40)=='query']
     waiting = iter(queries)
@@ -63,6 +64,8 @@ def run(args):
                    integrated=int(view is not None),added=0,points=len(state.counts),
                    keep=0,edited=0,drop=0,split=0,rejected_birth=0,pose_mm=0.,pose_deg=0.,
                    propagated=0,request=0,mapping_ms=0.)
+        if args.verify:
+            row.update(requested=0,local_reject=0,third_reject=0,unknown=0)
         if view is not None:
             t = perf_counter()
             base = view.pose
@@ -77,6 +80,14 @@ def run(args):
                     else:
                         out = model(x,tokens,route,state=memory)
                         memory = out.memory
+                    if args.verify:
+                        from splatgain.v3_learn_data import visibility, packed
+                        v = None
+                        if older is not None:
+                            ids = x['ids'].cpu().numpy()
+                            v = move(visibility(packed(trial.field),ids,older),args.device)
+                        out,veto = verify_action(x,out,v)
+                        row.update(veto)
                     trial,_,stats = write(trial,x,out)
                     row.update(stats)
                     row['pose_mm'] = 1000*float(out.pose[:3].norm())
@@ -89,7 +100,7 @@ def run(args):
                         inc[:3,3] = out.pose[:3].cpu().numpy()
                         prior = view.pose @ np.linalg.inv(inc) @ np.linalg.inv(base)
                         row['propagated'] = 1
-            history,state = view,trial
+            older,history,state = history,view,trial
             row.update(points=len(state.counts),mapping_ms=(perf_counter()-t)*1000)
         if i%160==0:
             print(scene,args.arm,i,row['points'],flush=True)
@@ -154,6 +165,7 @@ if __name__=='__main__':
     p.add_argument('--override',choices=('wrong_visibility','no_history','no_camera',
                                          'no_competition','no_solve','full'))
     p.add_argument('--propagate',action='store_true')
+    p.add_argument('--verify',action='store_true')
     p.add_argument('--final-refit',type=int,default=0)
     p.add_argument('--track',type=Path,required=True)
     p.add_argument('--folder',type=Path,required=True)

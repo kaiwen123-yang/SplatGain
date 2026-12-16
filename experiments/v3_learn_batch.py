@@ -72,7 +72,8 @@ def execute(args):
                     continue
                 for seq in args.dev:
                     dst = args.output/f'1_{seq}_{job}'
-                    track = (args.track_root/f'{seq}_40'/'track.csv' if args.tracker=='adjacent'
+                    base = seq if seq in ('desk','xyz') else '1_'+seq
+                    track = (args.track_root/f'{base}_40'/'track.csv' if args.tracker=='adjacent'
                              else args.track_root/seq/args.tracker/'track.csv')
                     cmd = ['experiments/v3_learn_eval.py','--scene','1_'+seq,
                            '--root',args.root,'--arm',arm,'--track',track,

@@ -147,3 +147,16 @@ class JointTests(unittest.TestCase):
         self.assertEqual(float(result.pose.detach().norm()),0.)
         y = subset(x,select(len(x['p']),76,.2))
         torch.testing.assert_close(z['ids'],y['ids'])
+
+    def test_veto_never_creates_actions(self):
+        from splatgain.v3_learn_fit import verify_action
+        trial,x,_ = fixture()
+        model = Operator(width=32,heads=4,depth=1)
+        out = model(x,128)
+        with torch.no_grad():
+            safe,counts = verify_action(x,out,x['old'])
+            a,b = out.logits.argmax(1),safe.logits.argmax(1)
+            self.assertTrue(((a==b)|(b==0)).all())
+            self.assertEqual(counts['requested']-counts['local_reject']-
+                             counts['third_reject'],int((b!=0).sum()))
+            self.assertTrue(torch.equal(out.delta,safe.delta))
