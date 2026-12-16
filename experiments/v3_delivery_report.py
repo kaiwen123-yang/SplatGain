@@ -4,12 +4,12 @@ from pathlib import Path
 import numpy as np
 
 from experiments.v3_bench import save, read
-from splatgain.v3.metrics import pool
+from splatgain.v3.metrics import pool, timing
 from splatgain.v3.tum import pairs, role
 
 
 def collect(root, base, out):
-    all_rows, jobs, scores, timeline = [], [], [], []
+    all_rows, jobs, scores, timeline, sensors = [], [], [], [], []
     for scene in ['desk', 'xyz']:
         packets, _ = pairs(root/('rgbd_dataset_freiburg1_'+scene))
         queries = [i for i in range(len(packets)) if role(i, 40) == 'query']
@@ -39,6 +39,20 @@ def collect(root, base, out):
                 if v != '' and not np.isclose(float(summary[k]), v):
                     raise ValueError(k)
             tag = dict(scene=scene, branch=branch)
+            if (folder/'sensor.csv').exists():
+                trace = read(folder/'sensor.csv')
+                if [int(r['index']) for r in trace] != [i for i in range(len(packets)) if role(i,40)=='sensor']:
+                    raise ValueError('lost sensor rows')
+                dropped = sum(r['status']=='backlog_drop' for r in trace)
+                accepted = sum(int(r['accepted']) for r in trace)
+                if accepted != int(summary['sensor_accepted']):
+                    raise ValueError('tracking ledger')
+                if 'pose_max_abs' in summary and float(summary['pose_max_abs']) != 0.:
+                    raise ValueError('live and stored tracking differ')
+                summary.update(sensor_dropped=dropped, tracking_failed=len(trace)-dropped-accepted,
+                               accepted_fps=1000*accepted/float(summary['wall_ms']))
+                distinguish_latency(summary, trace)
+                sensors.extend({**tag, **r} for r in trace)
             summary.update(last_ms=float(draws[-1]['available_ms'])-float(draws[-1]['due_ms']),
                            last_lag_pairs=int(writes[-1]['index'])-int(draws[-1]['index']))
             all_rows.append({**summary, **tag})
@@ -46,6 +60,17 @@ def collect(root, base, out):
                 target.extend({**tag, **r} for r in data)
     for suffix, data in [('summary', all_rows), ('jobs', jobs), ('queries', scores), ('writes', timeline)]:
         save(out/(suffix+'.csv'), data)
+    if sensors:
+        save(out/'sensors.csv', sensors)
+
+
+def distinguish_latency(summary, trace):
+    """All dispositions include backpressure drops. Accepted poses are a subset."""
+    for tag, rows in [('handling', trace), ('tracked', [r for r in trace if int(r['accepted'])])]:
+        metrics = timing([float(r['latency_ms']) for r in rows]) if rows else {}
+        for k in ('p50_ms', 'p95_ms', 'p99_ms'):
+            summary.pop('track_'+k, None)
+            summary[tag+'_'+k] = metrics.get(k, '')
 
 
 if __name__ == '__main__':
