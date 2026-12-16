@@ -30,6 +30,23 @@ class JointMetrics(unittest.TestCase):
             usable += 1
         self.assertEqual(usable, 66)
 
+    def test_recovered_poses_survive_rescoring(self):
+        benchmark = self.read("opt/livebench/views.csv")
+        self.assertEqual(len(benchmark), 288)
+        live = {(r["case"], r["branch"], r["index"]): r
+                for r in self.read("opt/extension/live_scores.csv")}
+        for actual in benchmark:
+            scene, arm, mode = actual["arm"].rsplit("_", 2)
+            old = live[scene, arm+"_end", actual["index"]]
+            self.assertEqual(actual["valid"], old["all_rays"])
+            self.assertEqual(actual["channels"], old["channels"])
+            self.assertEqual(actual["points"], old["points"])
+            self.assertNotEqual(actual["lpips_squeeze"], "")
+            if mode == "raw":
+                for key in ("ok2", "ok5", "ok10", "near", "miss"):
+                    self.assertEqual(actual[key], old["all_"+key])
+                self.assertAlmostEqual(float(actual["l1_sum_m"]), float(old["abs_depth_m"]), places=6)
+
     def test_extension(self):
         trials = self.read("opt/extension/live_events.csv")
         results = self.read("opt/extension/live_scores.csv")

@@ -396,3 +396,22 @@ done
 python -B experiments/v3_map_near_report.py --source work/opt --benchmark "$BENCH" \
     --output work/opt/fr2_near 2_xyz_{supplied,C0,C5,C7}
 ~~~
+
+## 自主持续写图后的 RGB、结构与感知指标
+
+将 desk2 R5、room C7 的 L0、L5、L5V 末图直接交给统一评测器。固定相机、地图和查询，再交换原始与限幅投影。[12 组结果](../results/v3/opt/livebench/summary.csv)和 [288 条逐视角记录](../results/v3/opt/livebench/views.csv)使用全图 RGB、11×11 高斯核 SSIM 与 LPIPS SqueezeNet v0.1。此处 SSIM 与优化时采用的 5×5 盒式损失不同。读出时长为并发开发记录。原始投影的硬深度正确数和命中 L1 分子已与原时间序列的末图读数逐项核对。
+
+| 限幅后 | PSNR dB | SSIM | LPIPS | 命中 L1 cm | 含漏面惩罚 L1 cm | 2 cm % | 漏面 % |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| desk2 R5 L0 | 11.49 | 0.366 | 0.487 | 13.40 | 15.07 | 25.00 | 1.94 |
+| desk2 R5 L5 | 9.70 | 0.336 | 0.536 | 23.53 | 29.73 | 3.67 | 8.11 |
+| desk2 R5 L5V | 9.79 | 0.332 | 0.537 | 23.70 | 29.22 | 3.92 | 7.23 |
+| room C7 L0 | 9.19 | 0.312 | 0.570 | 35.53 | 40.71 | 9.00 | 8.04 |
+| room C7 L5 | 8.80 | 0.311 | 0.600 | 35.39 | 42.67 | 5.45 | 11.27 |
+| room C7 L5V | 8.90 | 0.312 | 0.595 | 35.24 | 42.05 | 5.51 | 10.51 |
+
+修正偏轴投影后，desk2 R5 仍有接近 60% 的过远误差。room C7 仅看命中 L1 会略有改善，计入漏面后两种持续更新都更差，LPIPS 均上升。这两条自主轨不支持把持续 D5 设置为默认策略。
+
+~~~bash
+bash experiments/v3_map_live_bench.sh "$TUM" "$TRACK" work/opt/live work/opt/livebench
+~~~
