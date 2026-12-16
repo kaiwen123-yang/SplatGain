@@ -25,7 +25,11 @@ def run(root, out, mode, horizon, capacity, stride, attach):
     cv2.setRNGSeed(0)
     out.mkdir(parents=True, exist_ok=False)
     packets, _ = pairs(root)
-    front = Frontend(mode, horizon=horizon, capacity=capacity, loop_stride=stride)
+    if mode == "fast":
+        from splatgain.v3b_track_fast import FastFrontend
+        front = FastFrontend(horizon=horizon, capacity=capacity, loop_stride=stride)
+    else:
+        front = Frontend(mode, horizon=horizon, capacity=capacity, loop_stride=stride)
     if attach:
         from experiments.s8_joint import low
         from splatgain.seedmap import SeedMap
@@ -35,10 +39,13 @@ def run(root, out, mode, horizon, capacity, stride, attach):
     for i, (t, d, line) in enumerate(packets):
         if role(i, 40) != "sensor":
             continue
+        begin = perf_counter()
         f = next(read_frames([line], root))
+        ready = perf_counter()
         if attach and i % 8 == 0 and written:
             front.attach_map(model)
         T, revisions, event = front.push(i, f)
+        event.update(decode_ms=(ready-begin)*1000, sensor_ms=(perf_counter()-begin)*1000)
         row = dict(index=i, rgb_time=t, depth_time=d, status=event["status"],
                    T_wc=dump(T) if T is not None else "",
                    carry=dump(front.last_carry) if T is not None else "")
@@ -79,11 +86,12 @@ def run(root, out, mode, horizon, capacity, stride, attach):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("root", type=Path)
-    p.add_argument("--mode", choices=Frontend.MODES, default="full")
+    p.add_argument("--mode", choices=Frontend.MODES+("fast",), default="full")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--horizon", type=int, default=16)
     p.add_argument("--capacity", type=int, default=160)
-    p.add_argument("--stride", type=int, default=16)
+    p.add_argument("--stride", type=int)
     p.add_argument("--map", action="store_true")
     a = p.parse_args()
-    run(a.root, a.out, a.mode, a.horizon, a.capacity, a.stride, a.map)
+    stride = a.stride if a.stride is not None else (32 if a.mode == "fast" else 16)
+    run(a.root, a.out, a.mode, a.horizon, a.capacity, stride, a.map)

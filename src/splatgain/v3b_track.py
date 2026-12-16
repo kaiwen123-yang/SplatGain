@@ -110,6 +110,22 @@ class Frontend:
         """Borrow the previous version for the next push only."""
         self.model = model
 
+    _extract = staticmethod(extract)
+    _sample = staticmethod(sample)
+
+    @staticmethod
+    def _direct(a, b):
+        return register(a, b)
+
+    def _ranks(self, records, eligible, features):
+        return [(similarity(features.orb, records[j].features.orb), j) for j in eligible]
+
+    def _check_window(self, i, info):
+        return True
+
+    def _check_ba(self, i):
+        return True
+
     def _loop(self, i, features, prior, active, force=False):
         if features is None:
             return (), "no_features"
@@ -118,7 +134,8 @@ class Frontend:
         for j, a in enumerate(records):
             if a.features is None or (not force and (i-a.index < 96 or a.index >= active[0].index)):
                 continue
-            candidates.append((similarity(features.orb, a.features.orb), j))
+            candidates.append(j)
+        candidates = self._ranks(records, candidates, features)
         votes = []
         for score, j in sorted(candidates, reverse=True)[:4]:
             old = records[j]
@@ -165,7 +182,7 @@ class Frontend:
         previous = list(self.anchors)[-1] if self.anchors else None
         updates = {}
         if self.mode in ("C2", "write", "window", "full", "pin") and previous is not None:
-            M, report = register(self.frames[-1], obs)
+            M, report = self._direct(self.frames[-1], obs)
             info["direct"] = report["status"]
             if M is not None:
                 direct = previous.pose @ np.linalg.inv(M)
@@ -175,7 +192,7 @@ class Frontend:
                     current, info["prior"] = direct, "direct"
                 else:
                     info["direct"] = "guard"
-        if self.mode in ("write", "window", "full", "pin") and active and self.check is not None:
+        if self.mode in ("write", "window", "full", "pin") and active and self.check is not None and self._check_window(i, info):
             clouds = [a.cloud for a in active[-8:] if a.cloud is not None]
             forecast = predict([(o.time, T) for _, o, T in self.history], obs.time)
             current, receipt = register_window(clouds, obs, current, forecast, self.check, model)
@@ -183,7 +200,7 @@ class Frontend:
             info.update(receipt)
             info["map_used"] = int(info["map_rays"] > 0)
             info["map_accepted"] = int(info["map_used"] and info["window"] == "accept")
-            if self.mode != "write" and len(active) >= 2:
+            if self.mode != "write" and len(active) >= 2 and self._check_ba(i):
                 local = [(o, a.pose) for o, a in zip(self.frames, active[-2:], strict=True)]
                 revised, report = adjust(local+[(obs, current)], self.check)
                 info.update(report)
@@ -213,7 +230,7 @@ class Frontend:
                     current, votes, info["loop"] = poses[-1], targets, "accepted"
                 else:
                     info["loop"] = "graph_reject"
-        self.anchors.append(Anchor(i, current.copy(), features, sample(obs, current, i), increment, votes))
+        self.anchors.append(Anchor(i, current.copy(), features, self._sample(obs, current, i), increment, votes))
         for a in list(self.anchors)[:-8]:
             a.cloud = None
         self.frames.append(obs)
@@ -252,7 +269,7 @@ class Frontend:
                 if prior is not None:
                     info["recovery"] = "R0"
                 elif self.mode in ("full", "pin") and self.anchors:
-                    features = extract(obs)
+                    features = self._extract(obs)
                     proposals, info["relocalize"] = self._loop(i, features, None, [], force=True)
                     if proposals:
                         d = delta(*proposals)*.5
@@ -268,7 +285,7 @@ class Frontend:
         pose, revisions = prior, {}
         if i % 8 == 0:
             if features is None and self.mode in ("full", "pin"):
-                features = extract(obs)
+                features = self._extract(obs)
             pose, revisions = self._key(i, obs, prior, features, model, info)
         elif i % 8 == 4:
             self.check = sample(obs, prior, i)
