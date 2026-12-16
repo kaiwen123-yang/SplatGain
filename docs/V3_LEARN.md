@@ -189,3 +189,35 @@ for s in desk xyz; do
     --cache "$OUT/anchors_cache/$s" --folder "$OUT/anchored_fit/$s" --controls "${args[@]}"
 done
 ~~~
+
+## 退化来源、七项消融和独立支持复核
+
+[一阶训练标签审计](../results/v3/learn/verify/teacher_labels.csv)在 CPU 逐步重建原来的种子、窗口位置、错误状态和当前加未来的目标。三种子共 235008 个首步位置，其中 12470 个保持、81294 个连续编辑、23051 个删除、118193 个分裂。保持只占 5.31%，分裂占 50.29%。68080 个位置上，最优和次优的局部成本相差至多 0.001。加入训练专用的下一建图帧会改变 43111 个位置的动作标签。这里只审计展开第一步，CPU 复算也可能有近等价选择的数值差异。训练分布偏向改动，不能单独解释模型的零保持现象。
+
+[按相同种子重新训练再闭环评估](../results/v3/learn/fr3_ablations/summary.csv)得到的末图 2 cm 如下，单位为百分数。每项只用种子 11，训练和开发阈值未按这张表重选。
+
+| 序列 | 完整几何 | 去历史 | 去相机 | 去竞争 | 去消元 | 去未来 | 错配可见性 | 关闭注意力消息 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| desk | 26.600 | 26.570 | 26.554 | 26.575 | 26.801 | 26.691 | 26.599 | 26.840 |
+| xyz | 45.053 | 45.091 | 45.081 | 44.755 | 44.274 | 44.786 | 45.245 | 43.454 |
+
+去消元和关闭消息都使 desk 更好、xyz 更差。错配合成权重后 xyz 的 2 cm 反而更高。当前证据不足以将个别增益归因给可见性偏置、共享相机或注意力。
+
+**在不引入额外预测头的情况下复核写回。** 首轮实测零保持后，在同一批预训练权重上加一次独立拒绝试验。先算当前与前一建图帧的重建成本，要求含动作代价的成本严格改善。再用前两次建图时刻的独立历史视角检查局部重建是否受损，投影不在画面内时不做第二项否决。只允许把提案撤回为保持，不能改选到另一动作。[逐写入记录](../results/v3/learn/verify/events.csv)保留请求、两次拒绝和无画面支持的数量。该历史摄像机对应的像素没有进入本次预测器，但循环状态和地图本身已经见过历史。因此它属于传感器内的交叉检查，不能当作盲测。
+
+[种子 11 复测](../results/v3/learn/verify/summary.csv)中，几何模型 desk 共请求 14484 次，第一项拒 4683，独立历史拒 2462，保留 7339 次编辑。xyz 请求 19992 次，分别拒 8990 和 2659，保留 8343 次。desk 末图 2 cm 从 26.60% 到 26.86%，过近 15.54% 到 15.47%。xyz 的 2 cm 从 45.05% 到 43.98%，过近从 9.86% 到 9.73%。该额外判据未同时改善两段的精细几何。
+
+~~~bash
+python -B experiments/v3_learn_labels.py --cache "$OUT/cache" --scenes 3_long_office_household \
+  --output "$OUT/teacher_labels.csv"
+python -B experiments/v3_learn_batch.py eval --root "$TUM" --track-root "$BASE" \
+  --fit "$OUT/first" --output "$OUT/first_eval" --seeds 11 \
+  --jobs no_history no_camera no_competition no_solve no_future wrong_visibility off
+for s in desk xyz; do
+  for arm in geo plain mlp; do
+    python -B experiments/v3_learn_eval.py --root "$TUM" --scene "1_$s" \
+      --track "$BASE/${s}_40/track.csv" --verify --arm "$arm" \
+      --checkpoint "$OUT/first/${arm}_11/model.pt" --folder "$OUT/verify/1_${s}_${arm}_11"
+  done
+done
+~~~
