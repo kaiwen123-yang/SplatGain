@@ -283,3 +283,37 @@ for n in 1 2; do
 done
 python -B experiments/v3_track_queue.py desk xyz 1_desk2 1_room 2_xyz 3_long_office_household --root work/v3/tum --base work/base --source work/track --audit --output work/track/audit.csv
 ~~~
+
+## 七条 TUM 轨迹的共同分母
+
+七条序列按冻结的 20 ms 配对和每 40 对留 1 对重放。所有 RGB-D 轨迹只使用非查询传感器。先在每段分别取八个跟踪臂与动捕的时刻交集，再对每段分别做一次刚体对齐。各序列误差等权平均，另保留每臂输出数，失跟不补零。C6 只改 C5 的地图，故不重复计作一条不同的轨迹。单独探索的 R0 恢复轨未替换 C0。
+
+fr2/desk 的 2893 对中，动捕只匹配到 2223 对。2821 个传感器时刻中有 2169 个参考，362 个建图槽中有 275 个参考，72 个留出查询中有 54 个参考。第 279、479、519、719、759、799、839、919、959、999、1039、1079、1119、1159、1199、1239、1279、1319 对缺失参考。[查询清单](../results/v3/track/seven/queries.csv)保留这些占位和 missing_reference 状态。视频保留每个时刻，动捕缺口不连线。唯一重复动捕戳的两条记录相差 1.1705 mm 和 0.6122°，整组排除后原参考配对的变化数为零，见[时间戳核对](../results/v3/track/fr2_desk/references/sensitivity.csv)。
+
+复跑时补齐最后一段 2_desk 的八臂轨迹、参考重复核验和单段报告。七序列汇总程序会校验每个序列是否有相同的比较时刻数和原点。[逐序列](../results/v3/track/seven/paired.csv)和[均值](../results/v3/track/seven/macro.csv)均只对应上述共同分母。lower 和 higher 列按逐段相对 C0 的误差方向计数，绝对差不超过 10⁻¹⁰ 视为相同。RPE 取时刻交集中的相邻项，两个时刻间可能有被留出、失跟或缺参考的间隙。C3W 的位姿列为写图视角，发送给下一帧的姿态保留在工作目录。
+
+| 跟踪臂 | 接受数 / 12028 | 等权 ATE cm | 起点相对平移 RMSE cm | 起点相对旋转 RMSE ° | 相邻有效平移 RPE mm | ATE 低于 C0 的序列数 |
+|---|---:|---:|---:|---:|---:|---:|
+| C0 | 11873 | 19.38 | 35.25 | 11.52 | 5.34 | — |
+| C1 | 11873 | 11.50 | 21.03 | 7.80 | 8.06 | 5 |
+| C2 | 11873 | 9.63 | 15.88 | 5.94 | 5.80 | 7 |
+| C3 | 11873 | 15.86 | 28.44 | 9.17 | 5.57 | 6 |
+| C3W | 11873 | 19.38 | 35.24 | 11.52 | 5.76 | 3 |
+| C4 | 11873 | 17.71 | 31.36 | 10.18 | 5.52 | 6 |
+| C5 | 11873 | 15.05 | 26.93 | 8.68 | 5.59 | 6 |
+| C7 | 11874 | 11.62 | 20.23 | 6.82 | 8.39 | 7 |
+
+总计 12333 个 RGB-D 对，保留 305 行查询，其中有参考 287 行。12028 个非查询输入中的 11209 个时刻有共同有效位姿与参考。C2 在这批等权 ATE 最低，C0 的相邻有效平移、旋转 RPE 在七段全部低于其余七臂。C2 使用早期 desk、xyz 开发观察制定的冲突门槛，没有独立确认意义。七段涉及重复物理空间，不可视为七次独立泛化。轨迹均值也不直接代表建图质量。
+
+[按触发条件拆解](../results/v3/track/seven/decisions.csv)比较每个关键帧相对上一接受关键帧的局部运动。C2 拒绝的 C1 直连，在 desk 有 7/7 个平移误差比原相邻链更大，在 room 有 26/35 个更大。fr1/xyz 却有 2/3 个被拒直连更准确，fr2/desk 有 6/8 个更准确。C3 通过独立图复核的 desk 修正有 12/20 个平移改善，fr2/desk 只在可评分的 68/118 个中有 36 个改善。触发分层是条件统计，不能用已接受约束推断拒绝部分的质量。
+
+[fr2/desk](../results/v3/track/fr2_desk/trajectories.csv) 的 2821 个非查询输入各臂均输出，2169 个可评分。C0/C1/C2/C3/C4/C5/C7 的 ATE 分别为 45.27、9.91、12.24、36.78、41.77、36.07、31.93 cm。C7 的 33 个双票事件共 66 条关联，只有 25 条具备两个端点的动捕参考。其余 41 条不计为通过。缺测是这条轨迹上判断回环精度的重要限制。
+
+~~~bash
+python -B experiments/v3_track_report.py 2_desk --root work/v3/tum --base work/base --source work/track --output work/track/fr2_desk_table
+python -B experiments/v3_track_common.py 2_desk --root work/v3/tum --base work/base --source work/track --output work/track/fr2_desk_common
+python -B experiments/v3_track_stamps.py 2_desk --root work/v3/tum --output work/track/desk_stamps
+python -B experiments/v3_track_all.py --root work/v3/tum --base work/base --source work/track --output work/track/seven
+~~~
+
+最后一条命令由冻结轨迹重算共同分母和查询时刻，从当前仓库的逐场景 links.csv 读取已封存触发判据。用 --receipts 指向等结构目录可复算其他批次。独立数据集对照和提交实时性不在此表范围内。

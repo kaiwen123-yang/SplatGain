@@ -1,0 +1,5 @@
+scene,subset,paired,distinct_clean,conflict_groups,excluded_rows,matches_before,matches_after,selected_duplicates,reassigned,lost,added,changed,max_first_last_mm,max_first_last_deg,max_reassign_mm,max_reassign_deg
+2_desk,all,2893,20955,1,2,2223,2223,0,0,0,0,0,0.0,0.0,0.0,0.0
+2_desk,query_in_all,72,20955,1,2,54,54,0,0,0,0,0,0.0,0.0,0.0,0.0
+2_desk,map_in_all,362,20955,1,2,275,275,0,0,0,0,0,0.0,0.0,0.0,0.0
+2_desk,sensor40,2821,20955,1,2,2169,2169,0,0,0,0,0,0.0,0.0,0.0,0.0
