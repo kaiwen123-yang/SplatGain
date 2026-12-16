@@ -3,9 +3,17 @@ from pathlib import Path
 from experiments.v3b_factorial import (ADDITIONAL,CONTRAST,MATCHES,METRICS,
                                         aggregate,check_config,per_run)
 from experiments.v3b_report import read
+from experiments.v3b_scorecard import collect, render
 
 
 class Factorial(unittest.TestCase):
+    def test_scorecard_is_reproducible(self):
+        path=Path(__file__).resolve().parents[1]/'results/v3b'
+        data=collect(path/'system')
+        self.assertEqual(len(data),20)
+        self.assertTrue(all(len(methods)==4 for methods in data.values()))
+        self.assertEqual(render(path/'system'),(path/'compare.html').read_text(encoding='utf8'))
+
     def test_measured_pairs_and_baseline_identity(self):
         path=Path(__file__).resolve().parents[1]/'results/v3b/system'
         root=path/'factorial'

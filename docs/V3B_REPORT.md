@@ -1,6 +1,6 @@
 # SplatGain v3 第二阶段实验报告
 
-2026-12-16 北京时间 · D54 既有工作站 · [唯一规划和研究决定](IROS_SYSTEM.md) · [复现命令与口径](V3B_SYSTEM.md) · [四段等权表](../results/v3b/system/macro.csv) · [逐像素对照](../results/v3b/system/common.csv) · [第一阶段](V3_REPORT.md)
+2026-12-16 北京时间 · D54 既有工作站 · [离线对照，可切换场景和基线](../results/v3b/compare.html) · [唯一规划和研究决定](IROS_SYSTEM.md) · [复现命令与口径](V3B_SYSTEM.md) · [四段等权表](../results/v3b/system/macro.csv) · [逐像素对照](../results/v3b/system/common.csv) · [第一阶段](V3_REPORT.md)
 
 ## 能在画面里看到什么
 

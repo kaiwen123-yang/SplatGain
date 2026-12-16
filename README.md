@@ -6,7 +6,7 @@ SplatGain aims to build a standalone online RGB-D Gaussian mapping system for em
 
 **[唯一现行规划 · IROS v3](docs/IROS_SYSTEM.md)**　从原始 RGB-D 到相机轨迹、可持续更新的各向异性高斯地图和实时渲染。自研跟踪、建图、结构编辑、联合优化和端侧调度。大型 Transformer 直接参与地图更新。GOFusion 只用于独立对照。尚未完成新系统、NX 部署或性能超越验证。
 
-**v3 第二阶段 · 2026-12-16**　[直观对比与归因](docs/V3B_REPORT.md) · [在线闭环和命令](docs/V3B_SYSTEM.md) · [投影和错误更新](docs/V3B_MAP.md) · [自主跟踪](docs/V3B_TRACK.md) · [延迟学习](docs/V3B_LEARN.md) · [四段等权表](results/v3b/system/macro.csv)。工作站已接通回环改锚、学习写回和异步渲染。desk2 恢复了原来缺失的 154 个跟踪输出，网络的直接收益、完整实时交付与同板优势仍需检验。
+**v3 第二阶段 · 2026-12-16**　[离线交互对比](results/v3b/compare.html) · [直观对比与归因](docs/V3B_REPORT.md) · [在线闭环和命令](docs/V3B_SYSTEM.md) · [投影和错误更新](docs/V3B_MAP.md) · [自主跟踪](docs/V3B_TRACK.md) · [延迟学习](docs/V3B_LEARN.md) · [四段等权表](results/v3b/system/macro.csv)。工作站已接通回环改锚、学习写回和异步渲染。desk2 恢复了原来缺失的 154 个跟踪输出，网络的直接收益、完整实时交付与同板优势仍需检验。
 
 **v3 第一阶段 · 2026-12-16**　[实验总报告](docs/V3_REPORT.md) · [可下载的离线交互页](results/v3/report.html) · [七段 TUM 主表](results/v3/system/macro.csv) · [学习模型](docs/V3_LEARN.md) · [外部程序](docs/V3_EXTERNAL.md) · [消费者交付](docs/V3_DELIVERY.md)。
 

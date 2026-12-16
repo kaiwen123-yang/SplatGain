@@ -2,7 +2,7 @@
 
 2026-12-16 北京时间 · **唯一现行规划 v3** · 延续 12 月 15 日的研究目标，重排验证顺序
 
-**第二阶段已完成在线闭环与三种子模型对照。** [四段三种子主表](../results/v3b/system/factorial/means.csv) · [直观对照和误差分解](V3B_REPORT.md) · [系统与复现](V3B_SYSTEM.md) · [跟踪与增量回环](V3B_TRACK.md) · [投影与错误更新](V3B_MAP.md) · [真实续训和延迟编辑](V3B_LEARN.md) · [四段等权表](../results/v3b/system/macro.csv) · [共同命中和净修复](../results/v3b/system/common.csv)
+**第二阶段已完成在线闭环与三种子模型对照。** [直观交互对比](../results/v3b/compare.html) · [四段三种子主表](../results/v3b/system/factorial/means.csv) · [直观对照和误差分解](V3B_REPORT.md) · [系统与复现](V3B_SYSTEM.md) · [跟踪与增量回环](V3B_TRACK.md) · [投影与错误更新](V3B_MAP.md) · [真实续训和延迟编辑](V3B_LEARN.md) · [四段等权表](../results/v3b/system/macro.csv) · [共同命中和净修复](../results/v3b/system/common.csv)
 
 基线冻结于 5fcced7。D54 完成传感器跟踪、改锚、学习写回、下一帧反馈与异步消费的连接。desk2 恢复使非查询输出由 451/605 增至 605/605。固定恢复轨迹的窗口优化误写把过远率从 11.83% 推到 60.10%，历史审核恢复到 11.81%。在单种子完整闭环中，xyz 即时审核的 2 cm 正确率为 51.54%，去写回并沿用同一轨迹仍有 51.43%。四段三种子完整闭环中，限幅末图命中 L1 为普通融合 16.80、几何网络 16.94、MLP 16.95、普通 Transformer 17.26 cm。几何相对 MLP 在原投影下反而落后。继续保留原始读出和不学习对照。尚未验证独立新空间、NX 或同资源优势。
 
