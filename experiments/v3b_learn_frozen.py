@@ -49,6 +49,8 @@ def evaluate_proposals(arms,x):
 
 
 def seal(a):
+    if (a.folder/'manifest.csv').exists():
+        raise FileExistsError('existing receipt; choose a fresh output directory')
     arms = plans(a)
     root = a.root/('rgbd_dataset_freiburg'+a.scene)
     packets,_ = pairs(root)
@@ -170,6 +172,8 @@ def render(a):
                 local.append(dict(**row,arm=name,readout=method,points=len(model.counts),
                                   output_sha=out_sha,**meta,**values))
         temp = path.with_suffix('.tmp')
+        if temp.exists():
+            temp.rename(temp.with_suffix(f'.partial{temp.stat().st_mtime_ns}'))
         save(temp,local)
         temp.replace(path)
         scores.extend(local)

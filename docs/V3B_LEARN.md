@@ -77,3 +77,55 @@ done
 python -B experiments/v3b_learn_report.py live --source "$OUT/live" \
   --output "$OUT/control" --methods seed analytic adam lm --seeds 11
 ~~~
+
+## 共享相机校准
+
+[每次训练外预测](../results/v3b/learn/forecast.csv)与[逐种子误差](../results/v3b/learn/camera.csv)使用封存候选。对于连续参数，比较相同增量是否附带一份共享相机修正。对每个窗口，以其后第 1、2、4 个合法建图时刻的有效预测收益差为目标，不打开查询标签。这里的“真值”仅指实际见证视角的条件渲染代价差，不是动捕误差。后续视角与当前帧的可见集合可能不同。
+
+[校准对照](../results/v3b/learn/calibration/summary.csv)保留初始直接预测、恒零、训练日志线性拟合，以及用先前成熟标签作岭回归四种。直线斜率限制在 0 到 1。训练日志来自优化器更新前同一步的输出，模型自身在变化。历史岭回归最多取 8 个先前窗口，斜率与截距使用单位二次惩罚。每个预测必须晚于上一个窗口的第 4 个未来时刻，先锁定本次选择再写入本次代价。该校准复核在发现原始偏差后提出，属于开发期探索。
+
+| 几何模型，相机收益 MAE，毫米等价量 | 恒零 | 直接 | 训练直线 | 已见历史岭回归 |
+|---|---:|---:|---:|---:|
+| desk，42 个种子窗口 | 0.170 | 0.201 | 0.214 | 0.182 |
+| xyz，57 个种子窗口 | 0.127 | 0.184 | 0.197 | 0.157 |
+
+历史岭回归降低直接预测误差，仍未超过恒零。在 desk 上完全不接受相机，在 xyz 上接受了 30/57 个窗口，平均门控收益为 −0.00350 毫米等价量。直接预测分别接受 8/42 和 27/57 个窗口，平均门控收益 −0.00704、−0.00181。降低预测 MAE 不足以保证安全传播。
+
+~~~bash
+for s in desk xyz; do
+  for stage in seal measure; do
+    python -B experiments/v3b_learn_frozen.py "$stage" --root "$TUM" --scene "1_$s" \
+      --track "$BASE/${s}_40/track.csv" --folder "$OUT/frozen/$s" --fit "$OUT/fit"
+  done
+done
+python -B experiments/v3b_learn_report.py forecast --source "$OUT/frozen" --output "$OUT/forecast"
+python -B experiments/v3b_learn_calibrate.py predict --source "$OUT/frozen" \
+  --fit "$OUT/fit" --output "$OUT/calibration"
+~~~
+
+## 同一地图和同一候选的单次干预
+
+[按方法汇总](../results/v3b/learn/frozen/mean.csv) · [逐种子](../results/v3b/learn/frozen/summary.csv) · [desk](../results/v3b/learn/frozen/desk_scores.csv) · [xyz](../results/v3b/learn/frozen/xyz_scores.csv) · [相机复算](../results/v3b/learn/calibration/maps.csv)
+
+冻结 14 个 desk、19 个 xyz 的标准融合前缀，每次选择距离留出视角 7 对的最近写图时刻，所有分支锁定 204 个位置。每窗 37 路，包含原融合、三个确定性控制、六个训练臂的三种子以及几何模型的五个推断消融各三种子。共 1221 路物理地图，原始及限幅投影各一次，共 2442 行。同窗统一检查输入图、位置摘要、有效射线、边缘、通道数和修复减破坏的守恒关系。读取即时效果时，暂缓相当于提交原始融合。等待接受与撤回只有在后续连续写入中才发生。
+
+下表为相对同一窗口原融合的共同命中 L1 差值，单位 cm，限幅投影。先对每段的全部有效共同命中取总绝对误差差除以总命中数，模型再按三种子平均。负数有利。
+
+| 序列 | 解析 | Adam-8 | LM | MLP | 全注意力 | 几何 | 去历史 | 错配 | 仅下一时距 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| desk | −0.00169 | −0.00292 | −0.00148 | −0.00186 | −0.00119 | −0.00155 | −0.00039 | −0.00146 | −0.00171 |
+| xyz | −0.00216 | −0.00233 | −0.00230 | −0.00130 | −0.00125 | −0.00131 | −0.00021 | −0.00131 | −0.00115 |
+
+几何与三类确定性控制的变化都很小。原始投影下几何模型的共同命中变化为 −0.00154 和 −0.00131 cm。两段即时单次读出都没有超过 Adam-8。xyz 的错配结果也和原几何接近。
+
+对每一相机选择，把预测锁定后从相同点集、相同权重的强制应用与禁止应用两个分支中取出对应的真实地图。直接开关在 99 个窗口与两种投影下的 198 次选择全部复现原输出图摘要。限幅命中 L1 在 desk 上从禁止修正 8.12994 到直接预测 8.12992 cm；xyz 从 6.66765 到 6.66754 cm，历史岭回归为 6.66761 cm。不同开关还可改变分裂和连续编辑排序。该复核不向后传递位姿，不代表整段跟踪已改善。预测与实际相机影响量的标定仍不足。
+
+~~~bash
+for s in desk xyz; do
+  python -B experiments/v3b_learn_frozen.py render --root "$TUM" --scene "1_$s" \
+    --track "$BASE/${s}_40/track.csv" --folder "$OUT/frozen/$s" --fit "$OUT/fit"
+done
+python -B experiments/v3b_learn_report.py frozen --source "$OUT/frozen" --output "$OUT/frozen_report"
+python -B experiments/v3b_learn_calibrate.py check --source "$OUT/frozen" \
+  --fit "$OUT/fit" --output "$OUT/calibration"
+~~~

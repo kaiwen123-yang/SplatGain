@@ -11,7 +11,7 @@ import numpy as np
 import torch
 
 from experiments.s8_joint import setup
-from experiments.s9_report import save
+from experiments.s9_report import read,save
 from experiments.v3_map_projection import bounded_field
 from experiments.v3_map_seed import arrays, checkpoint, queries
 from experiments.s7_views import measures
@@ -54,6 +54,8 @@ def run(args,output):
     next_id = 0
     buffer = DelayBuffer(max_splits=args.budget,undo=args.policy!='no_undo')
     solver = load(args.model,args.device) if args.model else None
+    if solver is not None and (solver[0].label!=args.arm or solver[0].seed!=args.seed):
+        raise ValueError('wrong model or random seed')
     old,events = None,[]
     stream = sensor_stream(args.root,args.scene,args.track,train=False)
     start = perf_counter_ns()
@@ -146,6 +148,11 @@ def score(a,model):
     root = a.root/('rgbd_dataset_freiburg'+a.scene)
     engine = Tiled(a.device,build_dir='work/learn/render')
     ref = a.reference
+    if a.arm!='seed':
+        baseline = read(ref/'sealed.csv')[0]
+        if (baseline['scene']!=a.scene or baseline['arm']!='seed'
+                or baseline['track_sha']!=sha256(a.track.read_bytes()).hexdigest()):
+            raise ValueError('reference and proposal tracks do not match')
     results = []
     for i,q in queries(root,pairs(root)[0]):
         for mode in ('raw','bounded'):

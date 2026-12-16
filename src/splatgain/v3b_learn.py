@@ -171,6 +171,7 @@ def load(path,device='cuda'):
         guard(scene,True)
     net = DelayedOperator(data['network'])
     net.load_state_dict(data['model'],strict=True)
+    net.label,net.seed = data['arm'],data['seed']
     return net.to(device).eval(),data['route'],data['tokens']
 
 

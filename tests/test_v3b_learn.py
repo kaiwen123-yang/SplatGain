@@ -117,3 +117,27 @@ class DelayedTests(unittest.TestCase):
         b = m(x,128,'no_history')
         torch.testing.assert_close(a.logits,b.logits)
         self.assertEqual(len(a.defer),25)
+
+
+class CalibrationTests(unittest.TestCase):
+    def test_estimates_precede_the_label(self):
+        from experiments.v3b_learn_calibrate import forecasts
+        records = [dict(scene='x',seed='11',index=str(i),valid='1',ids_sha=str(i),
+                        camera_hat='.5',camera_true='-1') for i in (32,72,112)]
+        training = [dict(camera_hat='1',camera_true='1'),dict(camera_hat='0',camera_true='0')]
+        prior = forecasts(records,training)
+        records[1]['camera_true']='80'
+        later = forecasts(records,training)
+        for before,after in zip(prior,later,strict=True):
+            if before['index']<=72:
+                self.assertEqual(before['score'],after['score'])
+                self.assertEqual(before['accept'],after['accept'])
+            self.assertLess(before['prior_last'],before['index'])
+        self.assertNotEqual(prior[-1]['score'],later[-1]['score'])
+
+    def test_unavailable_label_rejected(self):
+        from experiments.v3b_learn_calibrate import forecasts
+        rows = [dict(scene='x',seed='11',index=str(i),valid='1',ids_sha=str(i),
+                     camera_hat='.5',camera_true='1') for i in (32,56)]
+        with self.assertRaisesRegex(ValueError,'not yet observable'):
+            forecasts(rows,[])
