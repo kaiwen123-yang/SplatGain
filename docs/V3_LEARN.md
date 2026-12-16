@@ -324,3 +324,15 @@ done
 python -B experiments/v3_learn_budget.py --baseline "$OUT/first_eval" \
   --source "$OUT/token" --target "$OUT/token_report"
 ~~~
+
+**等 token 的强对照。** 固定原来的三套种子 11 权重，再在同一推理窗口和分裂上限下复跑[普通和 MLP](../results/v3/learn/wide/summary.csv)。8192 token 下，xyz 2 cm 几何为 51.535%，高于普通注意力 45.652% 和 MLP 48.622%。但 10 cm 分别为 86.570%、86.991% 和 86.662%，几何网络过近率最高，点数也最多。desk 上几何网络的 24.892% 低于普通的 26.134% 和 MLP 的 25.489%。不同信息流和计算开销未在同一时限配平，不能把 xyz 的单项差异归给注意力结构。
+
+~~~bash
+for arm in plain mlp; do
+  for s in desk xyz; do
+    python -B experiments/v3_learn_eval.py --root "$TUM" --scene "1_$s" --arm "$arm" \
+      --checkpoint "$OUT/first/${arm}_11/model.pt" --track "$BASE/${s}_40/track.csv" \
+      --eval-tokens 8192 --max-splits 256 --folder "$OUT/wide/1_${s}_${arm}_11"
+  done
+done
+~~~
