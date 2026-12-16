@@ -49,10 +49,17 @@ def execute(args):
             raise ValueError('real preflight required')
         with args.preflight.open() as f:
             rows = list(csv.DictReader(f))
-        passed = [r for r in rows if int(r['width'])==args.width and int(r['depth'])==args.depth
-                  and int(r['tokens'])==args.tokens and r['status']=='ok' and int(r['changed'])]
-        if not passed or not any(r['resume_loss_abs'] and float(r['resume_loss_abs'])<=1e-5 for r in rows):
+        # A real optimizer step must produce a genuine changed map. Keep the
+        # initial all-keep diagnostic distinct; never manufacture an edit.
+        depth_rows = [r for r in rows if int(r['width'])==args.width and int(r['depth'])==args.depth]
+        passed = [r for r in depth_rows if int(r['tokens'])==args.tokens
+                  and r['status'] in ('ok','kept_initial') and int(r['post_changed'])
+                  and (not r.get('post_sha') or r['post_sha']!=r['input_sha'])]
+        if not passed or not any(r['resume_loss_abs'] and
+                                 float(r['resume_loss_abs'])<=1e-5 for r in depth_rows):
             raise ValueError('shape or checkpoint unverified')
+        if not int(passed[0]['changed']):
+            print('initially all keep, post-step write and same-depth restore verified',flush=True)
     for seed in args.seeds:
         for label in args.jobs:
             arm,route = config(label)
@@ -67,10 +74,18 @@ def execute(args):
                 if not run(job,cmd,model.parent/'steps.csv',args.fit/f'{job}.log'):
                     failures.append(job)
             else:
+                if args.follow_fit:
+                    if not model.is_file():
+                        print('waiting for',job,flush=True)
+                    while not model.is_file() and not args.follow_fit.is_file():
+                        time.sleep(6)
                 if not model.is_file():
                     failures.append(job)
                     continue
                 for seq in args.dev:
+                    if args.min_free_mib:
+                        from experiments.v3_learn_mix import free_gpu
+                        free_gpu(args.min_free_mib)
                     dst = args.output/f'1_{seq}_{job}'
                     base = seq if seq in ('desk','xyz') else '1_'+seq
                     track = (args.track_root/f'{base}_40'/'track.csv' if args.tracker=='adjacent'
@@ -109,6 +124,8 @@ if __name__=='__main__':
     p.add_argument('--propagate',action='store_true')
     p.add_argument('--dev',nargs='+',default=['desk','xyz'])
     p.add_argument('--output',type=Path)
+    p.add_argument('--follow-fit',type=Path,help='wait until model or training exit marker')
+    p.add_argument('--min-free-mib',type=int,default=0)
     a = p.parse_args()
     if a.mode=='fit' and not (a.cache and a.scenes):
         p.error('specify cache and training rooms')

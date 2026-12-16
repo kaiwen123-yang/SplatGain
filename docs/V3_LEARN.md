@@ -221,3 +221,56 @@ for s in desk xyz; do
   done
 done
 ~~~
+
+## 12 和 24 层的实际训练
+
+除单步容量预检外，[12 层](../results/v3/learn/d12/summary.csv)与[24 层](../results/v3/learn/d24/summary.csv)各训练 384 步。与既有几何网络种子 11 共用 fr3 的 96 个窗口、相同 Adam-8 教师、两步展开、宽 768 和 1024 token。训练矩阵要求真实优化一步后通过硬写与同深度恢复，随机初始化未编辑另列为 kept_initial。24 层初始化全保持的事实仍保留。两套真实训练时 PyTorch 观测峰值分配 3143741952 和 6005281280 字节，能与单步预检的峰值不同。
+
+| 深度 | 训练末 32 步损失 | desk 2 cm | desk PSNR | xyz 2 cm | xyz PSNR | xyz 分裂 |
+|---|---:|---:|---:|---:|---:|---:|
+| 6 | 0.902 | 26.600 | 12.332 | 45.053 | 14.738 | 8200 |
+| 12 | 0.983 | 26.758 | 12.342 | 44.503 | 14.730 | 11745 |
+| 24 | 1.053 | 26.315 | 12.337 | 45.298 | 14.692 | 11882 |
+
+24 层在 xyz 的精细几何较好，在 desk 下降，xyz 颜色也下降。24 层在 xyz 的末图 166508 点，较原融合多 11067 点。增加容量没有表现出单调收益。只有一个种子、固定步数，不能推出等时结果。
+
+~~~bash
+for d in 12 24; do
+  python -B experiments/v3_learn_batch.py fit --cache "$OUT/cache" \
+    --scenes 3_long_office_household --preflight "$OUT/capacity_audit.csv" \
+    --fit "$OUT/d$d" --steps 384 --depth "$d" --jobs geo --seeds 11
+  python -B experiments/v3_learn_batch.py eval --root "$TUM" --track-root "$BASE" \
+    --fit "$OUT/d$d" --output "$OUT/d${d}_eval" --jobs geo --seeds 11
+done
+~~~
+
+## 四条同一办公室开发轨的完整对照
+
+[desk2 和 room 控制组](../results/v3/learn/extended_controls/summary.csv) · [九个拟合权重的附加序列实测](../results/v3/learn/fr3_extended/mean.csv) · [每种子配对](../results/v3/learn/fr3_extended/paired.csv)
+
+在上述两条轨迹外，以原样的九组权重重放另两条留出轨。模型和控制合计 4 条轨迹 × 13 种运行，保留 5434 次预定写入与 2106 行到达前和末图评分。desk2 的 605 个跟踪输入中只接受 451 个，在 78 次预计融合中仅 59 次有位姿，19 次空缺仍原样保留；15 个查询全部计分。room 的 169 次写入和 33 个查询完整保留。不同轨迹共享物理空间。
+
+| 末图 2 cm 百分数 | SeedMap | 解析 | Adam-8 | LM | MLP | 全注意力 | 几何 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| desk | 26.767 | 26.804 | 26.588 | 26.776 | 26.608 | 26.644 | 26.678 |
+| xyz | 42.828 | 42.077 | 43.322 | 42.104 | 44.481 | 44.123 | 44.338 |
+| desk2 | 20.143 | 20.064 | 20.058 | 20.070 | 20.118 | 20.068 | 20.053 |
+| room | 8.948 | 9.077 | 9.199 | 8.845 | 8.943 | 8.802 | 8.842 |
+
+几何模型相对原始融合只在 xyz 改善 2 cm。room 的精细指标均很低，几何模型过近率从原始 48.73% 升到三种子均值 49.97%，命中 L1 从 41.65 cm 增到 43.29 cm。种子 47 的 room 2 cm 只有 8.086%，过近 52.119%。这两条附加实测没有消除长期漂移和丢跟问题。四轨声称独立优势所需的跨空间、同资源证据仍然不足。
+
+~~~bash
+for s in desk2 room; do
+  for arm in seed analytic adam lm; do
+    python -B experiments/v3_learn_eval.py --root "$TUM" --scene "1_$s" \
+      --arm "$arm" --track "$BASE/1_${s}_40/track.csv" \
+      --folder "$OUT/first_eval/1_${s}_${arm}_0"
+  done
+done
+python -B experiments/v3_learn_report.py --source "$OUT/first_eval" --dev desk2 room \
+  --target "$OUT/extended_controls" --jobs seed analytic adam lm --label adjacent
+python -B experiments/v3_learn_report.py --source "$OUT/first_eval" --dev desk2 room \
+  --target "$OUT/fr3_extended" --jobs geo plain mlp --label fr3
+python -B experiments/v3_learn_compare.py --inputs "$OUT/extended_controls" "$OUT/fr3_extended" \
+  --target "$OUT/fr3_extended"
+~~~
