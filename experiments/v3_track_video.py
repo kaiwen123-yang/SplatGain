@@ -159,6 +159,7 @@ def render(root, base, folder, comparisons):
     names = {"C1": "C1 直连", "C0": "C0 相邻", "C7": "C7 重定位", "R0": "R0 恢复", "ref": "参考"}
     track, chart = Chart(extents, origin, .1), Chart(extents, origin, 1.85)
     history = {arm: [] for arm in ["ref", *runs]}
+    first_reference = min(truth)
     map_image = chart.base.copy()
     model = Anchored()
     template = Image.new("RGB", (W, H), BG)
@@ -213,6 +214,9 @@ def render(root, base, folder, comparisons):
         canvas.paste(Image.fromarray(trail), (32, 590))
         canvas.paste(Image.fromarray(map_image), (672, 590))
         draw = ImageDraw.Draw(canvas)
+        if i > first_reference and i not in truth:
+            draw.rounded_rectangle((44, 600, 196, 631), 5, fill=BG)
+            label(draw, (55, 615), "无匹配动捕参考", 16, GOLD)
         latin(draw, (1248, 33), f"#{i:04d} / {len(packets)-1:04d}    +{t-packets[0][0]:06.2f} s", 18, MUTE, "rm")
         latin(draw, (608, 84), f"RGB - D  {(t-d)*1000:+.1f} ms", 15, MUTE, "rm")
         message, color = key_event(key, i, links, closures, runs, held)

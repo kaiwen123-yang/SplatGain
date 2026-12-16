@@ -317,3 +317,13 @@ python -B experiments/v3_track_all.py --root work/v3/tum --base work/base --sour
 ~~~
 
 最后一条命令由冻结轨迹重算共同分母和查询时刻，从当前仓库的逐场景 links.csv 读取已封存触发判据。用 --receipts 指向等结构目录可复算其他批次。独立数据集对照和提交实时性不在此表范围内。
+
+### fr2 视频验收
+
+[fr2 原片检查](../results/v3/track/fr2_media.csv)记录两条序列完整时间轴，包括查询及无参考时刻。fr2/xyz 共 3615 帧，C6 重放 452 个建图槽。fr2/desk 共 2893 帧，重放 362 个建图槽。配准轨迹、C5 的延迟改锚和可视化用图严格分离。所有影像都只存放在工作目录。运行时将前段视频循环的场景名设为 2_xyz 和 2_desk，核验命令如下。
+
+~~~bash
+python -B experiments/v3_track_media.py 2_xyz 2_desk --root work/v3/tum --source work/track --films work/videos/tracking --output work/track/fr2_media.csv
+~~~
+
+留在工作站的长片查看版由原片等比压缩至 1024×720，帧数和播放速率不变。原始 1280×900 数值核验记录均指服务器文件。六个事件窗口慢放来自 fr1，未混入其他空间。

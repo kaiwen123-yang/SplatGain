@@ -1,0 +1,3 @@
+clip,codec,width,height,hz,frames,duration_s,bytes,holdout,writes,anchor_revisions
+2_xyz,h264,1280,900,30,3615,120.500000,28622100,90,452,386
+2_desk,h264,1280,900,30,2893,96.433333,29926346,72,362,93
