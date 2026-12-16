@@ -67,7 +67,7 @@ def collect(folder, rooms=ROOMS):
         prev = read(ROOT/f"results/s8/repeated_{room}.csv")
         controls = {(r["step"], r["clock"]):r for r in prev if r["arm"]=="standard"}
         steps = [str(3*i+2) for i in range(n)]
-        check = {}
+        check, baseline = {}, {}
         for prefix, methods in (("", JOINT), ("prealign_",PRE)):
             events = read(folder/f"{prefix}events_{room}.csv")
             requested = [str(i) for i in range(3*n)] if prefix else steps
@@ -92,10 +92,16 @@ def collect(folder, rooms=ROOMS):
                         original = controls[t,c]
                         if r["state"] != trace[a,final]["state"] or r["map_step"]!=final:
                             raise ValueError("map readout drift")
-                        if any(r[f]!=original[f] for f in ("query",*SUPPORT)):
-                            raise ValueError("different support")
-                        if any(b[f]!=original[f] for f in ("state",*COUNT)):
-                            raise ValueError(f"control drift in {room}, {c}, {t}")
+                        # Both families must have exactly the same S9 control.
+                        # Bonn's regenerated Leica reference has slightly different
+                        # rasterization. Keep S8 independently and publish every delta.
+                        paired = baseline.setdefault((c,t),b)
+                        if paired!=b or any(r[f]!=b[f] for f in ("query",*SUPPORT)):
+                            raise ValueError("different S9 control or support")
+                        if any(b[f]!=original[f] for f in ("query","state","points","channels")):
+                            raise ValueError(f"control state drift in {room}, {c}, {t}")
+                        if room!="bonn" and any(b[f]!=original[f] for f in (*SUPPORT,*COUNT)):
+                            raise ValueError("different VisTa3D control geometry")
                         if int(r["repair"])-int(r["harm"]) != int(r["all_ok10"])-int(b["all_ok10"]):
                             raise ValueError("broken conservation")
                         if a!="standard" or not prefix:
@@ -112,11 +118,33 @@ def collect(folder, rooms=ROOMS):
     return summary, comparisons, same
 
 
+def reproduction(folder):
+    """Per-view S9 minus S8, including support differences. Never pool across versions."""
+    mapping = {"standard":"standard","branch_frozen_reset":"reset",
+               "branch_frozen_pass":"branch","branch_refresh_pass":"refresh",
+               "profile_frozen_pass":"profile","sequential_frozen_pass":"sequential"}
+    for room in ROOMS:
+        ref = {(r["arm"],r["query"],r["clock"]):r for r in read(ROOT/f"results/s8/repeated_{room}.csv")}
+        for row in read(folder/f"scores_{room}.csv"):
+            if row["arm"] not in mapping:
+                continue
+            old = ref[mapping[row["arm"]],row["query"],row["clock"]]
+            if row["step"]!=old["step"]:
+                raise ValueError("S8 clock drift")
+            delta = {k:int(row[k])-int(old[k]) if row[k] else "" for k in (*SUPPORT,*COUNT,"points")}
+            yield dict(room=room,arm=row["arm"],query=row["query"],clock=row["clock"],
+                       same_state=int(row["state"]==old["state"]),**delta,
+                       sse=float(row["sse"])-float(old["sse"]))
+
+
 if __name__ == "__main__":
     p = ArgumentParser(description=__doc__)
     p.add_argument("--source", type=Path, default=ROOT/"results/s9")
     p.add_argument("--output", type=Path, required=True)
+    p.add_argument("--audit",type=Path)
     args = p.parse_args()
     rows, total, matched = collect(args.source)
     print("S8 identical batch states", matched, "of", total)
     save(args.output,rows)
+    if args.audit:
+        save(args.audit,list(reproduction(args.source)))

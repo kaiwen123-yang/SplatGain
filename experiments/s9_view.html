@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SplatGain · 五段实采逐帧复核</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f5;color:#142f38;font:15px/1.55 system-ui,"Microsoft Yahei",sans-serif}
+main{max-width:1160px;margin:auto;padding:32px 22px}h1{font-size:clamp(24px,4vw,38px);line-height:1.25;margin:10px 0}
+h2{font-size:18px;margin:0 0 12px}p{margin:6px 0 15px}header{padding-bottom:20px}
+.eyebrow{font-weight:700;letter-spacing:1px;color:#17665e}small,.note,footer{color:#526970;font-size:13px}
+select,button{font:inherit;color:inherit;padding:7px 10px;background:white;border:1px solid #c7d5d4;border-radius:5px;max-width:100%}
+select{width:100%;height:42px;line-height:24px;padding:5px 10px}button{cursor:pointer}button:hover,button:focus-visible{background:#dcece9}
+.controls{display:grid;grid-template-columns:1fr 2fr 1fr;gap:12px;padding-bottom:17px}
+label{font-size:13px;color:#526970}label select{display:block;margin-top:4px;color:#102d36;font-size:15px}
+article{background:white;padding:21px;border:1px solid #dbe3e1;border-radius:9px;margin-bottom:18px}
+.split{display:grid;grid-template-columns:1.25fr 1fr;gap:18px}.twins{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pos{color:#08736d}.neg{color:#b23d29}strong{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
+td,th{border-bottom:1px solid #e7edeb;padding:6px 7px}th{color:#526970;font-weight:500}
+th:first-child,td:first-child{text-align:left}tbody tr{cursor:pointer}tr.selected td{background:#eef3eb}td button{font-size:13px;padding:2px 6px}
+.bar{height:11px;display:flex;align-items:stretch;background:linear-gradient(90deg,#f4f6f6 49.6%,#abbaba 49.6% 50.4%,#f4f6f6 50.4%)}
+.bar i{display:block}svg{display:block;background:#102f39;border-radius:5px;width:100%;margin:12px 0}
+.legend{font-size:13px;margin-bottom:12px}.legend span{display:inline-block;padding-right:18px}
+#info{min-height:22px}footer{padding-bottom:20px}.scroll{overflow-x:auto}#rank tbody tr:hover{background:#eef3eb}
+@media(max-width:810px){.controls,.split{grid-template-columns:1fr}main{padding:22px 12px}article{padding:13px}.split{gap:0}.controls{gap:7px}td,th{padding:6px 4px}}
+.field{display:block;position:relative;background:#fff;color:#102d36;border:1px solid #c7d5d4;border-radius:5px;padding:8px 27px 8px 11px;font-size:15px;margin-top:4px}
+.field:after{position:absolute;content:"⌄";right:10px;top:5px;font-weight:bold}
+.field select{position:absolute;opacity:0;inset:0;height:100%;z-index:2;cursor:pointer;margin:0}
+.field:focus-within{outline:2px solid teal}
+</style></head><body><main>
+<header><div class="eyebrow">SPLATGAIN　/　S9　·　2026.12.16</div>
+<h1>一帧改好之后，末图还保得住吗？</h1>
+<p>五段开发短片 · 38 个查询 · 31 种不同持续策略。所有数值均与同一视角的原系统比较。</p>
+<div class="note">点选查询编号查看该批的可选区域。下方总表可切换策略。页面为离线数值复盘，未嵌入原图。</div></header>
+<div class="controls">
+<label>拍摄片段<select id="room"></select></label>
+<label>持续策略<select id="arm"></select></label>
+<label>比较指标<select id="metric"></select></label></div>
+<div class="split"><article>
+<h2 id="title"></h2><div class="twins" id="sum"></div><p id="info" class="note"></p>
+<div class="scroll"><table><thead><tr><th>查询</th><th>到达前</th><th style="width:24%">变化</th><th>末图</th><th style="width:24%">变化</th></tr></thead><tbody id="frames"></tbody></table></div>
+<p class="note">到达前使用该查询前已融合的前缀。末图使用整段最后一张地图，仍从同一查询视角读出。两者均没有时限。每行的两根条共用当前片段尺度。</p>
+</article><article><h2>哪些新增点有机会影响物体？</h2><p class="note">独立单次实验。回到原系统前缀，只开关选区内的新增点。此处与左侧持续策略分别计算。</p>
+<div id="roi"><label>传感器选区<select id="box"></select></label>
+<svg viewBox="0 0 160 120" aria-label="160 乘 120 内部网格中的选择位置" id="grid"></svg>
+<div id="stats"></div></div><div id="empty">Bonn 没有物体掩膜，未计算物体与选区关系。</div>
+<p class="note">8σ 表示渲染器的投影截断范围。与目标有交集只说明可能影响目标，还要核对遮挡和实际渲染差。全开是原系统。</p>
+</article></div>
+<article><h2>同片段、同指标的全部持续策略</h2>
+<p class="note">点选一行查看逐帧数据。相机全开与全关共享同前缀的格内全关拟合，再改变写入。重选时重新匹配和挑选增点。「传」将校正交给后续跟踪，「留」只用于本次写图。</p>
+<div class="scroll"><table id="rank"><thead><tr><th>策略</th><th>到达前</th><th>末图</th><th>末图改好 / 变差</th></tr></thead><tbody></tbody></table></div></article>
+<footer id="foot"></footer></main>
+<script>
+const D=/*DATA*/null, el=id=>document.getElementById(id), rooms={vista:"桌面 · 灰白小物体",vista_new:"走廊房间 · 恐龙模型",vista_b3:"厨房 · 自行车模型",meeting:"会议室 · 蜂模型",bonn:"Bonn · 纸箱与推车"};
+const method={pose_off:"仅估相机 · 格内全关",pose_on:"仅估相机 · 格内全开",sequential:"顺序求解",profile:"一步消元",all_refit:"全增再重估",branch:"逐案重估",tracks:"预对齐 · 仅光流",local:"预对齐 · 单格",spread:"预对齐 · 12 格"};
+function nameOf(a){if(a==="standard")return "原系统";let s=a.split("_"),t=s.pop()==="pass"?"传":"留",m=s.length>1?(s.pop()==="refresh"?"重选":"冻结"):"旧图固定";return method[s.join("_")]+" / "+m+" / "+t}
+function option(id,val,txt){el(id).add(new Option(txt,val))}
+for(const [k,v] of Object.entries(rooms))option("room",k,v);
+D.arms.forEach((a,i)=>option("arm",i,nameOf(a)));D.metrics.forEach((a,i)=>option("metric",i,a));
+for(const [k,n] of [["jump","深度跳变"],["thin","细结构"],["uniform","固定居中"]])for(const [w,b] of [[20,1],[10,4],[20,4]])option("box",k+w+"x"+b,n+" · "+b+" 格 × "+w+"²");
+el("arm").value=D.arms.indexOf("branch_frozen_pass");el("box").value="jump20x1";
+for (const select of document.querySelectorAll("select")){
+ const wrap=document.createElement("span");wrap.className="field";
+ select.replaceWith(wrap);wrap.append(document.createElement("span"),select);
+}
+let index=0;
+function fmt(x){return (x>0?"+":"")+x.toLocaleString("zh-CN")}
+function show(){
+ for (const sel of document.querySelectorAll("select"))sel.previousElementSibling.textContent=sel.selectedOptions[0].textContent;
+ const r=el("room").value,v=D.rooms[r],a=+el("arm").value,k=+el("metric").value,sgn=k>5?-1:1;
+ const cls=x=>x*sgn>0?"pos":x===0?"":"neg";
+ const row=i=>v.map(q=>[q[2][2*i][k],q[2][2*i+1][k]]),tot=m=>[0,1].map(j=>m.reduce((s,t)=>s+t[j],0));
+ const data=row(a),s=tot(data),mx=Math.max(1,...data.flat().map(Math.abs));
+ const bar=x=>'<div class="bar"><i style="width:'+50*Math.abs(x)/mx+'%;margin-left:'+(x<0?50-50*Math.abs(x)/mx:50)+'%;background:'+(x*sgn>0?'#13847b':'#cc624e')+'"></i></div>';
+ el("title").textContent=D.metrics[k]+" · 相对原系统的射线数变化";
+ el("sum").innerHTML=s.map((x,j)=>'<div><small>'+(j?"末图回看":"到达前")+'</small><strong class="'+cls(x)+'">'+fmt(x)+'</strong></div>').join("");
+ el("info").textContent=(sgn===1?"正确数增加更好":"错误数减少更好")+"。绿色为改善，红色为退化。";
+ el("frames").innerHTML=data.map(([x,y],i)=>'<tr class="'+(i===index?"selected":"")+'"><td><button>'+v[i][0]+'</button></td><td class="'+cls(x)+'">'+fmt(x)+'</td><td>'+bar(x)+'</td><td class="'+cls(y)+'">'+fmt(y)+'</td><td>'+bar(y)+'</td></tr>').join("");
+ [...el("frames").rows].forEach((tr,i)=>tr.onclick=()=>{index=i;show()});
+ const q=v[index],o=q[3][el("box").value];el("roi").hidden=!o;el("empty").hidden=!!o;
+ if(o){
+ let lines="";for(let x=0;x<=160;x+=10)lines+="M"+x+" 0v120 ";for(let y=0;y<=120;y+=10)lines+="M0 "+y+"h160 ";
+ el("grid").innerHTML='<path d="'+lines+'" stroke="#36565d" stroke-width=".27"/>'+o[1].map(([x,y])=>'<rect x="'+x+'" y="'+y+'" width="'+o[2]+'" height="'+o[2]+'" fill="#ffd36a" opacity=".95"/>').join("");
+ el("stats").innerHTML='<small>建图帧 '+o[0]+' · '+q[1].toFixed(3)+' s　→　查询 '+q[0]+'</small><p>选中 '+o[3]+' 个新增点，8σ 足迹触及物体 '+o[4]+' 个。全开减关闭，物体 10 cm 正确数变化为 <b>'+fmt(o[5])+'</b>。</p>';
+ }
+ const t=document.querySelector("#rank tbody");
+ t.innerHTML=D.arms.map((m,i)=>{const z=row(i),[x,y]=tot(z);return '<tr class="'+(i===a?'selected':'')+'"><td><button>'+nameOf(m)+'</button></td><td class="'+cls(x)+'">'+fmt(x)+'</td><td class="'+cls(y)+'">'+fmt(y)+'</td><td>'+z.filter(j=>j[1]*sgn>0).length+' / '+z.filter(j=>j[1]*sgn<0).length+'</td></tr>'}).join("");
+ [...t.rows].forEach((tr,i)=>tr.onclick=()=>{el("arm").value=i;show();window.scrollTo(0,0)});
+ el("foot").textContent="复现 S8 批末地图指纹 "+D.matched+" / "+D.total+"。五段重复使用的开发片段，未作新场景、真实回环或板端实时验收。";
+}
+el("room").onchange=()=>{index=0;for(let i=3;i<=4;i++)el("metric").options[i].disabled=el("room").value==="bonn";if(el("metric").selectedOptions[0].disabled)el("metric").value=0;show()};
+for(const name of ["metric","arm","box"])el(name).onchange=show;show();
+</script></body></html>
