@@ -25,9 +25,12 @@ def profile(A, r, B, weight, damping, proposal=None):
     rhs = WA.T @ r
     rhs = torch.cat((rhs[:, None], WA.T), 1)
     # Positive damping makes K SPD, even for a single plane.
-    L, _ = torch.linalg.cholesky_ex(K)
+    L, status = torch.linalg.cholesky_ex(K)
     solved = torch.linalg.solve_triangular(
         L.T, torch.linalg.solve_triangular(L, rhs, upper=False), upper=True)
+    # Device-side signal works inside a captured CUDA graph. The training
+    # loop checks every objective and the live writer rejects poisoned edits.
+    solved = solved.masked_fill((status != 0) | ~torch.isfinite(K).all(), torch.nan)
     x0 = solved[:, 0]
     Pr = weight * (r - A @ x0)
     Pii = weight - (WA * solved[:, 1:].T).sum(-1)

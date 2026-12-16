@@ -178,7 +178,8 @@ def write(trial, sample, update, *, max_splits=256):
     if not torch.equal(sample['p'].cpu(),original[ids]):
         raise ValueError('stale edit coordinates')
     new = proposal(sample, update).detach().cpu()
-    if not torch.isfinite(new).all() or not torch.isfinite(update.logits).all():
+    if not all(torch.isfinite(v).all() for v in (
+            new,update.logits,update.pose,update.propagation,update.joint,update.gains)):
         raise ValueError('nonfinite commit')
     winners = torch.nonzero(action==3).flatten()
     if len(winners)>max_splits:

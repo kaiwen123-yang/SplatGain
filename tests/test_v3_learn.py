@@ -107,3 +107,43 @@ class JointTests(unittest.TestCase):
         y = net(cut,101,'no_history').logits.detach()
         cut['old']['obs'].add_(5)
         torch.testing.assert_close(y,net(cut,101,'no_history').logits.detach())
+
+    def test_bad_factorization_rejects_commit(self):
+        trial,x,_ = fixture()
+        d = torch.ones(6)
+        d[0] = -1
+        x0,_,_ = profile(torch.zeros(25,6),torch.zeros(25),torch.zeros(25,2),
+                         torch.ones(25),d)
+        self.assertFalse(torch.isfinite(x0).all())
+        update = Operator(width=32,heads=4,depth=1)(x,128)
+        update.pose = x0
+        with self.assertRaisesRegex(ValueError,'nonfinite'):
+            write(trial,x,update)
+
+    def test_training_replay_and_controls(self):
+        from splatgain.v3_learn_fit import adam, corrupted, solve, unroll
+        trial,x,y = fixture()
+        teacher = adam(x,3)
+        self.assertSetEqual(set(teacher), {'x','m','v','mid'})
+        for name in ('analytic','adam','lm'):
+            out = solve(x,name,3)
+            copy,_,_ = write(trial,x,out)
+            self.assertTrue(torch.isfinite(copy.field.center).all())
+        net = Operator(kind='geo',width=32,depth=2,heads=4)
+        state,label = corrupted(x,teacher,'wrong')
+        objective,log,out = unroll(net,state,y,label,128,'no_future',2)
+        objective.backward()
+        self.assertTrue(torch.isfinite(log).all())
+        self.assertTrue(torch.isfinite(net.memory.weight.grad).all())
+        y['obs'].fill_(float('nan'))
+        alt,_,_ = unroll(net,state,y,label,128,'no_future',2)
+        torch.testing.assert_close(alt,objective)
+
+    def test_no_camera_and_deterministic_packet_subset(self):
+        trial,x,_ = fixture()
+        z = subset(x,select(len(x['p']),76,.2))
+        model = Operator(kind='geo',width=32,heads=4,depth=1)
+        result = model(z,76,'no_camera')
+        self.assertEqual(float(result.pose.detach().norm()),0.)
+        y = subset(x,select(len(x['p']),76,.2))
+        torch.testing.assert_close(z['ids'],y['ids'])
