@@ -156,3 +156,35 @@ def review(trial, edited, gather, history, *, touched=None, min_support=2):
     result.counts = trial.counts[origin].copy()
     result.field = Gaussians(torch.arange(len(origin)), **fields)
     return result, torch.from_numpy(origin), stats
+
+
+def confirm_pending(original, proposed, choices, history, cutoff):
+    """Apply the same support predicate to delayed changes, before admitting them.
+
+    These sparse rows are expressed in the same anchor epoch as the prediction.
+    Undo remains an atomic reversion of its previously committed family.
+    """
+    from .v3_learn import split
+    views = list(history)
+    if (any(x.mask is not None or not np.isfinite(x.time) or x.time>=cutoff for x in views)
+            or any(b.time<=a.time for a,b in zip(views,views[1:]))):
+        raise ValueError('expected independent historical witnesses')
+    labels=index(choices)
+    n=len(labels)
+    if original.shape!=(n,19) or proposed.shape!=(n,19) or not np.isin(labels,[1,2,3]).all():
+        raise ValueError('invalid pending choices')
+    if not n or len(views)<2:
+        return torch.zeros(n,dtype=torch.bool)
+    def field(p):
+        return Gaussians(torch.arange(len(p)),p[:,:3],p[:,3:12].reshape(-1,3,3),
+                         p[:,12:15],p[:,15],p[:,16:])
+    rows=np.arange(n)
+    first=np.where(labels==2,-1,rows)
+    child=np.full(n,-1,np.int64)
+    divide=labels==3
+    child[divide]=n+np.arange(divide.sum())
+    a,b=split(proposed[divide])
+    q=proposed.clone()
+    q[divide]=a
+    passed,_=check(field(original),field(torch.cat((q,b))),first,child,rows,views,2)
+    return torch.from_numpy(passed)

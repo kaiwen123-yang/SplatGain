@@ -51,6 +51,22 @@ def controlled(white=False,waiting=True,action=1):
 
 @unittest.skipIf(torch is None,'requires torch, scipy and sensor dependencies')
 class DelayedTests(unittest.TestCase):
+    def test_delayed_witness_does_not_block_rollback(self):
+        _,state,_,buf,ids,_=controlled()
+        same,_,s=buf.review(state,ids,frame(3),0,witnesses=[])
+        self.assertGreater(s['witness_blocked'],0)
+        self.assertEqual(s['accepted'],0)
+        self.assertIs(same,state)
+        _,state,_,buf,ids,_=controlled()
+        _,_,s=buf.review(state,ids,frame(3),0,witnesses=[frame(-2),frame(-1)])
+        self.assertGreater(s['accepted'],0)
+        _,state,_,buf,ids,_=controlled(True,False,3)
+        _,_,s=buf.review(state,ids,frame(3),0,witnesses=[])
+        self.assertGreater(s['undone_splits'],0)
+        _,state,_,buf,ids,_=controlled()
+        with self.assertRaises(ValueError):
+            buf.review(state,ids,frame(3),0,witnesses=[frame(-1),frame(2)])
+
     def test_defer_followed_by_commit(self):
         raw,state,x,buf,ids,_ = controlled()
         self.assertEqual(raw.fingerprint,state.fingerprint)

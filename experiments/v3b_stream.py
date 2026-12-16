@@ -186,7 +186,9 @@ def run(a):
                 buffer=copy(state.pending)
                 state=replace(state,pending=None)
                 ids=buffer.items['uid'] if buffer.items else []
-                model,gather,info=buffer.review(state.model,state.uid,view,state.epoch)
+                # Exclude the prediction view and the one used as its history token.
+                witnesses=[r.frame for r in state.history[:-2][-6:]] if a.guard_delay else None
+                model,gather,info=buffer.review(state.model,state.uid,view,state.epoch,witnesses=witnesses)
                 row.update({'delayed_'+k:v for k,v in info.items()})
                 split_budget-=info['accepted_splits']
                 if model is not state.model:
@@ -233,6 +235,7 @@ def run(a):
         delay=int(a.delay),sync=int(a.sync),paced=int(a.paced),budget=a.budget,renderer=a.renderer if a.render else 'none',
         stride=a.stride,skip_stale=int(a.skip_stale),window=a.window,pipeline=int(a.pipeline),
         active_keys=a.active,graph=int(a.graph),compact=int(a.compact),
+        guard_delay=int(a.guard_delay),
         attempts=len(trace),poses=sum(bool(r['T_wc']) for r in trace),
         scheduled=len(steps),integrations=result.model.frames,edited_versions=result.edits,
         loops=sum(r.get('loop')=='accepted' for r in trace),revisions=sum(r.get('revised',0) for r in steps),
@@ -261,10 +264,13 @@ if __name__=='__main__':
     p.add_argument('--pipeline',action='store_true')
     p.add_argument('--graph',action='store_true',help='capture fixed CUDA policy at startup')
     p.add_argument('--compact',action='store_true',help='gather attributes and index the support ledger directly')
+    p.add_argument('--guard-delay',action='store_true',help='require earlier evidence for newly confirmed proposals')
     p.add_argument('--active',type=int,default=0,help='recent sensor writes for neural context, zero uses the whole map')
     p.add_argument('--renderer',choices=['tiled','gsplat','covariance'],default='gsplat')
     p.add_argument('--device',choices=['cuda','cpu'],default='cuda')
     a=p.parse_args()
+    if a.guard_delay and not a.delay:
+        p.error('historical confirmation requires --delay')
     if a.graph and (not a.model or a.device!='cuda' or a.legacy):
         p.error('capture requires a stage-two CUDA model')
     if not 0<=a.active<=a.window:

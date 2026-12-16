@@ -247,7 +247,7 @@ class DelayBuffer:
         return n
 
     @torch.no_grad()
-    def review(self,model,ids,frame,epoch):
+    def review(self,model,ids,frame,epoch,*,witnesses=None):
         import numpy as np
         from .v3_learn_data import packed,visibility,write_ready
         ids = self.identifiers(ids)
@@ -302,6 +302,13 @@ class DelayBuffer:
         fee = torch.tensor([.1,.8,.5])[action-1]
         accept = waiting & measured & (gain>fee)
         undo = ~waiting & measured & (gain<-.10)
+        if witnesses is not None:
+            from .v3b_map_guard import confirm_pending
+            take=accept.nonzero().flatten()
+            passed=confirm_pending(original[take],proposed[take],action[take],
+                                   witnesses,model.last_time)
+            info.update(witness_tested=len(take),witness_blocked=int((~passed).sum()))
+            accept[take]=passed
         split_ids = (accept&(action==3)).nonzero().flatten()
         if len(split_ids)>self.max_splits:
             rank = torch.argsort(gain[split_ids],descending=True,stable=True)
