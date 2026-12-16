@@ -121,3 +121,24 @@ python -B experiments/v3b_report.py --scenes "${S[@]}" --arms "${arms[@]}" \
 python -B experiments/v3b_factorial.py --source work/readout/factorial \
   --control work/readout/coupled --out work/readout/factorial
 ~~~
+
+## 第二阶段成果短片与单表
+
+[表格生成](../experiments/v3b_show.py)只依赖数值结果和字体。[素材提取](../experiments/v3b_show_sources.py)只读已封存的地图和轨迹。desk2 提取第 90 至 365 对中的传感器输入，room 取 240 个采样画面，另对第 199 至 439 对在同一真实视角读取两个版本的 desk2 末图。片中播放速度由解说时间确定。连续视角只展示效果，打分沿用原留出集。片头旋转图以 230363 个真实高斯中心和颜色作三维点投影。只在本地使用数据、配音及影片。
+
+~~~bash
+for part in desk2 room maps; do
+  python -B experiments/v3b_show_sources.py "$part" --tum "$TUM" --work work \
+    --old "$FIRST_TRACK" --out work/v3b/show/assets
+done
+~~~
+
+FIRST_TRACK 为第一阶段含 1_room/C7 和 1_desk2/C7 的轨迹目录。在制作机保留相同相对位置的 assets，将 v3b_views.py 的 desk2 图像包放到 work/v3b/vis，v3b_pixel_pairs.py 的 xyz 图像包放到 work/v3b/xyz。PowerShell 使用本地中文语音和微软雅黑、Arial 字体目录，Python 需能导入 src、仓库根目录、Pillow、OpenCV 与 FFmpeg 或 imageio_ffmpeg。
+
+~~~powershell
+python -B experiments/v3b_show.py --fonts "$Fonts" --out work/v3b/show
+./experiments/v3b_show_voice.ps1 -Output work/v3b/show/voice -Rate 3
+python -B experiments/v3b_show_encode.py --fonts "$Fonts" --finish
+~~~
+
+生成器支持 --segments 逐段重建和 --force 刷新旧段。第 0 至 10 段合成一个视频，片尾和单独的八行表共用同一张图。若替换实验，应同时修订讲解与镜头里的数字，核实逐帧计数后再发布。
