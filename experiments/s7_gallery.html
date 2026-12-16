@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>五段实采回放 · SplatGain</title>
+<style>
+*{box-sizing:border-box} body{margin:auto;padding:22px 3vw;background:#0c1422;color:#edf2ff;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;max-width:1780px}
+header,.bar,.pair,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,nav,.pair{justify-content:space-between}header{margin-bottom:18px}
+h1{font-size:clamp(24px,2.3vw,38px);margin:4px 0 10px;line-height:1.24}small,p,figcaption{color:#adbed1}p{margin:7px 0}small{font-size:13px}b{color:#40e8c4}
+label{color:#b6c5d8}select,button{font:inherit;padding:7px 12px;border:1px solid #3e526b;border-radius:6px;background:#1a2940;color:#eef5ff;cursor:pointer}button:hover,select:hover{border-color:#40e8c4}
+button.active{background:#40e8c4;color:#072a29;border-color:#40e8c4;font-weight:bold}
+.grid{display:grid;grid-template-columns:repeat(4, minmax(0,1fr));gap:14px;margin-top:18px}
+figure{margin:0}figcaption{margin-bottom:6px}img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#111b29;border-radius:6px}
+#diff{image-rendering:pixelated}
+.bar{margin:14px 0 4px}input{width:100%;accent-color:#40e8c4;cursor:pointer}
+#ticks{display:flex;align-items:end;gap:2px;height:22px;margin-top:8px}
+#ticks button{flex:1;border:0;background:#425374;height:9px;padding:0;border-radius:2px}
+#ticks button.query{background:#629ba7;height:18px}#ticks button.now{background:#ffca74;height:22px}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin:14px 0}
+.stats div{background:#152236;border-radius:8px;padding:12px 16px}
+strong{display:block;font-variant-numeric:tabular-nums;font-size:clamp(17px,1.6vw,28px)}.pos{color:#40e8c4}.neg{color:#ff8a75}
+aside{border-top:1px solid #31455d;padding-top:10px;margin-top:16px}#readout{font-variant-numeric:tabular-nums}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:520px){body{padding:12px}.stats{grid-template-columns:repeat(2,1fr)}.grid{gap:8px}select,button{padding:6px 8px}figcaption{font-size:13px}}
+</style>
+<header><div><b>SPLATGAIN　/　S7</b><h1>同一视角，改图后哪里变了</h1><small>五段已见实采 · 114 张建图帧 · 38 张留出评分帧 · 640 × 480 · 种子 11</small></div>
+<div><label>场景 <select id="room"></select></label></div></header>
+<nav><div class="bar"><button id="arrival">到达前</button><button id="final">终态回看</button></div>
+<label>编辑路径 <select id="model"><option value="fixed_middle2_11">S6　定额注意力</option><option value="fixed_mlp_middle2_11">S6　同选区 MLP</option><option value="local_middle2_11">S6　仅首级局部</option><option value="fixed_wrong_middle2_11">S6　历史错配</option><option value="strong">S3　均值 MLP</option></select></label></nav>
+<section class="grid">
+<figure><figcaption id="input"></figcaption><img id="raw" alt="原始时序"></figure>
+<figure><figcaption>同视角 · 保持原图</figcaption><img id="base" alt="保持地图的颜色渲染"></figure>
+<figure><figcaption>同视角 · 编辑后</figcaption><img id="render" alt="编辑地图的颜色渲染"></figure>
+<figure><figcaption><span class="pos">■ 修复</span>　<span class="neg">■ 破坏</span>　灰色为物体掩膜</figcaption><img id="diff" alt="十厘米判据逐像素变化"></figure>
+</section>
+<div class="pair"><div class="bar"><button id="play">播放</button><button id="prev">上一查询</button><button id="next">下一查询</button><select id="rate" aria-label="播放速度"><option value=".25">0.25 ×</option><option value=".5" selected>0.5 ×</option><option value="1">1 ×</option></select></div><span id="readout"></span></div>
+<div id="ticks"></div><input id="frame" aria-label="采集帧" type="range" min="0" value="3">
+<div id="query"></div><section class="stats" id="stats"></section>
+<aside><p id="notice"></p><p>左图按清单时间播放，长刻度为查询。其余三图与数字只在查询帧更新，建图帧期间保留上一查询，首次查询前为空。点击图像可看原分辨率。</p>
+<p>到达前使用查询前已融合的地图，终态使用整段末图，不含排队。几何为有效参考深度误差不超过 10 cm 的净变化，物体与边缘可能重叠。色差以全图浮点渲染计，预览为压缩图。S6 四臂使用同一固定两批规则，S3 单列。这里仅展示种子 11，统计表另含 29、47。</p></aside>
+<script>
+const clips=__DATA__, el=id=>document.getElementById(id)
+let c=clips[3], i=3, clock='final', timer
+clips.forEach((v,k)=>el('room').add(new Option(v.label,k)))
+el('room').value=3
+const signed=v=>(v>0?'+':'')+v
+function setImg(id,src){if(src){el(id).src=src;el(id).style.visibility='visible'}else{el(id).removeAttribute('src');el(id).style.visibility='hidden'}}
+function draw(){
+ const [uid,t,role,src]=c.samples[i]
+ el('input').textContent='原始 RGB · '+uid+(role==='map'?'　建图':'　查询')
+ setImg('raw',src)
+ el('frame').value=i
+ el('readout').textContent=t.toFixed(3)+' s　·　'+(i+1)+' / '+c.samples.length
+ for(let j=0;j<c.samples.length;j++)el('ticks').children[j].classList.toggle('now',j===i)
+ const q=c.queries[Math.floor((i+1)/4)-1]
+ el('query').textContent=q?'评分视角　'+q.uid+'　·　'+(clock==='final'?'终态':'到达前')+'　·　相对同帧保持图':'尚无可用的查询帧'
+ el('notice').textContent=c.room==='bonn'?'Bonn 使用历史归档，输入经过动捕时差补偿。去补偿的对照见 S7_SENSOR。无物体掩膜。':'VisTa3D 相机平移乘 0.256 仍属工作假设。物体与融合背景的参考来源不同。'
+ for(let k of ['arrival','final'])el(k).classList.toggle('active',clock===k)
+ if(!q){for(let k of ['base','render','diff'])setImg(k,null);el('stats').replaceChildren();return}
+ const b=q[clock].keep, a=q[clock][el('model').value]
+ setImg('base',b[0]+'.jpg'); setImg('render',a[0]+'.jpg');setImg('diff',a[0]+'.png')
+ const cells=[['全图净正确',a[1]],['修复',a[5]],['破坏',-a[6]],['深度边缘',a[2]-b[2]],['物体区域',a[3]===''?null:a[3]-b[3]],['PSNR 变化 / dB',Number((a[4]-b[4]).toFixed(3))]]
+ el('stats').innerHTML=cells.map(([label,v])=>'<div><small>'+label+'</small><strong class="'+(v>0?'pos':v<0?'neg':'')+'">'+(v===null?'—':signed(v))+'</strong></div>').join('')
+}
+function stop(){clearTimeout(timer);timer=null;el('play').textContent='播放'}
+function seek(k){stop();i=Math.max(0,Math.min(k,c.samples.length-1));draw()}
+function setup(){
+ el('frame').max=c.samples.length-1;el('ticks').replaceChildren()
+ c.samples.forEach(([uid,t,role],k)=>{let b=document.createElement('button');b.title=uid+' · '+t.toFixed(3)+' s';b.className=role;b.onclick=()=>seek(k);el('ticks').append(b)})
+ seek(3)
+}
+function advance(){
+ draw()
+ if(i===c.samples.length-1){stop();return}
+ timer=setTimeout(()=>{i++;advance()},1000*(c.samples[i+1][1]-c.samples[i][1])/Number(el('rate').value))
+}
+el('play').onclick=()=>{if(timer){stop();return}if(i===c.samples.length-1)i=0;el('play').textContent='暂停';advance()}
+el('prev').onclick=()=>seek(Math.max(3,4*Math.floor(i/4)-1))
+el('next').onclick=()=>seek(4*Math.floor((i+1)/4)+3)
+el('room').onchange=()=>{c=clips[Number(el('room').value)];setup()}
+el('frame').oninput=()=>seek(Number(el('frame').value))
+el('model').onchange=draw
+for(let k of ['arrival','final'])el(k).onclick=()=>{clock=k;draw()}
+for(let im of document.querySelectorAll('img'))im.onclick=()=>{stop();window.open(im.src,'_blank','noopener')}
+setup()
+</script></html>
