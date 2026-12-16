@@ -164,3 +164,28 @@ python -B experiments/v3_learn_batch.py fit --scenes 3_long_office_household \
 python -B experiments/v3_learn_mix.py --root "$TUM" --track-root "$BASE" \
   --cache "$OUT/cache" --preflight "$OUT/capacity_audit.csv" --output "$OUT/mix"
 ~~~
+
+## 修订历史锚并完成 D5 后再编辑
+
+取前文完全相同的 C6+D5 末图和 D5 第 32 步的图摘要，逐个锚读取支持像素，全部九个模型共用同一候选包。[desk](../results/v3/learn/fr3_anchors/desk_terminal_summary.csv) 共 14484 次提议，按永久 ID 取最近支持后有 13731 个独立位置。[xyz](../results/v3/learn/fr3_anchors/xyz_terminal_summary.csv) 为 19992 次提议、17844 个位置。任何分支每个唯一点最多分裂一次。此处整张图一次性提交，分裂上限为唯一候选数，和每个关键帧独立写回的拓扑权限分开报告。
+
+| 末图指标 | 未作后编辑 | 解析 | Adam-8 | LM | MLP | 全注意力 | 几何 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| desk 2 cm | 22.675 | 22.727 | 22.463 | 22.604 | 22.440 | 22.507 | 22.547 |
+| xyz 2 cm | 10.867 | 10.831 | 12.114 | 10.972 | 11.749 | 11.511 | 11.556 |
+
+模型按三个种子取均值。几何网络在 desk 和 xyz 平均增加 8733 和 11126 个点。两段的命中深度 L1 均下降，但过近率上升。xyz 的 2 cm 仍低于 Adam 和 MLP，且受首帧坐标系下的长期漂移影响，未证明锚修订后的独立网络增益。
+
+~~~bash
+args=()
+for arm in geo plain mlp; do
+  for seed in 11 29 47; do
+    args+=(--checkpoint "${arm}_${seed}=$OUT/first/${arm}_${seed}/model.pt")
+  done
+done
+for s in desk xyz; do
+  python -B experiments/v3_learn_anchors.py run --scene "1_$s" --root "$TUM" \
+    --map "$OPT/${s}_C6/D5_k32.npz" --anchors "$TRACK/$s/C6/anchors.npz" \
+    --cache "$OUT/anchors_cache/$s" --folder "$OUT/anchored_fit/$s" --controls "${args[@]}"
+done
+~~~
