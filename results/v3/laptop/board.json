@@ -1,0 +1,18 @@
+{
+  "board_model": null,
+  "architecture": "x86_64",
+  "os": "Linux",
+  "is_orin_nx": false,
+  "mem_kib": {
+    "MemTotal": 24606860,
+    "MemAvailable": 23786920
+  },
+  "tools": {
+    "nvpmodel": false,
+    "tegrastats": false,
+    "nvcc": true,
+    "g++": true
+  },
+  "power_mode": null,
+  "temperatures_C": []
+}

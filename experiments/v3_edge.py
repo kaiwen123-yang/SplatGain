@@ -39,7 +39,8 @@ def measure(row, forward, synchronize, finite):
     for _ in range(row["repeats"]):
         times.append(run())
         row["completed"] += 1
-    row.update(p50_ms=percentile(times, .50), p95_ms=percentile(times, .95))
+    row.update(p50_ms=percentile(times, .50), p95_ms=percentile(times, .95),
+               p99_ms=percentile(times, .99))
 
 
 def smoke(row):
@@ -75,13 +76,14 @@ def cuda(row):
     torch.cuda.reset_peak_memory_stats()
     try:
         d = row["width"]
+        dtype = {"float16": torch.float16, "float32": torch.float32}[row["dtype"]]
         with torch.inference_mode():
             model = torch.nn.Sequential(*(torch.nn.TransformerEncoderLayer(
                 d, row["heads"], dim_feedforward=4*d, dropout=0., activation="relu",
-                norm_first=True, batch_first=True, device="cuda", dtype=torch.float16)
+                norm_first=True, batch_first=True, device="cuda", dtype=dtype)
                 for _ in range(row["layers"]))).eval()
             row["parameters"] = sum(p.numel() for p in model.parameters())
-            x = torch.randn((1, row["tokens"], d), device="cuda", dtype=torch.float16)
+            x = torch.randn((1, row["tokens"], d), device="cuda", dtype=dtype)
             measure(row, lambda: model(x), torch.cuda.synchronize,
                     lambda y: y.shape == x.shape and torch.isfinite(y).all().item())
     finally:
@@ -95,7 +97,7 @@ def config(layers, tokens, cpu, warmup, repeats):
                 device="", dtype="float32" if cpu else "float16", batch=1, layers=layers,
                 tokens=tokens, width=d, heads=4 if cpu else 12, parameters="",
                 matmul_flops=layers*(24*tokens*d*d + 4*tokens*tokens*d),
-                warmup=warmup, repeats=repeats, completed=0, first_ms="", p50_ms="", p95_ms="",
+                warmup=warmup, repeats=repeats, completed=0, first_ms="", p50_ms="", p95_ms="", p99_ms="",
                 peak_allocated_bytes="", peak_reserved_bytes="", status="pending", error="")
 
 
@@ -108,7 +110,7 @@ def execute(row, fn):
         oom = isinstance(e, MemoryError) or type(e).__name__ == "OutOfMemoryError"
         oom |= "out of memory" in str(e).lower()
         row.update(status="oom" if oom else "missing_dependency" if isinstance(e, ImportError)
-                   else "failed", error=type(e).__name__, p50_ms="", p95_ms="")
+                   else "failed", error=type(e).__name__, p50_ms="", p95_ms="", p99_ms="")
     return row
 
 
@@ -144,15 +146,20 @@ def main(argv=None):
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--warmup", type=int, default=10)
     p.add_argument("--repeats", type=int, default=50)
+    p.add_argument("--tokens", nargs="+", type=int, choices=(1024, 2048, 4096, 8192),
+                   default=[1024, 4096])
+    p.add_argument("--dtype", choices=("float16", "float32"), default="float16")
     a = p.parse_args(argv)
     if min(a.warmup, a.repeats) < 1:
         p.error("warmup and repeats must be positive")
-    shapes = [(1, 16)] if a.cpu_smoke else [(l, n) for l in (6, 12, 24) for n in (1024, 4096)]
+    shapes = [(1, 16)] if a.cpu_smoke else [(l, n) for l in (6, 12, 24) for n in a.tokens]
     a.output.parent.mkdir(exist_ok=True, parents=True)
     failed = False
     with a.output.open("x", encoding="utf8", newline="") as stream:
         for i, (layers, tokens) in enumerate(shapes):
             row = config(layers, tokens, a.cpu_smoke, a.warmup, a.repeats)
+            if a.run_cuda:
+                row["dtype"] = a.dtype
             if i == 0:
                 writer = csv.DictWriter(stream, fieldnames=list(row), lineterminator="\n")
                 writer.writeheader()
