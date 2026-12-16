@@ -40,3 +40,28 @@ python -B experiments/v3b_map_parity.py --tum "$TUM" --bench "$PRIOR/bench" \
 ~~~
 
 TUM 指向标准数据集根目录，PRIOR 指向第一阶段工作目录。本轮沿用 PyTorch 2.8.0+cu128、CUDA Toolkit 12.8 与 gsplat 1.5.3。测试和训练数据划分沿用统一规划。
+
+## 逐贡献者与透射率核对
+
+用第一阶段已封存的七条 C7 自主轨和同前缀 D5 优化末图。读取前逐图核对输入和输出摘要。原定 305 个查询，fr2/desk 的 [18 个无参考项](../results/v3b/map/unscored.csv)仍单列。对每个可评分查询、每张图各保存原生与限幅投影。每份本地文件含 $0.05<z\le0.30$ m 内所有高斯的 ID、屏幕中心、相机深度、二维协方差、峰值不透明度和颜色。可按任意整数像素重算该层的完整贡献顺序。
+
+直接核验中心与四个象限中心，共 [5740 条射线](../results/v3b/map/rays.csv)。每个贡献者记录马氏距离平方、实际 alpha、乘入前后透射率和颜色权重。按深度与 ID 排序，令 $T_i=\prod_{j<i}(1-\alpha_j)$，$w_i=T_i\alpha_i$。逐条验证 $\sum_i w_i+T_{\mathrm{end}}=1$，最大绝对差 3.56 × 10⁻¹⁵。每个视角都另从磁盘重建中心射线并检查摘要。本地保留大数组，仅提交数值表、哈希与[生成代码](../experiments/v3b_map_trace.py)。
+
+| 轨迹 | 每图探针数 | 原生 D0 在 30 cm 内穿越 0.5 | 原生 D5 | 限幅后 D0 / D5 |
+|---|---:|---:|---:|---:|
+| fr1/desk | 70 | 0 | 0 | 0 / 0 |
+| fr1/desk2 | 75 | 0 | 0 | 0 / 0 |
+| fr1/xyz | 95 | 0 | 0 | 0 / 0 |
+| fr1/room | 165 | 10 | 1 | 0 / 0 |
+| fr2/xyz | 450 | 0 | 0 | 0 / 0 |
+| fr2/desk | 270 | 270 | 270 | 0 / 0 |
+| fr3/long_office_household | 310 | 310 | 310 | 0 / 0 |
+
+原生读出的 2257124 个近层足迹记录，中心全部在成像范围外。限幅后这五个像素上的近层贡献全部消失。D0 在 room 有 10 / 165 条受影响，优化后只有 1 / 165，说明即使参考位姿和剪裁面不变，改变地图参数也可能改变该故障。探针不能替代全图评测，未将多条射线计成独立样本。
+
+~~~bash
+python -B experiments/v3b_map_trace.py --tum "$TUM" --prior "$PRIOR" --folder work/map/rays \
+    --output results/v3b/map 1_desk 1_desk2 1_xyz 1_room 2_xyz 2_desk 3_long_office_household
+~~~
+
+从项目根目录用 experiments.v3b_map_trace.replay(path, x, y) 可读取任意射线。每个文件名由查询编号、D0 或 D5、raw 或 bounded 组成，目录按序列区分。这里记录的是相机坐标下的投影近层，不能将其视为传感器真的测到了五厘米目标。
