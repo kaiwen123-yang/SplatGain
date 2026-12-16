@@ -21,11 +21,14 @@ from splatgain.consensus import consensus
 
 
 def reconstruct(a,n,items):
-    ctrl = ("primary","duration","equal")
+    ctrl = ("primary","cap") if a.supplement else ("primary","duration","equal")
     logs = {k:json.loads((S6/k/(n+".json")).read_bytes())["arms"] for k in ctrl}
     paths = {"keep":("primary",None,"tier")}
-    for k,part,life in (("local_tier","primary","tier"),("fixed_tier","duration","tier"),
-                        ("fixed","equal","learned"),("fixed_cap2","duration","cap2")):
+    cases = (("fixed_middle2","cap","middle2"),("fixed_middle3","cap","middle3"),
+             ("fixed_mlp_cap2","cap","cap2")) if a.supplement else (
+             ("local_tier","primary","tier"),("fixed_tier","duration","tier"),
+             ("fixed","equal","learned"),("fixed_cap2","duration","cap2"))
+    for k,part,life in cases:
         for s in SEEDS:
             paths[f"{k}_{s}"] = (part,s,life)
     models = {s:load(a,n,s)["values"]["learned"] for s in SEEDS}
@@ -129,8 +132,9 @@ def run(a,n):
                 if v[0,-1]!=expected:
                     raise ValueError("score drift")
                 out[k][clock] += v
+    sources = ("primary","cap") if a.supplement else ("primary","duration","equal")
     return dict(manifest=seq.sha,source={p:sha256((S6/p/(n+".json")).read_bytes()).hexdigest()
-        for p in ("primary","duration","equal")},zones=["sensor_scan","all_three","agree5cm"],
+        for p in sources},zones=["sensor_scan","all_three","agree5cm"],
         order=["rays","scan","sensor","multi_if_present","absolute_scan","sensor_l1","multi_l1_if_present",
                "scan_only","scan_all"],arms={k:{t:v.tolist() for t,v in r.items()} for k,r in out.items()})
 
@@ -138,6 +142,7 @@ def run(a,n):
 if __name__=="__main__":
     p = ArgumentParser(description=__doc__)
     parameters(p)
+    p.add_argument("--supplement",action="store_true")
     p.add_argument("--work",type=Path,default=ROOT/"work")
     p.add_argument("--folder",type=Path,required=True)
     p.add_argument("names",nargs="+",choices=FOLDS)

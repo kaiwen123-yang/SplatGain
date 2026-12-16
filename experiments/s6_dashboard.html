@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SplatGain · 地图更新实验</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f3;color:#172b31;font:15px/1.6 system-ui,"Microsoft Yahei",sans-serif}
+main{max-width:1180px;margin:auto;padding:34px 28px}h1{font-size:clamp(23px,4vw,34px);margin:10px 0;letter-spacing:-.03em}
+h2{font-size:18px;margin:0 0 6px}.brand{font-weight:750;letter-spacing:2px;color:#086759}small,footer,#note{color:#50656d}
+nav,.controls,.legend{display:flex;flex-wrap:wrap;gap:9px 12px;align-items:end}
+nav{margin:20px 0 10px}button,select{font:inherit;padding:7px 12px;border:1px solid #ccd5d6;border-radius:8px;background:white;color:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#155d55;color:#fff;border-color:#155d55}
+label{display:grid;font-size:13px;gap:3px}select{font-size:14px;min-height:40px}section{margin:14px 0;background:white;border:1px solid #dce3e0;border-radius:14px;padding:20px}
+.scroll{overflow:auto}table{width:100%;min-width:875px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid #e3e9e7;padding:11px 9px;text-align:right}th:first-child{text-align:left;min-width:181px;font-weight:550}
+thead th{font-size:13px;color:#4c656a;background:#f2f6f5}
+td{position:relative;min-width:92px}td span{position:relative;z-index:1}td i{position:absolute;height:5px;bottom:4px;border-radius:2px}tr.ref{background:#f1f3f3}
+.pos{color:#086759}.neg{color:#ad421d}td.pos i{background:#54bea8}td.neg i{background:#e78863}
+.legend{justify-content:space-between;margin:6px 0 14px}footer{font-size:13px}#note{margin:8px 0}
+@media(max-width:680px){main{padding:18px 10px}section{padding:14px}button{padding:6px 9px}}
+</style>
+<main>
+<div class="brand">SPLATGAIN　/　S6　·　2026.12.16</div>
+<h1>地图更新的收益能保留多久？</h1>
+<small>本机自主估姿　·　五个已见空间　·　三种子　·　完整参考深度</small>
+<nav id="nav"></nav>
+<section><div class="controls">
+<label>对照方法<select id="base"></select></label><label>读出时刻<select id="clock"></select></label>
+<label>容差<select id="tol"><option value="1">10 cm</option><option value="2">5 cm</option></select></label>
+<label>种子<select id="seed"><option value="-1">三种子平均</option><option value="0">11</option><option value="1">29</option><option value="2">47</option></select></label>
+<label>显示<select id="unit"><option value="count">净增正确射线</option><option value="pp">正确率差（百分点）</option></select></label>
+</div><p id="note"></p></section>
+<section><div class="legend"><h2 id="title"></h2><div><b class="pos">＋ 改善</b>　<b class="neg">− 退化</b>　条长按本列最大绝对差归一</div></div>
+<div class="scroll"><table><thead><tr><th>方法</th><th>Bonn</th><th>桌面</th><th>走廊</th><th>厨房</th><th>会议室</th><th>胜 / 平 / 负</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<footer>每行对照同一房间、种子、时刻与时间预算。三种子平均按房间分别计算，胜负按未舍入的房间与种子组合逐个统计。时间预算先对正反两遍求均值。<br>限时分数为实测耗时驱动的排队重放。位置、门控和寿命研究使用开发空间，不能证明未见空间或 Jetson 上的性能。<br>可在同目录的 summary.csv 中逐项核对。颜色、采样覆盖和事件级审计另见研究记录。</footer></main>
+<script>
+const groups=__DATA__,el=id=>document.getElementById(id),clocks={arrival:'到达前',final:'终态','100':'100 ms 截止','150':'150 ms 截止'};
+let active=0;
+function show(i){
+ active=i;const g=groups[i]; el('note').textContent=g.description;
+ el('base').replaceChildren(...g.models.map((m,j)=>new Option(m.label,j)));
+ el('clock').replaceChildren(...Object.keys(g.models[0].values).map(k=>new Option(clocks[k],k)));
+ Array.from(el('nav').children).forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+ render()
+}
+function render(){
+ const g=groups[active],k=el('clock').value,baseline=+el('base').value,tol=+el('tol').value,
+ pp=el('unit').value==='pp',s=+el('seed').value,which=s<0?[0,1,2]:[s],ref=g.models[baseline].values[k];
+ const stats=g.models.map(m=>{
+  const tally=[0,0,0],v=ref[0].map((_,room)=>{
+    return which.reduce((total,j)=>{
+      const q=m.values[k][j][room],b=ref[j][room];if(q[0]!==b[0])throw Error('不同的参考支持');
+      const d=q[tol]-b[tol];tally[1-Math.sign(d)]++;return total+(pp?100*d/q[0]:d)
+    },0)/which.length
+  });return {v,tally}
+ });
+ const limits=ref[0].map((_,j)=>Math.max(.000001,...stats.map(r=>Math.abs(r.v[j]))));
+ el('title').textContent=clocks[k]+' · '+(pp?'百分点变化':'净增正确射线');
+ el('rows').innerHTML=stats.map((r,i)=>'<tr class="'+(i===baseline?'ref':'')+'"><th>'+g.models[i].label+'</th>'+r.v.map((d,j)=>{
+  const text=d===0?'0':(d>0?'+':'−')+Math.abs(d).toLocaleString('zh-CN',{maximumFractionDigits:pp?5:1});
+  return '<td class="'+(d>0?'pos':d<0?'neg':'')+'"><span>'+text+'</span><i style="'+(d<0?'right':'left')+':50%;width:'+Math.abs(d)*48/limits[j]+'%"></i></td>'
+ }).join('')+'<td>'+(i===baseline?'对照':r.tally.join(' / '))+'</td></tr>').join('')
+}
+groups.forEach((g,i)=>{const b=document.createElement('button');b.textContent=g.name;b.onclick=()=>show(i);el('nav').append(b)});
+document.querySelectorAll('select').forEach(x=>x.onchange=render);
+show(0)
+</script></html>
