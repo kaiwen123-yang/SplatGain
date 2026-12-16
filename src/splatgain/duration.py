@@ -42,13 +42,14 @@ def remember(i,field,groups,hits,code,radius):
 
 @torch.no_grad()
 def advance(active,i,field,hits,view,kind,model=None):
-    if kind not in ("one","tier","permanent","learned","outer","immediate","vote"):
+    if kind not in ("one","tier","permanent","learned","outer","inner","cap2","immediate","vote",
+                    "unbounded","middle2","middle3"):
         raise ValueError("unknown retention mode")
     if not active:
         return field,[],0,0
-    if kind=="permanent":
+    if kind in ("permanent","unbounded"):
         return field,active,0,0
-    use = kind not in ("one","tier")
+    use = kind not in ("one","tier","middle2","middle3")
     decisions,rows = [],[]
     for old in active:
         if old.birth>=i:
@@ -69,12 +70,18 @@ def advance(active,i,field,hits,view,kind,model=None):
         considered += len(old.ids)
         if kind=="tier":
             keep = ~old.middle
+        elif kind in ("middle2","middle3"):
+            keep = (~old.middle)|(i-old.birth<int(kind[-1]))
         elif kind=="one":
             keep = np.zeros(len(old.ids),bool)
         else:
             keep = decisions[j,old.groups]
             if kind=="outer":
                 keep = keep|~old.middle
+            if kind=="inner":
+                keep = keep&~old.middle
+            if kind=="cap2":
+                keep = (~old.middle)|(keep & (i-old.birth<2))
         if not keep.all():
             if not retired:
                 field = dict(field,log_scale=field["log_scale"].copy())
