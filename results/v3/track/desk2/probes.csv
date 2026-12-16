@@ -1,0 +1,6 @@
+scene,index,proposals,result,first_m,first_deg
+1_desk2,32,4,lost,,
+1_desk2,160,2,lost,,
+1_desk2,320,3,accepted,0.15839678945154578,9.685531072689152
+1_desk2,400,4,lost,,
+1_desk2,480,3,accepted,0.17847271349738494,1.770333340751786

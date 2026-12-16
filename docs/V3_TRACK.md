@@ -6,7 +6,7 @@
 
 ## 逐臂含义
 
-- C0 为原相邻 RGB-D 跟踪及 SIFT 恢复。C1 每 8 对尝试固定关键帧直连。C2 对两种相对位姿相差超过 20 mm 或 1° 的直连拒绝。C2 只在两路全部接受的条件下重组，不填补失跟。
+- C0 为原相邻 RGB-D 跟踪及 SIFT 恢复。C1 每 8 对尝试固定关键帧直连。C2 对两种相对位姿相差超过 20 mm 或 1° 的直连拒绝。C2 只在两条轨迹接受时刻完全相同的条件下重组，保留共同失跟。
 - C3 把 C0 封存的逐帧相对运动接在上一次已接受姿态之后。每 8 对在最近 8 个关键帧中按深度一致的投影覆盖选择至多 3 个。对比相邻先验和按实际间隔外推的常速度初值，做 4、2、1 倍步长图像金字塔上的联合 LM。每层最多四次，雅可比用点面残差与灰度残差，尺度为 12 mm 与 12 灰度级，权重为 1/(1+r²)。接受试步时按相同源点集合计算截断深度和光度绝对误差，投影越界计满损。试步准则与局部法方程目标不同。
 - 对应数、12 格内点分布、六维信息矩阵谱、平移和旋转 Schur 补、相邻先验差与历史帧交叉检验见[事件](../results/v3/track/fr1/events.csv)。约束需至少 140 个内点、6 个有效格、条件数不超过 10⁵、两个 Schur 补最小特征值均至少 10⁴。候选改动最多 40 mm 和 2°。验证图为 i−4 的传感器帧，不参与这一窗口的拟合或建图，仍与前端共享原始里程计。至少 5 格有效，至少一半的格损失增加不超 0.01，平均和最差格增加上限分别为 0.01 和 0.12。拒绝后沿用 C0 相对运动。
 - C3W 只用修正后的位姿写图，不传给下一帧，后续仍读取改过的融合历史。C4 在 C3 的来源中加入融合前旧图，按 4×4 像素格取最近中心，最多 3000 个，第二张图后要求重复支持。C4 用旧高斯中心和颜色，未用完整椭球光栅化的可见权。
@@ -69,4 +69,41 @@ done
 python -B experiments/v3_track_anchor.py work/v3/tum/rgbd_dataset_freiburg1_desk --source work/track/desk --device cuda --arms C6R --output work/track/cross
 python -B experiments/v3_track_report.py desk xyz --root work/v3/tum --base work/base --source work/track --output work/track/tables --crosscheck
 python -B -m unittest discover -s tests -p 'test_v3_track*.py' -v
+~~~
+
+## fr1/desk2 的连续失跟和三帧恢复
+
+同一办公室的第二次桌面拍摄。C0 在第 153 对的 57 个 PnP 内点重投影中位数为 1.519 px，超过原 1.5 px 上限，SIFT 也只有 14 个内点。它一直拿第 152 对作为最后一个参考，直到第 311 对才恢复。留出轨的第 153 至 310 对扣除 4 个查询，共 154 个传感器时刻失败，[八臂逐帧保留](../results/v3/track/desk2/failures.csv)。C3 至 C5 依赖上游 C0 的运动输入，无法补齐该段，C7 的旧视角双票也没有恢复其中任何帧。[原臂轨迹](../results/v3/track/desk2/trajectories.csv) · [回环拒绝](../results/v3/track/desk2/loops.csv) · [各臂地图](../results/v3/track/desk2/maps.csv)
+
+在观察到失跟后增设 R0 开发臂。相邻配准与广域恢复都失败时，用最近两次已接受姿态做常速度外推，从最近两张图按步长 8 采样，沿用 C3 的分层 LM 与验收规则。第三张更早的传感器图只做验证。第 153 对有 6342 个对应、5939 个内点，12 格中 6 格通过，验证平均损失下降 0.01047。通过时才更新参考并继续原相邻估姿，不在中途读动捕。详见[恢复事件](../results/v3/track/desk2_recovery/events.csv)。
+
+独立重跑的完整流 C0 接受 462/620、R0 接受 620/620，留出流分别 451/605、605/605。完整流 454 个共同参考时刻上 ATE 从 9.28 增至 9.62 cm。留出流 443 个共同参考时刻上 ATE 从 9.27 增至 9.49 cm。新恢复的 154 个时刻首帧坐标系平移和朝向 RMSE 为 10.78 cm、8.93°。**输出恢复不等于定位已经准确。** [共同、全部及新增支持](../results/v3/track/desk2_recovery/poses.csv)中的 added ATE 只对恢复段自行刚体对齐，首帧 RMSE 始终用整段原点。
+
+R5 与 R7 分别在 R0 输出上运行 C5 和 C7。R0L 和 R5L 只写 C0 能接受的建图时刻，保留完整恢复后的估姿链。以下[末图](../results/v3/track/desk2_recovery/maps.csv)均为 15 张查询、3455590 个参考有效像素，[逐视角](../results/v3/track/desk2_recovery/views.csv)另含到达前。
+
+| 臂 | 写图数 | 2 cm % | 5 cm % | 10 cm % | 过近 % | 未命中 % | 边缘 2 cm % | 全图 dB | 命中 L1 cm |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| C0 | 59 | 20.14 | 44.02 | 66.65 | 21.53 | 4.27 | 9.19 | 11.08 | 15.03 |
+| R0L | 59 | 20.31 | 42.57 | 64.33 | 17.31 | 4.82 | 9.91 | 11.52 | 14.30 |
+| R5L | 59 | 21.95 | 45.50 | 66.60 | 13.96 | 5.14 | 9.43 | 11.38 | 13.89 |
+| R0 | 78 | 23.24 | 46.60 | 68.59 | 18.52 | 1.79 | 10.09 | 11.61 | 13.80 |
+| R5 | 78 | 25.03 | 49.27 | 71.01 | 15.25 | 1.93 | 9.96 | 11.50 | 13.40 |
+| R7 | 78 | 19.03 | 43.86 | 70.06 | 22.58 | 1.61 | 9.46 | 11.66 | 14.38 |
+
+在同一 59 张下 R5L 改善了 2 cm 和过近，但未命中变多。允许额外 19 张写入后 R5 增至 237159 点，R5L 为 180784 点，C0 为 178618 点。覆盖收益包含新增算量。R7 的共同支持 ATE 为 7.38 cm，末图 2 cm 却低于 C0。这里没有独立新空间确认或等耗时优胜的证据。
+
+复跑时先按前段协议生成原 C 系列，文件夹名将 desk 换成 1_desk2，另跑 C0 完整流。下例的恢复轨和完整流各自初始化。完整流禁止用于留出建图。
+
+~~~bash
+seq=1_desk2
+root=work/v3/tum/rgbd_dataset_freiburg$seq
+out=work/track/recovery/$seq
+python -B experiments/v3_tum_track.py "$root" --holdout 0 --folder "work/base/${seq}_0"
+python -B experiments/v3_track_report.py "$seq" --root work/v3/tum --source work/track --base work/base --output work/track/desk2_base
+python -B experiments/v3_track_recover.py "$root" --folder "$out/R0"
+python -B experiments/v3_track_recover.py "$root" --holdout 0 --folder "$out/full"
+python -B experiments/v3_track.py "$root" --base "$out/R0/track.csv" --folder "$out" --arms C5
+python -B experiments/v3_track_loop.py "$root" --source "$out"
+python -B experiments/v3_track_recovery_map.py "$root" --source "$out" --base "work/base/${seq}_40/track.csv" --arms R0 R5 R7 R0L R5L
+python -B experiments/v3_track_recovery_report.py "$seq" --root work/v3/tum --source work/track --base work/base --output work/track/desk2_restore
 ~~~

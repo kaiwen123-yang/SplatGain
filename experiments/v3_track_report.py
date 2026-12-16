@@ -27,10 +27,11 @@ def controls(root, packets, base, scene):
     kf = read(partner)
     yield "C1", kf
     raw, direct = [verify_track(packets, r) for r in (rows, kf)]
-    if len(raw) != len(rows) or len(direct) != len(rows):
+    if set(raw) != set(direct) or 0 not in raw:
         return
-    combined, _ = combine(raw, direct, {int(r["index"]): r["status"] for r in kf})
-    yield "C2", [dict(r, T_wc=dump(combined[int(r["index"])])) for r in rows]
+    combined, _ = combine(raw, direct, {int(r["index"]): r["status"] for r in kf if r["T_wc"]})
+    yield "C2", [dict(r, T_wc=dump(combined[int(r["index"])])) if r["T_wc"] else r
+                 for r in rows]
 
 
 def compare_links(root, packets, paths, events):
