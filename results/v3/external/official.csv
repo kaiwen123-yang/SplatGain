@@ -1,0 +1,2 @@
+total_processing_time_sec,avg_fps,global_opt_time_sec,slam_time_wo_global_opt_sec,gpu_memory_usage_mb,keyframes,save_iteration_frames,final_global_gaussian_count
+123.370432,6.784916,32.820764,90.549667,1354.000000,450,573,237677
