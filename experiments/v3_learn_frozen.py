@@ -5,6 +5,7 @@ stage two opens the held-out query data for repair/harm scoring.
 """
 import argparse
 from copy import copy
+from dataclasses import replace
 import hashlib
 from pathlib import Path
 import re
@@ -19,7 +20,7 @@ from splatgain.seedmap import SeedMap
 from splatgain.tiled import Tiled
 from splatgain.v3.tum import pairs, role
 from splatgain.v3_learn_data import (DEV, move, packet, sensor_stream, write)
-from splatgain.v3_learn_fit import solve
+from splatgain.v3_learn_fit import solve, verify_action
 
 
 def sealed(args):
@@ -37,7 +38,7 @@ def sealed(args):
     root = args.root/('rgbd_dataset_freiburg'+scene)
     count = len(pairs(root)[0])
     model = SeedMap(max_additions=3072)
-    old,rows = None,[]
+    older,old,rows = None,None,[]
     for i,view in sensor_stream(args.root,scene,args.track,train=False):
         if view is None:
             raise ValueError(f'missing controlled prefix at {i}')
@@ -48,7 +49,20 @@ def sealed(args):
             candidates = hashlib.sha256(x['ids'].cpu().numpy().tobytes()).hexdigest()
             key = dict(scene=scene,query=i+7,write_index=i,proposal_sha=candidates,
                        input_sha=trial.fingerprint,sites=len(x['ids']))
-            for name in ['seed','analytic','adam','lm',*models]:
+            extra = {}
+            if args.decompose:
+                from splatgain.v3_learn_data import visibility, packed
+                older_view = move(visibility(packed(trial.field),x['ids'].cpu().numpy(),older),args.device)
+                for label in args.decompose:
+                    if label not in models:
+                        raise ValueError('decomposition requires the corresponding checkpoint')
+                    for suffix in ('continuous','structure','no_pose','verified'):
+                        code = f'{label}__{suffix}'
+                        if code in models:
+                            raise ValueError('duplicate arm name')
+                        extra[code] = label,suffix
+            fixed = {}
+            for name in ['seed','analytic','adam','lm',*models,*extra]:
                 with torch.no_grad():
                     if name=='seed':
                         result,stats = trial,dict(keep=len(x['p']),edited=0,drop=0,
@@ -57,13 +71,30 @@ def sealed(args):
                         if name in models:
                             net,route = models[name]
                             update = net(x,args.tokens,route)
+                            fixed[name] = update
+                        elif name in extra:
+                            key_model,suffix = extra[name]
+                            full = fixed[key_model]
+                            if suffix=='continuous':
+                                # Preserve the active identities; hold all drops
+                                # and use the parent's update without splitting.
+                                a = full.logits.argmax(1)
+                                keep_shape = ((a==1)|(a==3)).long()
+                                logits = torch.nn.functional.one_hot(keep_shape,4).to(full.logits)
+                                update = replace(full,logits=logits)
+                            elif suffix=='structure':
+                                update = replace(full,delta=full.delta*0,pose=full.pose*0)
+                            elif suffix=='no_pose':
+                                update = replace(full,pose=full.pose*0)
+                            else:
+                                update,_ = verify_action(x,full,older_view)
                         else:
                             update = solve(x,name,args.adam_steps)
                         result,_,stats = write(trial,x,update)
                 result.save(args.folder/f'{i+7}_{name}.npz')
                 rows.append(dict(**key,arm=name,output_sha=result.fingerprint,**stats))
             print(scene,i,'sealed',len(rows),flush=True)
-        old,model = view,trial
+        older,old,model = old,view,trial
     save(args.folder/'writes.csv',rows)
 
 
@@ -106,6 +137,7 @@ if __name__=='__main__':
     p.add_argument('--track',type=Path)
     p.add_argument('--folder',type=Path,required=True)
     p.add_argument('--checkpoint',action='append',default=[])
+    p.add_argument('--decompose',action='append',default=[])
     p.add_argument('--tokens',type=int,default=1024)
     p.add_argument('--adam-steps',type=int,default=8)
     p.add_argument('--device',choices=('cpu','cuda'),default='cuda')
