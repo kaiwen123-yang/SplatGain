@@ -62,7 +62,8 @@ def export(root, out, tracking=None):
     return ids, poses_csv
 
 
-def trial(install, binary, folder, corrected, supervision, ids, target, refine=False):
+def trial(install, binary, folder, corrected, supervision, ids, target, refine=False, *,
+          map_only=False, runner=subprocess.run):
     folder.mkdir()
     config = folder/'config'
     configure(install/'src/GOFusion/config/tum_rgbd', config, Grid, supervision, refine)
@@ -72,18 +73,32 @@ def trial(install, binary, folder, corrected, supervision, ids, target, refine=F
                   .replace('near_plane: 0.12', 'near_plane: 0.4').replace('far_plane: 8.0', 'far_plane: 10'))
     if 'depth_scaling_factor: 0.0002' not in se.read_text():
         raise ValueError('depth factor')
+    if map_only:
+        # Skip auxiliary exports in paired build timing. Keep final Gaussian optimization.
+        for path,keys in [(config/'okvis2.yaml',('save_rendered_rgb',)),
+                          (se,('write_mesh_output','gs_save_fisher','gs_show_preview'))]:
+            text=path.read_text()
+            for key in keys:
+                if text.count(key+': true')!=1:
+                    raise ValueError('unexpected export flag '+key)
+                text=text.replace(key+': true',key+': false')
+            path.write_text(text)
     digest = {p.name: file_hash(p) for p in sorted(config.iterdir())}
     cmd = [str(binary), '--gt-poses', '--headless', str(config/'okvis2.yaml'),
            str(se), str(folder.parent/'mav0'), str(folder)]
     started = time.monotonic()
     with (folder/'run.log').open('xb') as log:
-        subprocess.run(cmd, cwd=folder, stdout=log, stderr=subprocess.STDOUT, check=True,
-                       env=dict(os.environ, OMP_NUM_THREADS='4', OPENBLAS_NUM_THREADS='1',
-                                OPENCV_LOG_LEVEL='ERROR', GLOG_logtostderr='1'))
+        runner(cmd, cwd=folder, stdout=log, stderr=subprocess.STDOUT, check=True,
+               env=dict(os.environ, OMP_NUM_THREADS='4', OPENBLAS_NUM_THREADS='1',
+                        OPENCV_LOG_LEVEL='ERROR', GLOG_logtostderr='1'))
     elapsed = time.monotonic()-started
     summary, = folder.glob('*run_summary.csv')
     with summary.open() as f:
         result, = csv.DictReader(f)
+    trace = (folder/'run.log').read_text(errors='replace')
+    if (int(result['final_global_gaussian_count'])<=0 or 'GS integration failed' in trace
+            or 'GS finalization reported failure' in trace):
+        raise ValueError('GOFusion failed to build a valid Gaussian map')
     with (folder/'gt_trajectory.csv-gs.csv').open() as f:
         returned = list(csv.reader(f))[1:]
     stamps = [r[0] for r in target]
@@ -96,7 +111,6 @@ def trial(install, binary, folder, corrected, supervision, ids, target, refine=F
     count = int(result['save_iteration_frames'])
     extra = {}
     if corrected:
-        trace = (folder/'run.log').read_text(errors='replace')
         used, lost = align(stamps, trace, count)
         extra = dict(integrated_ids=[ids[i] for i in used], dropped_ids=[ids[i] for i in lost],
                      reopened=trace.count('SG3 REOPEN'))
