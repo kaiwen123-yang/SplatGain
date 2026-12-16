@@ -119,3 +119,64 @@ done
 python -B experiments/v3b_map_score.py desk2_R5 xyz_C7 desk_C7 room_C7 \
     --folder work/map --collect results/v3b/map/live
 ~~~
+
+## 换前端后，审核能否稳定保护细几何
+
+[各臂事件](../results/v3b/map/controls/events.csv) · [逐查询](../results/v3b/map/controls/scores.csv) · [控制组](../results/v3b/map/controls/summary.csv)
+
+补齐 xyz 的 C0 相邻帧、C2 原冲突回退和 desk2 的 C7 首次失跟轨。和上一组的 xyz C7 一起读表。补充部分有 1104 个写图时刻、954 条成对读数。desk2 C7 每臂在 78 个计划写入中成功 59 次，另外 19 次原样保留。R5 和 C7 同时改变了恢复与前端约束，二者不能直接作为一次恢复的净效果。
+
+| 限幅末图 | 原融合 2 cm % | direct | review | delay | 第一阶段 D5 末图 32 步 |
+|---|---:|---:|---:|---:|---:|
+| xyz C0 | 42.83 | 4.73 | 38.50 | 36.41 | 5.35 |
+| xyz C2 | 35.71 | 6.74 | 30.70 | 29.10 | 7.06 |
+| xyz C7 | 48.55 | 37.18 | 41.37 | 40.26 | 41.90 |
+| desk2 C7 | 20.13 | 19.25 | 20.24 | 20.27 | 24.19 |
+
+xyz 三种轨迹上审核均阻止了部分损失，却都没有回到原融合，再等一帧核验也没有改善。C0 的直接写入将过远率从 3.07% 增至 62.32%，审核后为 3.10%。审核后的 10 cm 85.84% 略高于原始 85.80%，但 2 cm 仍下降 4.33 个百分点。desk2 C7 直接写入的命中 L1 从 14.49 降至 13.32 cm，漏面却从 4.68% 增至 9.15%。这些数据仍来自同一办公室开发集。
+
+~~~bash
+for item in xyz_C0 xyz_C2 desk2_C7; do
+    seq=${item%_*}
+    case "$item" in
+        xyz_C0) track="$PRIOR/base/xyz_40/track.csv" ;;
+        xyz_C2) track="$PRIOR/bench/1_xyz_C2/track.csv" ;;
+        desk2_C7) track="$PRIOR/track/1_desk2/C7/track.csv" ;;
+    esac
+    python -B experiments/v3b_map_replay.py "$TUM/rgbd_dataset_freiburg1_$seq" \
+        --track "$track" --folder "work/map/$item"
+    python -B experiments/v3b_map_score.py "$item" --tum "$TUM" --folder work/map --prior "$PRIOR"
+done
+python -B experiments/v3b_map_score.py xyz_C0 xyz_C2 desk2_C7 --folder work/map \
+    --collect results/v3b/map/controls
+~~~
+
+## 固定中心和名义面积的局部更新
+
+[实现](../src/splatgain/v3b_map_surface.py) · [事件](../results/v3b/map/surface/events.csv) · [面积核验](../results/v3b/map/surface/area.csv) · [逐帧结果](../results/v3b/map/surface/scores.csv) · [汇总](../results/v3b/map/surface/summary.csv)
+
+将中心、方向、颜色、不透明度、法向宽度、出生和后续关联锁回原融合。每个已达关键帧只给此前已有的高斯投票。相对上次投票相机至少移动 4 cm 或转过 3° 才计一次。中心和距它约一个投影标准差的四个像素提供观测。如果中心测量比高斯深 10 cm 以上且至少三个旁侧像素也更远，计一次中心冲突。中心得到同面支持而有旁侧像素更远，计一次边界冲突。不把更近的遮挡物当成该点的自由空间证据。
+
+target 至少有两次冲突后，按冲突数占支持与中心冲突总次数的比例，把两条切向标准差从原宽连续收窄，最窄倍率为 $0.5/0.62$。后续新增的有效支持能减小收窄幅度。投票服务于只追加 ID 的融合，形状只在生成发布版本时改变。重关联或改锚后要依据新坐标重建投票证据。mean 对所有点采用统一倍率，使两种方案的 $\sum_i \sigma_{i1}\sigma_{i2}$ 相等。四份末图最大相对面积差为 3.44 × 10⁻⁷。all 全部采用最窄倍率。这个面积约束不保证实际像素覆盖、投影方向或时间成本相等。到达前只比较 base 与 target。四段共 418 个预定写图时刻，972 条评分。
+
+| 限幅末图 | target 修改点数 | 命中 L1 cm，base / target / mean / all | 2 cm %，base / target / mean / all |
+|---|---:|---:|---:|
+| desk2 R5 | 95285 | 13.40 / 13.63 / 13.43 / 13.81 | 25.00 / 23.87 / 24.71 / 22.80 |
+| xyz C7 | 14564 | 6.51 / 6.29 / 6.49 / 6.30 | 48.55 / 48.45 / 48.45 / 46.74 |
+| desk C7 | 39563 | 10.69 / 10.23 / 10.64 / 9.99 | 22.03 / 22.65 / 22.20 / 24.42 |
+| room C7 | 123066 | 35.53 / 35.27 / 35.38 / 33.98 | 9.00 / 8.86 / 8.94 / 8.35 |
+
+局部收窄在三段的命中 L1 优于同名义面积均匀处理，desk2 R5 失败。room 的 all 使命中 L1 最低，但每个漏面罚 1 m 后约 42.03 cm，高于 base 的 40.71 和 target 的 40.58 cm。xyz 的 target 缓解了持续审核丢失细几何的问题，但仍低于原融合 0.11 个百分点。在 desk2 R5 对齐漂移较大时，中心冲突票不能作为可靠的删减依据。
+
+~~~bash
+for item in xyz_C7 desk2_R5 desk_C7 room_C7; do
+    seq=${item%_*}
+    track="$PRIOR/track/$seq/C7/track.csv"
+    if [ "$item" = desk2_R5 ]; then track="$PRIOR/track/recovery/1_desk2/C5/track.csv"; fi
+    if [ "$item" = room_C7 ]; then track="$PRIOR/track/1_room/C7/track.csv"; fi
+    python -B experiments/v3b_map_surface.py "$TUM/rgbd_dataset_freiburg1_$seq" \
+        --track "$track" --folder "work/map/$item"
+done
+python -B experiments/v3b_map_surface_report.py desk2_R5 xyz_C7 desk_C7 room_C7 \
+    --folder work/map --output results/v3b/map/surface
+~~~
