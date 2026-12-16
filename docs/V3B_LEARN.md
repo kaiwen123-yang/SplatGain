@@ -46,3 +46,34 @@ done
 python -B experiments/v3b_learn_report.py fit --source "$OUT/fit" --output "$OUT/fit_report"
 python -B -m unittest discover -s tests -p 'test_v3b_learn.py' -v
 ~~~
+
+## 连续写图的强控制
+
+[控制组主表](../results/v3b/learn/control/mean.csv) · [每个时刻](../results/v3b/learn/control/events.csv) · [每次读出](../results/v3b/learn/control/scores.csv)。本线固定 C0 自主相邻跟踪的留出轨，第一帧建立地图，之后只读已到达建图帧。seed 保持原融合。analytic 是共享相机消元与有界梯度，adam 为 8 步投影 Adam，lm 为一次阻尼 Gauss-Newton。三个求解器的结构编辑均接相同的下一次有效观测撤回检查。求解器不预测等待，保留对所有实际改点和分裂的复查权。每个初次操作后，后续关联及候选随地图重新形成。
+
+以下为限幅雅可比的终态，按全部有效深度累计。共同命中差为仅在当前臂和 seed 同时命中的像素上重算的 L1 差，负数有利。原始投影同时保留。8 个控制运行共 684 次写图时刻、264 行评分，计时来自并发开发，不作等时比较。
+
+| 轨迹 | 方法 | 命中 L1 cm | 共同命中差 cm | 2 cm % | 过近 % | 漏面 % | PSNR dB |
+|---|---|---:|---:|---:|---:|---:|---:|
+| desk | seed | 9.3661 | 0 | 27.014 | 15.333 | 1.458 | 12.335 |
+| desk | analytic | 9.3731 | +0.0041 | 27.143 | 15.306 | 1.449 | 12.333 |
+| desk | adam | 9.3834 | +0.0145 | 27.027 | 15.406 | 1.438 | 12.318 |
+| desk | lm | 9.3587 | −0.0069 | 27.017 | 15.331 | 1.445 | 12.326 |
+| xyz | seed | 7.8294 | 0 | 42.828 | 9.939 | 1.189 | 14.742 |
+| xyz | analytic | 7.7718 | −0.0568 | 41.951 | 9.627 | 1.184 | 14.728 |
+| xyz | adam | 7.7711 | −0.0614 | 42.954 | 9.675 | 1.171 | 14.722 |
+| xyz | lm | 7.7950 | −0.0340 | 42.046 | 9.661 | 1.179 | 14.729 |
+
+desk 上仅 LM 降低命中 L1，2 cm 变化只有 +0.003 个百分点。xyz 上三条强控制均降低命中 L1，解析和 LM 的 2 cm 却下降。保留原始和限幅读出，不用其中较有利的一项替代另一项。以上为地图编辑对照；历史锚修订和实际发布由独立联合系统测量。
+
+~~~bash
+for s in desk xyz; do
+  for m in seed analytic adam lm; do
+    python -B experiments/v3b_learn_run.py --root "$TUM" --scene "1_$s" \
+      --track "$BASE/${s}_40/track.csv" --arm "$m" --reference "$OUT/live/1_${s}_seed_0_full" \
+      --folder "$OUT/live/1_${s}_${m}_0_full"
+  done
+done
+python -B experiments/v3b_learn_report.py live --source "$OUT/live" \
+  --output "$OUT/control" --methods seed analytic adam lm --seeds 11
+~~~
