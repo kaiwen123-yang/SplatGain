@@ -165,3 +165,19 @@ done
 python -B experiments/v3_track_report.py 1_room --root work/v3/tum --source work/track --base work/base --output work/track/room_table
 python -B experiments/v3_track_graph_report.py desk xyz 1_desk2 recovery/1_desk2 1_room --root work/v3/tum --source work/track --output work/track/graph_table --prefix
 ~~~
+
+## C7D 直接双向 RGB-D 约束
+
+C7D 继续保留 C5 的关键帧时间边，以独立的双向特征配准替代 C7G 的投票边。每个到达的建图帧从前三张和更早的至多三张 ORB 共视候选中建立约束。SIFT 双向比值筛选后分别向两侧求 PnP，取共同内点精修，覆盖至少 4 个图像格，双向解差不超过 40 mm 和 2°。两向解取局部中点，回投影中值和三维对应距离中值分别不超过 1.5 px、40 mm。保留所有[尝试及失败](../results/v3/track/direct/links.csv)。沿用 C7G 的鲁棒图求解器，每条新约束按半权计入。整段结束后才求解并重融合，只有末图，没有在线交付。
+
+| 输入 | 接受 / 尝试 | 关键帧 ATE cm | 2 cm % | 5 cm % | 10 cm % | 过近 % | 未命中 % | 全图 dB |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| desk | 130 / 372 | 3.17 | 19.25 | 52.97 | 78.16 | 20.04 | 0.66 | 13.17 |
+| xyz | 457 / 573 | 1.88 | 69.55 | 82.05 | 88.26 | 11.25 | 0.17 | 17.00 |
+| desk2 原 C0 支持 | 57 / 314 | 6.67 | 17.83 | 41.17 | 65.80 | 24.18 | 4.84 | 11.39 |
+| desk2 恢复支持 | 86 / 421 | 6.55 | 18.80 | 42.73 | 67.54 | 25.94 | 1.62 | 11.53 |
+| room | 325 / 962 | 9.97 | 13.64 | 31.45 | 49.11 | 44.77 | 2.64 | 11.19 |
+
+[轨迹](../results/v3/track/direct/poses.csv) · [末图](../results/v3/track/direct/maps.csv) · [逐查询](../results/v3/track/direct/views.csv)
+
+xyz 的 110115 个高斯以首帧坐标评分，边缘 2 cm 为 29.42%，命中 L1 为 5.99 cm。与 C0 比，几何细节和颜色均有改善，过近率仍从 9.94% 增至 11.25%。desk 也降低了轨迹误差，末图 2 cm 却低于 C0 的 26.77%。room 的细节好于 C7G，过近率高于 C7G。不能由此主张可跨空间稳定受益。对五份 C5 输入分别运行 python -B experiments/v3_track_pair.py "$root" --source "$out"，再运行 python -B experiments/v3_track_pair_report.py desk xyz 1_desk2 recovery/1_desk2 1_room --source work/track --output work/track/direct_table 核对直接约束数与 C7G 查询分母。
