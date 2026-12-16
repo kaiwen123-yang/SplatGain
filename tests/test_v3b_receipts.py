@@ -1,13 +1,37 @@
 from pathlib import Path
+import tempfile
 import unittest
 
-from experiments.v3b_report import metrics
+from experiments.v3b_report import metrics,save,transplant_tables
 from experiments.v3b_report import read
 
 BASE=Path(__file__).resolve().parents[1]/'results/v3b/system'
 
 
 class Receipts(unittest.TestCase):
+    def test_transplant_rejects_mismatched_manifest(self):
+        path=BASE/'coupled'
+        def part(name):
+            return [r for r in read(path/(name+'.csv')) if r['scene']=='1_xyz' and r['arm']=='geo']
+        tables={'runs':part('runs'),'queries':part('queries')}
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            dest=root/'1_xyz/geo'
+            dest.mkdir(parents=True)
+            for k in ('summary','maps','views'):
+                save(dest/(k+'.csv'),part('transplant_'+k))
+            joined=transplant_tables(root,tables,['geo'])
+            self.assertEqual(len(joined['transplant_views']),38)
+            with self.assertRaises(ValueError):
+                transplant_tables(root,tables,['seed'])
+            tables['runs'][0]['sha']='incorrect'
+            with self.assertRaises(ValueError):
+                transplant_tables(root,tables,['geo'])
+            tables['runs']=part('runs')
+            tables['queries']=[r for r in tables['queries'] if r['index']!='39']
+            with self.assertRaises(ValueError):
+                transplant_tables(root,tables,['geo'])
+
     def test_feedback_counts_only_changed_edits(self):
         cfg=dict(attempts=2,scheduled=2,integrations=2,paced=0)
         frames=[dict(index=0,T_wc='p',tracking_ms=1,status='ok'),

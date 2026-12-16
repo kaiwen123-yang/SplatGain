@@ -100,6 +100,39 @@ def metrics(done, events, writes, frames):
     return out
 
 
+def transplant_tables(root, tables, arms):
+    """Require exactly the inputs, timestamps and denominators of the paired runs."""
+    names=('maps','views','summary')
+    outputs={'transplant_'+k:[] for k in names}
+    used=set()
+    def support(rows):
+        return sorted((r['projection'],int(r['index']),r.get('valid','')) for r in rows)
+    for run in sorted(tables['runs'],key=lambda r:(r['scene'],r['arm'])):
+        scene,arm=run['scene'],run['arm']
+        if arms and arm not in arms:
+            continue
+        used.add(arm)
+        folder=root/scene/arm
+        pieces={k:read(folder/(k+'.csv')) for k in names}
+        for name,part in pieces.items():
+            if not part or any((v['scene'],v['arm'])!=(scene,arm) for v in part):
+                raise ValueError('missing transplant or inconsistent label')
+            outputs['transplant_'+name].extend(part)
+        meta,=pieces['maps']
+        if meta['original']!=run['sha'] or (arm=='seed' and meta['transplanted']!=run['sha']):
+            raise ValueError('unpaired map')
+        if sorted(r['projection'] for r in pieces['summary'])!=['bounded','original']:
+            raise ValueError('projection missing')
+        if any(int(r['integrated'])!=int(run['integrations']) for r in pieces['summary']):
+            raise ValueError('changed integration count')
+        reference=[r for r in tables['queries'] if (r['scene'],r['arm'],r['clock'])==(scene,arm,'final')]
+        if support(pieces['views'])!=support(reference):
+            raise ValueError('unpaired transplant views')
+    if arms and set(arms)!=used:
+        raise ValueError('unknown transplant arm')
+    return outputs
+
+
 def run(a):
     tables = {k:[] for k in ('runs','motion','quality','queries','events','writes')}
     support={}
@@ -127,6 +160,8 @@ def run(a):
                                           if r['clock']==clock and r['projection']==projection)
                             if support.setdefault(scene,points)!=points:
                                 raise ValueError('changed reference support')
+    if a.transplant_root:
+        tables.update(transplant_tables(a.transplant_root,tables,a.transplant_arms))
     a.out.mkdir(parents=True,exist_ok=False)
     for k,v in tables.items():
         save(a.out/(k+'.csv'),v)
@@ -139,4 +174,9 @@ if __name__=='__main__':
     p.add_argument('--scenes',nargs='+',required=True)
     p.add_argument('--arms',nargs='+',required=True)
     p.add_argument('--out',type=Path,required=True)
-    run(p.parse_args())
+    p.add_argument('--transplant-root',type=Path)
+    p.add_argument('--transplant-arms',nargs='+')
+    args=p.parse_args()
+    if args.transplant_arms and not args.transplant_root:
+        p.error('need --transplant-root')
+    run(args)
