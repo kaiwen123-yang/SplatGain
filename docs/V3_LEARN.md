@@ -478,3 +478,81 @@ python -B experiments/v3_learn_ledger.py --source "$OUT/first" "$OUT/d12" "$OUT/
 python -B experiments/v3_learn_ledger.py --source "$OUT/mix/fit" \
   --output "$OUT/ledger_mixed.csv"
 ~~~
+
+## 修复后用相同历史接口复测
+
+[关闭跨帧隐藏状态的回放](../results/v3/learn/memory/summary.csv)统一保留前一张建图帧的真实观测，禁用每次更新之间的隐向量。使用原有种子 11 的固定权重，无须更换模型或重训。下表的 first 对应原两步网络。一步组默认已按训练资格采用该路径，另外两组用于核验推断接口敏感性。
+
+| 训练展开 | desk 2 cm | desk PSNR | xyz 2 cm | xyz PSNR |
+|---|---:|---:|---:|---:|
+| 1 步 u1 | 26.849 | 12.338 | 45.051 | 14.722 |
+| 2 步 first | 26.668 | 12.356 | 45.222 | 14.741 |
+| 4 步 u4 | 26.701 | 12.357 | 44.649 | 14.741 |
+
+相对[一步组首次失配记录](../results/v3/learn/u1/summary.csv)，修正后的 2 cm 在 desk 增加 0.120 个百分点，在 xyz 降低 0.130 个百分点。与有效的[两步原回放](../results/v3/learn/fr3_main/summary.csv)相比，关闭隐藏状态后两段分别提高 0.068 和 0.168 个百分点。现阶段同一观测内训练的递归记忆并未证明可直接跨建图帧迁移。恢复旧接口仅用于复现已记录的异常。
+
+~~~bash
+for u in u1 first u4; do
+  for s in desk xyz; do
+    python -B experiments/v3_learn_eval.py --root "$TUM" --scene "1_$s" --arm geo \
+      --memory off --checkpoint "$OUT/$u/geo_11/model.pt" --track "$BASE/${s}_40/track.csv" \
+      --folder "$OUT/memory/1_${s}_${u}_11"
+  done
+done
+python -B experiments/v3_learn_report.py --source "$OUT/memory" \
+  --target "$OUT/memory_report" --label memory_off --jobs u1 first u4 --seeds 11
+~~~
+
+## 三段混合训练后的实测
+
+[逐段均值与强基线](../results/v3/learn/mixed/mean.csv) · [每个种子和时刻](../results/v3/learn/mixed/summary.csv) · [同种子差值](../results/v3/learn/mixed/paired.csv) · [相对原来单训练来源的变化](../results/v3/learn/mixed/delta_mean.csv) · [逐写入](../results/v3/learn/mixed/events.csv) · [训练曲线](../results/v3/learn/mixed/curves.csv)
+
+9 次混合训练都完成 576 步。36 次闭环更新使用同一相邻 RGB-D 跟踪输入，按 40 对留出，8 对写图，首帧外 204 个编辑位置，保持每次最多 256 次分裂和 3072 个融合出生的约束。相机增量按当前观测权重作用于接受编辑的高斯，不传给后续跟踪。地图反馈只作用于后续写图与编辑。使用原始 Tiled 全图首帧系查询，按同一有效分母核验。保留 3762 个预定写入和 1458 次查询读出。每条轨每个种子独立计算后取算术均值。下表前三列为末图 2 cm 正确率，后五列为几何模型其余指标。
+
+| fr1 | MLP | 全注意力 | 几何 | 5 cm | 10 cm | 过近 | 命中 L1 cm | PSNR dB |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| desk | 26.786 | 26.723 | 26.720 | 59.780 | 79.875 | 15.448 | 9.406 | 12.336 |
+| xyz | 43.737 | 43.726 | 43.325 | 76.770 | 86.049 | 9.665 | 7.753 | 14.725 |
+| desk2 | 20.135 | 20.091 | 20.094 | 43.914 | 66.679 | 21.641 | 15.044 | 11.066 |
+| room | 9.035 | 8.662 | 8.872 | 20.015 | 30.205 | 49.997 | 44.379 | 9.317 |
+
+混合训练后，几何模型末图 2 cm 在四段上的均值均低于同参数 MLP。配对的 4 段 × 3 个种子中，高于 MLP 4 次、高于全注意力 5 次、高于 Adam-8 8 次、高于 LM 7 次、高于原始融合 6 次。几何相对 MLP 在边缘 2 cm 有 9 次更好。几何相对原始融合的 PSNR 仅高出 1 次。多段来自同一物理空间，大量观测相关；这些次数用于显示方向，不作独立样本显著性判断。
+
+几何模型 241740 个拟议位置中保持 1928 次、只改连续参数 131996 次、删除或拒绝出生 25621 次、分裂 82195 次。全注意力与 MLP 分别分裂 100827 和 120205 次，均无保持。所有模型的传播请求仍为零。几何模型初步学会少量拒绝，但这一变化没有解决精细几何与颜色的冲突。相较只用 fr3 的 384 步，混合 576 步的几何 xyz 2 cm 三种子均降低，均值低 1.013 个百分点。训练来源和优化器步数都有变化，应结合上面第 384 步对照解释。
+
+~~~bash
+python -B experiments/v3_learn_batch.py eval --fit "$OUT/mix/fit" \
+  --root "$TUM" --track-root "$BASE" --dev desk xyz desk2 room --output "$OUT/mix/eval"
+python -B experiments/v3_learn_report.py --source "$OUT/mix/eval" --target "$OUT/mix/results" \
+  --label mixed --jobs geo plain mlp --dev desk xyz desk2 room
+python -B experiments/v3_learn_compare.py --inputs "$OUT/report" "$OUT/extended_controls" \
+  "$OUT/mix/results" --target "$OUT/mix/results"
+python -B experiments/v3_learn_delta.py --reference "$OUT/fr3_main" "$OUT/fr3_extended" \
+  --treatment "$OUT/mix/results" --output "$OUT/mix/results"
+~~~
+
+## 七项消融的完整三种子回放
+
+[新增种子 29、47 的持续评测](../results/v3/learn/fr3_ablations_paired/summary.csv)与前述种子 11 共同构成 7 个干预 × 3 个种子 × 2 段，共 42 次回放、1386 行评分。表中为[各消融减完整几何模型的配对差](../results/v3/learn/fr3_ablations_paired/delta_mean.csv)，单位为末图 2 cm 正确率百分点，正数表示去掉该项或错配后更好。最右列计 xyz 中该差为正的种子数。
+
+| 干预 | desk | xyz | xyz 改善种子数 |
+|---|---:|---:|---:|
+| 去历史 | −0.038 | +0.496 | 3/3 |
+| 去相机 | −0.003 | +0.152 | 2/3 |
+| 去结构竞争 | −0.068 | −0.013 | 1/3 |
+| 去共享消元 | −0.003 | −0.225 | 1/3 |
+| 去未来监督 | −0.109 | +0.288 | 2/3 |
+| 错配可见性 | −0.049 | +0.372 | 3/3 |
+| 关闭注意力消息 | −0.025 | −0.380 | 1/3 |
+
+在 xyz 上，错配可见性和去历史的 2 cm 三种子都高于完整模型。去历史同时使 10 cm 下降 0.114 个百分点，过近上升 0.150 个百分点，颜色降低 0.009 dB。去共享消元使 xyz 的 2 cm 均值降低，却使 5 cm 提高 0.104 个百分点。去结构竞争使 desk 的 2 cm 在三个种子均回退，xyz 则只有很小的平均差别。这批消融没有给出稳定的跨场景独立收益，尤其不能用一个种子的正差证明某种消息一定有用。
+
+~~~bash
+jobs="no_history no_camera no_competition no_solve no_future wrong_visibility off"
+python -B experiments/v3_learn_report.py --source "$OUT/first_eval" \
+  --target "$OUT/ablation11" --label fr3 --seeds 11 --jobs $jobs
+python -B experiments/v3_learn_report.py --source "$OUT/first_eval" \
+  --target "$OUT/ablation2947" --label fr3 --seeds 29 47 --jobs $jobs
+python -B experiments/v3_learn_delta.py --reference "$OUT/fr3_main" \
+  --treatment "$OUT/ablation11" "$OUT/ablation2947" --base geo --output "$OUT/ablation2947"
+~~~
