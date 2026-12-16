@@ -248,3 +248,24 @@ python -B experiments/v3_track_media.py 1_desk 1_desk2 1_room 1_xyz 1_events 3_l
 [分项时间](../results/v3/track/direct_cost/cost.csv)和[单帧读数](../results/v3/track/direct_cost/timing.csv)来自 D54 并发开发，每批一次。C5 一列在缓存的低分辨率 RGB-D 上做一次 SeedMap 融合。C7D 尾处理为额外读取关键帧、解码、特征提取、检索、双向验证、求解和从空图重融合的实测时间相加。不含既有 C5 估姿、导出、队列等待和消费者渲染。P95 是重融合各帧的分位数。不是整机实时性或独占时延实测。主要成本在前端重取证，不能用不足 1 秒的图求解时间代表末端处理。
 
 沿用前段五份输入，各运行 python -B experiments/v3_track_cost.py "$root" --source "$out" --output "$out/timed"，再执行 python -B experiments/v3_track_cost_report.py desk xyz 1_desk2 recovery/1_desk2 1_room --source work/track --output work/track/cost_table。测试检查删去最初几帧参考时的原点及未匹配支持。
+
+## fr3 长办公室的投影饱和与直接约束
+
+此处只比较 C5 和 C7D 的终图。两者各写 311 张，310 张有参考。第 0、1 对缺动捕，**第 8 对为首个有参考的写图时刻**。各自将估计轨迹和参考轨迹对齐到该时刻，用这一组固定变换评价 62 个查询。前面以第 2 对为原点的逐传感器轨迹另列。两种读出共享每臂的地图和相机，绝不把参考送入估姿和融合。
+
+C7D 的[直接相对约束](../results/v3/track/office_cost/links.csv)通过 1624/1845 条。[关键帧](../results/v3/track/office_cost/poses.csv) ATE 从 C5 的 22.38 cm 降至 2.27 cm，首个有效写图时刻坐标系下平移 RMSE 从 40.89 降至 5.13 cm，末位置误差从 62.73 降至 0.89 cm。按共同关键帧累计位置误差 102.88 → 14.38 m，末时刻朝向误差 18.70 → 0.25°。
+
+| 臂与读出 | 高斯数 | 2 cm % | 5 cm % | 10 cm % | 过近 % | 未命中 % | PSNR dB | 命中 L1 cm |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| C5 原投影 | 611130 | 0 | 0 | 0 | 100 | 0 | 10.58 | 190.03 |
+| C7D 原投影 | 577593 | 0 | 0 | 0 | 100 | 0 | 10.56 | 190.02 |
+| C5 限幅 | 611130 | 5.78 | 14.74 | 29.84 | 66.49 | 0.48 | 12.25 | 41.95 |
+| C7D 限幅 | 577593 | 24.31 | 55.64 | 73.41 | 25.92 | 0.10 | 15.13 | 17.56 |
+
+[汇总](../results/v3/track/office_cost/maps.csv)与[逐视角](../results/v3/track/office_cost/views.csv)共用 15863132 个参考有效像素。原投影两臂的 62 个查询全部被过近表面占满。只在限幅条件下才看出 C7D 的细节和颜色改善，即便如此仍有 25.92% 过近。该段未提供同板成本优势。[并发开发记录](../results/v3/track/office_cost/cost.csv)中一次 C7D 额外尾处理共 156.66 秒，含读入和解码 4.75、特征 27.63、检索 75.23、双向验证 30.16、图求解 3.16、重融合 15.73 秒。此处第一次运行，没有前轮封存 C7D 可做逐姿态比较，表内 sealed 为 0。
+
+~~~bash
+scene=3_long_office_household
+python -B experiments/v3_track_cost.py work/v3/tum/rgbd_dataset_freiburg$scene --source work/track/$scene --output work/track/$scene/timed
+python -B experiments/v3_track_cost_report.py "$scene" --source work/track --output work/track/office_cost
+~~~
