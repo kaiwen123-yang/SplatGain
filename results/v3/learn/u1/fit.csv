@@ -1,0 +1,2 @@
+method,seed,steps,scenes,loss_first32,loss_last32,agreement_last32,clean,mid,wrong
+geo,11,384,3_long_office_household,1.8399743624031544,0.8915493469685316,0.6700367908924818,184,113,87

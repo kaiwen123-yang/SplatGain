@@ -274,3 +274,53 @@ python -B experiments/v3_learn_report.py --source "$OUT/first_eval" --dev desk2 
 python -B experiments/v3_learn_compare.py --inputs "$OUT/extended_controls" "$OUT/fr3_extended" \
   --target "$OUT/fr3_extended"
 ~~~
+
+## 展开长度与推理可编辑位置
+
+[一步展开](../results/v3/learn/u1/summary.csv)和[四步展开](../results/v3/learn/u4/summary.csv)仅更改训练时的展开次数。其余沿用几何模型种子 11、384 个优化器步、6 层、宽 768、1024 token。对照组的展开为两步。每个试验在部署回放时仍然每次只调用一次网络。
+
+| 展开次数 | desk 2 cm | desk PSNR | xyz 2 cm | xyz PSNR |
+|---|---:|---:|---:|---:|
+| 1 | 26.730 | 12.321 | 45.181 | 14.705 |
+| 2 | 26.600 | 12.332 | 45.053 | 14.738 |
+| 4 | 26.619 | 12.350 | 44.237 | 14.747 |
+
+四步的颜色较好，但 xyz 2 cm 回退。相同训练步数下计算量随展开增长。
+
+[固定权重的推理位置预算](../results/v3/learn/token/summary.csv)另外比较同一训练好的两步展开检查点。改变窗口会改变候选覆盖与注意力关系。超出允许分裂数量的提案按分裂相对其余最高分的优势排序，超限者只提交母点的连续修改。所有查询采用原始分辨率与同一有效分母。
+
+| 序列 | token | 每批可改位置 | 分裂上限 | 请求分裂 | 实际分裂 | 末图点数 | 2 cm | 过近 | PSNR |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| desk | 1024 | 204 | 256 | 9336 | 9336 | 217603 | 26.60 | 15.54 | 12.33 |
+| desk | 1024 | 204 | 0 | 9409 | 0 | 209881 | 26.46 | 15.55 | 12.33 |
+| desk | 2048 | 409 | 256 | 18493 | 15260 | 222204 | 26.41 | 15.70 | 12.34 |
+| desk | 4096 | 819 | 256 | 35683 | 15931 | 222567 | 25.93 | 15.92 | 12.33 |
+| desk | 8192 | 1638 | 256 | 69072 | 16872 | 223169 | 24.89 | 16.21 | 12.27 |
+| xyz | 1024 | 204 | 256 | 8200 | 8200 | 162918 | 45.05 | 9.86 | 14.74 |
+| xyz | 1024 | 204 | 0 | 8141 | 0 | 156980 | 44.24 | 9.72 | 14.72 |
+| xyz | 2048 | 409 | 256 | 16085 | 15166 | 169014 | 46.53 | 9.69 | 14.68 |
+| xyz | 4096 | 819 | 256 | 30575 | 21493 | 176611 | 48.69 | 9.44 | 14.61 |
+| xyz | 8192 | 1638 | 256 | 57473 | 24800 | 181185 | 51.53 | 9.24 | 14.41 |
+
+相同分裂上限下，扩大推理窗口对两段精细几何产生相反影响。xyz 的 2 cm 改善伴随颜色退化和点数增加，desk 的精细几何与过近均变差。8192 token 是把同一套 1024 token 权重直接用于更多位置；没有据此宣称较长序列训练优势或同耗时优势。1024 token 关闭分裂后，xyz 的 2 cm 降低 0.81 个百分点，过近也更少。
+
+~~~bash
+for n in 1 4; do
+  python -B experiments/v3_learn_batch.py fit --cache "$OUT/cache" \
+    --scenes 3_long_office_household --preflight "$OUT/capacity_audit.csv" \
+    --fit "$OUT/u$n" --steps 384 --unroll "$n" --jobs geo --seeds 11
+  python -B experiments/v3_learn_batch.py eval --root "$TUM" --track-root "$BASE" \
+    --fit "$OUT/u$n" --output "$OUT/u${n}_eval" --jobs geo --seeds 11
+done
+for t in 1024 2048 4096 8192; do
+  cap=256
+  if [ "$t" = 1024 ]; then cap=0; fi
+  for s in desk xyz; do
+    python -B experiments/v3_learn_eval.py --root "$TUM" --scene "1_$s" --arm geo \
+      --checkpoint "$OUT/first/geo_11/model.pt" --track "$BASE/${s}_40/track.csv" \
+      --eval-tokens "$t" --max-splits "$cap" --folder "$OUT/token/1_${s}_geo_$t"
+  done
+done
+python -B experiments/v3_learn_budget.py --baseline "$OUT/first_eval" \
+  --source "$OUT/token" --target "$OUT/token_report"
+~~~

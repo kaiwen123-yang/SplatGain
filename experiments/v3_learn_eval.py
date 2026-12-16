@@ -49,6 +49,9 @@ def run(args):
     if args.eval_tokens:
         tokens = args.eval_tokens
     sites = (tokens-1)//5
+    limit = 256 if args.max_splits is None else args.max_splits
+    if limit < 0:
+        raise ValueError('negative split budget')
     memory,history,state,prior = None,None,SeedMap(max_additions=3072),np.eye(4)
     events,sealed = [],{}
     older = None
@@ -64,6 +67,8 @@ def run(args):
                    integrated=int(view is not None),added=0,points=len(state.counts),
                    keep=0,edited=0,drop=0,split=0,rejected_birth=0,pose_mm=0.,pose_deg=0.,
                    propagated=0,request=0,mapping_ms=0.)
+        if args.max_splits is not None:
+            row.update(split_cap=limit,raw_split=0,raw_edit=0,raw_drop=0,raw_keep=0)
         if args.verify:
             row.update(requested=0,local_reject=0,third_reject=0,unknown=0)
         if view is not None:
@@ -88,7 +93,11 @@ def run(args):
                             v = move(visibility(packed(trial.field),ids,older),args.device)
                         out,veto = verify_action(x,out,v)
                         row.update(veto)
-                    trial,_,stats = write(trial,x,out)
+                    if args.max_splits is not None:
+                        counts = torch.bincount(out.logits.argmax(1),minlength=4).cpu().tolist()
+                        row.update(raw_keep=counts[0],raw_edit=counts[1],
+                                   raw_drop=counts[2],raw_split=counts[3])
+                    trial,_,stats = write(trial,x,out,max_splits=limit)
                     row.update(stats)
                     row['pose_mm'] = 1000*float(out.pose[:3].norm())
                     row['pose_deg'] = math.degrees(float(out.pose[3:].norm()))
@@ -161,6 +170,7 @@ if __name__=='__main__':
     p.add_argument('--arm',required=True)
     p.add_argument('--tokens',type=int,default=1024)
     p.add_argument('--eval-tokens',type=int)
+    p.add_argument('--max-splits',type=int)
     p.add_argument('--adam-steps',type=int,default=8)
     p.add_argument('--override',choices=('wrong_visibility','no_history','no_camera',
                                          'no_competition','no_solve','full'))
