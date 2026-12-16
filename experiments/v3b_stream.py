@@ -9,7 +9,7 @@ from copy import copy
 from dataclasses import replace
 from pathlib import Path
 import json
-from time import sleep, perf_counter, process_time
+from time import perf_counter, process_time
 import resource
 
 import cv2
@@ -18,10 +18,10 @@ import torch
 
 from experiments.v3_bench import setup, save, low, arrays
 from experiments.v3_map_projection import bounded_field
-from splatgain.stream import read_frames
+from splatgain.v3b_input import packets
 from splatgain.real.sequence import Frame
 from splatgain.tiled import Tiled
-from splatgain.v3.tum import pairs, role
+from splatgain.v3.tum import pairs
 from splatgain.v3b_atlas import Atlas
 from splatgain.v3b_patch import Patch
 from splatgain.v3b_publish import Hub
@@ -124,6 +124,13 @@ def run(a):
     else:
         tracker = Frontend(mode=a.front,horizon=a.window)
     if a.device=='cuda':
+        if a.pipeline and draw:
+            # Charge cold start separately; no sensor or query enters the warmup.
+            synthetic=Frame('0',0.,np.array([[50.,0.,8.],[0.,50.,8.],[0.,0.,1.]]),
+                            np.eye(4),np.zeros((16,16,3),np.float32),np.ones((16,16),np.float32))
+            warm,_=Atlas.empty().integrate(0,synthetic)
+            draw(warm.model,synthetic)
+            del warm,synthetic
         torch.cuda.synchronize()
         torch.cuda.reset_peak_memory_stats()
     init_ms = 1000*(perf_counter()-init)
@@ -131,18 +138,14 @@ def run(a):
     cpu = process_time()
     hub = Hub(Atlas.empty(a.window))
     try:
-        for i,(t,d,line) in enumerate(seq):
-            if role(i,40)=='query':
-                continue
-            due = tick(seq,i) if a.paced else hub.now()
-            if a.paced:
-                sleep(max(0.,(due-hub.now())*.001))
-            stamp = hub.now()
+        release = lambda i: tick(seq,i) if a.paced else None
+        for i,frame,due,stamp,decoded in packets(root,seq,a.stride,hub.now,release,a.pipeline):
+            t,d,_=seq[i]
             if i%a.stride:
                 trace.append(dict(index=i,rgb_time=t,depth_time=d,status='decimated',T_wc='',
                                   due_ms=due,backlog_ms=stamp-due,tracking_ms=0.))
                 continue
-            frame = next(read_frames([line],root))
+            taken=hub.now()
             key = i%8==0
             ticket,previous = hub.snapshot(freeze=key)
             if key and a.feedback and previous.key>=0:
@@ -151,7 +154,8 @@ def run(a):
             valid = T is not None
             trace.append(dict(index=i,rgb_time=t,depth_time=d,status=info['status'],
                 T_wc=json.dumps(T.tolist(),separators=(',',':')) if valid else '',
-                due_ms=due,backlog_ms=stamp-due,tracking_ms=hub.now()-stamp,
+                due_ms=due,backlog_ms=taken-due,tracking_ms=hub.now()-stamp,
+                decode_ms=decoded-stamp,ready_wait_ms=taken-decoded,
                 prior_key=ticket.key,prior_epoch=ticket.epoch,prior_edit=ticket.edit,
                 **{k:info.get(k,'') for k in ('map_attached','map_rays','map_accepted','recovery','loop','ba')}))
             if not key:
@@ -217,7 +221,7 @@ def run(a):
     totals=dict(scene=a.scene,front=a.front,anchors=a.anchors,feedback=int(a.feedback),
         model=a.model.parent.name if a.model else 'seed', legacy=int(a.legacy),guard=int(a.guard),
         delay=int(a.delay),sync=int(a.sync),paced=int(a.paced),budget=a.budget,renderer=a.renderer if a.render else 'none',
-        stride=a.stride,skip_stale=int(a.skip_stale),window=a.window,
+        stride=a.stride,skip_stale=int(a.skip_stale),window=a.window,pipeline=int(a.pipeline),
         attempts=len(trace),poses=sum(bool(r['T_wc']) for r in trace),
         scheduled=len(steps),integrations=result.model.frames,edited_versions=result.edits,
         loops=sum(r.get('loop')=='accepted' for r in trace),revisions=sum(r.get('revised',0) for r in steps),
@@ -243,6 +247,7 @@ if __name__=='__main__':
     p.add_argument('--budget',type=float,default=250.)
     p.add_argument('--stride',choices=(1,2,4),type=int,default=1)
     p.add_argument('--skip-stale',action='store_true')
+    p.add_argument('--pipeline',action='store_true')
     p.add_argument('--renderer',choices=['tiled','gsplat','covariance'],default='gsplat')
     p.add_argument('--device',choices=['cuda','cpu'],default='cuda')
     a=p.parse_args()
