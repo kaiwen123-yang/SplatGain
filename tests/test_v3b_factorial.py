@@ -1,9 +1,28 @@
 import unittest
+from pathlib import Path
 from experiments.v3b_factorial import (ADDITIONAL,CONTRAST,MATCHES,METRICS,
-                                        aggregate,check_config)
+                                        aggregate,check_config,per_run)
+from experiments.v3b_report import read
 
 
 class Factorial(unittest.TestCase):
+    def test_measured_pairs_and_baseline_identity(self):
+        path=Path(__file__).resolve().parents[1]/'results/v3b/system'
+        root=path/'factorial'
+        expected=read(root/'means.csv')
+        self.assertEqual(len(expected),60)
+        for clock in ['final','prefix']:
+            for projection in ['bounded','original']:
+                data=list(per_run(root,path/'coupled',clock,projection))
+                self.assertEqual(sum(r['baseline_equal']==1 for r in data),4)
+                self.assertEqual(sum(int(r['attempts']) for r in data),29304)
+                for row in aggregate(data,clock,projection):
+                    oracle,=[r for r in expected if all(r[k]==row[k] for k in
+                             ['clock','projection','scene','method'])]
+                    for key,value in row.items():
+                        if isinstance(value,(int,float)):
+                            self.assertAlmostEqual(value,float(oracle[key]),places=8)
+
     def test_macro_uses_seed_and_scene(self):
         rows=[]
         for scene,method,seed in MATCHES:
