@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SplatGain · v3 第一阶段实验读数</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f5;color:#16343f;font-family:Inter,"Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main{width:min(1200px,94%);margin:auto}header{padding:30px 0 32px;color:#e6f2f3;background:#102f3d}header main{display:flex;align-items:center;justify-content:space-between;gap:30px}.logo{font-weight:700;letter-spacing:1px;color:#67ddc3}h1{font-size:clamp(23px,3vw,36px);font-weight:650;margin:13px 0 7px}h2{font-size:21px;margin:0 0 8px}p{margin:6px 0;line-height:1.8;font-size:14px;color:#506874}header p{color:#c4d7df}button,select{font:inherit;cursor:pointer;border:1px solid #c9d8d9;padding:9px 13px;border-radius:7px;color:#183844;background:#fff}nav{display:flex;gap:7px;flex-wrap:wrap;margin:22px 0}nav button{white-space:nowrap;font-size:14px;border-color:transparent;background:none}button[aria-selected=true]{background:#106655;color:#fff}button:hover,select:hover{border-color:#06866f}section{background:#fff;border:1px solid #dce6e6;border-radius:13px;padding:23px;margin:15px 0}.row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.controls{display:flex;flex-wrap:wrap;gap:10px}label{font-size:13px;color:#5a717a}select{margin-left:7px;max-width:100%}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card{padding:20px 23px;border-radius:12px;border:1px solid #dce6e6;background:white}.card span{font-size:13px;color:#47616c}.card strong{display:block;font:600 31px/1.3 "Segoe UI",sans-serif;letter-spacing:-.7px;color:#086c5f;margin:7px 0}.card.bad strong{color:#ab4932}.card small{font-size:13px;color:#405b63}.foot{padding:12px 0 24px;font-size:12px;color:#596f77}.tag{padding:7px 10px;border:1px solid #56818a;border-radius:6px;color:#b9d4d8;font-size:12px;white-space:nowrap}.scroll{overflow:auto;margin-top:12px}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}th,td{padding:11px 10px;border-bottom:1px solid #e2eae8;text-align:right}th{color:#46606b;font-weight:500;background:#f0f6f5}td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:#fff;font-weight:600;z-index:1}th:first-child{background:#f0f6f5}tr:hover td{background:#edf9f6}.selected td{background:#e5f6ee;color:#08584a;font-weight:600}.selected td:first-child{background:#e5f6ee}.key{display:flex;gap:17px;align-items:center;flex-wrap:wrap;font-size:12px;color:#4b646e}.key i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px}.plot{margin-top:19px;display:grid;gap:12px}.line{display:grid;grid-template-columns:150px 1fr 114px;align-items:center;font-size:13px;gap:16px}.bars{display:grid;gap:4px;background:repeating-linear-gradient(90deg,#eff3f4 0 1px,transparent 1px 25%)}.bars div{height:10px;border-radius:0 3px 3px 0}.num{text-align:right}.notice{font-size:13px;border-left:3px solid #cf8b39;padding:6px 11px;margin:14px 0 0;background:#fdf8ef;color:#654818;line-height:1.7}.name{font-size:13px;color:#458176;font-weight:600}.hidden{display:none}
+@media(max-width:720px){.cards{grid-template-columns:1fr;gap:7px}.card{padding:12px 15px}.card strong{font-size:23px;display:inline-block;margin:0 14px}.card small{display:block;margin-top:4px}.line{grid-template-columns:76px 1fr 87px;gap:7px;font-size:12px}section{padding:14px}header main{display:block}.tag{display:inline-block;margin-top:7px}header{padding:18px 0}nav{margin:12px 0;gap:3px}nav button{padding:7px}.key{gap:9px}td,th{padding:9px 8px}.controls{display:grid;grid-template-columns:1fr;max-width:100%}select{max-width:225px}}
+</style>
+</head>
+<body>
+<header><main><div><div class="logo">SplatGain　/　IROS 2027</div><h1>在线 RGB-D 三维高斯地图</h1><p>第一阶段实验读数　·　2026 年 12 月 16 日</p></div><span class="tag">开发实验　/　未验证 NX</span></main></header>
+<main>
+<nav role="tablist" aria-label="实验类别"></nav>
+<div id="cards" class="cards"></div>
+<section id="chart"></section>
+<section><div class="row"><div><h2 id="heading"></h2><div class="name" id="support"></div></div><div class="controls" id="controls"></div></div>
+<div id="grid" class="scroll"></div><div class="notice" id="note"></div></section>
+<div class="foot">SplatGain v3 · 图表内嵌本仓库实验数据。横向滚动查看全部指标。空值显示为 —。开发数据、训练空间及渲染数据分别解释。</div>
+</main>
+<script>
+const D=/*DATA*/;
+const $=s=>document.querySelector(s);
+const scenes=D.sources.map(r=>r.scene);
+const short=s=>s==='3_long_office_household'?'fr3/office':'fr'+s.replace('_','/');
+const why=s=>s[0]==='1'?'开发空间':'训练空间';
+const fmt=(v,n=2)=>v===''||v==null?'—':Number(v).toFixed(n);
+const label={supplied:'给定位姿',C0:'C0 相邻',C1:'C1 固定间隔',C2:'C2 冲突回退',C3:'C3 自适应共视',C3W:'C3W 只写图',C4:'C4 旧图辅助',C5:'C5 局部 BA',C7:'C7 重定位',C0_D5:'C0 ＋ D5',C2_D5:'C2 ＋ D5',C7_D5:'C7 ＋ D5',supplied_D5:'给定 ＋ D5',geo:'几何 Transformer',plain:'普通 Transformer',mlp:'MLP',seed:'SeedMap',analytic:'相机消元',adam:'Adam-8',lm:'LM',geo2:'2 层与 6 层交替',geo6:'每次 6 层',base:'仅融合'};
+const labels=['地图质量','相机轨迹','混合训练','联合系统','实时交付','外部对照','Replica'];
+const state={scope:'all',proj:'bounded',metric:'hit_l1_cm',learning:'1_desk',clock:'final',time:'live/queue',ext:'1_desk',poses:'supplied',joint:'1_desk'};
+let tab=0;
+const arm=r=>r.arm.replace('_bounded','');
+const options=(key,caption,items)=>'<label>'+caption+'<select id="'+key+'" onchange="change(this)">'+items.map(([k,v])=>'<option value="'+k+'" '+(k===state[key]?'selected':'')+'>'+v+'</option>').join('')+'</select></label>';
+const change=e=>{state[e.id]=e.value;render()};
+const projection=()=>options('proj','投影',[['bounded','限制导数'],['raw','原始']]);
+const sceneOptions=n=>scenes.slice(0,n).map(s=>[s,short(s)]);
+function table(head,rows){
+ $('#grid').innerHTML='<table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr class="'+(r[0].startsWith('C7 ＋')||r[0]===label.geo?'selected':'')+'">'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
+function cards(rows){$('#cards').innerHTML=rows.map(([name,num,caption,bad])=>'<div class="card '+(bad?'bad':'')+'"><span>'+name+'</span><strong>'+num+'</strong><small>'+caption+'</small></div>').join('')}
+function head(title,sub,controls,note){$('#heading').textContent=title;$('#support').textContent=sub;$('#controls').innerHTML=controls;$('#note').textContent=note}
+const quality=['命中 L1 cm ↓','2 cm % ↑','5 cm % ↑','10 cm % ↑','过近 % ↓','过远 % ↓','未命中 % ↓','边缘 2 cm % ↑','PSNR dB ↑','SSIM ↑','LPIPS ↓','点数 / 万'];
+function fields(r){return [r.hit_l1_cm??r.l1_hit_cm,...['ok2','ok5','ok10','near','far','miss','edge2'].map(k=>r[k+'_pct']??r[k]),r.psnr_db,r.ssim,r.lpips_squeeze,(r.mean_points??r.points)/10000].map((v,i)=>fmt(v,i===9||i===10?3:2))}
+function bars(title,sub,legend,rows,control=''){
+ const mx=Math.max(...rows.flatMap(x=>x.slice(1)).map(Number),.001);
+ const color=['#8da8b6','#0a8c77'];
+ $('#chart').innerHTML='<div class="row"><h2>'+title+'</h2>'+control+'</div><p>'+sub+'</p><div class="key">'+legend.map((l,i)=>'<span><i style="background:'+color[i]+'"></i>'+l+'</span>').join('')+'</div><div class="plot">'+rows.map(([l,x,y])=>'<div class="line"><b>'+l+'</b><div class="bars">'+[x,y].map((v,i)=>'<div style="width:'+100*v/mx+'%;background:'+color[i]+'"></div>').join('')+'</div><div class="num">'+fmt(x)+' / '+fmt(y)+'</div></div>').join('')+'</div>';
+}
+function render(){
+ $('nav').innerHTML=labels.map((l,i)=>'<button role="tab" aria-selected="'+(tab===i)+'" onclick="tab='+i+';render()">'+l+'</button>').join('');
+ $('#chart').className='';
+ const q=state.scope;
+ let plot=D.bounded,sel=state.metric;
+ if(tab===0){
+  cards([['真实数据','12,333 对','七段 TUM · 共 305 个留出视角'],['命中 L1 降低','7 / 7 段','C7 加 32 步 D5 · 限幅投影'],['漏面率升高','7 / 7 段','末图点数不变，覆盖仍会改变',true]]);
+  const choices=[['hit_l1_cm','命中 L1 · cm ↓'],['ok2_pct','2 cm 正确率 · % ↑'],['miss_pct','漏面率 · % ↓'],['psnr_db','PSNR · dB ↑']];
+  bars('同一批高斯，优化后改变了什么','固定 C7 位姿和点数。限制投影导数，每段按有效射线统计。fr3/office 是 long_office_household。',['原融合','D5 末图优化'],scenes.map(s=>[short(s),...['C7','C7_D5'].map(k=>plot.find(r=>arm(r)===k&&r.sequence.endsWith('freiburg'+s))[sel])]),options('metric','读数',choices));
+  const all=q==='all', rows=all?D.main:D[state.proj].filter(r=>r.sequence.endsWith('freiburg'+q));
+  head(all?'七序列等权平均':short(q)+' · '+why(q),all?'统一限幅投影 · 先分序列汇总，再等权平均':rows[0].scored+' / '+rows[0].queries+' 个查询可评分',options('scope','序列',[['all','七序列等权'],...sceneOptions(7)])+(all?'':projection()),'D5 只在末图再优化。原投影在 fr3/office 和 fr2/desk 会把大量远离画面的近相机高斯错误放大。限幅结果是同图交换投影的诊断。过近和过远使用 10 cm 界限。');
+  table(['系统',...quality],rows.map(r=>[label[arm(r)]||arm(r),...fields(r)]));
+ }else if(tab===1){
+  cards([['全部非查询时刻','12,028','每 40 对留出一次'],['共同参考','11,209','全部前端均有解且有参考'],['缺参考的查询','18 / 305','均保留在 fr2/desk',true]]);
+  $('#chart').className='hidden';
+  head('共同参考上的轨迹误差','七条轨迹分别配准，未拟合尺度','','C2 的 ATE 最低。但所有改动在七段上的相邻有效平移与旋转误差均高于 C0。恢复后的完整轨需要单列。');
+  table(['前端','接受 / 尝试','ATE cm ↓','原点位置 cm ↓','原点角度 ° ↓','RPE mm ↓','RPE ° ↓'],D.motion.map(r=>[label[r.arm],r.accepted+' / '+r.attempted,fmt(r.ate_rmse_m*100),fmt(r.first_m*100),fmt(r.first_deg),fmt(r.rpe_translation_rmse_m*1000),fmt(r.rpe_rotation_rmse_rad*180/Math.PI,3)]));
+ }else if(tab===2){
+  cards([['训练窗口','288','三个训练序列各取 96 个'],['同参数对照','4,320 万','每个模型 6 层 · 1,024 token'],['持续回放','36 次','三架构 · 三种子 · 四条 fr1']]);
+  const get=(s,k)=>D.mixed.find(r=>r.scene===s&&r.clock===state.clock&&r.arm===k);
+  bars('2 cm 正确率 · %','同一开发环境的四次录制。三种子均值，原投影。',['MLP','几何 Transformer'],scenes.slice(0,4).map(s=>[short(s),get(s,'mlp').ok2,get(s,'geo').ok2]));
+  head('混合训练的持续地图','相同 C0 相机日志 · 相同查询',options('learning','序列',sceneOptions(4))+options('clock','时刻',[['arrival','到达前'],['final','末图']]),'相同训练步数和输入上限不能保证最终点数和耗时相同。各次写入后独立重做关联。');
+  table(['方法','次数',...quality],D.mixed.filter(r=>r.scene===state.learning&&r.clock===state.clock).map(r=>[label[r.arm]||r.arm,r.runs,...fields(r)]));
+ }else if(tab===3){
+  cards([]);$('#chart').className='hidden';
+  head('J0–J8 同视角终态比较','J9 的时钟实验在实时交付页',options('joint','序列',sceneOptions(2)),'J0–J3 用相邻或重定位轨。J4 切至局部 BA 修订的锚图。J5–J8 只比较在 J4 同支持上追加的解析或学习编辑，模型训练源为 fr3。各行差异不能相加。');
+  table(['代号','实现','种子',...quality],D.joint.filter(r=>r.scene===state.joint&&r.clock==='final').map(r=>[r.code,r.implementation,r.seed||'—',...fields(r)]));
+ }else if(tab===4){
+  cards([['来源预算','250 ms','计入传感器时钟后的积压'],['直接精修版本','0 / 297','旧编辑可能被后续版本继承',true],['时间范围','开发实测','共享机器 · 未测板端热稳态']]);
+  $('#chart').className='hidden';
+  head('消费者实际获得的地图','超期读出仍可见，但不能当新鲜地图',options('time','模式',[['delivery','封存轨迹'],['live/queue','完整实时前端'],['live/drop','允许丢弃普通帧']]),'准时按全部计划写入计。新鲜还要求源图到查询不超过 250 ms。过期时把该查询的全部有效射线计为漏面。丢帧模式也改变了发起渲染的时刻。');
+  table(['场景','方式','准时 / 计划','最新图超时来源','中位图龄 ms','最大图龄 ms','新鲜 / 查询','计罚 2 cm %'],D.clocks.filter(r=>r.mode===state.time).map(r=>[r.scene,label[r.branch],r.on_time+' / '+r.scheduled,r.latest_source_late,fmt(r.latest_median_age_ms,0),fmt(r.latest_max_age_ms,0),r.fresh_queries+' / '+r.latest_queries,fmt(r.fresh_ok2_pct)]));
+ }else if(tab===5){
+  cards([['GOFusion 稀疏试验','52 次','33 次完成，19 次中止'],['SplaTAM 全流','592 帧','549 对相同时间戳另计轨迹'],['设备差异','未匹配预算','禁止判定同资源胜出',true]]);$('#chart').className='hidden';
+  const f=r=>r.sequence.endsWith('freiburg'+state.ext);
+  const source=D.external.filter(r=>f(r)&&r.projection===state.proj&&r.poses===state.poses);
+  const self=D[state.proj].filter(r=>f(r)&&[state.poses==='tracked'?'C0':'supplied',state.poses==='tracked'?'C0_D5':'supplied_D5'].includes(arm(r)));
+  head('同一输入轨迹的外部地图','仅列可读末图，完整失败见回执',options('ext','序列',sceneOptions(4))+options('poses','相机',[['supplied','给定'],['tracked','C0 自估']])+projection(),'GOFusion 保留全局精修，采用原生球谐颜色。original 为原版，complete 补齐积分，reopen 是独立重开帧诊断。DN 表示深度与法向监督。各方法地图成本不等。');
+  table(['方法',...quality],[...self.map(r=>[label[arm(r)],...fields(r)]),...source.map(r=>[r.method.replace('_',' / '),...fields(r)])]);
+ }else{
+  cards([]);$('#chart').className='hidden';
+  head('Replica · office2','渲染开发样本，不计入 TUM 实拍汇总','','2,000 对合成图像，1,950 张非查询相机，250 张写图和 50 个留出视角。序号没有采集时间含义。');
+  table(['方式',...quality],D.replica.map(r=>[label[r.arm],...fields(r)]));
+ }
+}
+render();
+</script>
+</body></html>
