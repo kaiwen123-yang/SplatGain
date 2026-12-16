@@ -1,0 +1,771 @@
+{
+  "steps": 120,
+  "batch": 24,
+  "stats": [
+    {
+      "held": "bonn",
+      "train": [
+        "meeting",
+        "vista",
+        "vista_b3",
+        "vista_new"
+      ],
+      "mode": "mlp",
+      "seed": 11,
+      "train_loss": {
+        "inverse": 0.7267792224884033,
+        "structure": 0.47028157114982605
+      },
+      "supervised": 168,
+      "parameters": 16666
+    },
+    {
+      "held": "bonn",
+      "train": [
+        "meeting",
+        "vista",
+        "vista_b3",
+        "vista_new"
+      ],
+      "mode": "plain",
+      "seed": 11,
+      "train_loss": {
+        "inverse": 0.686342179775238,
+        "structure": 0.4143806993961334
+      },
+      "supervised": 168,
+      "parameters": 16666
+    },
+    {
+      "held": "bonn",
+      "train": [
+        "meeting",
+        "vista",
+        "vista_b3",
+        "vista_new"
+      ],
+      "mode": "signed",
+      "seed": 11,
+      "train_loss": {
+        "inverse": 0.6757771968841553,
+        "structure": 0.30581042170524597
+      },
+      "supervised": 168,
+      "parameters": 16666
+    },
+    {
+      "held": "bonn",
+      "train": [
+        "meeting",
+        "vista",
+        "vista_b3",
+        "vista_new"
+      ],
+      "mode": "mlp",
+      "seed": 29,
+      "train_loss": {
+        "inverse": 0.7073172926902771,
+        "structure": 0.3807302713394165
+      },
+      "supervised": 168,
+      "parameters": 16666
+    },
+    {
+      "held": "bonn",
+      "train": [
+        "meeting",
+        "vista",
+        "vista_b3",
+        "vista_new"
+      ],
+      "mode": "plain",
+      "seed": 29,
+      "train_loss": {
+        "inverse": 0.6652694344520569,
+        "structure": 0.38583946228027344
+      },
+      "supervised": 168,
+      "parameters": 16666
+    },
+    {
+      "held": "bonn",
+      "train": [
+        "meeting",
+        "vista",
+        "vista_b3",
+        "vista_new"
+      ],
+      "mode": "signed",
+      "seed": 29,
+      "train_loss": {
+        "inverse": 0.6742246150970459,
+        "structure": 0.24658846855163574
+      },
+      "supervised": 168,
+      "parameters": 16666
+    },
+    {
+      "held": "bonn",
+      "train": [
+        "meeting",
+        "vista",
+        "vista_b3",
+        "vista_new"
+      ],
+      "mode": "mlp",
+      "seed": 47,
+      "train_loss": {
+        "inverse": 0.7090251445770264,
+        "structure": 0.43328753113746643
+      },
+      "supervised": 168,
+      "parameters": 16666
+    },
+    {
+      "held": "bonn",
+      "train": [
+        "meeting",
+        "vista",
+        "vista_b3",
+        "vista_new"
+      ],
+      "mode": "plain",
+      "seed": 47,
+      "train_loss": {
+        "inverse": 0.678058922290802,
+        "structure": 0.3710014522075653
+      },
+      "supervised": 168,
+      "parameters": 16666
+    },
+    {
+      "held": "bonn",
+      "train": [
+        "meeting",
+        "vista",
+        "vista_b3",
+        "vista_new"
+      ],
+      "mode": "signed",
+      "seed": 47,
+      "train_loss": {
+        "inverse": 0.6861115097999573,
+        "structure": 0.25425589084625244
+      },
+      "supervised": 168,
+      "parameters": 16666
+    },
+    {
+      "held": "meeting",
+      "train": [
+        "bonn",
+        "vista",
+        "vista_b3",
+        "vista_new"
+      ],
+      "mode": "mlp",
+      "seed": 11,
+      "train_loss": {
+        "inverse": 0.7476657032966614,
+        "structure": 0.4583478271961212
+      },
+      "supervised": 176,
+      "parameters": 16666
+    },
+    {
+      "held": "meeting",
+      "train": [
+        "bonn",
+        "vista",
+        "vista_b3",
+        "vista_new"
+      ],
+      "mode": "plain",
+      "seed": 11,
+      "train_loss": {
+        "inverse": 0.6814835071563721,
+        "structure": 0.5586530566215515
+      },
+      "supervised": 176,
+      "parameters": 16666
+    },
+    {
+      "held": "meeting",
+      "train": [
+        "bonn",
+        "vista",
+        "vista_b3",
+        "vista_new"
+      ],
+      "mode": "signed",
+      "seed": 11,
+      "train_loss": {
+        "inverse": 0.7001598477363586,
+        "structure": 0.35729697346687317
+      },
+      "supervised": 176,
+      "parameters": 16666
+    },
+    {
+      "held": "meeting",
+      "train": [
+        "bonn",
+        "vista",
+        "vista_b3",
+        "vista_new"
+      ],
+      "mode": "mlp",
+      "seed": 29,
+      "train_loss": {
+        "inverse": 0.740380048751831,
+        "structure": 0.45640313625335693
+      },
+      "supervised": 176,
+      "parameters": 16666
+    },
+    {
+      "held": "meeting",
+      "train": [
+        "bonn",
+        "vista",
+        "vista_b3",
+        "vista_new"
+      ],
+      "mode": "plain",
+      "seed": 29,
+      "train_loss": {
+        "inverse": 0.7116082310676575,
+        "structure": 0.42766067385673523
+      },
+      "supervised": 176,
+      "parameters": 16666
+    },
+    {
+      "held": "meeting",
+      "train": [
+        "bonn",
+        "vista",
+        "vista_b3",
+        "vista_new"
+      ],
+      "mode": "signed",
+      "seed": 29,
+      "train_loss": {
+        "inverse": 0.7155267596244812,
+        "structure": 0.3139326572418213
+      },
+      "supervised": 176,
+      "parameters": 16666
+    },
+    {
+      "held": "meeting",
+      "train": [
+        "bonn",
+        "vista",
+        "vista_b3",
+        "vista_new"
+      ],
+      "mode": "mlp",
+      "seed": 47,
+      "train_loss": {
+        "inverse": 0.7440066933631897,
+        "structure": 0.5150303840637207
+      },
+      "supervised": 176,
+      "parameters": 16666
+    },
+    {
+      "held": "meeting",
+      "train": [
+        "bonn",
+        "vista",
+        "vista_b3",
+        "vista_new"
+      ],
+      "mode": "plain",
+      "seed": 47,
+      "train_loss": {
+        "inverse": 0.7161696553230286,
+        "structure": 0.40154266357421875
+      },
+      "supervised": 176,
+      "parameters": 16666
+    },
+    {
+      "held": "meeting",
+      "train": [
+        "bonn",
+        "vista",
+        "vista_b3",
+        "vista_new"
+      ],
+      "mode": "signed",
+      "seed": 47,
+      "train_loss": {
+        "inverse": 0.7114498019218445,
+        "structure": 0.4473836421966553
+      },
+      "supervised": 176,
+      "parameters": 16666
+    },
+    {
+      "held": "vista",
+      "train": [
+        "bonn",
+        "meeting",
+        "vista_b3",
+        "vista_new"
+      ],
+      "mode": "mlp",
+      "seed": 11,
+      "train_loss": {
+        "inverse": 0.7166913151741028,
+        "structure": 0.4495026767253876
+      },
+      "supervised": 168,
+      "parameters": 16666
+    },
+    {
+      "held": "vista",
+      "train": [
+        "bonn",
+        "meeting",
+        "vista_b3",
+        "vista_new"
+      ],
+      "mode": "plain",
+      "seed": 11,
+      "train_loss": {
+        "inverse": 0.6600774526596069,
+        "structure": 0.4188891649246216
+      },
+      "supervised": 168,
+      "parameters": 16666
+    },
+    {
+      "held": "vista",
+      "train": [
+        "bonn",
+        "meeting",
+        "vista_b3",
+        "vista_new"
+      ],
+      "mode": "signed",
+      "seed": 11,
+      "train_loss": {
+        "inverse": 0.6954693794250488,
+        "structure": 0.2903957664966583
+      },
+      "supervised": 168,
+      "parameters": 16666
+    },
+    {
+      "held": "vista",
+      "train": [
+        "bonn",
+        "meeting",
+        "vista_b3",
+        "vista_new"
+      ],
+      "mode": "mlp",
+      "seed": 29,
+      "train_loss": {
+        "inverse": 0.7105504870414734,
+        "structure": 0.40053868293762207
+      },
+      "supervised": 168,
+      "parameters": 16666
+    },
+    {
+      "held": "vista",
+      "train": [
+        "bonn",
+        "meeting",
+        "vista_b3",
+        "vista_new"
+      ],
+      "mode": "plain",
+      "seed": 29,
+      "train_loss": {
+        "inverse": 0.6733830571174622,
+        "structure": 0.36020657420158386
+      },
+      "supervised": 168,
+      "parameters": 16666
+    },
+    {
+      "held": "vista",
+      "train": [
+        "bonn",
+        "meeting",
+        "vista_b3",
+        "vista_new"
+      ],
+      "mode": "signed",
+      "seed": 29,
+      "train_loss": {
+        "inverse": 0.676680862903595,
+        "structure": 0.2793291211128235
+      },
+      "supervised": 168,
+      "parameters": 16666
+    },
+    {
+      "held": "vista",
+      "train": [
+        "bonn",
+        "meeting",
+        "vista_b3",
+        "vista_new"
+      ],
+      "mode": "mlp",
+      "seed": 47,
+      "train_loss": {
+        "inverse": 0.729439914226532,
+        "structure": 0.405577689409256
+      },
+      "supervised": 168,
+      "parameters": 16666
+    },
+    {
+      "held": "vista",
+      "train": [
+        "bonn",
+        "meeting",
+        "vista_b3",
+        "vista_new"
+      ],
+      "mode": "plain",
+      "seed": 47,
+      "train_loss": {
+        "inverse": 0.687020480632782,
+        "structure": 0.3323001563549042
+      },
+      "supervised": 168,
+      "parameters": 16666
+    },
+    {
+      "held": "vista",
+      "train": [
+        "bonn",
+        "meeting",
+        "vista_b3",
+        "vista_new"
+      ],
+      "mode": "signed",
+      "seed": 47,
+      "train_loss": {
+        "inverse": 0.6683259010314941,
+        "structure": 0.3223613500595093
+      },
+      "supervised": 168,
+      "parameters": 16666
+    },
+    {
+      "held": "vista_b3",
+      "train": [
+        "bonn",
+        "meeting",
+        "vista",
+        "vista_new"
+      ],
+      "mode": "mlp",
+      "seed": 11,
+      "train_loss": {
+        "inverse": 0.7445109486579895,
+        "structure": 0.46420660614967346
+      },
+      "supervised": 176,
+      "parameters": 16666
+    },
+    {
+      "held": "vista_b3",
+      "train": [
+        "bonn",
+        "meeting",
+        "vista",
+        "vista_new"
+      ],
+      "mode": "plain",
+      "seed": 11,
+      "train_loss": {
+        "inverse": 0.7293512225151062,
+        "structure": 0.44432294368743896
+      },
+      "supervised": 176,
+      "parameters": 16666
+    },
+    {
+      "held": "vista_b3",
+      "train": [
+        "bonn",
+        "meeting",
+        "vista",
+        "vista_new"
+      ],
+      "mode": "signed",
+      "seed": 11,
+      "train_loss": {
+        "inverse": 0.7241098284721375,
+        "structure": 0.3671249449253082
+      },
+      "supervised": 176,
+      "parameters": 16666
+    },
+    {
+      "held": "vista_b3",
+      "train": [
+        "bonn",
+        "meeting",
+        "vista",
+        "vista_new"
+      ],
+      "mode": "mlp",
+      "seed": 29,
+      "train_loss": {
+        "inverse": 0.7518923878669739,
+        "structure": 0.4629327058792114
+      },
+      "supervised": 176,
+      "parameters": 16666
+    },
+    {
+      "held": "vista_b3",
+      "train": [
+        "bonn",
+        "meeting",
+        "vista",
+        "vista_new"
+      ],
+      "mode": "plain",
+      "seed": 29,
+      "train_loss": {
+        "inverse": 0.7342801094055176,
+        "structure": 0.5087684988975525
+      },
+      "supervised": 176,
+      "parameters": 16666
+    },
+    {
+      "held": "vista_b3",
+      "train": [
+        "bonn",
+        "meeting",
+        "vista",
+        "vista_new"
+      ],
+      "mode": "signed",
+      "seed": 29,
+      "train_loss": {
+        "inverse": 0.746748685836792,
+        "structure": 0.3034133017063141
+      },
+      "supervised": 176,
+      "parameters": 16666
+    },
+    {
+      "held": "vista_b3",
+      "train": [
+        "bonn",
+        "meeting",
+        "vista",
+        "vista_new"
+      ],
+      "mode": "mlp",
+      "seed": 47,
+      "train_loss": {
+        "inverse": 0.756397545337677,
+        "structure": 0.5003440976142883
+      },
+      "supervised": 176,
+      "parameters": 16666
+    },
+    {
+      "held": "vista_b3",
+      "train": [
+        "bonn",
+        "meeting",
+        "vista",
+        "vista_new"
+      ],
+      "mode": "plain",
+      "seed": 47,
+      "train_loss": {
+        "inverse": 0.7348560690879822,
+        "structure": 0.3589586913585663
+      },
+      "supervised": 176,
+      "parameters": 16666
+    },
+    {
+      "held": "vista_b3",
+      "train": [
+        "bonn",
+        "meeting",
+        "vista",
+        "vista_new"
+      ],
+      "mode": "signed",
+      "seed": 47,
+      "train_loss": {
+        "inverse": 0.7502560019493103,
+        "structure": 0.34559035301208496
+      },
+      "supervised": 176,
+      "parameters": 16666
+    },
+    {
+      "held": "vista_new",
+      "train": [
+        "bonn",
+        "meeting",
+        "vista",
+        "vista_b3"
+      ],
+      "mode": "mlp",
+      "seed": 11,
+      "train_loss": {
+        "inverse": 0.6831750869750977,
+        "structure": 0.5452213287353516
+      },
+      "supervised": 176,
+      "parameters": 16666
+    },
+    {
+      "held": "vista_new",
+      "train": [
+        "bonn",
+        "meeting",
+        "vista",
+        "vista_b3"
+      ],
+      "mode": "plain",
+      "seed": 11,
+      "train_loss": {
+        "inverse": 0.6600695252418518,
+        "structure": 0.418256014585495
+      },
+      "supervised": 176,
+      "parameters": 16666
+    },
+    {
+      "held": "vista_new",
+      "train": [
+        "bonn",
+        "meeting",
+        "vista",
+        "vista_b3"
+      ],
+      "mode": "signed",
+      "seed": 11,
+      "train_loss": {
+        "inverse": 0.636658251285553,
+        "structure": 0.25916263461112976
+      },
+      "supervised": 176,
+      "parameters": 16666
+    },
+    {
+      "held": "vista_new",
+      "train": [
+        "bonn",
+        "meeting",
+        "vista",
+        "vista_b3"
+      ],
+      "mode": "mlp",
+      "seed": 29,
+      "train_loss": {
+        "inverse": 0.650409996509552,
+        "structure": 0.45057380199432373
+      },
+      "supervised": 176,
+      "parameters": 16666
+    },
+    {
+      "held": "vista_new",
+      "train": [
+        "bonn",
+        "meeting",
+        "vista",
+        "vista_b3"
+      ],
+      "mode": "plain",
+      "seed": 29,
+      "train_loss": {
+        "inverse": 0.6361612677574158,
+        "structure": 0.36792731285095215
+      },
+      "supervised": 176,
+      "parameters": 16666
+    },
+    {
+      "held": "vista_new",
+      "train": [
+        "bonn",
+        "meeting",
+        "vista",
+        "vista_b3"
+      ],
+      "mode": "signed",
+      "seed": 29,
+      "train_loss": {
+        "inverse": 0.6467350125312805,
+        "structure": 0.24348501861095428
+      },
+      "supervised": 176,
+      "parameters": 16666
+    },
+    {
+      "held": "vista_new",
+      "train": [
+        "bonn",
+        "meeting",
+        "vista",
+        "vista_b3"
+      ],
+      "mode": "mlp",
+      "seed": 47,
+      "train_loss": {
+        "inverse": 0.6772302985191345,
+        "structure": 0.42492496967315674
+      },
+      "supervised": 176,
+      "parameters": 16666
+    },
+    {
+      "held": "vista_new",
+      "train": [
+        "bonn",
+        "meeting",
+        "vista",
+        "vista_b3"
+      ],
+      "mode": "plain",
+      "seed": 47,
+      "train_loss": {
+        "inverse": 0.6460443139076233,
+        "structure": 0.3164556622505188
+      },
+      "supervised": 176,
+      "parameters": 16666
+    },
+    {
+      "held": "vista_new",
+      "train": [
+        "bonn",
+        "meeting",
+        "vista",
+        "vista_b3"
+      ],
+      "mode": "signed",
+      "seed": 47,
+      "train_loss": {
+        "inverse": 0.6471949815750122,
+        "structure": 0.2860453426837921
+      },
+      "supervised": 176,
+      "parameters": 16666
+    }
+  ]
+}
