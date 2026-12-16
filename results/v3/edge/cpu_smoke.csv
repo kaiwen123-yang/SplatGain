@@ -1,0 +1,2 @@
+backend,version,cuda_version,device,dtype,batch,layers,tokens,width,heads,parameters,matmul_flops,warmup,repeats,completed,first_ms,p50_ms,p95_ms,peak_allocated_bytes,peak_reserved_bytes,status,error
+numpy_smoke,1.26.4,,CPU,float32,1,1,16,32,4,12288,425984,10,50,50,0.784831,0.0961775,0.12759355,,,ok,
