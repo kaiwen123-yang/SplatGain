@@ -41,3 +41,110 @@ python -B -m unittest discover -s tests -p test_v3_map_seed.py -v
 ~~~
 
 明细见 [desk](../results/v3/opt/desk_supplied_factor.csv) 和 [xyz](../results/v3/opt/xyz_supplied_factor.csv)。相对于各查询 A 统计修复、破坏、新增过近和消除过近，正确率及过近、过远、漏面以全部参考有效射线为分母，2 cm 统计含恰好 2 cm 的点。命中 L1 只在双方有效处计算，颜色 PSNR 取全部像素汇总的平方误差。边缘以参考深度 10 cm 跳变为准。
+
+## 末图关键帧优化与结构消融
+
+[程序](../experiments/v3_map_fit.py) · [优化器](../src/splatgain/v3_map.py) · [编辑](../src/splatgain/v3_map_edits.py) · [逐视角](../results/v3/opt/refit_scores.csv) · [合并表](../results/v3/opt/refit_summary.csv) · [每张快照](../results/v3/opt/refit_steps.csv)
+
+固定同一条轨迹与同一份融合末图。在已到达的关键帧中，将最近五分之一、其余视角中相机平移较远的一半、剩余历史高有效深度视角分为三组。每步各取一张，轮流遍历。640×480 RGB 和已注册深度均为原始观测。查询从未参加优化，输出封存后才取查询相机。各臂用 PyTorch Adam，颜色、透明度 logit、四元数、各向异性对数标准差、三维中心的步长分别为 0.025、0.08、0.0125、0.035、0.00075。四元数每步单位化，中心沿各坐标的总变化限制在 ±12 mm，对数尺度变化限制在初始值的 [−0.80,+0.55]。所有分支都从克隆的 D0 重新出发。K 表示实际迭代次数，投影、排序、合成和参数梯度逐步重算。
+
+| 代号 | 释放的变量与约束 |
+|---|---|
+| D0 | SeedMap 融合，未优化 |
+| D1 | 颜色，RGB Charbonnier 和 5×5 盒式 SSIM，权重 0.8 与 0.2 |
+| D2 | 加透明度，约束有效深度像素覆盖和旧点透明度变化 |
+| D3 | 加四元数和三轴对数尺度，对形状变化加二次惩罚 |
+| D4 | 加中心、鲁棒期望深度残差、同一实测面上相邻深度差及中心位移惩罚。合成透明度不超过 0.15 时不取期望深度 |
+| D5 | 在 D4 前按所有历史观测重算支持度。近似同面计支持。仅当整个 5×5 邻域都量到更远表面才计自由空间冲突。被遮挡、未见不作冲突。减弱反复冲突的点，收窄边缘足迹，加过近单侧惩罚和历史颜色约束 |
+| D6 | 在 D5 前执行一次删、并、分、新的固定顺序编辑，重算可见性。仅强冲突点可删。4 mm 体素内合并朝向和颜色相近的一对。按边缘支持筛选可分裂点，沿第一主轴对称拆分，从漏面或测到更近表面的传感器射线反投影新增。增加的点数受回收槽位和 3072 双重限制 |
+| D7 | 与 D6 使用相同编辑和全图初始化，只让最近五帧视锥内的点接受 Adam 更新。其他点仍参与遮挡、合成和可见性初始化。未实现剔除非活跃高斯的专用核 |
+
+D6nobirth、D6nosplit、D6nomerge、D6noprune 分别关掉新生、分裂、合并、删除。候选在编辑前确定。关闭回收操作后，可用槽位不足会连带约束分裂或新生。删并分后的持久身份、来源像素和父点另存数值侧表，SeedMap 本身继续使用紧凑行号。编辑成本由点数上限与实测时间控制，未学习延迟代价。未参与回传的硬表面深度仍用于全部主评测。
+
+### 32 步配对结果
+
+下表固定 K=32 作为同步数示例。完整的 1、2、4、8、16、32、64 步对照仅在 desk 和 xyz 给定位姿两轨覆盖 D1–D7。自主轨与 desk2 的主对照固定为 D0、D4、D5。跑满的优化过程不因中途得分停止。汇总共 15 种序列及轨迹组合、462 个检查点，2571 条去重评分。不同轨迹原本就有不同点数。只有同一条轨迹下 D0–D5 满足相同初始身份与点数。相机条件见[原协议](V3_VALIDATION.md)和[跟踪实验](../experiments/v3_track.py)。adjacent 为原相邻估计，C3 为共视估计，C6 为收到 C5 历史修订后重新融合的锚定图，C7 为加入重定位的因果轨迹。C7 没有自动继承 C6 锚修订。desk2 的原始跟踪中断照录，修复轨不覆盖原记录。
+
+| 序列与轨迹 | D0 → D5 命中 L1 cm | PSNR dB | 2 cm % | 5 cm % | 10 cm % | 过近 % | 过远 % | 漏面 % |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| desk supplied | 8.16 → 4.43 | 14.51 → 16.71 | 46.28 → 63.26 | 68.97 → 85.15 | 84.04 → 92.63 | 15.14 → 3.99 | 0.58 → 2.90 | 0.24 → 0.48 |
+| desk adjacent | 9.39 → 10.87 | 12.35 → 11.47 | 26.77 → 20.73 | 59.99 → 49.32 | 79.91 → 73.54 | 15.39 → 5.73 | 3.25 → 18.28 | 1.46 → 2.45 |
+| desk C3 | 9.52 → 9.07 | 12.74 → 12.05 | 25.27 → 25.61 | 59.14 → 57.63 | 79.23 → 79.82 | 16.85 → 6.65 | 2.63 → 11.41 | 1.29 → 2.12 |
+| desk C6 | 9.80 → 9.22 | 12.71 → 12.08 | 24.24 → 22.67 | 57.56 → 55.27 | 78.35 → 79.14 | 17.70 → 7.18 | 2.70 → 11.66 | 1.25 → 2.01 |
+| desk C7 | 10.74 → 7.39 | 13.06 → 13.40 | 21.88 → 28.93 | 52.42 → 66.79 | 77.58 → 85.25 | 20.19 → 9.22 | 1.48 → 4.25 | 0.76 → 1.28 |
+| xyz supplied | 6.99 → 3.39 | 17.08 → 18.57 | 65.58 → 75.92 | 77.95 → 89.33 | 85.24 → 94.56 | 14.49 → 2.69 | 0.06 → 2.54 | 0.21 → 0.21 |
+| xyz adjacent | 7.83 → 18.34 | 14.74 → 12.36 | 42.83 → 5.35 | 76.43 → 20.28 | 85.80 → 42.28 | 9.94 → 1.54 | 3.07 → 54.91 | 1.19 → 1.28 |
+| xyz C3 | 7.48 → 14.13 | 14.09 → 12.19 | 48.77 → 10.19 | 77.44 → 27.79 | 86.29 → 60.28 | 9.94 → 1.65 | 2.63 → 36.77 | 1.14 → 1.30 |
+| xyz C6 | 7.32 → 12.51 | 14.04 → 12.36 | 48.26 → 10.87 | 77.09 → 33.56 | 86.67 → 65.86 | 10.02 → 1.59 | 2.25 → 31.39 | 1.06 → 1.16 |
+| xyz C7 | 6.51 → 5.93 | 14.31 → 14.05 | 48.55 → 41.90 | 80.19 → 76.45 | 88.08 → 90.03 | 10.02 → 2.96 | 1.31 → 6.09 | 0.60 → 0.93 |
+| desk2 supplied | 12.99 → 5.82 | 14.41 → 16.95 | 38.21 → 56.88 | 56.66 → 79.60 | 72.49 → 89.45 | 26.48 → 5.09 | 0.54 → 4.33 | 0.49 → 1.13 |
+| desk2 adjacent | 15.03 → 12.98 | 11.08 → 10.83 | 20.14 → 23.23 | 44.02 → 47.92 | 66.65 → 67.41 | 21.53 → 8.12 | 7.55 → 17.11 | 4.27 → 7.36 |
+| desk2 C3 | 14.19 → 13.13 | 11.07 → 10.83 | 22.92 → 22.78 | 48.05 → 46.13 | 69.03 → 65.94 | 17.99 → 6.39 | 8.57 → 19.91 | 4.41 → 7.76 |
+| desk2 C6 | 14.19 → 13.13 | 11.07 → 10.83 | 22.92 → 22.81 | 48.05 → 46.16 | 69.03 → 65.97 | 17.99 → 6.40 | 8.57 → 19.89 | 4.41 → 7.73 |
+| desk2 C7 | 14.50 → 12.37 | 11.16 → 11.19 | 20.10 → 24.51 | 43.29 → 49.08 | 67.73 → 69.44 | 20.45 → 9.04 | 7.20 → 14.74 | 4.63 → 6.78 |
+
+在 desk 给定轨，D1 对 2 cm 的改变严格为零，PSNR 升 1.33 dB。D2 达 49.60%，D3 反降至 43.73%，D4 回到 57.64%，D5 达 63.26%。D6 删除 7509、合并 1608、分裂 1536、新生 153，198577 点减少到 191149 点，63.29% 和 16.70 dB 与 D5 接近。禁分裂后反而达到 63.37% 和 16.72 dB。D7 仅对 70225 个活跃点施加梯度，降到 60.46% 和 16.14 dB。xyz 的 D6 比 D5 少 3677 点，2 cm 从 75.92% 到 75.84%。未见固定结构操作有稳定额外质量收益。
+
+**局部坐标系与全局漂移。** 保持地图不变，用上一个预定写图帧 $a=i-7$ 的位姿误差离线平移和旋转查询相机，$T'_q=\hat T_a(T_a^{ref})^{-1}T_q^{ref}$。未配对的锚不换成别的帧。这个诊断含参考位姿，不能加到主成绩中。在 [xyz 相邻轨](../results/v3/opt/xyz_adjacent_alignment_summary.csv)，D0 的 2 cm 由 42.83% 降至 19.61%，D5 却由 5.35% 回到 47.17%，过远由 54.91% 回到 11.02%。[xyz C7](../results/v3/opt/xyz_C7_alignment_summary.csv) 的 D5 从 41.90% 回到 68.64%。[desk 相邻](../results/v3/opt/desk_adjacent_alignment_summary.csv) 和 [desk C7](../results/v3/opt/desk_C7_alignment_summary.csv) 分别从 20.73% 回到 48.88%、28.93% 回到 60.54%。冻结相机优化能增强局部测量一致性，但地图也会更贴合错误的世界坐标。仅靠不断增大深度损失或抑制前景，可能将过近转成过远。
+
+## 诊断 64 步后突然出现的近面
+
+[逐视角](../results/v3/opt/desk_supplied_projection.csv) · [不变参数的读出交换](../results/v3/opt/desk_supplied_projection_summary.csv) · [代码](../experiments/v3_map_projection.py)
+
+在 desk 给定相机的 D5，K 从 32 增到 64 时，原 Tiled 深度命中 L1 由 4.43 cm 增至 13.52 cm。第 199、239、279 个查询最突出。第 239 个查询的中心像素，在相机前方 0.30 m 内共有 628 个高斯的投影进入 8σ 足迹，中心均在图外，最远横坐标绝对值超过 25530 像素。它们在该像素的累积不透明度从 0.399 升至 0.612，跨过硬深度阈值。
+
+针孔投影导数里有 $-f_x x/z^2$ 和 $-f_y y/z^2$。当相机绕过某个极偏轴的点，深度接近裁剪面时，局部线性化会生成很大的椭圆。[gsplat 的训练投影实现](https://github.com/nerfstudio-project/gsplat/blob/v1.5.3/gsplat/cuda/include/Utils.cuh)在计算导数时对归一化方向限幅。为只检验这一个因素，在原 Tiled 的相机空间把该导数的方向限制在各边向外扩展宽、高 15% 的范围内。对世界系的输入轴施加等价的临时剪切，中心投影、深度、排序、原始 3D 参数与硬阈值均不变。临时轴不能写回地图。
+
+仅改变上述读出，D5 的 K=64 在第 239 个查询消除 173916 条过近，14 个查询汇总 2 cm 从 57.68% 回到 66.48%，过近从 14.65% 到 3.31%，命中 L1 从 13.52 到 4.15 cm，PSNR 从 16.42 到 17.36 dB。相同改变在 D0 只将 2 cm 从 46.28% 改为 46.75%。这是训练与评测投影实现的交互，不能把变化全部归给优化算法。原末图表仍用原 Tiled，未替换负结果。诊断未检验其它核的截断、饱和、梯度或抗锯齿差异。
+
+### 复跑窗口和读出交换
+
+D54 的 CUDA Toolkit 12.8、PyTorch 2.8.0+cu128，安装独立 [gsplat 1.5.3](https://pypi.org/project/gsplat/1.5.3/) 环境，核对发行包内 Apache-2.0 许可证。仅导入现成的 CUDA 光栅化接口，未复制该项目源文件。首轮扩展构建约 213 秒。令 TRACK 指向跟踪程序生成的同序列去查询轨迹。传入 C6 已修订的最终锚和地图时不重写历史到达前结果。下例要求使用新的工作目录，或使用原封存轨迹生成的同一目录。重启按已完成的臂核对输入和输出摘要，未完整的臂保留部分文件再从 D0 复算。GPU 并发及反向原子加法会带来重跑差异，摘要用于检查同次快照与轨迹，不承诺跨运行逐比特一致。
+
+~~~bash
+python -m pip install gsplat==1.5.3
+export PYTHONPATH=src:. OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1
+export MAX_JOBS=2 TORCH_CUDA_ARCH_LIST=12.0   # 仅本批 Blackwell
+run_map () {
+    python -B experiments/v3_map_fit.py "$root" --folder "$out" "$@"
+}
+for seq in desk xyz desk2; do
+    root="$TUM/rgbd_dataset_freiburg1_$seq"
+    key="$seq"
+    if [ "$seq" = desk2 ]; then key=1_desk2; fi
+    for mode in supplied adjacent C3 C6 C7; do
+        out=work/opt/"$seq"_"$mode"
+        pose=()
+        case "$mode" in
+            adjacent) pose=(--track "work/base/${key}_40/track.csv") ;;
+            C3|C7) pose=(--track "$TRACK/$key/$mode/track.csv") ;;
+            C6) pose=(--anchors "$TRACK/$key/C6") ;;
+        esac
+        if [ "$seq" != desk2 ] && [ "$mode" = supplied ]; then
+            run_map --arms D1 D2 D3 D4 D5 --stem fit15
+        elif [ "$seq" = desk ] && [[ "$mode" = adjacent || "$mode" = C3 ]]; then
+            run_map "${pose[@]}" --arms D1 D2 D3 D4 D5 --score off
+        else
+            run_map "${pose[@]}" --arms D4 D5 --score off
+        fi
+        run_map --arms D4 D5 --steps 32 --score only --stem joint
+        if [[ "$seq" = desk && ( "$mode" = adjacent || "$mode" = C3 ) ]] ||
+           [[ "$mode" = supplied && "$seq" != desk2 ]]; then
+            variants=(D6 D7 D6nobirth D6nosplit D6nomerge D6noprune)
+            run_map "${pose[@]}" --arms "${variants[@]}" --score off
+            run_map --arms "${variants[@]}" --score only --steps 32 --stem edits
+            if [ "$mode" = supplied ]; then
+                run_map --arms D6 D7 --score only --stem fit67
+            fi
+        fi
+        if [[ "$seq" != desk2 && ( "$mode" = adjacent || "$mode" = C7 ) ]]; then
+            python -B experiments/v3_map_alignment.py "$root" "${pose[@]}" --folder "$out"
+        fi
+    done
+done
+python -B experiments/v3_map_report.py --source work/opt --output work/opt/check \
+    {desk,xyz,desk2}_{supplied,adjacent,C3,C6,C7}
+python -B experiments/v3_map_projection.py "$TUM/rgbd_dataset_freiburg1_desk" \
+    --folder work/opt/desk_supplied
+python -B -m unittest discover -s tests -p 'test_v3_map*.py' -v
+~~~
