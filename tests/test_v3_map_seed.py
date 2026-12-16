@@ -16,11 +16,17 @@ class SeedFactors(unittest.TestCase):
         with self.assertRaises(ValueError):
             factorial(initial, dict(ids=np.array([1, 2, 0])))
 
-    def test_tum_reproduction_and_ray_counts(self):
+    def test_desk_reproduction_and_ray_counts(self):
+        self.check_reproduction("desk", 14, 3208480)
+
+    def test_xyz_reproduction_and_ray_counts(self):
+        self.check_reproduction("xyz", 19, 4416436)
+
+    def check_reproduction(self, scene, n, rays):
         folder = Path(__file__).resolve().parents[1]/"results"/"v3"
-        current = read(folder/"opt"/"desk_supplied_factor.csv")
-        recorded = {(r["index"], r["clock"]): r for r in read(folder/"tum"/"desk_supplied_scores.csv")}
-        self.assertEqual(len(current), 14*6)
+        current = read(folder/"opt"/f"{scene}_supplied_factor.csv")
+        recorded = {(r["index"], r["clock"]): r for r in read(folder/"tum"/f"{scene}_supplied_scores.csv")}
+        self.assertEqual(len(current), n*6)
         for row in current:
             source = recorded[row["index"], "arrival"]
             self.assertEqual(int(row["repairs2"])-int(row["harms2"]),
@@ -36,7 +42,7 @@ class SeedFactors(unittest.TestCase):
                       "all_miss", "edge_rays", "edge_ok2"):
                 self.assertEqual(row[k], baseline[k])
         result = aggregate(current, ["branch"])
-        self.assertEqual([r["rays"] for r in result], [3208480]*6)
+        self.assertEqual([r["rays"] for r in result], [rays]*6)
 
 
 if __name__ == "__main__":
