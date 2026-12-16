@@ -365,3 +365,34 @@ done
 python -B experiments/v3_map_near_report.py --source work/opt --benchmark "$BENCH" \
     --output work/opt/near {3_long_office_household,xyz}_{supplied,C7}
 ~~~
+
+## fr2/xyz 复核
+
+[首图与锚](../results/v3/opt/fr2_near/prefixes.csv) · [快照](../results/v3/opt/fr2_near/steps.csv) · [2160 个读数](../results/v3/opt/fr2_near/scores.csv) · [轨迹汇总](../results/v3/opt/fr2_near/summary.csv) · [薄层检查](../results/v3/opt/fr2_near/checks.csv)
+
+fr2/xyz 归入训练空间。排除原始动捕中八个歧义时间戳，仅对给定位姿和离线查询相机使用该参考。保留 3615 对传感器输入，452 张预定建图关键帧，90 个查询，共 19260214 条参考有效射线。每份初始图均重算一次。给定、C0 相邻、C5 局部 BA 和 C7 重定位分别保留各自的点数。三个优化阶段和两种投影交叉后，原生与限幅的几何计数在 1080 个配对中逐图一致。虽然有个别高斯中心位于近裁剪面附近，0.30 m 内没有一个高斯的投影足迹触及中心像素。参考深度最小值约 0.4884 m。此序列没有复现 fr3 的中心遮挡故障。
+
+| 轨迹 | 点数 | D0 → D5 的 L1 cm | PSNR dB | 2 cm % | 5 cm % | 10 cm % | 过近 % | 过远 % | 漏面 % |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 给定 | 148678 | 9.21 → 4.13 | 14.00 → 14.55 | 62.48 → 73.48 | 77.14 → 89.98 | 84.12 → 95.00 | 15.84 → 2.98 | 0.01 → 1.97 | 0.03 → 0.05 |
+| C0 | 148547 | 10.31 → 7.26 | 13.61 → 13.03 | 36.47 → 48.24 | 73.54 → 81.59 | 84.32 → 90.36 | 15.43 → 5.68 | 0.20 → 3.67 | 0.05 → 0.28 |
+| C5 | 140268 | 8.07 → 5.37 | 13.81 → 13.70 | 52.06 → 61.53 | 78.40 → 86.92 | 86.19 → 93.57 | 13.48 → 3.45 | 0.28 → 2.88 | 0.04 → 0.10 |
+| C7 | 139973 | 7.77 → 4.91 | 13.93 → 13.97 | 52.21 → 62.49 | 78.40 → 87.19 | 86.80 → 93.72 | 12.98 → 3.17 | 0.19 → 3.02 | 0.04 → 0.10 |
+
+C7 自主轨 D4 也达到 62.18%、4.93 cm 和 14.00 dB。遮挡项之外，已经有相当部分来自 D4 的几何优化。D5 在 C0、C5 上损失了颜色，各轨的过远与漏面都有增加。在本序列的改善还不能推断另一物理空间的表现。
+
+~~~bash
+root="$TUM/rgbd_dataset_freiburg2_xyz"
+for arm in supplied C0 C5 C7; do
+    flags=()
+    case "$arm" in
+        C0) flags=(--track work/base/2_xyz_40/track.csv) ;;
+        C5|C7) flags=(--track "$TRACK/2_xyz/$arm/track.csv") ;;
+    esac
+    out="work/opt/2_xyz_$arm"
+    python -B experiments/v3_map_transfer.py "$root" --folder "$out" --gpu-fraction .095 "${flags[@]}"
+    python -B experiments/v3_map_near.py "$root" --folder "$out" "${flags[@]}"
+done
+python -B experiments/v3_map_near_report.py --source work/opt --benchmark "$BENCH" \
+    --output work/opt/fr2_near 2_xyz_{supplied,C0,C5,C7}
+~~~

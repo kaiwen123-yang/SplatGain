@@ -45,6 +45,20 @@ class NearPlane(unittest.TestCase):
                 if r["case"].startswith("3_long_") and r["renderer"] == "raw":
                     self.assertEqual(r["all_near"], r["all_rays"])
 
+    def test_fr2_xyz_does_not_share_the_office_artifact(self):
+        folder = ROOT/"results"/"v3"/"opt"/"fr2_near"
+        with (folder/"scores.csv").open(encoding="utf-8") as f:
+            scores = list(csv.DictReader(f))
+        self.assertEqual(len(scores), 4*90*3*2)
+        before = {(r["case"], r["branch"], r["index"]): r for r in scores if r["renderer"] == "raw"}
+        for r in scores:
+            original = before[r["case"], r["branch"], r["index"]]
+            for key in ("all_rays", "all_ok2", "all_ok5", "all_ok10", "all_near", "all_miss"):
+                self.assertEqual(original[key], r[key])
+        with (folder/"checks.csv").open(encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                self.assertEqual(int(r["raw_touch30"]), 0)
+
     def test_measured_off_axis(self):
         rows = self.read("checks.csv")
         fr3 = [r for r in rows if r["case"].startswith("3_long_")]
