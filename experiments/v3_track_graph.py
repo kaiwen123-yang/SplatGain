@@ -68,9 +68,9 @@ def score_poses(paths, packets, reference):
                    **evaluate(est, target))
 
 
-def score_map(root, packets, reference, model, device):
+def score_map(root, packets, reference, model, device, *, world_origin=None, bounded=False):
     engine = Tiled(device)
-    first = reference[packets[0][0]]
+    first = reference[packets[0][0]] if world_origin is None else world_origin
     fields = {k: v.numpy() for k, v in vars(model.field).items()}
     scores, missing = [], []
     for i, (t, _, line) in enumerate(packets):
@@ -82,7 +82,11 @@ def score_map(root, packets, reference, model, device):
         sensor = next(read_frames([line], root))
         pose = np.linalg.solve(first, reference[t])
         view = Frame(sensor.uid, t, sensor.K, pose, sensor.rgb, sensor.depth)
-        image = engine(fields, view.K, pose, view.size)[0]
+        tested = fields
+        if bounded:
+            from experiments.v3_map_projection import bounded_field
+            tested = bounded_field(fields, view.K, pose, view.size)
+        image = engine(tested, view.K, pose, view.size)[0]
         z = np.where(image[..., 5] > 0., image[..., 5], np.inf)
         stats, _ = measures(z, image[..., :3], view)
         hit = np.isfinite(z) & (view.depth > 0)

@@ -7,6 +7,7 @@ import argparse
 from collections import Counter
 from pathlib import Path
 import sys
+from time import perf_counter
 
 import numpy as np
 
@@ -27,23 +28,26 @@ from splatgain.v3_track_graph import Factor, solve
 from splatgain.v3_track_pair import extract, candidates, pair
 
 
-def run(root, source, device):
-    out = source/"C7D"
-    out.mkdir(exist_ok=False)
-    packets, _ = pairs(root)
+def fit(root, source, packets):
     raw = verify_track(packets, read(source/"C5"/"track.csv"))
     raw = {i: T for i, T in raw.items() if i % 8 == 0}
     keys = list(raw)
     edges, links, archive, cached = [], [], [], []
+    timing = []
     for j, i in enumerate(keys):
+        start = perf_counter()
         f = next(read_frames([packets[i][2]], root))
         patch = low(f, raw[i])
         cached.append((patch.uid, patch.K, patch.time, patch.rgb.copy(), patch.depth.copy()))
+        loaded = perf_counter()
         obs = Observation.from_rgbd(f.time, f.K, f.rgb, f.depth)
         current = extract(obs)
+        extracted = perf_counter()
         if j:
             edges.append(Factor(j-1, j, np.linalg.solve(raw[keys[j-1]], raw[i]), False))
-        for k in candidates(archive, current):
+        selected = candidates(archive, current)
+        retrieved = perf_counter()
+        for k in selected:
             target, info = pair(archive[k], current)
             if target is not None:
                 m, rad = change(np.linalg.solve(raw[keys[k]], raw[i]), target)
@@ -51,10 +55,23 @@ def run(root, source, device):
                 edges.append(Factor(k, j, target, True))
             links.append(dict(index=i, anchor=keys[k], **info))
         archive.append(current)
-    save(out/"links.csv", rectangular(links))
+        timing.append(dict(index=i, decode_s=loaded-start, descriptor_s=extracted-loaded,
+                           retrieval_s=retrieved-extracted, verify_s=perf_counter()-retrieved))
+    start = perf_counter()
     revised, audit = solve(list(raw.values()), edges)
+    solve_s = perf_counter()-start
     counts = Counter(r["status"] for r in links)
     audit.update(anchors=len(raw), attempts=len(links), accepted=counts["accepted"])
+    return raw, revised, cached, rectangular(links), audit, timing, solve_s
+
+
+def run(root, source, device):
+    out = source/"C7D"
+    out.mkdir(exist_ok=False)
+    packets, _ = pairs(root)
+    raw, revised, cached, links, audit, _, _ = fit(root, source, packets)
+    keys = list(raw)
+    save(out/"links.csv", links)
     save(out/"graph.csv", [audit])
     save(out/"post.csv", [dict(index=i, T_wc=dump(T)) for i, T in zip(keys, revised, strict=True)])
     from splatgain.real.sequence import Frame
