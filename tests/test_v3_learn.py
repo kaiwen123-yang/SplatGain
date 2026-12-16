@@ -160,3 +160,72 @@ class JointTests(unittest.TestCase):
             self.assertEqual(counts['requested']-counts['local_reject']-
                              counts['third_reject'],int((b!=0).sum()))
             self.assertTrue(torch.equal(out.delta,safe.delta))
+
+    def test_complete_sensor_schedule_without_reference_assets(self):
+        import csv
+        import json
+        from splatgain.v3_learn_data import sensor_stream
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            scene = root/'rgbd_dataset_freiburg2_xyz'
+            scene.mkdir()
+            # Deliberately omit the held image, every unused image and all
+            # ground truth. The learner may only decode keyframe RGB-D.
+            for channel in ('rgb','depth'):
+                lines = []
+                for i in range(41):
+                    name = f'{channel}_{i}.npy'
+                    lines.append(f'{i}.0 {name}\n')
+                    if i%8==0:
+                        image = (np.ones((40,40,3),np.uint8) if channel=='rgb'
+                                 else 5000*np.ones((40,40),np.uint16))
+                        np.save(scene/name,image)
+                (scene/f'{channel}.txt').write_text(''.join(lines))
+            track = root/'track.csv'
+            cols = ('index','rgb_time','depth_time','T_wc')
+            with track.open('w',newline='') as f:
+                w = csv.writer(f)
+                w.writerow(cols)
+                for i in range(41):
+                    if i!=39:
+                        w.writerow((i,i,i,'' if i==24 else json.dumps(np.eye(4).tolist())))
+            frames = list(sensor_stream(root,'2_xyz',track,train=True))
+            self.assertEqual([i for i,_ in frames],[0,8,16,24,32,40])
+            self.assertIsNone(frames[3][1])
+            with track.open('a',newline='') as f:
+                csv.writer(f).writerow((39,39,39,''))
+            with self.assertRaisesRegex(ValueError,'trailing track'):
+                list(sensor_stream(root,'2_xyz',track,train=True))
+
+    def test_split_overflow_edits_the_parent(self):
+        trial,x,_ = fixture()
+        out = Operator(width=32,heads=4,depth=1)(x,128)
+        out.logits = torch.zeros_like(out.logits)
+        out.logits[:,3] = 1.
+        no_split,_,stats = write(trial,x,out,max_splits=0)
+        self.assertEqual((len(no_split.counts),stats['edited'],stats['split']),
+                         (len(trial.counts),25,0))
+        three,_,stats = write(trial,x,out,max_splits=3)
+        self.assertEqual((len(three.counts),stats['edited'],stats['split']),
+                         (len(trial.counts)+3,22,3))
+
+    def test_frozen_prefix_suffix_match_full_raster_for_tiny_map(self):
+        from splatgain.anisotropic import Gaussians, Rigid, Pinhole, render
+        from splatgain.v3_learn_data import visibility
+        # Four overlapping splats with a depth tie. Every other contributor
+        # fits in the nearest-neighbour stencil for each active splat.
+        n = 4
+        field = Gaussians(torch.arange(n),
+            torch.tensor([[-.01,0.,1.],[.018,.01,1.],[0.,-.012,1.1],[0.,0.,.9]]),
+            torch.eye(3).repeat(n,1,1),torch.log(torch.tensor([[.03,.02,.01]]).repeat(n,1)),
+            torch.tensor([1.,-.3,.25,.9]),torch.arange(12).float().reshape(n,3)/12.)
+        K = np.array([[40.,0.,3.5],[0.,40.,3.5],[0.,0.,1.]])
+        frame = Frame('1',1.,K,np.eye(4),np.zeros((8,8,3)),np.ones((8,8)))
+        truth = render(field,Rigid(torch.eye(3),torch.zeros(3)),Pinhole(8,8,40.,40.,3.5,3.5),
+                       background=(0.,0.,0.))
+        expected = torch.cat((truth.rgb,truth.depth_moment[...,None],truth.opacity[...,None]),-1)
+        p = packed(field)
+        v = visibility(p,np.arange(n),frame)
+        actual,_ = composite(p,v)
+        u,y = v['uv'].long().unbind(-1)
+        torch.testing.assert_close(actual,expected[y,u],atol=1e-6,rtol=1e-5)

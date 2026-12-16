@@ -184,16 +184,23 @@ def train(args):
         row = log_record(j+1,stats,norm)
         row.update(scene=args.scenes[scene],state=mode)
         logs.append(row)
+        if j+1 in args.milestones and j+1<args.steps:
+            # Preserve a matched-step comparison before additional optimization.
+            recorded = dict(info,steps=j+1,planned_steps=args.steps,milestone=True)
+            atomic(dict(**recorded,model=net.state_dict(),complete=True),
+                   args.folder/f'model_{j+1}.pt')
         if (j+1)%args.save_every==0 or j+1==args.steps:
             print(args.kind,args.route,args.seed,j+1,round(row['loss'],5),
                   round(row['agreement'],4),flush=True)
             atomic(dict(config=info,model=net.state_dict(),optimizer=optimizer.state_dict(),
                         logs=logs),checkpoint)
-    atomic(dict(**info,model=net.state_dict(),complete=True),final)
-    with (args.folder/'steps.csv').open('w',newline='') as f:
+    table = args.folder/'steps.csv'
+    with table.with_suffix('.pending').open('w',newline='') as f:
         writer = csv.DictWriter(f,fieldnames=list(logs[0]),lineterminator='\n')
         writer.writeheader()
         writer.writerows(logs)
+    table.with_suffix('.pending').replace(table)
+    atomic(dict(**info,model=net.state_dict(),complete=True),final)
     print('complete',sum(p.numel() for p in net.parameters()),
           torch.cuda.max_memory_allocated(),round(perf_counter()-start,3),flush=True)
 
@@ -215,6 +222,7 @@ if __name__=='__main__':
                                     'no_solve','no_future','wrong_visibility'),default='full')
     p.add_argument('--steps',type=int,default=512)
     p.add_argument('--save-every',type=int,default=128)
+    p.add_argument('--milestones',type=int,nargs='*',default=(384,))
     p.add_argument('--unroll',type=int,default=2)
     p.add_argument('--lr',type=float,default=8e-5)
     args = p.parse_args()

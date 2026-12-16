@@ -71,7 +71,7 @@ def execute(args):
                        model.parent,'--seed',seed,'--steps',args.steps,'--depth',args.depth,
                        '--width',args.width,'--tokens',args.tokens,'--unroll',args.unroll,
                        '--samples',args.samples,'--save-every',args.interval]
-                if not run(job,cmd,model.parent/'steps.csv',args.fit/f'{job}.log'):
+                if not run(job,cmd,model,args.fit/f'{job}.log'):
                     failures.append(job)
             else:
                 if args.follow_fit:

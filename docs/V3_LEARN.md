@@ -336,3 +336,20 @@ for arm in plain mlp; do
   done
 done
 ~~~
+
+## 额外消融种子、恢复与复核
+
+[种子 29 和 47 的训练记录](../results/v3/learn/train_ablations_paired/fit.csv)补齐七个消融组，每组均有 11、29、47 三个种子，共 21 个模型、8064 次优化器更新。相同种子的抽样位置与错误状态依训练步重放。去历史使用专门的当前视角教师，去未来不使用后续视角计算损失，因此不能以训练损失大小直接推断其真实地图排名。前面只含种子 11 的表保留原有范围。
+
+阶段快照改为先写完逐步日志再发布最终模型。超过 384 步的训练默认单独保存第 384 步权重，其 planned_steps 字段保留预定总步数。这允许按训练步数匹配，同时保留完整训练结果。按 96 或 128 步自动保存的 resume.pt 还含优化器和历史损失。输入签名不一致时拒绝恢复。测试覆盖故意缺少查询文件与全部参考文件的传感器清单、丢跟行保留、尾部额外记录拒绝、超出分裂预算退回母点编辑，以及四个重叠高斯在有深度并列时的前后层局部合成与完整稠密渲染一致性。
+
+~~~bash
+jobs="no_history no_camera no_competition no_solve no_future wrong_visibility off"
+python -B experiments/v3_learn_batch.py fit --scenes 3_long_office_household \
+  --cache "$OUT/cache" --preflight "$OUT/capacity_audit.csv" --fit "$OUT/first" \
+  --steps 384 --seeds 29 47 --jobs $jobs
+python -B experiments/v3_learn_batch.py eval --root "$TUM" --track-root "$BASE" \
+  --fit "$OUT/first" --output "$OUT/first_eval" --seeds 29 47 --jobs $jobs
+python -B experiments/v3_learn_report.py --source "$OUT/first" \
+  --target "$OUT/more_ablations" --label fit --seeds 29 47 --jobs $jobs
+~~~
