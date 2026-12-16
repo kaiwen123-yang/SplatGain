@@ -7,8 +7,8 @@ import cv2
 
 from experiments.v3_map_seed import arrays, observation, setup, Tiled, SeedMap
 from experiments.v3_map_projection import bounded_field
-from experiments.v3_bench import save
-from splatgain.v3.tum import pairs, poses, role
+from experiments.v3_bench import save, read, reference_transform
+from splatgain.v3.tum import pairs, poses, role, verify_track
 from splatgain.v3.metrics import image_scores
 
 PAPER = (242, 243, 240)
@@ -58,7 +58,10 @@ def video(a):
     root = a.tum/f'rgbd_dataset_freiburg{a.scene}'
     packets, _ = pairs(root)
     truth = poses(root, [t for t, _, _ in packets])
-    origin = truth[packets[0][0]]
+    track = verify_track(packets, read(a.track)) if a.track else None
+    anchor, transform = reference_transform(packets, truth, track)
+    if anchor and not a.track and 'tracked' in a.name.lower():
+        raise ValueError('supply tracked poses for a nonzero display origin')
     engine = Tiled(a.device)
     data = [arrays(SeedMap.load(path)) for path in (a.left, a.right)]
     indices = [i for i in range(len(packets)) if role(i, 40) == 'query']
@@ -79,7 +82,7 @@ def video(a):
                 rows.append(dict(index=i, status='missing_reference'))
                 writer.stdin.write(canvas.tobytes())
                 continue
-            q = observation(root, packets[i], np.linalg.solve(origin, truth[packets[i][0]]))
+            q = observation(root, packets[i], transform @ truth[packets[i][0]])
             rgb = color(q.rgb)
             outputs, notes, depths = [], [], []
             row = dict(index=i, status='ok')
@@ -129,4 +132,5 @@ if __name__ == '__main__':
     p.add_argument('--device', default='cuda')
     p.add_argument('--bounded', action='store_true')
     p.add_argument('--gallery', type=Path)
+    p.add_argument('--track', type=Path, help='sealed trace defining the map coordinate system')
     video(p.parse_args())
