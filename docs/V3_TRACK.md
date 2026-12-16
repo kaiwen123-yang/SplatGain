@@ -181,3 +181,36 @@ C7D 继续保留 C5 的关键帧时间边，以独立的双向特征配准替代
 [轨迹](../results/v3/track/direct/poses.csv) · [末图](../results/v3/track/direct/maps.csv) · [逐查询](../results/v3/track/direct/views.csv)
 
 xyz 的 110115 个高斯以首帧坐标评分，边缘 2 cm 为 29.42%，命中 L1 为 5.99 cm。与 C0 比，几何细节和颜色均有改善，过近率仍从 9.94% 增至 11.25%。desk 也降低了轨迹误差，末图 2 cm 却低于 C0 的 26.77%。room 的细节好于 C7G，过近率高于 C7G。不能由此主张可跨空间稳定受益。对五份 C5 输入分别运行 python -B experiments/v3_track_pair.py "$root" --source "$out"，再运行 python -B experiments/v3_track_pair_report.py desk xyz 1_desk2 recovery/1_desk2 1_room --source work/track --output work/track/direct_table 核对直接约束数与 C7G 查询分母。
+
+## fr3/long_office_household 的缺测与共同支持
+
+TUM 官方长办公室共有 2488 对，62 个查询，2426 个传感器时刻。视频第一次生成因第 0 对无动捕而失败，复核确认[第 0、1 对均无参考](../results/v3/track/office/common/without_reference.csv)。此前试算首帧误差仅对参考重置了原点，估计仍取第 0 对坐标。已改为两边都相对首个共同有效时刻，即此序列第 2 对。重新运行 C7，修订前后预测轨迹文件逐字节一致，改动只影响离线读数。第 0、1 对仍进入前端，不臆造参考。
+
+[共同的 2423 个参考时刻](../results/v3/track/office/common/paired.csv)上 C0/C1/C2/C3/C3W/C4/C5/C7 的 ATE 分别为 37.98/9.72/9.45/25.13/37.98/31.39/22.43/9.82 cm。C2 仍优于 C7。C7 相邻匹配平移 RPE 为 8.97 mm，C2 为 4.81 mm。[第 1212 对](../results/v3/track/office/failures.csv)原配准被拒绝，C7 从第 1208、1200 对的几何约束中恢复，分别相对参考差 21.62、21.45 mm，因此 C7 输出 2426/2426，另外七臂均为 2425/2426。C7 共 44 个通过的旧视角双票时刻，另有这次短间隔恢复。90 条[支持约束](../results/v3/track/office/loops.csv)中的 87 条有参考，均没有超出 10 cm 或 5°。另三条使用第 0 对旧锚，无法判断误差。
+
+用原传感器轨和 C3、C4、C5、C3W、C7 的脚本分别封存轨迹后，命令如下。3_long_office_household 为目录后缀，实际目录名为 rgbd_dataset_freiburg3_long_office_household。
+
+~~~bash
+python -B experiments/v3_track_report.py 3_long_office_household --root work/v3/tum --base work/base --source work/track --output work/track/office_table
+python -B experiments/v3_track_common.py 3_long_office_household --root work/v3/tum --base work/base --source work/track --output work/track/office_common
+~~~
+
+## 本地视频
+
+离线回放呈现配对 RGB、配准深度、轨迹和关键帧、C6 高斯中心俯视图。白线为参考，蓝色为 C0，橙色为 C7，在 desk2 上改为 R0，desk 同时有粉色 C1。C6 独立使用 C5 的历史姿态修订清单逐帧回滚重融合。高斯颜色按每 64 个配对时刻所属分组循环，二维投影使用相机运动范围加固定余量裁剪，右侧点数为完整地图。四段 fr1 的 C6 终态全部核对既有地图指纹。fr3 在视频生成时重新运行 C6，未单独计入地图评分主表。查询图像和动捕仅供显示，遇到失跟保留原时刻和空白轨迹。
+
+[逐片校验](../results/v3/track/media.csv)记录本地 H.264 文件的完整解码计数。普通回放每秒显示 30 对，画面时钟标注原始时间差，播放速度不代表程序吞吐。慢放片每秒 8 对，依次展示 desk 第 32、160、320 对，desk2 第 153 对失跟和第 311 对重捕，room 第 1104 对重访。每个位置取前后各 20 对，共 246 帧，30.75 秒。视频和字体只留本地。
+
+~~~bash
+font=work/fonts/wqy-zenhei.ttc
+films=work/videos/tracking
+for seq in 1_desk 1_desk2 1_room 1_xyz 3_long_office_household; do
+    key=$seq
+    if [ "$seq" = 1_desk ] || [ "$seq" = 1_xyz ]; then key=${seq#1_}; fi
+    python -B experiments/v3_track_video.py work/v3/tum/rgbd_dataset_freiburg$seq --base work/base --source work/track/$key --font "$font" --output "$films/fr$seq.mp4"
+done
+python -B experiments/v3_track_clips.py "$films" --output "$films/fr1_events.mp4"
+python -B experiments/v3_track_media.py 1_desk 1_desk2 1_room 1_xyz 1_events 3_long_office_household --root work/v3/tum --source work/track --films "$films" --output work/track/media.csv
+~~~
+
+视频脚本需要 Pillow、OpenCV、FFmpeg、ffprobe、DejaVu Sans 与可用的中文 TrueType 字体。此处使用 fonts-wqy-zenhei 0.9.45-8 中的 wqy-zenhei.ttc。参数 --font 指向本地字体。

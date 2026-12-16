@@ -77,11 +77,13 @@ def postcheck(root, rows, reports, trials):
             est = np.linalg.solve(allposes[a], allposes[i])
             m, r = change(ref, est)
             row.update(error_m=m, error_deg=np.degrees(r), wrong=int(m > .10 or np.degrees(r) > 5.))
+    first = min(set(truth) & set(allposes), default=None)
     for trial in trials:
         value = trial.pop("T_wc")
         i = trial["index"]
-        if value and 0 in truth and i in truth:
-            m, r = change(np.linalg.solve(truth[0], truth[i]), np.asarray(json.loads(value)))
+        if value and first is not None and i in truth:
+            current = np.linalg.solve(allposes[first], np.asarray(json.loads(value)))
+            m, r = change(np.linalg.solve(truth[first], truth[i]), current)
             trial.update(first_m=m, first_deg=np.degrees(r))
     return rectangular(reports), rectangular(trials)
 

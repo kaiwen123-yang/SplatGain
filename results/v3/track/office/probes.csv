@@ -1,0 +1,6 @@
+scene,index,proposals,result,first_m,first_deg
+3_long_office_household,32,2,accepted,0.007946922624468989,0.18324681988882577
+3_long_office_household,160,2,accepted,0.03106979931641936,1.0382070712589693
+3_long_office_household,320,2,accepted,0.033077107096211776,1.257881847826113
+3_long_office_household,400,2,accepted,0.040496510287731914,1.8702864637918517
+3_long_office_household,480,2,accepted,0.054614263234163074,1.3171856130657236

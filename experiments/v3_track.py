@@ -95,10 +95,11 @@ def metrics(root, rows, name):
     truth = poses(root, est)
     if len(truth) < 2:
         return dict(arm=name, attempted=len(rows), accepted=len(est), references=len(truth))
-    origin = truth[next(iter(truth))]
-    rel = [np.linalg.solve(origin, T) for T in truth.values()]
+    first = next(iter(truth))
+    rel = [np.linalg.solve(truth[first], T) for T in truth.values()]
     preds = [est[t] for t in truth]
-    errors = np.asarray([change(A, B) for A, B in zip(rel, preds, strict=True)])
+    # C0 always starts at identity, but e.g. fr3/office reference starts later.
+    errors = np.asarray([change(A, np.linalg.solve(est[first], B)) for A, B in zip(rel, preds, strict=True)])
     m, rad = np.sqrt((errors**2).mean(0))
     return dict(arm=name, attempted=len(rows), accepted=len(est), references=len(truth),
                 first_rmse_m=m, first_rmse_deg=np.degrees(rad), **evaluate(preds, rel))
