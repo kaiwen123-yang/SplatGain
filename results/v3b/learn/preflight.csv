@@ -1,0 +1,2 @@
+scene,index,loss,grad_norm,resume_loss_abs,keep,edited,drop,split,rejected_birth,input_sha,output_sha
+2_xyz,8,0.7645732760429382,2.230698585510254,0.0,73,120,8,3,8,fd1056c18a2cfb516572a3708b1ce4dbc760d880c0d31027d05474cf4d1c4f2c,c405f0d6101a40aaeb6a1cdae888eb4332e97696d804aca768fe463313d4a136
