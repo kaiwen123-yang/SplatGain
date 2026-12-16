@@ -90,3 +90,17 @@ python -B experiments/v3_splatam_pair.py --root "$root" --target "$TARGET"
 (cd "$SPLATAM" && TUM="$TARGET" OUT="$TARGET" SENSOR_YAML="$TARGET/sensor.yaml" ARM=supplied GT=1 FRAMES=-1 WANDB_MODE=disabled python -Bu scripts/splatam.py "$SPLATGAIN/experiments/v3_splatam_config.py")
 python -B experiments/v3_splatam_pair.py --root "$root" --target "$TARGET" --params "$TARGET/desk_supplied/params.npz"
 ~~~
+
+## SplaTAM 原生 desk 全流完成
+
+D54 在官方 TUM 配置的自主模式下结束，进程退出码 0，最终保存 971652 个高斯和 592 个估计相机。未经删帧重选。原实现读传感器的配对和内参有别于本项目。作者的 [TUM 加载器](https://github.com/spla-tam/SplaTAM/blob/da6bbcd24c248dc884ac7f49d62e91b841b26ccc/datasets/gradslam_datasets/tum.py)允许最近邻配对并限制帧间距。复算相机与保存的参考逆矩阵相乘，最大元素偏差 4.55×10⁻⁷。
+
+需要区分三种读数。
+
+- [原生日志复算](../results/v3/external/splatam/official/native_summary.csv)重现打印值 3.35 cm。[原脚本](https://github.com/spla-tam/SplaTAM/blob/da6bbcd24c248dc884ac7f49d62e91b841b26ccc/utils/eval_helpers.py)对世界到相机的平移列求刚体对齐后的平均范数。把每个完整矩阵取逆后，按相机中心做 SE(3) 无尺度配准和均方根，得到 1.91 cm。
+- [时间戳交集](../results/v3/external/splatam/official/common_motion.csv)只用双方都有的同 RGB 和深度时间戳，549 对。按同一份 TUM 参考，C0 与 SplaTAM 的 ATE RMSE 分别为 7.07、1.89 cm，相邻匹配平移 RPE 为 8.52、8.88 mm。两系统此前处理过的历史不同。仍不能视为输入和资源完全相同。
+- [上游视角列表](../results/v3/external/splatam/official/native_views.csv)按 eval_every=500 只有索引 0 和 499 两帧，均参与建图。21.76 dB、MS-SSIM 0.850、LPIPS AlexNet 0.242 是对深度有效区加掩膜后的原生汇总。深度项源码先逐像素取平方根，实际与绝对值相同。两张表均值 3.03 cm，不用于代替 14 张留出图。
+
+~~~bash
+python -B experiments/v3_splatam_full.py --root "$root" --source "$OUT/desk_full" --base work/base/desk_0/track.csv --output "$RESULT/full"
+~~~
