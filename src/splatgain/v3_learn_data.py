@@ -164,7 +164,7 @@ def select(n, tokens, phase=0.):
     return ((torch.arange(m,dtype=torch.float64)+phase)*n/m).long()
 
 
-def write(trial, sample, update, *, max_splits=256):
+def write(trial, sample, update, *, max_splits=256, compact=False):
     """Atomically return a new SeedMap. Reindex storage after hard drop/split.
 
     Persistent IDs for stateful clients are returned separately as a gather
@@ -174,17 +174,21 @@ def write(trial, sample, update, *, max_splits=256):
             update.pose,update.propagation,update.joint,update.gains)):
         raise ValueError('nonfinite commit')
     return write_ready(trial,sample,proposal(sample,update).detach().cpu(),
-                       update.logits.detach().cpu(),max_splits=max_splits)
+                       update.logits.detach().cpu(),max_splits=max_splits,compact=compact)
 
 
-def write_ready(trial,sample,new,logits,*,max_splits):
+def write_ready(trial,sample,new,logits,*,max_splits,compact=False):
     """Same atomic checks for a batch of already reprojected proposals."""
     action = logits.argmax(1).cpu()
     ids = sample['ids'].cpu()
     if len(ids.unique()) != len(ids) or len(ids)==0 or int(ids.max())>=len(trial.counts) or int(ids.min())<0:
         raise ValueError('invalid site identities')
-    original = packed(trial.field)
-    if not torch.equal(sample['p'].cpu(),original[ids]):
+    if compact:
+        current = packed(Gaussians(**{k:v[ids] for k,v in vars(trial.field).items()}))
+    else:
+        original = packed(trial.field)
+        current = original[ids]
+    if not torch.equal(sample['p'].cpu(),current):
         raise ValueError('stale edit coordinates')
     if not torch.isfinite(new).all() or not torch.isfinite(logits).all():
         raise ValueError('nonfinite commit')
@@ -193,19 +197,33 @@ def write_ready(trial,sample,new,logits,*,max_splits):
         margin = (logits[:,3]-logits[:,:3].amax(1)).detach().cpu()
         order = torch.argsort(margin[winners],descending=True,stable=True)
         action[winners[order[max_splits:]]] = 1
-    kept = torch.ones(len(original),dtype=torch.bool)
+    kept = torch.ones(len(trial.counts),dtype=torch.bool)
     kept[ids[action==2]] = False
-    original[ids[action==1]] = new[action==1]
     split_ids = ids[action==3]
     a,b = split(new[action==3])
-    original[split_ids] = a
-    gather = torch.cat((kept.nonzero().flatten(),split_ids))
-    out = torch.cat((original[kept],b))
+    survivors = kept.nonzero().flatten()
+    gather = torch.cat((survivors,split_ids))
     model = copy(trial)
     model.counts = trial.counts[gather.numpy()]
-    model.field = Gaussians(torch.arange(len(out)),out[:, :3].contiguous(),
-                            out[:,3:12].reshape(-1,3,3).contiguous(),out[:,12:15].contiguous(),
-                            out[:,15].contiguous(),out[:,16:].contiguous())
+    if compact:
+        # Only pack touched parameters. Gather each full attribute exactly once.
+        touched = torch.cat((ids[action==1],split_ids))
+        dst = torch.cat((torch.searchsorted(survivors,touched),torch.arange(len(survivors),len(gather))))
+        edits = torch.cat((new[action==1],a,b))
+        attrs = dict(center=edits[:,:3],orientation=edits[:,3:12].reshape(-1,3,3),
+                     log_scale=edits[:,12:15],opacity_logit=edits[:,15],rgb=edits[:,16:])
+        data = {}
+        for k,v in attrs.items():
+            data[k] = getattr(trial.field,k).index_select(0,gather)
+            data[k][dst] = v
+        model.field = Gaussians(ids=torch.arange(len(gather)),**data)
+    else:
+        original[ids[action==1]] = new[action==1]
+        original[split_ids] = a
+        out = torch.cat((original[kept],b))
+        model.field = Gaussians(torch.arange(len(out)),out[:, :3].contiguous(),
+                                out[:,3:12].reshape(-1,3,3).contiguous(),out[:,12:15].contiguous(),
+                                out[:,15].contiguous(),out[:,16:].contiguous())
     return model,gather,dict(keep=int((action==0).sum()),edited=int((action==1).sum()),
                              drop=int((action==2).sum()),split=len(split_ids),
                              rejected_birth=int(((action==2)&(sample['meta'][:,0].cpu()>0)).sum()))

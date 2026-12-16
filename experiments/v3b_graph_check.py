@@ -65,15 +65,19 @@ def check(a):
         maps=[]
         for name in ['eager','graph']:
             t=perf_counter()
-            new,g,stats=write(atlas.model,x,decisions[name],max_splits=16)
+            direct=a.compact and name=='graph'
+            new,g,stats=write(atlas.model,x,decisions[name],max_splits=16,compact=direct)
             middle=perf_counter()
-            out=atlas.apply(new,g)
+            out=atlas.apply(new,g,compact=direct)
             end=perf_counter()
             result[name+'_write_ms']=(middle-t)*1000
             result[name+'_lineage_ms']=(end-middle)*1000
-            maps.append((out.model.fingerprint,out.uid))
+            maps.append((out.model.fingerprint,out))
+        for left,right in zip(maps[0][1].history,maps[1][1].history,strict=True):
+            np.testing.assert_array_equal(left.uid,right.uid)
+            np.testing.assert_array_equal(left.pixels,right.pixels)
         result.update(error=max(errors),equal=int(maps[0][0]==maps[1][0] and
-                      np.array_equal(maps[0][1],maps[1][1])),**stats)
+                      np.array_equal(maps[0][1].uid,maps[1][1].uid)),compact=int(a.compact),**stats)
         if not result['equal']:
             raise ValueError('map changed')
         results.append(result)
@@ -93,5 +97,6 @@ if __name__=='__main__':
     p.add_argument('--source',type=Path,default=Path('work/system'))
     p.add_argument('--control',default='pipe_seed')
     p.add_argument('--model',type=Path,required=True)
+    p.add_argument('--compact',action='store_true')
     p.add_argument('--out',type=Path,required=True)
     check(p.parse_args())

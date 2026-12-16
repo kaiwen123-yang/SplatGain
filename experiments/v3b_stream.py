@@ -61,7 +61,7 @@ def candidate(a, network, previous, state, view, split_budget):
     x = move(x,a.device)
     with torch.no_grad():
         pred = model(x,tokens,route)
-        edited, gather, stats = write(state.model,x,pred,max_splits=split_budget)
+        edited, gather, stats = write(state.model,x,pred,max_splits=split_budget,compact=a.compact)
         rows = x['ids'].cpu().numpy()
         if a.guard:
             edited,gather,witness = review(state.model,edited,gather,history[-7:-1],touched=rows)
@@ -71,7 +71,7 @@ def candidate(a, network, previous, state, view, split_budget):
         stats.update(pose_mm=float(pred.pose[:3].norm())*1000,sites=len(rows),context_rows=context_rows)
         applied = stats.get('witness_accepted',stats['edited']+stats['drop']+stats['split'])
         patch = Patch.capture(state,edited,gather,rows) if applied else None
-        result = state.apply(edited,gather) if applied else state
+        result = state.apply(edited,gather,compact=a.compact) if applied else state
         if a.delay:
             from splatgain.v3b_learn import DelayBuffer
             buffer = DelayBuffer(max_splits=a.splits)
@@ -191,7 +191,7 @@ def run(a):
                 split_budget-=info['accepted_splits']
                 if model is not state.model:
                     patches[i,'pre']=Patch.capture(state,model,gather,np.searchsorted(state.uid,ids))
-                    state=state.apply(model,gather)
+                    state=state.apply(model,gather,compact=a.compact)
             state_before=state
             state, report=state.integrate(i,view)
             tag=hub.publish(state)
@@ -232,7 +232,7 @@ def run(a):
         model=a.model.parent.name if a.model else 'seed', legacy=int(a.legacy),guard=int(a.guard),
         delay=int(a.delay),sync=int(a.sync),paced=int(a.paced),budget=a.budget,renderer=a.renderer if a.render else 'none',
         stride=a.stride,skip_stale=int(a.skip_stale),window=a.window,pipeline=int(a.pipeline),
-        active_keys=a.active,graph=int(a.graph),
+        active_keys=a.active,graph=int(a.graph),compact=int(a.compact),
         attempts=len(trace),poses=sum(bool(r['T_wc']) for r in trace),
         scheduled=len(steps),integrations=result.model.frames,edited_versions=result.edits,
         loops=sum(r.get('loop')=='accepted' for r in trace),revisions=sum(r.get('revised',0) for r in steps),
@@ -260,6 +260,7 @@ if __name__=='__main__':
     p.add_argument('--skip-stale',action='store_true')
     p.add_argument('--pipeline',action='store_true')
     p.add_argument('--graph',action='store_true',help='capture fixed CUDA policy at startup')
+    p.add_argument('--compact',action='store_true',help='gather attributes and index the support ledger directly')
     p.add_argument('--active',type=int,default=0,help='recent sensor writes for neural context, zero uses the whole map')
     p.add_argument('--renderer',choices=['tiled','gsplat','covariance'],default='gsplat')
     p.add_argument('--device',choices=['cuda','cpu'],default='cuda')

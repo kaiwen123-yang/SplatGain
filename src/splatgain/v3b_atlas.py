@@ -58,7 +58,7 @@ class Atlas:
                        seen=seen, next_id=self.next_id+n,
                        history=(*self.history,obs)[-self.horizon:]), report
 
-    def apply(self, model, gather):
+    def apply(self, model, gather, *, compact=False):
         """Gather maps output rows to parents. First occurrences retain IDs."""
         g = np.asarray(gather, np.int64)
         if (g.ndim != 1 or not len(g) or len(g) != len(model.counts)
@@ -80,7 +80,32 @@ class Atlas:
         # Preserve source evidence through splits. Remove retired support
         # entries so repeated revisions cannot move a newly recycled row.
         history = []
+        direct = compact and self.next_id<=2*len(self.uid)
+        if direct:
+            # Dense temporary tables are bounded by current row count, even
+            # after long runs with many retired IDs (fallback below).
+            table=np.full(self.next_id,-1,np.int64)
+            table[self.uid]=counts
+            located=np.full(self.next_id,-1,np.int64)
         for item in self.history:
+            if direct:
+                if len(item.uid) and (item.uid.min()<0 or item.uid.max()>=self.next_id):
+                    raise ValueError("invalid ID in support ledger")
+                c=table[item.uid]
+                if (c<0).any():
+                    raise ValueError("retired ID in support ledger")
+                keep=c!=0
+                if len(origins):
+                    located[origins]=-1
+                    copies=np.flatnonzero(c==2)
+                    located[item.uid[copies]]=copies
+                    found=located[origins]
+                    ok=found>=0
+                    history.append(replace(item,uid=np.r_[item.uid[keep],born[ok]],
+                                           pixels=np.r_[item.pixels[keep],item.pixels[found[ok]]]))
+                else:
+                    history.append(replace(item,uid=item.uid[keep],pixels=item.pixels[keep]))
+                continue
             idx = np.searchsorted(self.uid,item.uid)
             if not np.array_equal(self.uid[idx],item.uid):
                 raise ValueError("retired ID in support ledger")
