@@ -11,7 +11,8 @@ from experiments.v3_tum_guard import combine
 from experiments.s9_report import read
 from splatgain.seedmap import SeedMap
 from splatgain.tiled import Tiled
-from splatgain.v3.tum import pairs, poses, verify_track, role
+from splatgain.v3.tum import verify_track, role
+from splatgain.v3.datasets import pairs, poses
 from splatgain.v3.metrics import motion_scores, image_scores, pool, perception, timing
 
 
@@ -69,7 +70,7 @@ def build(a, packets, cameras):
 
 def evaluate(a):
     setup()
-    packets, counts = pairs(a.root)
+    packets, counts = pairs(a.root, calibrated=a.calibrated)
     if a.out.exists():
         raise FileExistsError(a.out)
     a.out.mkdir(parents=True)
@@ -134,6 +135,7 @@ if __name__ == '__main__':
     p.add_argument('--device', choices=['cpu', 'cuda'], default='cpu')
     p.add_argument('--no-lpips', action='store_true')
     p.add_argument('--bounded', action='store_true')
+    p.add_argument('--calibrated', action='store_true', help='diagnostic TUM camera matrix')
     p.add_argument('--out', type=Path, required=True)
     args = p.parse_args()
     if (args.direct and not args.track) or not 0 < args.width <= 2:

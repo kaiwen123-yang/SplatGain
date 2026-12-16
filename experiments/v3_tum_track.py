@@ -10,15 +10,16 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT),str(ROOT/"src")]
 from splatgain.odometry import Tracker, Observation, register
 from splatgain.stream import read_frames, wide_match
-from splatgain.v3.tum import pairs, poses, role
+from splatgain.v3.tum import role
+from splatgain.v3.datasets import pairs, poses
 from splatgain.v3.trajectory import evaluate
 from experiments.s9_report import save
 
 
-def run(root, holdout, keyframes=0):
+def run(root, holdout, keyframes=0, *, calibrated=False):
     cv2.setNumThreads(1)
     cv2.setRNGSeed(0)
-    packets, counts = pairs(root)
+    packets, counts = pairs(root, calibrated=calibrated)
     tracker = Tracker()
     anchor = None
     rows, predictions = [], {}
