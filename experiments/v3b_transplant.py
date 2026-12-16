@@ -13,6 +13,27 @@ from experiments.v3b_anchors import record
 from splatgain.v3b_atlas import Atlas
 
 
+def replay_seed(root,seq,trace,logs,info,name):
+    atlas=Atlas.empty(int(info.get("window",16)))
+    for r in read(logs/'writes.csv'):
+        if r['integrated']=='0':
+            continue
+        i=int(r['index'])
+        revisions={int(j):np.array(x) for j,x in json.loads(r['revisions']).items()}
+        if any(j>=i for j in revisions):
+            raise ValueError('noncausal correction')
+        atlas,_=atlas.revise(revisions,info['anchors'])
+        f=observation(root,seq[i],trace[i])
+        atlas,_=atlas.integrate(i,low(f,f.pose))
+        if int(r['epoch'])!=atlas.epoch:
+            raise ValueError('epoch divergence')
+    if atlas.model.frames!=int(info['integrations']):
+        raise ValueError('changed sensor schedule')
+    if name=='seed' and atlas.model.fingerprint!=info['sha']:
+        raise ValueError('control hash drift')
+    return atlas
+
+
 def transplant(a):
     setup()
     scene=a.scene
@@ -22,27 +43,11 @@ def transplant(a):
         logs=a.source/scene/name
         info,=read(logs/'done.csv')
         trace=verify_track(seq,read(logs/'track.csv'))
-        atlas=Atlas.empty(int(info.get('window',16)))
         dest=a.output/scene/name
         dest.mkdir(exist_ok=True,parents=True)
         if (dest/'summary.csv').exists():
             continue
-        for r in read(logs/'writes.csv'):
-            if r['integrated']=='0':
-                continue
-            i=int(r['index'])
-            revisions={int(j):np.array(x) for j,x in json.loads(r['revisions']).items()}
-            if any(j>=i for j in revisions):
-                raise ValueError('noncausal correction')
-            atlas,_=atlas.revise(revisions,info['anchors'])
-            f=observation(root,seq[i],trace[i])
-            atlas,_=atlas.integrate(i,low(f,f.pose))
-            if int(r['epoch'])!=atlas.epoch:
-                raise ValueError('epoch divergence')
-        if atlas.model.frames!=int(info['integrations']):
-            raise ValueError('changed sensor schedule')
-        if name=='seed' and atlas.model.fingerprint!=info['sha']:
-            raise ValueError('control hash drift')
+        atlas=replay_seed(root,seq,trace,logs,info,name)
         save(dest/'maps.csv',[dict(scene=scene,arm=name,original=info['sha'],
                                     transplanted=atlas.model.fingerprint,points=len(atlas.uid))])
         record(root,seq,trace,atlas.model,dest,dict(scene=scene,arm=name),a.device)
