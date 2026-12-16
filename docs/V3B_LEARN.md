@@ -129,3 +129,91 @@ python -B experiments/v3b_learn_report.py frozen --source "$OUT/frozen" --output
 python -B experiments/v3b_learn_calibrate.py check --source "$OUT/frozen" \
   --fit "$OUT/fit" --output "$OUT/calibration"
 ~~~
+
+## 持续动作干预
+
+[动作汇总](../results/v3b/learn/actions/mean.csv) · [实际动作与复核](../results/v3b/learn/actions/events.csv)。使用同一个几何模型种子 11。no_wait 关闭等待选择，no_undo 不撤回已经接受的动作，no_pose 不用相机，no_split 禁止分裂，force_pose 使用候选相机，immediate 用本帧与历史的局部收益直接仲裁。即时仲裁不产生等待和后悔分数，但连续量仍使用同一个训练网络。
+
+| 运行方式 | desk 限幅 L1 cm | desk 2 cm % | xyz 限幅 L1 cm | xyz 2 cm % |
+|---|---:|---:|---:|---:|
+| 完整 | 9.3329 | 27.081 | 7.7767 | 41.916 |
+| 不等待 | 9.3672 | 27.116 | 7.8038 | 42.001 |
+| 不撤回 | 9.3800 | 26.910 | 7.8084 | 41.936 |
+| 不用相机 | 9.3332 | 27.107 | 7.7911 | 41.872 |
+| 禁止分裂 | 9.3573 | 27.185 | 7.7980 | 41.869 |
+| 强制相机 | 9.3529 | 26.982 | 7.7830 | 41.991 |
+| 即时仲裁 | 9.3485 | 27.005 | 7.7830 | 42.486 |
+
+在本种子两段，关闭等待和撤回都会使 L1 变大。以共同命中复核时，完整和不撤回相对 seed 的 desk 变化分别为 −0.03287 和 +0.01031 cm，xyz 分别为 −0.04985 和 −0.02128 cm。关闭等待在两段反而有略高的 2 cm 正确率。禁止分裂时 desk 的 2 cm 为本表最高，几何代价不支持单向增加分裂。当前结果来自一次闭环策略干预，后续关联和高斯数随之改变；不能将全部差异分摊给单个位置，也不能据此声称三种子稳定。
+
+~~~bash
+for p in no_wait no_undo no_pose no_split force_pose immediate; do
+  for s in desk xyz; do
+    python -B experiments/v3b_learn_run.py --root "$TUM" --scene "1_$s" \
+      --track "$BASE/${s}_40/track.csv" --arm geo --seed 11 --policy "$p" \
+      --model "$OUT/fit/geo_11/model.pt" --reference "$OUT/live/1_${s}_seed_0_full" \
+      --folder "$OUT/live/1_${s}_geo_11_$p"
+  done
+done
+python -B experiments/v3b_learn_report.py live --source "$OUT/live" --output "$OUT/actions" \
+  --methods --policies no_wait no_undo no_pose no_split force_pose immediate --seeds 11
+~~~
+
+## 三种子持续回放
+
+[均值与主指标](../results/v3b/learn/live/mean.csv) · [分种子明细](../results/v3b/learn/live/summary.csv) · [每次写图](../results/v3b/learn/live/events.csv) · [每个查询](../results/v3b/learn/live/scores.csv)
+
+18 次完整网络回放覆盖 1539 个建图时刻、594 次双投影读出。三种架构使用相同源数据、相同初始化来源权限，以及每次 204 个待编辑位置与共用的 16 次分裂上限。每条分支首个动作分歧后，重新关联、重新选点，因而不能把持续结果解释成固定身份干预。下表按三种子等权平均。共同命中列相对 seed 逐臂取交集后重算，各模型之间的交集并不相同。
+
+| 序列与模型 | 原始 L1 cm | 限幅 L1 cm | 限幅共同命中差 cm | 2 cm % | 5 cm % | 10 cm % | 过近 % | 漏面 % | PSNR dB |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| desk 几何 | 9.3682 | 9.3465 | −0.01953 | 27.064 | 60.026 | 80.006 | 15.279 | 1.444 | 12.334 |
+| desk 全注意力 | 9.3994 | 9.3762 | +0.01100 | 27.015 | 59.929 | 79.964 | 15.300 | 1.444 | 12.328 |
+| desk MLP | 9.3853 | 9.3614 | −0.00283 | 27.089 | 60.019 | 79.969 | 15.303 | 1.444 | 12.325 |
+| xyz 几何 | 7.7852 | 7.7852 | −0.04271 | 42.091 | 76.557 | 86.058 | 9.618 | 1.181 | 14.742 |
+| xyz 全注意力 | 7.8011 | 7.8011 | −0.02771 | 42.065 | 76.570 | 86.030 | 9.653 | 1.181 | 14.728 |
+| xyz MLP | 7.7890 | 7.7890 | −0.04004 | 42.163 | 76.632 | 86.130 | 9.552 | 1.178 | 14.735 |
+
+几何模型的限幅命中 L1 对同种子普通注意力 6/6 更低，对 MLP 仅 3/6。相对普通注意力差值最小的一项是 xyz 种子 47，仅 0.000156 cm。相对原融合，几何模型在两段三种子的共同命中 L1 均下降，均值改善约 0.20 和 0.43 毫米。xyz 的 2 cm 从 42.828% 降到 42.091%，且几何的命中 L1 不及同段 Adam-8 的 7.7711 cm。这里没有可靠的跨物理空间、等时或消费端优势结论。
+
+**等待、确认与撤回。** 几何模型六次回放共请求暂缓 15133 个位置，在下一独立观测上接受 3938 个。撤回 6195 个已提交动作，其中 769 个包含子点退役；撤回数和延期接受数的操作集合不同。即时和延期合计分裂 2676 次，最后未复核的建议 283 个。没有因版本失效而套用旧动作。该线不修订原 C0 位姿，过期逻辑由单元测试与联合系统另行验证。这种提交机制确实减少了无条件分裂，不能把减少分裂直接当成独立结构贡献。
+
+~~~bash
+for seed in 11 29 47; do
+  for m in geo plain mlp; do
+    for s in desk xyz; do
+      python -B experiments/v3b_learn_run.py --root "$TUM" --scene "1_$s" \
+        --track "$BASE/${s}_40/track.csv" --arm "$m" --seed "$seed" \
+        --model "$OUT/fit/${m}_${seed}/model.pt" --reference "$OUT/live/1_${s}_seed_0_full" \
+        --folder "$OUT/live/1_${s}_${m}_${seed}_full"
+    done
+  done
+done
+python -B experiments/v3b_learn_report.py live --source "$OUT/live" \
+  --output "$OUT/live_report" --methods geo plain mlp
+~~~
+
+## 固定种子的监督消融
+
+[重新训练后的持续对照](../results/v3b/learn/ablation/mean.csv)。上述冻结试验对全 18 个模型逐个读出。持续回放的三项额外训练消融只取种子 11，以免将三种子冻结结果误作三种子持续验证。
+
+| 训练条件 | desk 限幅 L1 cm | desk 2 cm % | xyz 限幅 L1 cm | xyz 2 cm % |
+|---|---:|---:|---:|---:|
+| 完整几何 | 9.3329 | 27.081 | 7.7767 | 41.916 |
+| 去历史 | 9.3823 | 26.984 | 7.8032 | 42.538 |
+| 错配可见性 | 9.3579 | 27.059 | 7.7947 | 41.906 |
+| 仅下一时距 | 9.3648 | 27.049 | 7.7926 | 42.276 |
+
+本种子完整几何的命中 L1 在两条轨迹均低于三项消融。去历史和只用下一时距在 xyz 的 2 cm 又同时更高。去历史还影响直接删除的证据和教师，不能对其差异作纯粹的网络归因。控制、主比较、操作与训练目标消融共 44 次独立持续回放、3762 个写图时刻、1452 行末图评分，另有同前缀单次干预。所有这些均来自同一办公室的两条开发轨迹。
+
+~~~bash
+for m in no_history wrong_visibility short; do
+  for s in desk xyz; do
+    python -B experiments/v3b_learn_run.py --root "$TUM" --scene "1_$s" \
+      --track "$BASE/${s}_40/track.csv" --arm "$m" --seed 11 --model "$OUT/fit/${m}_11/model.pt" \
+      --reference "$OUT/live/1_${s}_seed_0_full" --folder "$OUT/live/1_${s}_${m}_11_full"
+  done
+done
+python -B experiments/v3b_learn_report.py live --source "$OUT/live" \
+  --output "$OUT/ablation" --methods no_history wrong_visibility short --seeds 11
+~~~
