@@ -30,6 +30,9 @@ def load(path,device):
         guard(s,True)
     net = Operator(**checkpoint['network'])
     net.load_state_dict(checkpoint['model'])
+    # No second forward means the recurrent projection never received a
+    # gradient. Preserve legacy behavior only under an explicit replay flag.
+    net.trained_recurrence = checkpoint['unroll']>1 and checkpoint['route']!='no_history'
     return net.to(device).eval(),checkpoint['route'],checkpoint['tokens']
 
 
@@ -44,6 +47,8 @@ def run(args):
         model,route,tokens = None,'full',args.tokens
         if args.arm not in ('seed','analytic','adam','lm'):
             raise ValueError('trained arms require a checkpoint')
+    carry = model is not None and (args.memory=='legacy' or
+                                   (args.memory=='auto' and model.trained_recurrence))
     if args.override:
         route = args.override
     if args.eval_tokens:
@@ -67,6 +72,8 @@ def run(args):
                    integrated=int(view is not None),added=0,points=len(state.counts),
                    keep=0,edited=0,drop=0,split=0,rejected_birth=0,pose_mm=0.,pose_deg=0.,
                    propagated=0,request=0,mapping_ms=0.)
+        if args.memory!='auto':
+            row.update(memory_policy=args.memory,carried=int(carry))
         if args.max_splits is not None:
             row.update(split_cap=limit,raw_split=0,raw_edit=0,raw_drop=0,raw_keep=0)
         if args.verify:
@@ -84,7 +91,7 @@ def run(args):
                         out = solve(x,args.arm,args.adam_steps)
                     else:
                         out = model(x,tokens,route,state=memory)
-                        memory = out.memory
+                        memory = out.memory if carry else None
                     if args.verify:
                         from splatgain.v3_learn_data import visibility, packed
                         v = None
@@ -174,6 +181,7 @@ if __name__=='__main__':
     p.add_argument('--adam-steps',type=int,default=8)
     p.add_argument('--override',choices=('wrong_visibility','no_history','no_camera',
                                          'no_competition','no_solve','full'))
+    p.add_argument('--memory',choices=('auto','off','legacy'),default='auto')
     p.add_argument('--propagate',action='store_true')
     p.add_argument('--verify',action='store_true')
     p.add_argument('--final-refit',type=int,default=0)

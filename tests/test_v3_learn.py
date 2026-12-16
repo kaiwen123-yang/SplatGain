@@ -229,3 +229,21 @@ class JointTests(unittest.TestCase):
         actual,_ = composite(p,v)
         u,y = v['uv'].long().unbind(-1)
         torch.testing.assert_close(actual,expected[y,u],atol=1e-6,rtol=1e-5)
+
+    def test_untrained_recurrent_projection_is_not_used(self):
+        from experiments.v3_learn_eval import load
+        from splatgain.v3_learn_fit import unroll
+        _,x,y = fixture()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/'test.pt'
+            for steps,route,eligible in ((1,'full',False),(2,'full',True),
+                                         (2,'no_history',False)):
+                net = Operator(width=32,heads=4,depth=1)
+                loss,_,_ = unroll(net,x,y,torch.zeros(25,13),128,route,steps)
+                loss.backward()
+                self.assertEqual(net.memory.weight.grad is not None,eligible)
+                torch.save(dict(model=net.state_dict(),network=net.config,
+                                complete=True,scenes=['2_xyz'],route=route,
+                                unroll=steps,tokens=128),path)
+                loaded,_,_ = load(path,'cpu')
+                self.assertEqual(loaded.trained_recurrence,eligible)

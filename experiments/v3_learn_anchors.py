@@ -100,7 +100,7 @@ def seal(args,model):
                     out = solve(x,name)
                 else:
                     out = net(x,tokens,route,state)
-                    state = out.memory
+                    state = out.memory if net.trained_recurrence else None
                 logits.append(out.logits.cpu())
                 points.append(proposal(x,out).cpu())
         new = torch.cat(points)[active]

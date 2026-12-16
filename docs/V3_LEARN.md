@@ -277,6 +277,8 @@ python -B experiments/v3_learn_compare.py --inputs "$OUT/extended_controls" "$OU
 
 ## 展开长度与推理可编辑位置
 
+**恢复状态复核后的更正。** 下方旧表中的一步展开训练只执行一次前向，记忆投影未获得梯度，旧回放却传入了前一帧状态。该行保留为接口失配反例，不能用于展开长度排名。现在按检查点自动禁用未训练的记忆投影，复现旧行为须显式传入 --memory legacy。两步与四步组均实际训练了记忆投影。
+
 [一步展开](../results/v3/learn/u1/summary.csv)和[四步展开](../results/v3/learn/u4/summary.csv)仅更改训练时的展开次数。其余沿用几何模型种子 11、384 个优化器步、6 层、宽 768、1024 token。对照组的展开为两步。每个试验在部署回放时仍然每次只调用一次网络。
 
 | 展开次数 | desk 2 cm | desk PSNR | xyz 2 cm | xyz PSNR |
@@ -442,4 +444,37 @@ for s in desk xyz; do
     "${args[@]}" --decompose geo_11 --decompose geo_29 --decompose geo_47
 done
 python -B experiments/v3_learn_effects.py --source "$OUT/frozen_cpu" --target "$OUT/frozen_report"
+~~~
+
+## 固定优化器步数复核训练来源
+
+在混合三序列的第 384 步同步留存模型，与只用 fr3 的第 384 步逐种子、逐架构复核。这里使用种子 11 的三套模型，输入和查询时间与原来的两条开发轨完全相同。每次最多抽取一个窗口；单源在 fr3 抽 384 次，混合在三段各抽 128 次。比较的是训练分布连同每个来源被访问次数的改变。后续第 576 步直接成绩另列。
+
+[同一步数回放](../results/v3/learn/matched/summary.csv)与[混合减单一来源](../results/v3/learn/matched/delta.csv)表明，3 个模型在 2 段上的 2 cm 均未超过各自单来源结果。desk 几何、普通、MLP 的变化为 −0.005、−0.164、−0.146 个百分点；xyz 为 −1.574、−0.147、−0.769 个百分点。xyz 几何的 10 cm 却增加 0.112 个百分点，过近降低 0.134 个百分点。这里没有据个别指标选择训练步数，也没有据一个种子认定增加来源有害。
+
+~~~bash
+for arm in geo plain mlp; do
+  for s in desk xyz; do
+    python -B experiments/v3_learn_eval.py --root "$TUM" --scene "1_$s" --arm "$arm" \
+      --checkpoint "$OUT/mix/fit/${arm}_11/model_384.pt" --track "$BASE/${s}_40/track.csv" \
+      --folder "$OUT/matched/1_${s}_${arm}_11"
+  done
+done
+python -B experiments/v3_learn_report.py --source "$OUT/matched" --target "$OUT/matched_results" \
+  --jobs geo plain mlp --seeds 11 --label matched384
+python -B experiments/v3_learn_delta.py --reference "$OUT/fr3_main" \
+  --treatment "$OUT/matched_results" --seeds 11 --output "$OUT/matched_results"
+~~~
+
+## 训练结果与断点完整性
+
+[fr3 来源的 34 组](../results/v3/learn/ledger_fr3.csv)与[混合来源的 9 组](../results/v3/learn/mixed/ledger.csv)合计 43 个最终模型、18240 个优化器更新。模型摘要按参数名、形状、类型和实际张量字节计算，43 个摘要互不相同。逐一比对最终模型与恢复点中的全部权重、训练配置及记录，校验参数有限、AdamW 两个矩的形状和有限性、二阶矩非负及每个已激活状态的步数。均通过。训练阶段峰值是 PyTorch 分配的显存，计时来自并发任务，未包含完整实时建图。
+
+fr3 组包括三架构三种子、七消融三种子、深度的另两次与展开长度的另两次。混合组再次训练三架构三种子，每组 576 步，每段各取 192 步。主对照的所有 83 组参数张量均有优化器状态。去历史的三个模型和一步展开的一个模型各少了 memory.weight 和 memory.bias 的优化器状态。去历史模型推断时本来就不消费旧状态。一步展开的评测接口则据此修正，独立检查同一深度两步展开时投影有梯度。该复核解释为什么仅看总参数量仍会遗漏不参与优化的参数。
+
+~~~bash
+python -B experiments/v3_learn_ledger.py --source "$OUT/first" "$OUT/d12" "$OUT/d24" \
+  "$OUT/u1" "$OUT/u4" --output "$OUT/ledger_fr3.csv"
+python -B experiments/v3_learn_ledger.py --source "$OUT/mix/fit" \
+  --output "$OUT/ledger_mixed.csv"
 ~~~
