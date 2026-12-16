@@ -43,3 +43,24 @@ python -B experiments/v3_board_run.py --output work/nx/probe -- python -B experi
 ~~~
 
 监测器在未识别 NX 时返回 2 并不启动目标。--host-test 仅作主机功能检查。启动至进程退出全程记录，无按时间中止机制。
+
+## 第二轮设备复测
+
+[工作站矩阵 FP16](../results/v3/d54/extended_float16.csv)及[FP32](../results/v3/d54/extended_float32.csv)各补到 12 个形状，预热 10、记录 50。显卡有其它任务时推迟了第二批启动；扩展矩阵部分时段与其它负载相交。24 层 4096 token FP16 在第一轮 12.40 ms、扩展矩阵 29.30 ms，均保留，不能从中挑一遍作正式速度。
+
+在 D54 空闲窗口另开 [渲染器复测](../results/v3/guarded/renderer.csv)。基于已封存 desk 给定位姿、单一建图视角。进程在每轮前后检查当前 GPU 计算进程。共 240 条计时和 63 条截止记录，检查点均未见其它 GPU 进程。该检查不能证明整机独占或排除采样间的短作业。
+
+| 实现与模式 | 16000 点中位 ms | 64000 点中位 ms | 198577 点中位 ms |
+|---|---:|---:|---:|
+| 原 Tiled 前向，含主机读写 | 43.86 | 84.05 | 198.39 |
+| 原 Tiled 前向与反向 | 68.98 | 138.07 | 347.68 |
+| gsplat 设备驻留前向 | 2.11 | 1.36 | 1.11 |
+| gsplat 设备驻留前向与反向 | 3.34 | 2.60 | 3.06 |
+
+两组精度、传输、遮挡、累积深度和梯度计算不同，点数也不等同实际参与合成的贡献数。不能用两行相除作为同算法加速倍数。
+
+[交替顺序和三轮截止](../results/v3/guarded/deadline.csv)从起始图和已驻留的关键帧开始，完整跑到 64 步，在 1、2、4、8、16、32、64 步物化 CPU 版本。对 500/1000/2000 ms 分别选用截止前已完成的版本。每轮 D5 均为原图、16、64 步。按[原投影](../results/v3/guarded/timed_summary.csv)相应约为 8.16、4.74、13.52 cm，64 步反弹受偏轴问题影响。没有把 64 步缩成 16 步或按时间杀进程。该实验未计实时估姿、建图前缀、初始化关键帧传输和最终消费。不能当整机帧率。
+
+~~~bash
+python -B experiments/v3_map_profile.py "$TUM/rgbd_dataset_freiburg1_desk" --map work/opt/desk_supplied/D0_k0.npz --folder work/guarded --warmup 5 --trials 20 --repeats 3 --budgets 500 1000 2000 --exclusive
+~~~
