@@ -45,12 +45,32 @@ class MultiDepth:
         labels = region[keep]
         names = np.ascontiguousarray(ids,np.int64)
 
-        def render(group=None):
+        def render(group=None,background=None):
+            """When a background is provided, hold all other groups at their supplied actions."""
             if group is not None and (not isinstance(group,(int,np.integer)) or group<0):
                 raise ValueError("expected a nonnegative region ID")
             chosen = key if group is None else np.where(labels==group,key,np.int32(-1))
+            screen = data
+            if background is not None:
+                if (background.shape!=(48,) or not np.issubdtype(background.dtype,np.integer)
+                        or not np.isin(background,np.arange(7)).all() or np.any(labels>=48)):
+                    raise ValueError("expected 48 legal fixed decisions")
+                code = background[labels[active]].copy()
+                if group is not None:
+                    code[labels[active]==group] = 0
+                else:
+                    chosen = np.full_like(key,-1)
+                screen = data.copy()
+                rows = np.flatnonzero(active)
+                for j,c in enumerate((1,2,3,6)):
+                    selected = code==c
+                    if j==0:
+                        selected |= code==5
+                    screen[rows[selected],3:6] = edits[selected,3*j:3*j+3]
+                low_mask = (code==4)|(code==5)
+                screen[rows[low_mask],6] = edits[low_mask,12]
             out = np.empty((h,w,7))
-            arrays = (data,names,chosen,edits,out)
+            arrays = (screen,names,chosen,edits,out)
             status = self.fn(w,h,len(data),len(edits),*(v.ctypes.data for v in arrays),self.cuda)
             if status:
                 raise RuntimeError(f"cohort render status {status}")
