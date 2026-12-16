@@ -7,7 +7,6 @@ prefix and final map from first-frame-relative reference query poses.
 import argparse
 from copy import copy
 from pathlib import Path
-import json
 import sys
 import numpy as np
 
@@ -16,18 +15,10 @@ sys.path[:0] = [str(ROOT),str(ROOT/"src")]
 from splatgain.stream import read_frames
 from splatgain.seedmap import SeedMap
 from splatgain.real.sequence import Frame
-from splatgain.v3.tum import pairs, poses, role
+from splatgain.v3.tum import pairs, poses, role, verify_track
 from experiments.s7_views import measures
 from experiments.s8_joint import low, setup, Tiled
 from experiments.s9_report import read, save
-
-
-def verify_track(packets, trace):
-    expected = [(i,t,d) for i,(t,d,_) in enumerate(packets) if role(i,40)=="sensor"]
-    actual = [(int(r["index"]),float(r["rgb_time"]),float(r["depth_time"])) for r in trace]
-    if actual!=expected:
-        raise ValueError("need the same TUM sequence without every 40th view")
-    return {int(r["index"]):np.array(json.loads(r["T_wc"])) for r in trace if r["T_wc"]}
 
 
 def run(root, mode, track):

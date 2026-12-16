@@ -82,3 +82,11 @@ def poses(root, times):
         mat[:3,3] = data[:3]
         out[t] = mat
     return out
+
+
+def verify_track(packets, trace):
+    expected = [(i,t,d) for i,(t,d,_) in enumerate(packets) if role(i,40)=="sensor"]
+    actual = [(int(r["index"]),float(r["rgb_time"]),float(r["depth_time"])) for r in trace]
+    if actual!=expected:
+        raise ValueError("need the same TUM sequence without every 40th view")
+    return {int(r["index"]):np.array(json.loads(r["T_wc"])) for r in trace if r["T_wc"]}
