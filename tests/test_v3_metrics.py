@@ -7,6 +7,17 @@ from splatgain.v3.metrics import image_scores, motion_scores, pool, timing
 
 
 class Scores(unittest.TestCase):
+    def test_missing_reference_at_start(self):
+        from experiments.v3_bench import reference_transform
+        packets = [(i, i, '') for i in range(41)]
+        ref = {i: np.eye(4) for i in (2, 39, 40)}
+        pred = {i: np.eye(4) for i in (0, 39, 40)}
+        pred[40][0, 3] = 3.
+        self.assertEqual(reference_transform(packets, ref, None)[0], 2)
+        i, alignment = reference_transform(packets, ref, pred)
+        self.assertEqual(i, 40)
+        np.testing.assert_allclose(alignment @ ref[i], pred[i])
+
     def test_missing_invalid_and_edge(self):
         rgb = np.zeros((12, 12, 3), np.float32)
         z = np.ones((12, 12))

@@ -6,12 +6,12 @@ from pathlib import Path
 from time import perf_counter
 import numpy as np
 
-from experiments.v3_map_seed import inputs, arrays, queries, low, setup
+from experiments.v3_map_seed import arrays, observation, low, setup
 from experiments.v3_tum_guard import combine
 from experiments.s9_report import read
 from splatgain.seedmap import SeedMap
 from splatgain.tiled import Tiled
-from splatgain.v3.tum import pairs, poses, verify_track
+from splatgain.v3.tum import pairs, poses, verify_track, role
 from splatgain.v3.metrics import motion_scores, image_scores, pool, perception, timing
 
 
@@ -40,10 +40,22 @@ def guard_track(a, packets):
                    if r['T_wc'] else r for r in first])
 
 
-def build(a, packets):
+def reference_transform(packets, truth, predicted):
+    """Anchor only the evaluator at the first observed sensor with a reference."""
+    for i, (t, _, _) in enumerate(packets):
+        if role(i, 40) == 'sensor' and t in truth and (predicted is None or i in predicted):
+            target = np.eye(4) if predicted is None else predicted[i]
+            return i, target @ np.linalg.inv(truth[t])
+    raise ValueError('no matched anchor')
+
+
+def build(a, packets, cameras):
     m = SeedMap(max_additions=3072)
     steps = []
-    for i, f in inputs(a.root, packets, a.track):
+    for i in range(0, len(packets), 8):
+        if role(i, 40) != 'sensor':
+            raise ValueError('query in integration schedule')
+        f = observation(a.root, packets[i], cameras[i]) if i in cameras else None
         start = perf_counter()
         if f is not None:
             m.update(low(f, f.pose))
@@ -65,13 +77,19 @@ def evaluate(a):
         guard_track(a, packets)
     if a.track:
         rows = read(a.track)
-        verify_track(packets, rows)
-        reference = poses(a.root, [float(r['rgb_time']) for r in rows])
-        scores = motion_scores(rows, reference)
+        cameras = verify_track(packets, rows)
     else:
-        scores = {}
-    m, run = (SeedMap.load(a.snapshot), {}) if a.snapshot else build(a, packets)
-    meta = dict(sequence=a.root.name, arm=a.arm, track='rgbd' if a.track else 'supplied',
+        truth = poses(a.root, [t for t, _, _ in packets])
+        anchor, align = reference_transform(packets, truth, None)
+        cameras = {i: align @ truth[t] for i, (t, _, _) in enumerate(packets)
+                   if t in truth and role(i, 40) == 'sensor'}
+    m, run = (SeedMap.load(a.snapshot), {}) if a.snapshot else build(a, packets, cameras)
+    scores = {}
+    if a.track:
+        truth = poses(a.root, [t for t, _, _ in packets])
+        anchor, align = reference_transform(packets, truth, cameras)
+        scores = motion_scores(rows, poses(a.root, [float(r['rgb_time']) for r in rows]))
+    meta = dict(sequence=a.root.name, arm=a.arm, track='rgbd' if a.track else 'supplied', anchor=anchor,
                 **counts, **scores, **run)
     fields = arrays(m)
     if a.width != 1:
@@ -80,10 +98,13 @@ def evaluate(a):
     render = Tiled(a.device)
     lp = None if a.no_lpips else perception(a.device)
     rows = []
-    for i, q in queries(a.root, packets):
+    for i, (t, _, _) in enumerate(packets):
+        if role(i, 40) != 'query':
+            continue
         item = dict(sequence=a.root.name, arm=a.arm, index=i, points=len(m.counts),
                     status='missing_reference')
-        if q.pose is not None:
+        if t in truth:
+            q = observation(a.root, packets[i], align @ truth[t])
             effective = fields
             if a.bounded:
                 from experiments.v3_map_projection import bounded_field
