@@ -49,7 +49,8 @@ class Receipts(unittest.TestCase):
             metrics(cfg,edits,writes,frames)
 
     def test_replay_and_support(self):
-        for folder in ('coupled','clock'):
+        for folder in ('coupled','clock','pipeline','repeated','active','graph','compact',
+                       'compact_repeat','witness'):
             path=BASE/folder
             runs=read(path/'runs.csv')
             views=read(path/'queries.csv')
@@ -70,3 +71,16 @@ class Receipts(unittest.TestCase):
         logs=read(BASE/'coupled/transplant_maps.csv')
         self.assertEqual(len(logs),12)
         self.assertTrue(all(r['original']==r['transplanted'] for r in logs if r['arm']=='seed'))
+
+    def test_optimized_control_and_historical_gate(self):
+        old={r['scene']:r['sha'] for r in read(BASE/'coupled/runs.csv') if r['arm']=='guard'}
+        runs=read(BASE/'witness/runs.csv')
+        self.assertEqual({r['scene']:r['sha'] for r in runs if r['arm']=='match'},old)
+        self.assertEqual(len(old),4)
+        writes=read(BASE/'witness/writes.csv')
+        for r in writes:
+            if r['arm']=='both':
+                def count(key):
+                    return int(r.get('delayed_'+key) or 0)
+                self.assertEqual(count('witness_tested'),count('witness_blocked')+
+                                 count('accepted')+count('over_budget'))
