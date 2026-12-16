@@ -86,7 +86,7 @@ class SeedMap:
         self.last_time = -np.inf
         self.frames = 0
 
-    def update(self, frame: Frame):
+    def update(self, frame: Frame, *, association=None):
         """Accumulate a single, strictly later map frame. No supplied reference depth."""
         camera = _camera(frame)
         if not np.isfinite(frame.time) or not frame.time > self.last_time:
@@ -126,6 +126,10 @@ class SeedMap:
         self.counts[old] += 1
         self.last_time = float(frame.time)
         self.frames += 1
+        if association is not None:
+            # Pass the actual matched rows and sampled birth pixels once; callers
+            # can maintain stable identities without repeating projective matching.
+            association(old, pixels, add)
         return dict(uid=frame.uid, valid=int(valid.sum()), matched=len(old), candidates=len(candidates),
                     added=len(add), measured_normals=normals, points=len(self.counts))
 
