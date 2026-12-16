@@ -214,3 +214,11 @@ python -B experiments/v3_track_media.py 1_desk 1_desk2 1_room 1_xyz 1_events 3_l
 ~~~
 
 视频脚本需要 Pillow、OpenCV、FFmpeg、ffprobe、DejaVu Sans 与可用的中文 TrueType 字体。此处使用 fonts-wqy-zenhei 0.9.45-8 中的 wqy-zenhei.ttc。参数 --font 指向本地字体。
+
+## fr2/xyz 与动捕重复时间戳
+
+原版解析器遇到重复动捕时间戳停止。复查发现 8 组、16 条，按同一时间的首末记录比较，平移差 0.10 至 0.6633 mm，转角差 0.0089 至 0.3704°。[冲突明细](../results/v3/track/fr2_xyz/references/repeats.csv)只记行号和差量。传感器解析仍禁止重复时间戳。动捕参考使用 reference_rows 排除全部歧义行，保留其余 36804 个时间。对比取第一条、取最后一条、整组排除，原 3615 对全流和 3525 对留出流均无一选择这些重复戳。[重新关联](../results/v3/track/fr2_xyz/references/sensitivity.csv)后参考身份改变、增加和丢失都为零。90 张查询和 452 张建图帧按全流配对后取子集，均无变化。
+
+[轨迹结果](../results/v3/track/fr2_xyz/common/paired.csv)使用共同 3525 个参考时刻。C0、C1、C2、C3、C3W、C4、C5、C7 的 ATE 分别为 2.809、1.536、1.536、2.804、2.807、2.297、1.595、1.425 cm。C7 提交 53 次旧锚双票，106 个支持约束全部可对参考评估，未超 10 cm / 5°。C7 的单步平移 RPE 为 1.84 mm，C0 为 1.60 mm。C5 的 BA 接受 386 次，低冲突序列中的 C1 和 C2 仍是有竞争力的简单对照。
+
+在前段相同批处理下把场景名换成 2_xyz，另运行 python -B experiments/v3_track_stamps.py 2_xyz --root work/v3/tum --output work/track/xyz_stamps。对比重复戳只改变离线可用的参考集合，保留 RGB-D 输入和原轨迹文件。测试还包括删除一条歧义参考后有其他参考可用，以及重新配对时确实失去参考的情形。
