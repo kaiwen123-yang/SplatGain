@@ -217,3 +217,53 @@ done
 python -B experiments/v3_map_live_report.py --source work/opt --output work/opt/live_report \
     {desk,xyz}_{supplied,C7}
 ~~~
+
+## 完整办公室轨迹与共同命中审计
+
+[补充 387 个读数](../results/v3/opt/extension/refit_scores.csv) · [轨迹对照](../results/v3/opt/extension/refit_summary.csv) · [快照](../results/v3/opt/extension/refit_steps.csv) · [重叠支持](../results/v3/opt/extension/common_summary.csv) · [逐帧分解](../results/v3/opt/extension/common.csv)
+
+fr1/room 保留 33 个查询，共 7693217 条参考有效射线，标准融合同样每 8 对写入一次。原投影下给定位姿 D0、D4、D5 的命中 L1 分别为 18.42、34.69、17.00 cm。使用[同一限幅读出](../results/v3/opt/extension/room_supplied_projection_summary.csv)时分别为 9.41、6.43、4.98 cm，2 cm 为 48.74%、56.21%、58.51%，漏面为 2.41%、1.70%、2.62%。[自主 C7](../results/v3/opt/extension/room_C7_projection_summary.csv) 同样限幅后仍为 35.53、33.78、34.23 cm，2 cm 只有 9.00%、9.56%、8.05%。修正偏轴投影不足以修复全局位姿漂移。原生与限幅的逐帧记录分别见 [给定](../results/v3/opt/extension/room_supplied_projection.csv) 和 [C7](../results/v3/opt/extension/room_C7_projection.csv)。
+
+desk2 失跟恢复轨 R0、R7 分别使用恢复后的相邻与 C7 轨，原始轨不覆盖。R0 的 D5 使 2 cm 从 23.24% 降至 8.45%，过远从 11.10% 增至 48.68%。R7 的 D5 使 2 cm 从 19.03% 到 21.25%，但过远从 5.75% 增至 16.33%。不能用补齐传感器帧这一项抵消地图质量退化。
+
+### 覆盖和精度分开
+
+在原 Tiled 上对每条查询分别取 D0 和 D5 均有有效硬深度的射线。只在这个交集上重新计算 L1。另将所有参考有效像素纳入分母，每个未命中罚 1 m。把 2 cm 正确数的总差分解成交集内变化和覆盖变化，逐帧检查与原始主表守恒。下表的覆盖净值为 D5 新命中且正确的条数减去 D0 命中且正确而 D5 未命中的条数。D5 均为末图 32 步。C7 使用首次记录的原始轨迹。
+
+| 序列 | 轨迹 | 共同命中 % | 共同命中 L1 cm | 漏面罚 1 m 的 L1 cm | 交集净正确 2 cm | 覆盖净正确 2 cm |
+|---|---|---:|---:|---:|---:|---:|
+| desk | supplied | 99.44 | 8.12 → 4.43 | 8.38 → 4.89 | 548237 | -3366 |
+| desk | C7 | 98.60 | 10.58 → 7.38 | 11.41 → 8.57 | 228229 | -1893 |
+| xyz | supplied | 99.67 | 6.99 → 3.39 | 7.18 → 3.59 | 458585 | -1870 |
+| xyz | C7 | 98.91 | 6.46 → 5.92 | 7.07 → 6.80 | -285845 | -8198 |
+| desk2 | supplied | 98.65 | 12.81 → 5.83 | 13.42 → 6.89 | 652960 | -7730 |
+| desk2 | C7 | 92.17 | 13.48 → 12.31 | 18.46 → 18.31 | 153796 | -1302 |
+| room | supplied | 97.33 | 18.39 → 16.77 | 19.74 → 18.63 | 485921 | -18254 |
+| room | C7 | 89.75 | 41.46 → 35.39 | 46.30 → 41.58 | -39758 | -3040 |
+
+给定位姿时四条轨迹的交集内 2 cm 均增加，D5 的精细几何收益不能只用覆盖变化解释。xyz 和 room 自主 C7 的交集 L1 虽然改善，2 cm 仍分别净损 285845、39758 条，说明大误差减少与中等误差增多可以同时出现。这里只在两图的共同命中位置计算配对差，不能替代整图漏面比较。
+
+~~~bash
+for seq in room desk2; do
+    root="$TUM/rgbd_dataset_freiburg1_$seq"
+    if [ "$seq" = room ]; then arms=(supplied adjacent C7); else arms=(R0 R7); fi
+    for arm in "${arms[@]}"; do
+        out="work/opt/${seq}_$arm"
+        case "$arm" in
+            supplied) args=() ;;
+            adjacent) args=(--track work/base/1_room_40/track.csv) ;;
+            C7) args=(--track "$TRACK/1_room/C7/track.csv") ;;
+            R0) args=(--track "$TRACK/recovery/1_desk2/R0/track.csv") ;;
+            R7) args=(--track "$TRACK/recovery/1_desk2/C7/track.csv") ;;
+        esac
+        run_map "${args[@]}" --arms D4 D5 --score off
+        run_map --arms D4 D5 --score only --steps 32 --stem joint
+        if [[ "$arm" = supplied || "$arm" = C7 ]]; then
+            python -B experiments/v3_map_projection.py "$root" --folder "$out" --names D0_k0 D4_k32 D5_k32
+        fi
+    done
+done
+python -B experiments/v3_map_report.py --source work/opt --output work/opt/extension \
+  room_{supplied,adjacent,C7} desk2_{R0,R7}
+python -B experiments/v3_map_support.py --root "$TUM" --source work/opt
+~~~
