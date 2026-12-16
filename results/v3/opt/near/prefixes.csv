@@ -1,0 +1,5 @@
+case,anchor,scheduled,integrated,benchmark_match,input_sha
+3_long_office_household_supplied,2,311,310,1,a23e08a6cef075c183ccf4e36ccba86b079598075e65f90cc5cec598ac988e4a
+3_long_office_household_C7,2,311,311,1,d1b0c2ebc3aee0639a9cef21b860b3066ca9f5fcbe5f99aefd62486a794ed715
+xyz_supplied,0,99,99,1,4a4e8e0d4b5b164a93d81b7330a13c6f61f8c7f19ece87f4d711cf448759a227
+xyz_C7,0,99,99,1,27f5292fefec6177139e82e80a37ce8da33056ca7eff1d270e141b16225c12e4

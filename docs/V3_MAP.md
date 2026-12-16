@@ -322,3 +322,46 @@ python -B experiments/v3_map_live.py "$TUM/rgbd_dataset_freiburg1_room" \
 python -B experiments/v3_map_live_report.py --source work/opt --output work/opt/extension \
     --recovery "$TRACK/recovery/1_desk2/C5_map" desk2_R5 room_C7
 ~~~
+
+## 近裁剪面故障定位与跨序列复测
+
+[独立窗口复跑](../experiments/v3_map_transfer.py) · [薄层贡献](../experiments/v3_map_near.py) · [输入校验](../results/v3/opt/near/prefixes.csv) · [解算记录](../results/v3/opt/near/steps.csv) · [逐图](../results/v3/opt/near/scores.csv) · [汇总](../results/v3/opt/near/summary.csv) · [传感器与偏轴诊断](../results/v3/opt/near/checks.csv)
+
+fr3/long_office_household 为学习算子的训练空间，以下只检验投影实现与窗口优化行为。fr1/xyz 为开发对照。四份 D0 初始图都与独立基准程序校验指纹。fr3 最先能配准动捕的是第 2 对，沿用统一评测器的第一个共同传感器锚。原索引 0 的给定相机不可用，311 次计划写入中实际写入 310 次，C7 写入 311 次。自主状态生成和优化完全不读参考位姿。给定位姿对照和离线评分分别有权使用独立轨迹。每种状态都用同一张图读出原始与限幅两种投影。D4、D5 只在末图做 32 步，每步 3 个视角，共见 96 个不同视角。D5 初始可见性另查全部历史。
+
+**异常在读取地图时就能产生。** 62 个 fr3 查询共 15863132 条有效参考射线。两种相机和三种地图在原 Tiled 下全部为过近，2、5、10 cm 均为 0%。逐张核查原始深度除以 5000 后的参考，最小有效深度仍有 0.484 m。每个查询用图像中心像素 (320,240) 取证。只看相机光轴深度在 (0.05,0.06] m 的高斯，给定相机 D0 每次都有 59 至 589 个画面外高斯触及中心，累积不透明度最低 0.8305。六种设置合计 372 次读出，薄层贡献者的中心均在画面外，每次累积不透明度都已超过 0.5。这个薄层就足以给中心像素制造近裁剪面的假表面。中心像素用于解释机制，整图结论另外用所有有效射线测得。
+
+**仅限幅导数后，在相同渲染器下逐项比较。** 中心像素在 0.30 m 内的累积不透明度在上述 372 次读出中全部降为 0。下面只列限幅值，未与原值择优混用。
+
+| fr3 条件 | PSNR dB | 命中 L1 cm | 2 cm % | 5 cm % | 10 cm % | 过近 % | 过远 % | 漏面 % |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 给定 D0 | 15.49 | 16.53 | 37.56 | 60.04 | 75.04 | 24.76 | 0.10 | 0.09 |
+| 给定 D4 | 16.26 | 8.45 | 55.16 | 77.12 | 86.54 | 11.96 | 1.43 | 0.08 |
+| 给定 D5 | 16.53 | 6.60 | 58.83 | 81.29 | 89.64 | 6.92 | 3.31 | 0.13 |
+| C7 D0 | 13.89 | 23.94 | 17.76 | 36.95 | 55.86 | 42.96 | 1.02 | 0.15 |
+| C7 D4 | 14.58 | 14.51 | 33.85 | 57.20 | 71.97 | 25.28 | 2.61 | 0.14 |
+| C7 D5 | 14.78 | 12.10 | 37.43 | 63.29 | 77.63 | 17.48 | 4.63 | 0.26 |
+
+在 fr1/xyz 上进行相同复核，19 个查询两轨三种地图的中心像素在 0.30 m 内均无贡献。原始与限幅读出逐图 2 cm 正确数不变。原始重放用线性求解，跨序列程序按基准接口显式应用坐标变换，两者单幅颜色 SSE 最大差小于 10⁻⁹。C7 的 D5 退化不能用 fr3 发现的视场外足迹解释。每次比较仍须同时报告过远与漏面。
+
+### 复现
+
+复用前述 fr1/xyz 轨迹和工作目录。工作目录每组都要保留初始图、32 步快照与解算表，BENCH 为独立基准快照根目录。每进程 PyTorch 最大分配比 0.095 仅用于共享 D54。fr3 首次执行完两组程序后，因运行中编辑临时外壳脚本导致 Bash 收尾解析失败。已保留当时日志，重新校验脚本语法、两轨每张快照摘要、全部查询和独立基准图，数据齐全。
+
+~~~bash
+for key in 3_long_office_household xyz; do
+    root="$TUM/rgbd_dataset_freiburg$key"
+    if [ "$key" = xyz ]; then root="$TUM/rgbd_dataset_freiburg1_xyz"; fi
+    for arm in supplied C7; do
+        flags=()
+        if [ "$arm" = C7 ]; then flags=(--track "$TRACK/$key/C7/track.csv"); fi
+        out="work/opt/${key}_$arm"
+        if [ "$key" != xyz ]; then
+            python -B experiments/v3_map_transfer.py "$root" --folder "$out" --gpu-fraction .095 "${flags[@]}"
+        fi
+        python -B experiments/v3_map_near.py "$root" --folder "$out" "${flags[@]}"
+    done
+done
+python -B experiments/v3_map_near_report.py --source work/opt --benchmark "$BENCH" \
+    --output work/opt/near {3_long_office_household,xyz}_{supplied,C7}
+~~~
