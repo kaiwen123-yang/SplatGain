@@ -31,6 +31,7 @@ class Atlas:
     key: int = -1
     epoch: int = 0
     edits: int = 0
+    pending: object = None
 
     @classmethod
     def empty(cls, horizon=16, quota=3072):
