@@ -180,3 +180,39 @@ done
 python -B experiments/v3b_map_surface_report.py desk2_R5 xyz_C7 desk_C7 room_C7 \
     --folder work/map --output results/v3b/map/surface
 ~~~
+
+## 审核后继续分离中心和其余参数
+
+[531 个预定写入时刻](../results/v3b/map/effects/events.csv) · [446 条逐查询读数](../results/v3b/map/effects/scores.csv) · [汇总](../results/v3b/map/effects/summary.csv)
+
+在相同传感器窗口上按原 review 规则审核，再把每次通过的提案拆成两个独立持续路径。locked 冻结原融合中心，只采用其余参数，centre 只采用中心。每次都在各自演化出的地图上求解下一批更新。base 是已封存的同一份基线，重复读出检查计数和误差没有变化。accepted 字段计入审核通过的父行数，之后还要按本组干预掩码选择实际提交的参数。以下均按限幅末图读取。
+
+| 轨迹 | 策略 | 末图点数 | 2 cm % | 命中 L1 cm | PSNR dB | 后续匹配或增点计数变化的时刻数 |
+|---|---|---:|---:|---:|---:|---:|
+| xyz C7 | base | 115189 | 48.55 | 6.51 | 14.31 | 0 |
+| xyz C7 | locked | 115189 | 45.31 | 6.62 | 13.93 | 0 |
+| xyz C7 | centre | 126134 | 42.57 | 6.73 | 14.08 | 94 |
+| xyz C7 | review | 125859 | 41.37 | 6.79 | 13.87 | 94 |
+| desk2 R5 | base | 237159 | 25.00 | 13.40 | 11.49 | 0 |
+| desk2 R5 | locked | 237159 | 25.05 | 13.39 | 11.48 | 0 |
+| desk2 R5 | centre | 237974 | 25.08 | 13.42 | 11.49 | 72 |
+| desk2 R5 | review | 237760 | 25.14 | 13.42 | 11.48 | 73 |
+
+两段都在第 32 对第一次拟合。centre 在下一次第 40 对即改变了匹配或增点计数。xyz 的 locked 分支虽保持原融合中心和点数，2 cm 仍下降 3.24 个百分点，说明损失也可来自其它参数。只开放中心的分支损伤更大。两分支已发生重新关联和后续重拟合，不能把净损失简单相加，也不能由匹配数相同推断任意策略间逐点 ID 相同。desk2 R5 的两种限制都没有复现整图直接更新的大幅错远。
+
+~~~bash
+for item in xyz_C7 desk2_R5; do
+    seq=${item%_*}
+    track="$PRIOR/track/xyz/C7/track.csv"
+    if [ "$item" = desk2_R5 ]; then track="$PRIOR/track/recovery/1_desk2/C5/track.csv"; fi
+    python -B experiments/v3b_map_replay.py "$TUM/rgbd_dataset_freiburg1_$seq" \
+        --track "$track" --folder "work/map/effects/$item" --arms base locked centre
+    python -B experiments/v3b_map_score.py "$item" --tum "$TUM" \
+        --folder work/map/effects --prior "$PRIOR" --arms base locked centre
+done
+python -B experiments/v3b_map_score.py xyz_C7 desk2_R5 --folder work/map/effects \
+    --arms base locked centre --collect results/v3b/map/effects
+python -B -m unittest discover -s tests -p 'test_v3b_map*.py' -v
+~~~
+
+同一路径复跑首先校验记录与输出。首次批处理中 desk2 R5、xyz C7 两个旧版事件表失败均保留在工作目录，恢复后七条轨迹的四种主策略均有完整封存记录。所有时间均来自并发开发任务，本文不据此估算独占部署性能。没有额外开启正式未见空间。
