@@ -37,6 +37,21 @@ class DevelopmentChecks(unittest.TestCase):
             np.testing.assert_allclose(T[:3,3],[1,2,3])
             np.testing.assert_allclose(T[:3,:3],np.eye(3))
 
+    def test_drop_every_ambiguous_reference_without_changing_sensors(self):
+        from splatgain.v3.tum import reference_rows
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            f = root/'groundtruth.txt'
+            lines = "1 1 2 3 0 0 0 1\n2 1 2 3 0 0 0 1\n1 2 2 3 0 0 0 1\n"
+            f.write_text(lines)
+            valid, conflicts = reference_rows(root)
+            self.assertEqual(list(valid), [2.])
+            self.assertEqual([n for n, _ in conflicts[1.]], [1, 3])
+            self.assertEqual(list(poses(root, [1., 2.])), [2.])
+            with self.assertRaises(ValueError):
+                timestamps(f, 7)
+            self.assertEqual(f.read_text(), lines)
+
     def test_no_queries_in_tracking(self):
         packets = [(i,i+.001,"") for i in range(80)]
         rows = [dict(index=i,rgb_time=i,depth_time=d,T_wc="") for i,d,_ in packets]

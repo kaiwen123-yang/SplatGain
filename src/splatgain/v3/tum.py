@@ -68,10 +68,31 @@ def role(i, holdout):
     return "query" if holdout and (i+1)%holdout==0 else "sensor"
 
 
+def reference_rows(root):
+    """Exclude all occurrences of a repeated mocap stamp. Keep sensor parsing strict."""
+    path = Path(root)/"groundtruth.txt"
+    rows, repeated = {}, {}
+    for n, line in enumerate(path.read_text(encoding="utf8").splitlines(), 1):
+        cols = line.partition("#")[0].split()
+        if not cols:
+            continue
+        t = float(cols[0])
+        if len(cols) != 8 or not np.isfinite(t):
+            raise ValueError("malformed reference row")
+        if t in rows:
+            repeated.setdefault(t, [rows[t]]).append((n, cols[1:]))
+        else:
+            rows[t] = (n, cols[1:])
+    valid = {t: row for t, (_, row) in rows.items() if t not in repeated}
+    if not valid:
+        raise ValueError("empty unambiguous reference")
+    return valid, repeated
+
+
 def poses(root, times):
     """Only for scoring already sealed poses, or the separately named supplied track."""
     from scipy.spatial.transform import Rotation
-    truth = timestamps(Path(root)/"groundtruth.txt",7)
+    truth, _ = reference_rows(root)
     out = {}
     for t,u in associate(times,truth).items():
         data = np.asarray(truth[u],float)
