@@ -40,7 +40,11 @@ def loader(a):
         from experiments.v3_learn_eval import load
     else:
         from splatgain.v3b_learn import load
-    return load(a.model,a.device)
+    net,route,tokens=load(a.model,a.device)
+    if a.graph:
+        from splatgain.v3b_graph import Captured
+        net=Captured(net,route,tokens)
+    return net,route,tokens
 
 
 def candidate(a, network, previous, state, view, split_budget):
@@ -228,7 +232,7 @@ def run(a):
         model=a.model.parent.name if a.model else 'seed', legacy=int(a.legacy),guard=int(a.guard),
         delay=int(a.delay),sync=int(a.sync),paced=int(a.paced),budget=a.budget,renderer=a.renderer if a.render else 'none',
         stride=a.stride,skip_stale=int(a.skip_stale),window=a.window,pipeline=int(a.pipeline),
-        active_keys=a.active,
+        active_keys=a.active,graph=int(a.graph),
         attempts=len(trace),poses=sum(bool(r['T_wc']) for r in trace),
         scheduled=len(steps),integrations=result.model.frames,edited_versions=result.edits,
         loops=sum(r.get('loop')=='accepted' for r in trace),revisions=sum(r.get('revised',0) for r in steps),
@@ -255,10 +259,13 @@ if __name__=='__main__':
     p.add_argument('--stride',choices=(1,2,4),type=int,default=1)
     p.add_argument('--skip-stale',action='store_true')
     p.add_argument('--pipeline',action='store_true')
+    p.add_argument('--graph',action='store_true',help='capture fixed CUDA policy at startup')
     p.add_argument('--active',type=int,default=0,help='recent sensor writes for neural context, zero uses the whole map')
     p.add_argument('--renderer',choices=['tiled','gsplat','covariance'],default='gsplat')
     p.add_argument('--device',choices=['cuda','cpu'],default='cuda')
     a=p.parse_args()
+    if a.graph and (not a.model or a.device!='cuda' or a.legacy):
+        p.error('capture requires a stage-two CUDA model')
     if not 0<=a.active<=a.window:
         p.error('invalid active context size')
     if a.delay and (a.legacy or not a.model):
