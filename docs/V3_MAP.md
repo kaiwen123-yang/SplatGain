@@ -148,3 +148,30 @@ python -B experiments/v3_map_projection.py "$TUM/rgbd_dataset_freiburg1_desk" \
     --folder work/opt/desk_supplied
 python -B -m unittest discover -s tests -p 'test_v3_map*.py' -v
 ~~~
+
+## 真实前向、反向与共同截止时间
+
+[测量程序](../experiments/v3_map_profile.py) · [120 项渲染记录](../results/v3/opt/profile_renderer.csv) · [发布时刻](../results/v3/opt/profile_deadline.csv) · [逐查询](../results/v3/opt/profile_timed.csv) · [质量](../results/v3/opt/profile_timed_summary.csv)
+
+**均为共享服务器开发测量。** D54 同期有其它 GPU 作业，不能代替独占计时、整机时延或 NX 结果。取 desk 给定相机末图、时序中点的建图视角，从整组高斯按 ID 均匀抽取 16000、64000 和全部 198577 个点。两个实现各预热 2 遍，按轮次交换顺序，10 次测量取中位数。反向使用同一五通道上游向量，表中是前向连同一次向量雅可比乘积的耗时。
+
+| 点数 | 原生 Tiled 前向 ms | 原生含反向 ms | gsplat 前向 ms | gsplat 含反向 ms | RGB 平均绝对差 | 颜色梯度相对 L2 差 |
+|---:|---:|---:|---:|---:|---:|---:|
+| 16000 | 33.34 | 78.77 | 2.31 | 3.77 | 0.00110 | 0.00605 |
+| 64000 | 96.41 | 154.59 | 1.63 | 4.00 | 0.00120 | 0.01154 |
+| 198577 | 227.95 | 404.83 | 2.34 | 4.37 | 0.00245 | 0.04599 |
+
+原生 Tiled 使用 FP64、CPU 投影及分桶、CUDA 光栅、主机读回与 CPU 拉回，含反向调用仍生成硬深度与共享相机梯度。gsplat 使用 FP32 驻留 GPU，计算 RGB、深度矩与不透明度，对五组高斯参数求导。前者记录显式核缓冲字节，后者是当前进程 PyTorch 分配峰值，不能直接相减。最大规模含反向分别为 66101204 与 76067840 字节。两个实现的预处理和返回值不同，表中差异无法归于单一核函数。另有上节所示的偏轴近面差异。
+
+以同一张 desk D0 末图，在已解码的关键帧驻留 GPU、已预热的条件下，从转换高斯与可见性建模开始计时，1、2、4、8、16、32、64 步都实际生成 CPU 端 SeedMap，逐次核对墙钟完成时刻。包括较早时刻生成快照的开销，未含磁盘落盘、后续显示、前端跟踪和解码。所有臂均跑满，若截止前没有新快照则消费者沿用 D0。以截止时最后完成的快照重新读取全部 14 个查询。此处只有一遍，共用时限下的例子不能给出稳定的性能排序。
+
+- 1000 ms 内 D1–D7 分别交付 32、32、16、16、8、16、16 步的地图。D5 交付用 900.3 ms，2 cm 为 58.94%，命中深度 L1 为 4.90 cm，漏面为 0.44%。
+- 2000 ms 时七臂均已交付 64 步。D5 的 L1 反升至 13.51 cm，D7 的 L1 为 4.87 cm。延长优化时限不能修复投影实现的差异。保留原始渲染器的计分结果。
+
+~~~bash
+python -B experiments/v3_map_profile.py "$TUM/rgbd_dataset_freiburg1_desk" \
+  --map work/opt/desk_supplied/D0_k0.npz --folder work/opt/profile \
+  --warmup 2 --trials 10 --repeats 1 --budgets 1000 2000
+~~~
+
+在已分配独占资源时，可加 --exclusive 并用新目录、增加重复次数。该开关检查 NVIDIA 可见的其它计算进程，发现竞争即报错，不能证明 CPU 独占或热稳态。
