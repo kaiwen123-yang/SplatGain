@@ -6,7 +6,9 @@ SplatGain aims to build a standalone online RGB-D Gaussian mapping system for em
 
 **[唯一现行规划 · IROS v3](docs/IROS_SYSTEM.md)**　从原始 RGB-D 到相机轨迹、可持续更新的各向异性高斯地图和实时渲染。自研跟踪、建图、结构编辑、联合优化和端侧调度。大型 Transformer 直接参与地图更新。GOFusion 只用于独立对照。尚未完成新系统、NX 部署或性能超越验证。
 
-**最新进度 · 2026-12-16**　[TUM 首轮长序列与纠偏](docs/V3_VALIDATION.md) · [自主轨迹](results/v3/tum/tracking.csv) · [给定与自估位姿建图](results/v3/tum/mapping.csv) · [下一轮执行说明](docs/V3_START.md)。fr1/xyz 和 fr1/desk 两条完整配对流分别接受 792 和 573 帧，轨迹 ATE 为 6.76 和 7.01 cm。另做留出建图，固定每 8 对直接配准在 xyz 改善部分几何，在 desk 使末图 10 cm 正确率由 79.91% 降至 51.46%。拒绝高冲突约束后恢复至 77.07%。两段均供开发，未通过同资源或独立空间验证。
+**v3 第一阶段 · 2026-12-16**　[实验总报告](docs/V3_REPORT.md) · [可下载的离线交互页](results/v3/report.html) · [七段 TUM 主表](results/v3/system/macro.csv) · [学习模型](docs/V3_LEARN.md) · [外部程序](docs/V3_EXTERNAL.md) · [消费者交付](docs/V3_DELIVERY.md)。
+
+七段自主轨在限幅投影下，C7 加 32 步终态优化将命中深度 L1 的等权均值从 20.94 cm 降到 15.69 cm，但七段漏面都增加。几何 Transformer 已真实写回，尚未稳定胜过 MLP、普通注意力和数值优化。共享工作站上的完整前端仍有严重积压，未在 NX 验证。历史入口保留[两段 TUM 首轮](docs/V3_VALIDATION.md)及[原始启动说明](docs/V3_START.md)。
 
 **短片复核**　[S9 五段实测](docs/S9_REVIEW.md) · [数值交互页，下载后打开](results/s9/compare.html) · [历史和论文方法核查](docs/S9_EVIDENCE.md)。31 种持续设置中，联合求解 12 种直接传递方案的末图 10 cm 都退化。原选区的 2921 个可控新增点在四段 VisTa3D 下一查询上没有一个投影足迹触及物体。短片转为回归和细结构对照。
 
