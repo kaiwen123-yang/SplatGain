@@ -455,3 +455,54 @@ for key in 2_xyz 1_xyz 1_desk; do
         --folder "work/opt/live/${key#1_}_C7"
 done
 ~~~
+
+## fr2/desk 的不完整参考与固定观测对照
+
+[逐次写图可用性](../results/v3/opt/fr2_desk/availability.csv) · [求解相机索引](../results/v3/opt/fr2_desk/schedule.csv) · [轨迹和初始图](../results/v3/opt/fr2_desk/prefixes.csv) · [快照](../results/v3/opt/fr2_desk/steps.csv) · [逐帧](../results/v3/opt/fr2_desk/scores.csv) · [汇总](../results/v3/opt/fr2_desk/summary.csv) · [偏轴与深度检查](../results/v3/opt/fr2_desk/checks.csv)
+
+本段属于训练空间。原始 RGB 2965 帧、深度 2964 帧，20 ms 严格时间差内匹配 2893 对。排除歧义动捕时间戳后，仅 2223 对有匹配参考。原定 72 个查询中 18 个没有参考位姿。所有臂均保留 72 个查询索引，18 个缺参考的指标留空，实际评分为 54 个查询、12990465 条有效深度射线。相邻轨的传感器输入为 2821 对。
+
+| 代号 | 轨迹来源及实际写入 | 每个末图的点数 |
+|---|---|---:|
+| supplied | 给定轨，362 次预定写入中 275 次有参考位姿 | 370743 |
+| C0 | 只读传感器的相邻轨，362 次均可写入 | 536202 |
+| matched | 轨迹估计沿用 C0，离线仅取 supplied 的 275 个写入时刻，窗口采样沿用 supplied 已封存的逐步索引 | 465808 |
+
+matched 不读取参考位姿值来替换相机，但参考是否可用以及给定轨的相机采样规则会影响被选观测，故只计离线归因。与 supplied 的写入时间戳、优化 32 步每步三张图的索引逐项核对。与 C0 的比较包含写入频率和视角日程的变化。即使给两种轨迹相同输入，匹配、融合与新增仍会产生不同的点数。
+
+原生 Tiled 下，给定位姿时 D0、D4、D5 的过近率分别为 99.9966%、99.9997%、99.6700%，C0 的三份图均为 100%。matched 的 D0、D4 同为 100%，D5 为 99.9982%。原始参考深度最小值为 0.6886 m。仅给定相机 D0 的 54 个中心像素，5 至 6 cm 薄层的不透明度最低已达 0.659。保留原读出后，按相同限幅约定复测如下。
+
+| 相机与末图 | PSNR dB | 命中 L1 cm | 2 cm % | 5 cm % | 10 cm % | 过近 % | 过远 % | 漏面 % |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| supplied D0 | 13.82 | 23.74 | 17.03 | 38.51 | 63.12 | 36.24 | 0.12 | 0.53 |
+| supplied D4 | 15.04 | 14.03 | 39.75 | 65.92 | 79.45 | 18.66 | 1.36 | 0.53 |
+| supplied D5 | 15.29 | 9.24 | 42.44 | 72.44 | 86.45 | 9.11 | 3.83 | 0.61 |
+| matched D0 | 11.05 | 59.33 | 3.04 | 8.77 | 13.68 | 83.24 | 2.03 | 1.05 |
+| matched D4 | 10.69 | 51.05 | 5.25 | 12.95 | 22.36 | 70.09 | 6.45 | 1.10 |
+| matched D5 | 10.68 | 45.02 | 7.23 | 17.52 | 29.10 | 58.55 | 10.87 | 1.49 |
+| C0 D0 | 11.01 | 59.65 | 2.99 | 8.71 | 13.44 | 83.67 | 1.92 | 0.97 |
+| C0 D4 | 10.64 | 50.71 | 5.78 | 13.71 | 23.21 | 69.90 | 5.89 | 1.00 |
+| C0 D5 | 10.70 | 42.93 | 8.20 | 19.15 | 31.51 | 57.19 | 10.04 | 1.26 |
+
+全部 486 个可评分的状态和相机组合中，有 485 个中心像素在 5 至 6 cm 薄层内累积不透明度超过 0.5。扩展到 10 cm 时全部超过 0.5，限幅后全部中心像素在 0.30 m 内无贡献。两种渲染实现、三轨、三种地图共有 1296 行，972 行可评分。偏轴故障会使未经限幅的几何评价失去区分度。限幅后即使给 C0 和参考轨完全相同的 275 张图与优化采样，D5 仍有 45.02 cm 对 9.24 cm 的命中深度误差差距。C0 自主轨按自身完整时钟加入另外 87 张观测后仍有 42.93 cm。此处不能将差距单归于缺少写入帧。C0 的 D5 同时损失颜色、增加过远和漏面。输入可用性、投影与轨迹误差均需分开。独立基准的 supplied 和 C0 输入图校验指纹通过。matched 没有独立基准图，prefixes 表的 benchmark_match 记为 0。
+
+~~~bash
+root="$TUM/rgbd_dataset_freiburg2_desk"
+base=work/opt/2_desk_supplied
+for arm in supplied C0 matched; do
+    flags=()
+    diagnostic=()
+    if [ "$arm" != supplied ]; then flags=(--track work/base/2_desk_40/track.csv); fi
+    if [ "$arm" = matched ]; then
+        diagnostic=(--mask "$base/frames.csv" --fixed-schedule "$base/D5_steps.csv")
+    fi
+    out="work/opt/2_desk_$arm"
+    python -B experiments/v3_map_transfer.py "$root" --folder "$out" --gpu-fraction .095 \
+        "${flags[@]}" "${diagnostic[@]}"
+    python -B experiments/v3_map_near.py "$root" --folder "$out" "${flags[@]}"
+done
+python -B experiments/v3_map_near_report.py --source work/opt --benchmark "$BENCH" \
+    --output work/opt/fr2_desk --verify-matched 2_desk_supplied 2_desk_matched 2_desk_C0 \
+    2_desk_{supplied,matched,C0}
+python -B -m unittest discover -s tests -p 'test_v3_map*.py' -v
+~~~
