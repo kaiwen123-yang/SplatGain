@@ -8,7 +8,9 @@ SplatGain aims to build a standalone online RGB-D Gaussian mapping system for em
 
 **当前结果**　自研原型已能只读 RGB-D 完成跟踪、连续更新与 640×480 CUDA 渲染。推荐的实验对照为内部步长 4、每帧新增上限 3072。给定相机时，会议室终态正确率从全格点同上限的 72.87% 提高到 92.74%，自行估计运动时为 92.58%。同时过近误差增加。见[会议室迁移](docs/S1_TRANSFER.md)、[几何宽度对照](docs/S1_LATTICE.md)与[独立 GOFusion 实跑](docs/S0_EXTERNAL.md)。
 
-**最新进度**　[第六批 S7 复核](docs/S7_REVIEW.md)按原系统里程碑重新检查了合成门框、实采配准与新增点、监督冲突、物体外观和可读地图交付。开发阶段内部截止为北京时间 12 月 17 日 23:59，科研主张尚未通过。S6 的形状编辑不能改变自动跟踪与后续增点。Bonn 旧输入有动捕时差补偿，见[两套无动捕输入重放](docs/S7_SENSOR.md)。[首次办公室确认失败](docs/S2_MODEL.md)仍保留。
+**最新进度**　[S8 六线复核](docs/S8_REVIEW.md)已完成。[离线可交互的逐视角比较](results/s8/compare.html)可下载后直接打开。实采已接入[相机、旧面与新增联合求解](docs/S8_JOINT.md)，[持续反馈](docs/S8_HORIZON.md)显示每批传递局部相机修正会损害末图。[实采学习对照](docs/S8_BRIDGE.md)和[全像素结构监督](docs/S8_GRID.md)尚未证明专用注意力稳定超过解析方法。未替换默认系统。
+
+**工程核验**　[监督与颜色损益](docs/S8_GUARD.md) · [从输入到实际成图](docs/S8_ASYNC.md) · [独立 GOFusion 逐包核对](docs/S8_EXTERNAL.md)。外部诊断使用 S0 旧配准输入，主传感器轨见[Bonn 无动捕重放](docs/S7_SENSOR.md)。[首次办公室确认失败](docs/S2_MODEL.md)仍保留。开发检查点为北京时间 12 月 17 日 23:59。
 
 **复核入口**　[五段逐帧读数与本机回放](docs/S7_VIEWS.md) · [位姿和新增点移植](docs/S7_CROSS.md) · [合成联合求解](docs/S7_COMPETITION.md) · [全像素复算](docs/S7_PHASE.md) · [超时损失](docs/S7_DELIVERY.md) · [两阶段发布](docs/S7_PUBLISH.md) · [S6 离线交互对照](results/s6/compare.html)。公开仓库只含程序和数值，逐帧图像留在本机。
 
