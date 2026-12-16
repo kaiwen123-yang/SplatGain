@@ -54,3 +54,30 @@ TUM 指向解压出的传感器目录，FIRST 指向原有 base 和 track 两个
 [362 份建图锚](../results/v3b/track/fr2_desk/anchors.csv)有 275 个可评分。175 次 BA 和 3 次图优化产生 219 条[历史修订](../results/v3b/track/fr2_desk/changes.csv)，涉及 190 个锚。119 条有动捕，其中位置更好 59 条、更差 60 条，转角更好 66 条、更差 53 条。锚点 ATE 从 11.3076 变为 11.3079 cm，延迟修订没有带来明确的终态位姿改善。窗口最多 16 个历史槽，估姿归档最多 160 张，单事件最多改动 15 个旧锚。运行时复算所有修订的旧版本和最终版本，均一致。P95 为 449 ms，未测独占或消费者时限。
 
 沿用首组命令，把序列和汇总输入改为 2_desk。原始数据仍在工作区，逐次拒绝见[候选](../results/v3b/track/fr2_desk/loops.csv)与[事件](../results/v3b/track/fr2_desk/events.csv)。
+
+## 传播与回环端点消融
+
+[同一输入的四条独立轨迹](../results/v3b/track/contrast/issued.csv)与[关键帧终态](../results/v3b/track/contrast/anchors.csv)按首组相同的参考交集评分。write 不将写图相机作为下一帧里程计起点，但历史关键帧仍保留该次写图姿态，后面的直接配准和窗口可以看到这些修改。window 增加姿态传播和局部 BA。full 在 window 上加入经双票验证的有限历史回环。相邻臂之间的变化可能包括多次连续修正造成的历史差异。
+
+观察到 room 的第一次回环通过后仍有大幅残差，加入探索性的 pin 对照。将通过原检验的两张旧图所给姿态取局部中点，固定活动窗口首端与当前端点，均匀分配初始校正，再用同一时间边和历史约束优化中间姿态。窗口内任何相邻边偏离原相对变换超过 60 mm 或 3° 时不接受。原有独立票之间和相对先验的上限不变。该分支额外计算同一时刻、同一输入因子的 full 软约束解，只用来解释[条件差异](../results/v3b/track/contrast/events.csv)。各步继续提交自己的结果，此后不保证与独立 full 的中间状态相同。
+
+| 序列 | 发出 ATE cm write / window / full / pin | 修订后关键帧 ATE cm full / pin | 相邻有效平移 RPE mm full / pin |
+|---|---:|---:|---:|
+| desk | 7.27 / 5.64 / 4.39 / 4.48 | 3.05 / 2.93 | 10.49 / 10.86 |
+| xyz | 6.83 / 4.58 / 4.29 / 4.18 | 3.89 / 3.77 | 6.10 / 6.31 |
+| desk2 | 9.47 / 8.66 / 8.16 / 8.46 | 8.08 / 8.36 | 10.08 / 10.34 |
+| room | 26.24 / 22.70 / 18.93 / 19.16 | 17.99 / 17.21 | 9.56 / 14.68 |
+
+room 第 1056 对，两份旧图均通过双向几何验证。在同一组因子上，软约束解将相机移动 44.47 mm、1.93°，双票端点解移动 405.36 mm、22.43°。相对于第 112 对旧锚，实际提交姿态的参考相对误差分别为 34.90 cm / 20.77° 和 2.09 cm / 0.69°。本段 14 个回环时刻对应的 28 个旧锚完全对应，超出 10 cm 或 5° 的数量由 7 降到 0，平均相对误差从 8.23 cm / 4.57° 降到 2.13 cm / 1.25°。这里检查的是回环后实际提交相机与投票旧锚的相对姿态。[汇总](../results/v3b/track/votes/summary.csv)与[逐锚](../results/v3b/track/votes/common.csv)不能当成所有地点识别的召回率。
+
+直接固定端点让 room 向旧图对齐得更好，同时令相邻运动跳变增大。在四段上 pin 相对 full 的相邻有效平移 RPE 均升高，发出时 ATE 仅 xyz 变好。保留 full 的原始结果，不据回环分数替换当前系统。
+
+~~~bash
+for seq in 1_desk 1_xyz 1_desk2 1_room; do
+    for mode in write window pin; do
+        python -B experiments/v3b_track.py "$TUM/rgbd_dataset_freiburg$seq" --out work/track/$seq/$mode --mode "$mode"
+    done
+done
+python -B experiments/v3b_track_contrast.py 1_desk 1_xyz 1_desk2 1_room --root "$TUM" --stage1 "$FIRST" --source work/track --arms write window full pin --output work/track/contrast_report
+python -B experiments/v3b_track_loops.py 1_desk 1_xyz 1_desk2 1_room --root "$TUM" --source work/track --arms full pin --output work/track/loop_report
+~~~
