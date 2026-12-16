@@ -96,3 +96,28 @@ python -B experiments/v3b_report.py --scenes 1_desk 1_room --arms pipe_seed pipe
 [clock](../results/v3b/system/clock/runs.csv) 还记录 fast_seed、fast_geo 和加 --stride 2 的 stride_seed、stride_geo。 [repeated](../results/v3b/system/repeated/runs.csv) 的 seq 和 buf 分别为 fast 和 fast 加 --pipeline，seed 与 geo 区分是否调用网络。 [active](../results/v3b/system/active/runs.csv) 用 pipe_geo 比较全图 all 和 --active 2 的 recent，后者会改变候选与遮挡支持。[graph](../results/v3b/system/graph/runs.csv) 用 pipe_geo 比较 eager 与 --graph。[compact](../results/v3b/system/compact/runs.csv) 和[重复](../results/v3b/system/compact_repeat/runs.csv) 在 --graph 上比较 std 与 --compact，后缀是轮次。消费者 covariance 从旋转和尺度直接在 GPU 组装协方差，[20 张同图对照](../results/v3b/system/parity.csv)另列。不同前端、预热、并发负载和模型不能混作单因素比较。
 
 [主表生成器](../experiments/v3b_summary.py) 可只用仓库数字重新计算。执行 python -B experiments/v3b_summary.py --out work/scores。汇总器要求新文件，避免覆盖已有结果。
+
+## 三模型、三种子、四序列的反馈实验
+
+f_geo、f_plain、f_mlp 分别是几何 Transformer、普通全注意力 Transformer、池化 MLP，数字后缀是训练种子 11、29、47。使用几何网络的同一前端与发布入口，均无额外历史硬审核，保留下一帧复核与撤回。三种架构统一启用 --graph 和 --compact。D54 将每个模型分两条进程，分别按 room 后 desk、xyz 后 desk2 执行，低优先级独立目录。传感器、查询、建图间隔和地图起点相同；进入后续帧后网络会改变状态、候选和轨迹。完全冻结输入的单次操作比较另见[学习专题](V3B_LEARN.md)。
+
+沿用上方的 Bash 函数和数组。FIT 指向第二阶段训练输出的 fit 文件夹。可逐个重跑缺失的独立实验。主表用 12 个序列与种子的配对比较方法，标准差对三个种子各自的四段均值计算，不能当作 12 个独立场景的置信区间。带 pose_ 的读数来自移植轨迹重新融合，edit_ 是该方法原末图减去这张移植图。此处的 edit_l1_cm 各用自己的命中集合，需与漏面和缺失罚值一起解读。[第 11 号种子共同命中](../results/v3b/system/common.csv)另查。
+
+~~~bash
+arms=()
+for method in geo plain mlp; do
+  for seed in 11 29 47; do
+    id="${method}_$seed"
+    arm="f_$id"
+    arms+=("$arm")
+    for s in "${S[@]}"; do
+      trial "$s" "$arm" --model "$FIT/$id/model.pt" --sync --delay --graph --compact
+      python -B experiments/v3b_transplant.py "$s" --tum "$TUM" --arms "$arm"
+    done
+  done
+done
+python -B experiments/v3b_report.py --scenes "${S[@]}" --arms "${arms[@]}" \
+  --transplant-root work/transplant --out work/readout/factorial
+python -B experiments/v3b_factorial.py --source work/readout/factorial \
+  --control work/readout/coupled --out work/readout/factorial
+~~~
