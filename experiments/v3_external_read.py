@@ -21,9 +21,17 @@ def readout(a):
     native = RGB(a.bridge)
     lp = perception(a.device) if a.lpips else None
     summaries, rows = [], []
-    for path in sorted(a.runs.glob('*.json')):
+    paths = sorted(a.runs.glob('*.json'))
+    names = {path.stem for path in paths}
+    if names not in ({'reopen_rgb', 'reopen_dn'}, {'original_rgb', 'original_dn', 'complete_rgb', 'complete_dn'}):
+        raise ValueError('incomplete attempt ledger')
+    for path in paths:
         receipt = json.loads(path.read_text())
         name = receipt['mode']
+        if name != path.stem or receipt['scene'] != a.root.name:
+            raise ValueError('wrong receipt')
+        if receipt['status'] == 'failed' and a.keep_failures:
+            continue
         if receipt['status'] != 'ok':
             raise ValueError('external run incomplete')
         folder = a.runs/name
@@ -81,8 +89,8 @@ def readout(a):
                               sent=len(receipt['ids']), integrated=receipt['integrated'],
                               reload_mae8=max(parity), wall_s=receipt['wall_s'], **pool(views)))
         print(summaries[-1], flush=True)
-    if len(summaries) != 4:
-        raise ValueError('require all four variants')
+    if not summaries:
+        raise ValueError('all attempts failed')
     for suffix, data in [('summary', summaries), ('views', rows)]:
         prefix = 'bounded_' if a.bounded else ''
         with (a.runs/(prefix+suffix+'.csv')).open('x', newline='') as stream:
@@ -99,5 +107,6 @@ if __name__ == '__main__':
     parser.add_argument('--gallery', type=Path)
     parser.add_argument('--lpips', action='store_true')
     parser.add_argument('--bounded', action='store_true')
+    parser.add_argument('--keep-failures', action='store_true')
     cv2.setNumThreads(1)
     readout(parser.parse_args())

@@ -96,8 +96,10 @@ def trial(install, binary, folder, corrected, supervision, ids, target, refine=F
     count = int(result['save_iteration_frames'])
     extra = {}
     if corrected:
-        used, lost = align(stamps, (folder/'run.log').read_text(errors='replace'), count)
-        extra = dict(integrated_ids=[ids[i] for i in used], dropped_ids=[ids[i] for i in lost])
+        trace = (folder/'run.log').read_text(errors='replace')
+        used, lost = align(stamps, trace, count)
+        extra = dict(integrated_ids=[ids[i] for i in used], dropped_ids=[ids[i] for i in lost],
+                     reopened=trace.count('SG3 REOPEN'))
     ply, = (folder/'gs/merged').glob('iteration_*/point_cloud.ply')
     return dict(status='ok', source=REV, binary=file_hash(binary), config=digest, refine=refine,
                 ids=ids, integrated=count, points=int(result['final_global_gaussian_count']),
@@ -114,11 +116,14 @@ def main(a):
     out.mkdir(parents=True, exist_ok=False)
     ids, target = export(a.root, out/'mav0', a.track)
     failures = 0
-    for kind, binary in [('original', a.install/'build'/APP), ('complete', a.corrected/APP)]:
+    versions = [('original', a.install/'build'/APP), ('complete', a.corrected/APP)]
+    if a.reopen_only:
+        versions = [('reopen', a.corrected/APP)]
+    for kind, binary in versions:
         for mode in ('rgb', 'dn'):
             name = kind+'_'+mode
             try:
-                receipt = trial(a.install, binary.resolve(), out/name, kind == 'complete', mode, ids, target, a.refine)
+                receipt = trial(a.install, binary.resolve(), out/name, kind != 'original', mode, ids, target, a.refine)
             except Exception as exc:
                 import traceback
                 traceback.print_exc()
@@ -136,4 +141,5 @@ if __name__ == '__main__':
         parser.add_argument('--'+param, type=Path, required=True)
     parser.add_argument('--track', type=Path)
     parser.add_argument('--refine', action='store_true')
+    parser.add_argument('--reopen-only', action='store_true', help='separate diagnostic binary')
     raise SystemExit(main(parser.parse_args()))

@@ -67,7 +67,7 @@ def inclusive(text):
     return text.replace(line,line.replace(">=",">"))
 
 
-def build(install, target, wait=False, equal=False):
+def build(install, target, wait=False, equal=False, *, patch=None):
     src = install/"src/GOFusion"
     folder = install/"build"
     unit = src/"okvis_multisensor_processing/src/SubmappingInterface.cpp"
@@ -87,6 +87,8 @@ def build(install, target, wait=False, equal=False):
     obj = target/"logged.o"
     copy = target/"logged.cpp"
     body = instrument(unit.read_text())
+    if patch is not None:
+        body = patch(body)
     copy.write_text(inclusive(body) if equal else body)
     for flag,new in (("-MF",target/"logged.d"),("-MT",obj),("-o",obj),("-c",copy)):
         compile_cmd[compile_cmd.index(flag)+1] = str(new)

@@ -18,16 +18,24 @@ def collect(a):
     lp = perception(a.device)
     packets, _ = pairs(a.root)
     expected = [i for i in range(len(packets)) if role(i, 40) == 'query']
-    master, details, receipts = [], [], []
+    master, details, receipts, attempts = [], [], [], []
     for key in a.runs:
         path = a.source/key
-        for mode in ['original_rgb', 'original_dn', 'complete_rgb', 'complete_dn']:
+        kinds = ['reopen'] if key.endswith('_reopen') else ['original', 'complete']
+        for mode in [v+'_'+s for v in kinds for s in ('rgb', 'dn')]:
             r = json.loads((path/(mode+'.json')).read_text())
-            if r['scene'] != a.root.name or r['status'] != 'ok':
-                raise ValueError('wrong dataset or failed run')
-            meta = dict(sequence=r['scene'], poses=r['poses'], method=mode,
-                        post=int(r.get('refine', key in ('refined', 'tracked_refined'))))
+            if r['scene'] != a.root.name or r['mode'] != mode:
+                raise ValueError('wrong dataset or arm')
+            meta = dict(sequence=r['scene'], poses=r['poses'], method=mode, attempt=key,
+                        post=int(r.get('refine', key not in ('given', 'adj2'))))
             receipts.append({**meta, **r})
+            attempts.append({**meta, 'sent': len(r['ids']), 'status': r['status'],
+                             'error': r.get('error', ''), 'integrated': r.get('integrated', ''),
+                             'reopened': r.get('reopened', '')})
+            if r['status'] == 'failed':
+                continue
+            if r['status'] != 'ok':
+                raise ValueError('unknown status')
             lpips = {}
             for prefix in ['', 'bounded_']:
                 summary, = [v for v in read(path/(prefix+'summary.csv')) if v['mode'] == mode]
@@ -53,8 +61,10 @@ def collect(a):
                                    reload_mae8=summary['reload_mae8'], wall_s=r['wall_s'], **score))
                 details.extend([{**tag, **v} for v in rows])
             print(key, mode, flush=True)
-    save(a.output/'mapping.csv', master)
-    save(a.output/'views.csv', details)
+    save(a.output/'attempts.csv', attempts)
+    if master:
+        save(a.output/'mapping.csv', master)
+        save(a.output/'views.csv', details)
     (a.output/'receipts.json').write_text(json.dumps(receipts, separators=(',', ':'))+'\n')
 
 

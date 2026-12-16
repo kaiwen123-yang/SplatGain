@@ -1,0 +1,17 @@
+sequence,poses,method,attempt,post,sent,status,error,integrated,reopened
+rgbd_dataset_freiburg1_desk2,supplied,original_rgb,1_desk2_supplied,1,77,failed,CalledProcessError,,
+rgbd_dataset_freiburg1_desk2,supplied,original_dn,1_desk2_supplied,1,77,failed,CalledProcessError,,
+rgbd_dataset_freiburg1_desk2,supplied,complete_rgb,1_desk2_supplied,1,77,ok,,77,
+rgbd_dataset_freiburg1_desk2,supplied,complete_dn,1_desk2_supplied,1,77,failed,CalledProcessError,,
+rgbd_dataset_freiburg1_desk2,tracked,original_rgb,1_desk2_adjacent,1,59,failed,CalledProcessError,,
+rgbd_dataset_freiburg1_desk2,tracked,original_dn,1_desk2_adjacent,1,59,failed,CalledProcessError,,
+rgbd_dataset_freiburg1_desk2,tracked,complete_rgb,1_desk2_adjacent,1,59,failed,CalledProcessError,,
+rgbd_dataset_freiburg1_desk2,tracked,complete_dn,1_desk2_adjacent,1,59,failed,CalledProcessError,,
+rgbd_dataset_freiburg1_desk2,supplied,reopen_rgb,1_desk2_supplied_reopen,1,77,ok,,77,1
+rgbd_dataset_freiburg1_desk2,supplied,reopen_dn,1_desk2_supplied_reopen,1,77,ok,,77,1
+rgbd_dataset_freiburg1_desk2,tracked,reopen_rgb,1_desk2_adjacent_reopen,1,59,ok,,59,1
+rgbd_dataset_freiburg1_desk2,tracked,reopen_dn,1_desk2_adjacent_reopen,1,59,ok,,59,1
+rgbd_dataset_freiburg1_desk2,supplied,original_rgb,1_desk2_retry,1,77,failed,CalledProcessError,,
+rgbd_dataset_freiburg1_desk2,supplied,original_dn,1_desk2_retry,1,77,failed,CalledProcessError,,
+rgbd_dataset_freiburg1_desk2,supplied,complete_rgb,1_desk2_retry,1,77,failed,CalledProcessError,,
+rgbd_dataset_freiburg1_desk2,supplied,complete_dn,1_desk2_retry,1,77,failed,CalledProcessError,,

@@ -49,3 +49,22 @@ ARM=full FRAMES=-1 GT=0 python -Bu scripts/splatam.py "$SPLATGAIN/experiments/v3
 | [GS-ICP SLAM](https://github.com/Lab-of-AI-and-Robotics/GS_ICP_SLAM) | MIT 主体，另有 fast_gicp、光栅器和最近邻扩展，TUM 限速和不限速入口分开 | 未列实测 |
 
 [论文口径和独立引文数值](V3_VALIDATION.md)保持单列，均不用于填补未运行单元。
+
+## 同帧组中止及重开帧诊断
+
+新增 [xyz](../results/v3/external/1_xyz/mapping.csv)、[desk2](../results/v3/external/1_desk2/attempts.csv) 和 [room](../results/v3/external/1_room/attempts.csv)。保留精修，按原生监督开关和给定、C0 封存轨执行。desk2 中给定轨只在 77 个关键帧有参考，C0 仅在 59 个关键帧有姿态，跨轨不能比较输入效率。每个轨内对照的写入时刻相同。
+
+| 序列 | 原版与完整积分版 | 额外诊断 | 几何限幅、DN、给定轨的读数 |
+|---|---|---|---|
+| xyz | 8/8 成功 | 未加重开帧 | 完整积分版 19.27 dB、LPIPS 0.222、L1 5.34 cm、2 cm 47.20% |
+| desk2 | 8 次首次启动仅 1 次成功，再跑给定的 4 次也全部失败 | 4/4 成功 | 重开帧 10.58 dB、LPIPS 0.563、L1 48.24 cm、2 cm 7.10% |
+| room | 0/8 成功 | 4/4 成功 | 重开帧 7.47 dB、LPIPS 0.616、L1 36.26 cm、2 cm 3.89% |
+
+19 次失败的原日志均显示附加图像数据时帧对象不存在。给定位姿模式仍需经过前端状态回调。逐项检查 SubmappingInterface.cpp 后，在已修正积分的独立诊断构建中增加一项干预。当已给定位姿、阻塞模式处理同一状态下的额外包且帧为空，才用当前状态重新分配帧。未改外部工作树、原二进制或自研系统。诊断版 8 次均逐包核对通过，其中 7 次重新开帧 1 次，room 的自估轨 DN 有一遍未触发。调度存在波动，不能把每次成功都归因于改动。能够处理完所有包不保证关键帧覆盖或子图正确。尤其 room 漏面接近一半，须保留原版失败和独立变体，不能直接充当同资源论文结论。
+
+~~~bash
+python -B experiments/v3_external_recover.py --install "$INSTALL" --target "$REOPEN"
+python -B experiments/v3_external.py --root "$root" --install "$INSTALL" --corrected "$REOPEN" --output "$runs" --refine --reopen-only
+~~~
+
+读取时沿用上一节的两次原生复核，加 --keep-failures 保留部分失败组中实际存在的地图。全部失败的组仅保留回执。v3_external_collect.py 对每一序列独立使用 --runs 传该序列各次目录名，重开帧目录以 _reopen 结尾，合并失败与评分。四条 fr1 共 52 次稀疏启动，33 次成功、19 次失败，另有原生全序列。外部单次质量没有重复试验置信区间。

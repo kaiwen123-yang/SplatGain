@@ -1,0 +1,13 @@
+sequence,poses,method,attempt,post,sent,status,error,integrated,reopened
+rgbd_dataset_freiburg1_room,supplied,original_rgb,1_room_supplied,1,169,failed,CalledProcessError,,
+rgbd_dataset_freiburg1_room,supplied,original_dn,1_room_supplied,1,169,failed,CalledProcessError,,
+rgbd_dataset_freiburg1_room,supplied,complete_rgb,1_room_supplied,1,169,failed,CalledProcessError,,
+rgbd_dataset_freiburg1_room,supplied,complete_dn,1_room_supplied,1,169,failed,CalledProcessError,,
+rgbd_dataset_freiburg1_room,tracked,original_rgb,1_room_adjacent,1,169,failed,CalledProcessError,,
+rgbd_dataset_freiburg1_room,tracked,original_dn,1_room_adjacent,1,169,failed,CalledProcessError,,
+rgbd_dataset_freiburg1_room,tracked,complete_rgb,1_room_adjacent,1,169,failed,CalledProcessError,,
+rgbd_dataset_freiburg1_room,tracked,complete_dn,1_room_adjacent,1,169,failed,CalledProcessError,,
+rgbd_dataset_freiburg1_room,supplied,reopen_rgb,1_room_supplied_reopen,1,169,ok,,169,1
+rgbd_dataset_freiburg1_room,supplied,reopen_dn,1_room_supplied_reopen,1,169,ok,,169,1
+rgbd_dataset_freiburg1_room,tracked,reopen_rgb,1_room_adjacent_reopen,1,169,ok,,169,1
+rgbd_dataset_freiburg1_room,tracked,reopen_dn,1_room_adjacent_reopen,1,169,ok,,169,0

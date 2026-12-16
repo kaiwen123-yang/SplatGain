@@ -1,0 +1,9 @@
+sequence,poses,method,attempt,post,sent,status,error,integrated,reopened
+rgbd_dataset_freiburg1_xyz,supplied,original_rgb,1_xyz_supplied,1,99,ok,,98,
+rgbd_dataset_freiburg1_xyz,supplied,original_dn,1_xyz_supplied,1,99,ok,,98,
+rgbd_dataset_freiburg1_xyz,supplied,complete_rgb,1_xyz_supplied,1,99,ok,,99,
+rgbd_dataset_freiburg1_xyz,supplied,complete_dn,1_xyz_supplied,1,99,ok,,99,
+rgbd_dataset_freiburg1_xyz,tracked,original_rgb,1_xyz_adjacent,1,99,ok,,98,
+rgbd_dataset_freiburg1_xyz,tracked,original_dn,1_xyz_adjacent,1,99,ok,,98,
+rgbd_dataset_freiburg1_xyz,tracked,complete_rgb,1_xyz_adjacent,1,99,ok,,99,
+rgbd_dataset_freiburg1_xyz,tracked,complete_dn,1_xyz_adjacent,1,99,ok,,99,
