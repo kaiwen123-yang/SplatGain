@@ -296,3 +296,29 @@ done
 ~~~
 
 按前述命令先生成 desk、xyz、desk2 的 C6 对照，子图脚本重新校验初始地图，并保留原 D5 的 32 步输出作为完整窗口对照。在每段的工作目录生成 submap.csv、submap_summary.csv、submap_policy.csv，公开版文件名前加序列名。
+
+## 恢复轨和房间大环路的持续更新
+
+[写图事件](../results/v3/opt/extension/live_events.csv) · [384 条评分](../results/v3/opt/extension/live_scores.csv) · [分组汇总](../results/v3/opt/extension/live_summary.csv)
+
+按上一节连续写回实验相同的 4 步、12 关键帧、每 5 个预定写图时刻调用一次，补测 desk2 R5 和 room C7。R5 使用恢复后的 C5 轨迹文件，末图几何与已封存的恢复轨基线逐项核对。两序列四臂共 988 个预定写图时刻。除了首个对照，L1 只优化颜色，L5 更新几何和颜色，L5V 对历史帧额外核验。
+
+| 序列与轨迹 | 策略 | 到达前 2 cm % | 末图 L1 cm | 末图 2 cm % | 末图 5 cm % | 末图 10 cm % | 过近 % | 过远 % | 漏面 % |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| desk2 R5 | L0 | 22.40 | 13.40 | 25.03 | 49.27 | 71.01 | 15.25 | 11.81 | 1.93 |
+| desk2 R5 | L5 | 16.88 | 23.47 | 3.70 | 10.77 | 29.30 | 3.14 | 59.75 | 7.82 |
+| desk2 R5 | L5V | 17.46 | 23.65 | 3.96 | 11.26 | 30.15 | 3.24 | 59.53 | 7.08 |
+| room C7 | L0 | 8.29 | 42.13 | 8.88 | 20.30 | 31.53 | 49.64 | 11.61 | 7.22 |
+| room C7 | L5 | 6.52 | 51.13 | 4.98 | 12.58 | 24.12 | 49.21 | 18.26 | 8.42 |
+| room C7 | L5V | 6.66 | 40.18 | 5.53 | 14.22 | 27.19 | 41.76 | 22.38 | 8.66 |
+
+desk2 R5 的 L5 让大量过近转成过远，终态全图 PSNR 从 11.50 降至 9.77 dB。room 的 L5V 降低了命中 L1，但 2/5/10 cm 均下降，漏面增加。没有把历史单视角核验提升为默认策略。重新复核 desk 与 xyz 两种姿态共 66 张 L0 末图读数，和统一评测器对比 RGB 通道数、有效深度、边缘、2/5/10 cm、过近、过远、漏面、点数及命中 L1 分子逐项一致。统一评测先把色值转成 FP32，原始累积 SSE 最大单幅差小于 0.0001。对应的自动检查在 [test_v3_map_joint.py](../tests/test_v3_map_joint.py)。
+
+~~~bash
+python -B experiments/v3_map_live.py "$TUM/rgbd_dataset_freiburg1_desk2" \
+    --track "$TRACK/recovery/1_desk2/C5/track.csv" --folder work/opt/live/desk2_R5
+python -B experiments/v3_map_live.py "$TUM/rgbd_dataset_freiburg1_room" \
+    --track "$TRACK/1_room/C7/track.csv" --folder work/opt/live/room_C7
+python -B experiments/v3_map_live_report.py --source work/opt --output work/opt/extension \
+    --recovery "$TRACK/recovery/1_desk2/C5_map" desk2_R5 room_C7
+~~~

@@ -5,11 +5,14 @@ from pathlib import Path
 from experiments.v3_map_seed import aggregate, read, save
 
 
-def report(source, output, cases):
+def report(source, output, cases, recovery=None):
     events, scores = [], []
     for case in cases:
         folder = source/"live"/case
-        baseline = {r["index"]: r for r in read(source/case/"joint.csv") if r["branch"] == "D0_k0"}
+        if case == "desk2_R5" and recovery:
+            baseline = {r["index"]: r for r in read(recovery/"scores.csv") if r["clock"] == "final"}
+        else:
+            baseline = {r["index"]: r for r in read(source/case/"joint.csv") if r["branch"] == "D0_k0"}
         times = {}
         for r in read(folder/"events.csv"):
             i = int(r["index"])
@@ -41,6 +44,7 @@ if __name__ == "__main__":
     p = ArgumentParser(description=__doc__)
     p.add_argument("--source", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
+    p.add_argument("--recovery", type=Path, help="independent desk2 R5 benchmark folder")
     p.add_argument("cases", nargs="+")
     a = p.parse_args()
-    report(a.source, a.output, a.cases)
+    report(a.source, a.output, a.cases, a.recovery)
