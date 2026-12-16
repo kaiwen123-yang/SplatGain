@@ -1,0 +1,56 @@
+{
+  "clips": {
+    "bonn": {
+      "both": 988,
+      "future_only": 0,
+      "hash": "07d1b089e27ac4013ef0aad33ea687e61030bdabd084914f044da0aad77b83cc",
+      "manifest": "8244c02641a1e29d550c36dfc1aaff2312b5160921fac7bea2058e759e66fa95",
+      "negative": 807,
+      "net": -1320.3560388656333,
+      "option_positive": 23,
+      "positions": 1319,
+      "positive": 18,
+      "tail": -213.88918238691986,
+      "trials": 4614
+    },
+    "vista": {
+      "both": 2628,
+      "future_only": 0,
+      "hash": "ddcc91f8a2759444a67051c79a7afb7dec31d6a4008299859688b4159f0d17ae",
+      "manifest": "f82dd2a64688d287412afb4354769317b7e9f5bbc762c01695bb487a544f9224",
+      "negative": 637,
+      "net": -72.1916295196861,
+      "option_positive": 305,
+      "positions": 3150,
+      "positive": 227,
+      "tail": -63.125542894005775,
+      "trials": 11556
+    },
+    "vista_b3": {
+      "both": 480,
+      "future_only": 0,
+      "hash": "10ded8685e8c69c42687a0d0c287899a631dcb3916641b807a65aac28bc7bd0e",
+      "manifest": "ac3e0b33f4efd45328b33c7aa004d21b4094d3cd63eb684e050293205f9ddeeb",
+      "negative": 283,
+      "net": -267.46860917285085,
+      "option_positive": 45,
+      "positions": 720,
+      "positive": 36,
+      "tail": -71.20768590457737,
+      "trials": 2400
+    },
+    "vista_new": {
+      "both": 476,
+      "future_only": 0,
+      "hash": "86b92cdb398ba77dc17c10652d5be2595335cecbaf60831ba5cc35524327922a",
+      "manifest": "c233cbf22b101848396236f2ff4a8150848e0d6ee3573db039128fa3d35fbf4c",
+      "negative": 168,
+      "net": -55.781748252920806,
+      "option_positive": 129,
+      "positions": 712,
+      "positive": 101,
+      "tail": -31.90817830711603,
+      "trials": 2376
+    }
+  }
+}
