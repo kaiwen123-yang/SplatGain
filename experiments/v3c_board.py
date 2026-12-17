@@ -5,7 +5,7 @@ from pathlib import Path
 from statistics import mean
 
 from PIL import Image,ImageDraw
-from experiments.v3c_across import ROOT,MAIN,collect,aggregate,differences,INDICATORS
+from experiments.v3c_across import ROOT,MAIN,collect,aggregate,differences,INDICATORS,HIGH
 from experiments.v3b_report import save,read
 from experiments.v3b_show import INK,CARD,LINE,AQUA,GOLD,SUB,LIGHT,fonts,put
 from experiments.v3c_table import GROUPS
@@ -151,7 +151,8 @@ small,footer,.hint{font-size:14px;color:#4b6570}
 <section id="runbox"><h2>四轮独立运行记录</h2><table id="rounds"></table></section>
 <footer><p>所有彩色与几何读数均来自封存末图，评估为 640 × 480。颜色分别使用原生渲染器，深度用同一首次命中规则。2 cm 正确率包含漏面。共同命中误差只统计双方均有预测的像素。另保留不做投影限幅和加权平均深度读数。</p>
 <p>同卡顺序测量，进程启动到退出含建图、末尾优化和保存。计时排除共同轨迹估计及事后评分。初始融合的内部采样和地图密度不同。显存扣除空闲基线，NVML 每 10 ms 采样。CPU 为同一组 8 个逻辑核。此处不含 Transformer、独立 SLAM 角逐或 Jetson 实测。</p>
-<p>单段质量取四次平均，时间与资源取四次中位数。跨段再按序列等权。fr1 四段共用办公室。fr2 与 fr3 是既有训练或开发空间。四次重复不能视为四个独立场景。</p></footer>
+<p>单段质量取四次平均，时间与资源取四次中位数。跨段再按序列等权。fr1 四段共用办公室。fr2 与 fr3 是既有训练或开发空间。四次重复不能视为四个独立场景。</p>
+<p>在 room 上，外部程序预跑的原生导出有 41/169 张全黑。desk2 主表采用原 C7 可用的 59 帧。额外 78 帧恢复轨迹上，GOFusion 两个构建均在 77 次积分后中止，这次补充对比无配对分数。fr2/desk 有 18 个留出时刻缺少参考。以上都保留在试验记录中。</p></footer>
 </main><script>
 const data=__BUNDLE__, ids=Object.keys(data.scenes), get=id=>document.getElementById(id);
 const metrics=data.metrics, main=ids.filter(i=>data.scenes[i].sg.category==='standard');

@@ -1,6 +1,7 @@
 import tempfile
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 from experiments.v3b_report import read,save
 from experiments.v3c_duel import slots
@@ -8,7 +9,7 @@ from experiments.v3c_series import PLAN,layout
 from experiments.v3c_score import ORDER,validate
 from experiments.v3c_across import collect,differences,aggregate
 from experiments.v3c_reel_source import select,masks
-from experiments.v3c_board import bundle,sensitivity,html
+from experiments.v3c_board import bundle,sensitivity,html,compare_table
 import numpy as np
 
 
@@ -42,6 +43,30 @@ class Series(unittest.TestCase):
         self.assertEqual(sizes['no_room_or_desk2'],count-2)
         self.assertEqual(sizes['new'],count-1)
         self.assertNotIn('__BUNDLE__',html(rows))
+        with patch('experiments.v3c_board.put'):
+            self.assertEqual(compare_table(rows).width,2272)
+
+    def test_finished_program(self):
+        from json import loads
+        from experiments.v3c_across import ROOT,MAIN
+        base=ROOT/'series'
+        rows=collect()
+        self.assertEqual({r['scene'] for r in rows if r['category']=='standard'},set(MAIN))
+        self.assertEqual(len(rows),14)
+        self.assertEqual(sum(r['scored'] for r in rows if r['method']=='go'),287)
+        self.assertEqual(sum(r['writes'] for r in rows if r['method']=='sg'),1524)
+        self.assertEqual(len(read(base/'recovery.csv')),2)
+        for record in read(base/'recovery.csv'):
+            self.assertEqual((record['sent'],record['go_integrated'],record['go_drops'],record['scored']),
+                             ('78','77','616','0'))
+        for r in read(base/'macro.csv'):
+            expected=next(q for q in sensitivity(rows) if q['group']=='all' and q['metric']==r['metric'])
+            self.assertAlmostEqual(float(r['sg']),expected['sg'])
+            self.assertAlmostEqual(float(r['go']),expected['go'])
+        text=(base/'compare.html').read_text(encoding='utf8')
+        data=loads(text.split('const data=',1)[1].split(', ids=',1)[0])
+        self.assertEqual(len(data['scenes']),7)
+        self.assertEqual(len(data['metrics']),24)
 
     def test_native_panel_audit(self):
         base=Path(__file__).resolve().parents[1]/'results/v3c/series'

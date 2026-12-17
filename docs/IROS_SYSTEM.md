@@ -2,7 +2,9 @@
 
 2026-12-16 北京时间 · **唯一现行规划 v3** · 延续 12 月 15 日的研究目标，重排验证顺序
 
-**D54 同机建图对照已补齐。** [GOFusion 同轨同帧实测](V3C_DESK.md) · [四轮汇总](../results/v3c/desk/summary.csv)。TUM fr1/desk 上，固定 C7 自估轨迹，双方均积分 72 帧。D5 末图与 GOFusion 完整积分 DN 全局优化的命中 L1 为 7.33 和 17.65 cm，建图进程中位 7.27 和 14.46 秒，显存增量中位 1592 和 1944 MiB。GOFusion 渲染每帧中位快 0.050 ms，高斯更少。自研初始融合内部降采样，比较未计入独立跟踪。此项不含学习算子，无同板结论。
+**2026-12-17 · 七段 TUM 同机实测。** [逐序列与异常复核](V3C_SERIES.md) · [切换指标与序列](../results/v3c/series/compare.html)。在同一条 C7 自估轨迹上，补测六段，沿用 desk，共 56 次正式建图。D5 与 GOFusion 完整积分版七段等权命中误差 15.69 与 23.92 cm，2 cm 正确率 30.95% 与 20.17%，程序耗时七段都更短。fr2/desk 深度落后，三条较长序列显存更高。排除原 C7 失跟的 desk2 和 GOFusion 大面积空白的 room，命中误差差距缩至 14.5%。后续保留这两个异常及全段主表，并分别核对内部额外优化与密度开销。本组共用相机，不含学习更新器和独立端到端跟踪，不代表同板胜负。
+
+**2026-12-16 · 首段对照。** [GOFusion 同轨同帧实测](V3C_DESK.md) · [四轮汇总](../results/v3c/desk/summary.csv)。TUM fr1/desk 上，固定 C7 自估轨迹，双方均积分 72 帧。D5 末图与 GOFusion 完整积分 DN 全局优化的命中 L1 为 7.33 和 17.65 cm，建图进程中位 7.27 和 14.46 秒，显存增量中位 1592 和 1944 MiB。GOFusion 渲染每帧中位快 0.050 ms，高斯更少。自研初始融合内部降采样，比较未计入独立跟踪。此项不含学习算子，无同板结论。
 
 **第二阶段已完成在线闭环与三种子模型对照。** [直观交互对比](../results/v3b/compare.html) · [四段三种子主表](../results/v3b/system/factorial/means.csv) · [直观对照和误差分解](V3B_REPORT.md) · [系统与复现](V3B_SYSTEM.md) · [跟踪与增量回环](V3B_TRACK.md) · [投影与错误更新](V3B_MAP.md) · [真实续训和延迟编辑](V3B_LEARN.md) · [四段等权表](../results/v3b/system/macro.csv) · [共同命中和净修复](../results/v3b/system/common.csv)
 
