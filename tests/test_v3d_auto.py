@@ -1,0 +1,62 @@
+import json
+from pathlib import Path
+import tempfile
+import unittest
+import numpy as np
+from experiments.v3d_input import records,virtual_right,BASELINE
+from experiments.v3d_rectify import dense_right
+from experiments.v3d_run import command
+from experiments.v3d_track import match,measures,parse
+from splatgain.v3.tum import K
+
+
+class AutonomousChecks(unittest.TestCase):
+    def test_rectified_disparity(self):
+        im=np.tile(np.arange(200,dtype='uint8'),(32,1))
+        z=np.full(im.shape,10000,dtype='uint16')
+        disparity=K[0,0]*BASELINE/2
+        right=dense_right(im,z)
+        np.testing.assert_allclose(right[:,5:160].astype(float)-im[:,5:160],disparity,atol=.51)
+        row=virtual_right(im,z)
+        np.testing.assert_array_equal(row[:,:160],im[:,20:180])
+        with self.assertRaises(ValueError):
+            dense_right(im,np.zeros_like(z))
+
+    def test_no_supplied_camera(self):
+        for arm in ['sg','copy','stereo']:
+            cmd=command(Path('sensors'),Path('dst'),arm)
+            self.assertFalse(any(k in cmd for k in ['--gt-poses','--track','--poses','--anchors']))
+        r=dict(id='3',timestamp=1.,K=K.tolist(),depth_time=1.,rgb='r',depth='d',depth_scale=5000)
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/'sensor.jsonl'
+            for k in (dict(r,T_wc='camera'),dict(r,id='39'),dict(r,future=True)):
+                p.write_text(json.dumps(k))
+                with self.assertRaises(ValueError):
+                    list(records(Path(d)))
+
+    def test_timestamp_and_duplicate(self):
+        clocks=[1000000000,2000000000]
+        self.assertEqual(match(clocks,1000000139),0)
+        with self.assertRaises(ValueError):
+            match(clocks,1001000000)
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)
+            name='okvis2-slam'
+            line='timestamp,x,y,z,qx,qy,qz,qw\n1000000000,0,0,0,0,0,0,1\n'
+            (p/(name+'_trajectory.csv')).write_text(line+'1000000000,5,0,0,0,0,0,1\n')
+            (p/(name+'-final-ba-gs_trajectory.csv')).write_text(line)
+            trace=parse(p,'stereo',[dict(id='0',timestamp=1.)])
+            self.assertEqual(trace['issued_duplicates'],1)
+            self.assertEqual(trace['issued'][0][0,3],0)
+
+    def test_scale_drift_counts_as_error(self):
+        truth={i:np.eye(4) for i in range(4)}
+        for i in truth:
+            truth[i][0,3]=i
+        est={i:T.copy() for i,T in truth.items()}
+        for i in est:
+            est[i][0,3]=i*2+4
+        m=measures(est,truth,list(truth))
+        self.assertAlmostEqual(m['ate_cm'],np.sqrt(1.25)*100)
+        self.assertAlmostEqual(m['rpe_mm'],1000.)
+        self.assertAlmostEqual(m['rpe_deg'],0.)
