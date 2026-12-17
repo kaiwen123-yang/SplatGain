@@ -6,9 +6,29 @@ from experiments.v3b_report import read,save
 from experiments.v3c_duel import slots
 from experiments.v3c_series import PLAN,layout
 from experiments.v3c_score import ORDER,validate
+from experiments.v3c_across import collect,differences,aggregate
+from experiments.v3c_reel_source import select,masks
+import numpy as np
 
 
 class Series(unittest.TestCase):
+    def test_published_rounds(self):
+        rows=collect()
+        differences_by_scene=differences(rows)
+        self.assertTrue({'1_xyz','1_desk','1_desk2','1_room'}<=set(r['scene'] for r in differences_by_scene))
+        standard=[r for r in differences_by_scene if r['category']=='standard']
+        means=aggregate(differences_by_scene)
+        self.assertTrue(all(r['scenes']==len(standard) for r in means))
+        self.assertEqual(means,aggregate(standard))
+        with self.assertRaises(ValueError):
+            aggregate(standard+[standard[0]])
+
+    def test_visual_support(self):
+        self.assertEqual(select([None,1,2,None,3,4,5],3),[1,4,6])
+        d=np.array([1.,1.,1.,1.,1.,0.])
+        z=np.array([0.,1.,.7,1.3,.95,.95])
+        np.testing.assert_array_equal(masks(d,z),[1,2,3,4,5,0])
+
     def test_exposure(self):
         base=Path(__file__).resolve().parents[1]/'results/v3c/series'
         rows=read(base/'plan.csv')
