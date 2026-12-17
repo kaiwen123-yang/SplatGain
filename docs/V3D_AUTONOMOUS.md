@@ -1,6 +1,6 @@
 # 七段 TUM 自主跟踪与建图
 
-[现行规划](IROS_SYSTEM.md) · [上一次的同轨建图对照](V3C_SERIES.md) · [输入适配检查](../results/v3d/input/check.csv)
+[两轮结论与视频导读](V3D_FINDINGS.md) · [现行规划](IROS_SYSTEM.md) · [上一次的同轨建图对照](V3C_SERIES.md) · [输入适配检查](../results/v3d/input/check.csv)
 
 ## 独立运行结果
 

@@ -1,6 +1,6 @@
 # TUM 多序列同轨建图对照
 
-2026-12-17 北京时间 · [唯一规划](IROS_SYSTEM.md) · [首段 desk 的口径](V3C_DESK.md) · [输入与缺失清单](../results/v3c/series/plan.csv)
+2026-12-17 北京时间 · [两轮结论与视频导读](V3D_FINDINGS.md) · [唯一规划](IROS_SYSTEM.md) · [首段 desk 的口径](V3C_DESK.md) · [输入与缺失清单](../results/v3c/series/plan.csv)
 
 [交互式对比](../results/v3c/series/compare.html) · [各段明细](../results/v3c/series/detail.csv) · [七段等权](../results/v3c/series/macro.csv) · [每段差值](../results/v3c/series/contrasts.csv) · [新增六段与敏感性](../results/v3c/series/sensitivity.csv)
 
