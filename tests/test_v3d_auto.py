@@ -14,6 +14,23 @@ from splatgain.v3.tum import K
 
 
 class AutonomousChecks(unittest.TestCase):
+    def test_final_seven_systems(self):
+        from experiments.v3d_run import ORDER
+        pairs=[check(BASE/s,s) for s in ORDER]
+        self.assertEqual(sum(int(r[0]['attempts']) for r in pairs),12028)
+        self.assertEqual(sum(int(r[0]['common']) for r in pairs),11327)
+        for arm in (0,1):
+            self.assertEqual(sum(int(r[arm]['integrated']) for r in pairs),1543)
+            self.assertEqual(sum(int(r[arm]['scored']) for r in pairs),287)
+            for pair in pairs:
+                r=pair[arm]
+                missing=[int(i) for i in r['missing_indices'].split()]
+                self.assertTrue(all(i>8*(int(r['scheduled'])-1) for i in missing))
+        for expected,stored in zip(aggregate(pairs),read(BASE/'macro.csv'),strict=True):
+            self.assertEqual(expected['metric'],stored['metric'])
+            for k in ['sg','go','sg_minus_go','ratio']:
+                self.assertAlmostEqual(expected[k],float(stored[k]))
+
     def test_closed_fr1_systems(self):
         pairs=[check(BASE/s,s) for s in ('1_desk','1_xyz','1_desk2','1_room')]
         for row in aggregate(pairs):
