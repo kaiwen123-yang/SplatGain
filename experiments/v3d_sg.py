@@ -18,7 +18,7 @@ from splatgain.v3b_track import Frontend
 from splatgain.v3b_atlas import Atlas
 
 
-def run(root,out):
+def run(root,out,*,tracking_check=False):
     setup()
     cv2.setRNGSeed(0)
     front=Frontend(mode='full',horizon=16,capacity=160,loop_stride=16)
@@ -63,6 +63,11 @@ def run(root,out):
         if i in history:
             row['T_wc']=json.dumps(history[i].pose.tolist(),separators=(',',':'))
     save(out/'corrected.csv',issued)
+    # A CPU repeatability pass can be run while the accelerator is reserved.
+    # It is never recorded as a timed full-system result.
+    if tracking_check:
+        print('CPU trace check',len(issued),len(history),flush=True)
+        return
     views=list(history.values())
     model=atlas.model
     window=Keyframes.from_frames(views)
@@ -89,5 +94,6 @@ if __name__=='__main__':
     parser=ArgumentParser(description=__doc__)
     parser.add_argument('--root',type=Path,required=True)
     parser.add_argument('--out',type=Path,required=True)
+    parser.add_argument('--tracking-check',action='store_true')
     args=parser.parse_args()
-    run(args.root,args.out)
+    run(args.root,args.out,tracking_check=args.tracking_check)

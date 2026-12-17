@@ -8,6 +8,7 @@ from experiments.v3d_rectify import dense_right
 from experiments.v3d_run import command
 from experiments.v3b_report import read
 from experiments.v3d_track import match,measures,parse
+from experiments.v3d_paths import rigid
 from splatgain.v3.tum import K
 
 
@@ -19,6 +20,7 @@ class AutonomousChecks(unittest.TestCase):
         self.assertEqual({r['common'] for r in controls},{'555'})
         self.assertEqual({r['extra_callbacks'] for r in controls},{'1'})
         self.assertGreater(int(read(p/'1_desk2_contended.csv')[0]['clients_max']),1)
+        self.assertGreater(int(read(p/'1_xyz_contended.csv')[0]['clients_max']),1)
 
     def test_rectified_disparity(self):
         im=np.tile(np.arange(200,dtype='uint8'),(32,1))
@@ -69,3 +71,6 @@ class AutonomousChecks(unittest.TestCase):
         self.assertAlmostEqual(m['ate_cm'],np.sqrt(1.25)*100)
         self.assertAlmostEqual(m['rpe_mm'],1000.)
         self.assertAlmostEqual(m['rpe_deg'],0.)
+        loc=np.array([A[:3,3] for A in est.values()])
+        gt=np.array([A[:3,3] for A in truth.values()])
+        self.assertAlmostEqual(np.sqrt(np.square(rigid(loc,gt)-gt).sum(1).mean())*100,m['ate_cm'])
