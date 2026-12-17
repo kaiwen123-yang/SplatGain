@@ -13,6 +13,24 @@ from splatgain.v3.tum import K
 
 
 class AutonomousChecks(unittest.TestCase):
+    def test_independent_sensor_seals(self):
+        base=Path(__file__).resolve().parents[1]/'results/v3d'
+        initial=list(base.glob('1_*/contract.csv'))
+        self.assertEqual(len(initial),4)
+        for path in base.glob('*/contract.csv'):
+            sg,go=read(path)
+            a,b=read(path.parent/'tracking.csv')
+            self.assertEqual(sg['input_sha'],go['input_sha'])
+            self.assertNotEqual(sg['issued_sha'],go['issued_sha'])
+            self.assertNotEqual(sg['final_sha'],go['final_sha'])
+            self.assertEqual(go['regenerated_right'],go['offered'])
+            self.assertEqual(a['common'],b['common'])
+            for info,r in [(sg,a),(go,b)]:
+                self.assertEqual(info['map_sha'],r['sha'])
+                self.assertEqual(r['clients'],'1')
+                self.assertEqual(int(r['attempts'])-int(r['poses']),int(r['missing']))
+                self.assertEqual(int(r['integrated'])+len(r['lost_writes'].split()),int(r['scheduled']))
+
     def test_probe_separation(self):
         p=Path(__file__).resolve().parents[1]/'results/v3d/input'
         controls=[read(p/f'1_desk_{s}.csv')[0] for s in ('copy','sparse','stereo_wsl')]
