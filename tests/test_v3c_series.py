@@ -8,6 +8,7 @@ from experiments.v3c_series import PLAN,layout
 from experiments.v3c_score import ORDER,validate
 from experiments.v3c_across import collect,differences,aggregate
 from experiments.v3c_reel_source import select,masks
+from experiments.v3c_board import bundle,sensitivity,html
 import numpy as np
 
 
@@ -28,6 +29,19 @@ class Series(unittest.TestCase):
         d=np.array([1.,1.,1.,1.,1.,0.])
         z=np.array([0.,1.,.7,1.3,.95,.95])
         np.testing.assert_array_equal(masks(d,z),[1,2,3,4,5,0])
+
+    def test_report_exposure_and_filters(self):
+        rows=collect()
+        payload=bundle(rows)
+        self.assertEqual(len(payload['scenes'])*2,len(rows))
+        self.assertTrue(all(len(item['rounds'])==8 for item in payload['scenes'].values()))
+        count=sum(p['sg']['category']=='standard' for p in payload['scenes'].values())
+        sizes={r['group']:r['scenes'] for r in sensitivity(rows)}
+        self.assertEqual(sizes['all'],count)
+        self.assertEqual(sizes['no_room'],count-1)
+        self.assertEqual(sizes['no_room_or_desk2'],count-2)
+        self.assertEqual(sizes['new'],count-1)
+        self.assertNotIn('__BUNDLE__',html(rows))
 
     def test_native_panel_audit(self):
         base=Path(__file__).resolve().parents[1]/'results/v3c/series'
