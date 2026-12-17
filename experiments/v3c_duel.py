@@ -1,4 +1,4 @@
-"""Matched, separate-process TUM desk mapping benchmark on a single NVIDIA GPU."""
+"""Matched, separate-process TUM mapping benchmark on a single NVIDIA GPU."""
 from argparse import ArgumentParser
 from pathlib import Path
 import csv
@@ -11,6 +11,12 @@ import sys
 import time
 
 from experiments.v3_external import export,trial,file_hash,APP,REV
+
+
+def slots(track):
+    with track.open() as stream:
+        data=list(csv.DictReader(stream))
+    return [int(r['index']) for r in data if r['T_wc'] and int(r['index'])%8==0]
 
 
 class Memory(ct.Structure):
@@ -80,25 +86,33 @@ def run(a):
     work.mkdir(parents=True,exist_ok=True)
     w=Watch()
     track_sha=file_hash(a.track)
+    scene=a.root.name.removeprefix('rgbd_dataset_freiburg')
+    expected=slots(a.track)
+    if not expected or expected[0]!=0:
+        raise ValueError('missing first packet')
     for i,method in enumerate(a.order):
         label=f'{i:02}_{method}'
         dst=work/label
         if (dst/'done.json').exists():
             old=json.loads((dst/'done.json').read_text())
-            if old['track']!=track_sha or old['method']!=method or old['mode']!=a.mode:
+            if (old['track']!=track_sha or old['method']!=method or old['mode']!=a.mode or
+                    old.get('scene','1_desk')!=scene or
+                    (method=='go' and old['binary']!=file_hash(a.install/a.go_dir/APP))):
                 raise ValueError('stale run')
             continue
         if dst.exists():
             dst.rename(work/(label+'.incomplete-'+str(time.time_ns())))
         dst.mkdir()
         ids,target=export(a.root,dst/'mav0',a.track)
-        if ids!=list(range(0,573,8)):
+        if ids!=expected:
             raise ValueError('wrong mapping slots')
+        (dst/'mav0/indices.json').write_text(json.dumps(ids))
         digest=hashlib.sha256((dst/'mav0/gt_trajectory.csv').read_bytes())
         for j in range(len(ids)):
             for stream in ['rgb0','depth0']:
                 digest.update((dst/'mav0'/stream/'data'/f'm{j:05}.png').read_bytes())
-        row=dict(method=method,mode=a.mode,trial=i,track=track_sha,inputs=digest.hexdigest())
+        row=dict(method=method,mode=a.mode,trial=i,track=track_sha,inputs=digest.hexdigest(),
+                 scene=scene,sent=len(ids),variant=a.go_dir)
         folder=dst/'output'
         if method=='sg':
             folder.mkdir()
@@ -109,7 +123,8 @@ def run(a):
             with (folder/'run.log').open('xb') as log:
                 w.run(cmd,cwd=folder,stdout=log,stderr=subprocess.STDOUT,check=True,env=env)
             report=json.loads((folder/'map.json').read_text())
-            if report['steps']!=32 or report['seen']!=72:
+            if (report['steps']!=32 or report['integrated']!=len(ids)
+                    or not 1<=report['seen']<=min(96,len(ids))):
                 raise ValueError('changed D5 schedule')
             model=folder/'map.npz'
             row.update(report)
@@ -118,7 +133,7 @@ def run(a):
             def external(cmd,**kwargs):
                 kwargs['env']['LD_LIBRARY_PATH']=a.libraries
                 w.run(cmd,**kwargs)
-            binary=a.install/('equal' if method=='go' else 'build')/APP
+            binary=a.install/(a.go_dir if method=='go' else 'build')/APP
             receipt=trial(a.install,binary.resolve(),folder,method=='go','dn',ids,target,True,
                           map_only=a.mode=='bench',runner=external)
             if method=='go' and receipt['integrated_ids']!=ids:
@@ -143,6 +158,7 @@ if __name__=='__main__':
     for name in ['root','track','install','out']:
         parser.add_argument('--'+name,type=Path,required=True)
     parser.add_argument('--libraries',required=True)
+    parser.add_argument('--go-dir',choices=['equal','reopen'],default='equal')
     parser.add_argument('--mode',choices=('bench','check'),default='bench')
     parser.add_argument('--order',nargs='+',choices=('sg','go','original'),
                         default=['sg','go','go','sg','go','sg','sg','go'])

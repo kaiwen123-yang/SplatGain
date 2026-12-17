@@ -19,8 +19,12 @@ def frames(root):
     def rows(name):
         with (root/name).open() as f:
             return list(csv.reader(f))[1:]
-    for j,(im,depth,cam) in enumerate(zip(rows('rgb0/data.csv'),rows('depth0/data.csv'),
-                                           rows('gt_trajectory.csv'),strict=True)):
+    manifest=root/'indices.json'
+    ids=json.loads(manifest.read_text()) if manifest.is_file() else list(range(0,573,8))
+    if not ids or ids!=sorted(set(ids)) or ids[0]!=0 or any(i%8 for i in ids):
+        raise ValueError('invalid sensor schedule')
+    for j,(im,depth,cam,index) in enumerate(zip(rows('rgb0/data.csv'),rows('depth0/data.csv'),
+                                           rows('gt_trajectory.csv'),ids,strict=True)):
         if im!=depth or im[0]!=cam[0] or im[1]!=f'm{j:05}.png':
             raise ValueError('unpaired frame')
         v=np.asarray(cam[1:],float)
@@ -30,7 +34,7 @@ def frames(root):
         z=cv2.imread(str(root/'depth0/data'/depth[1]),cv2.IMREAD_UNCHANGED)
         if rgb.shape!=(480,640,3) or z.dtype!=np.uint16 or z.shape!=(480,640):
             raise ValueError('unexpected sensor grid')
-        yield Frame(str(j*8),int(cam[0])*1e-9,K.copy(),T,
+        yield Frame(str(index),int(cam[0])*1e-9,K.copy(),T,
                     cv2.cvtColor(rgb,cv2.COLOR_BGR2RGB).astype('f')/255.,z.astype('f')/5000.)
 
 
@@ -42,8 +46,8 @@ def run(a):
     for f in frames(a.input):
         model.update(low(f,f.pose))
         views.append(f)
-    if len(views)!=72:
-        raise ValueError('incomplete desk experiment')
+    if not views:
+        raise ValueError('no mapping frames')
     fused=perf_counter()
     window=Keyframes.from_frames(views)
     opt,counts,_,_=prepare(model,window,5)
