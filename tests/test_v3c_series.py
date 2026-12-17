@@ -29,6 +29,18 @@ class Series(unittest.TestCase):
         z=np.array([0.,1.,.7,1.3,.95,.95])
         np.testing.assert_array_equal(masks(d,z),[1,2,3,4,5,0])
 
+    def test_native_panel_audit(self):
+        base=Path(__file__).resolve().parents[1]/'results/v3c/series'
+        for file in (base/'native').glob('*.csv'):
+            scene=file.stem.rsplit('_',1)[0]
+            native=read(file)
+            self.assertEqual(len(native),PLAN[scene][2])
+            self.assertEqual([int(r['packet']) for r in native],list(range(len(native))))
+            if scene=='1_room':
+                self.assertEqual([int(r['packet']) for r in native if r['native_max']=='0'],
+                                 list(range(61,102)))
+                self.assertTrue(all(int(r['observed_max'])>0 for r in native))
+
     def test_exposure(self):
         base=Path(__file__).resolve().parents[1]/'results/v3c/series'
         rows=read(base/'plan.csv')
