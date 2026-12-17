@@ -159,7 +159,8 @@ def evaluate_scene(a):
             journal.append(dict(scene=a.scene,arm=arm,index=i,reference=int(i in truth),
                                 common=int(i in common),issued=int(i in tr[arm]['issued']),final=int(T is not None)))
         save(target/'track.csv',camera)
-        updated=dict(row,method='sg' if arm=='sg' else 'go',mode='bench',track=file_hash(target/'track.csv'))
+        updated=dict(row,method='sg' if arm=='sg' else 'go',mode='bench',map_sha=row['sha'],
+                     track=file_hash(target/'track.csv'))
         (target/'done.json').write_text(json.dumps(updated)+'\n')
         print(arm,len(common),first,row['issued_ate_cm'],row['final_ate_cm'],row['missing'],row['lost_writes'],flush=True)
     save(base/'clocks.csv',journal)

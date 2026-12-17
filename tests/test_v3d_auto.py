@@ -9,10 +9,21 @@ from experiments.v3d_run import command
 from experiments.v3b_report import read
 from experiments.v3d_track import match,measures,parse
 from experiments.v3d_paths import rigid
+from experiments.v3d_verify import BASE,check,aggregate
 from splatgain.v3.tum import K
 
 
 class AutonomousChecks(unittest.TestCase):
+    def test_closed_fr1_systems(self):
+        pairs=[check(BASE/s,s) for s in ('1_desk','1_xyz','1_desk2','1_room')]
+        for row in aggregate(pairs):
+            self.assertEqual(row['scenes'],4)
+        self.assertEqual(sum(int(r[1]['missing']) for r in pairs),21)
+        for a,b in pairs:
+            self.assertEqual(float(a['elapsed_s']),a['without_adapter_s'])
+            self.assertLess(b['without_adapter_s'],float(b['elapsed_s']))
+            self.assertGreater(b['adapter_s'],0)
+
     def test_tracking_repeatability(self):
         p=Path(__file__).resolve().parents[1]/'results/v3d/replay/check.csv'
         repeated=read(p)
