@@ -19,7 +19,7 @@ def command(root,out,arm):
     here=Path(__file__).resolve().parent
     if arm=='sg':
         return [sys.executable,'-Bu',str(here/'v3d_sg.py'),'--root',str(root),'--out',str(out)]
-    if arm not in ('copy','stereo'):
+    if arm not in ('copy','sparse','stereo'):
         raise ValueError('unknown frontend')
     return [sys.executable,'-Bu',str(here/'v3d_input.py'),arm,'--root',str(root),'--out',str(out)]
 
@@ -51,6 +51,8 @@ def run(a,scene,arm):
         model=out/'map.npz'
     else:
         log=(out/'run.log').read_text(errors='replace')
+        if f'adapter {arm} baseline ' not in log:
+            raise ValueError('unregistered camera adapter')
         if ('GT pose mapping:' in log or (out/'mav0/gt_trajectory.csv').exists()
                 or 'GS integration failed' in log or 'GS finalization reported failure' in log):
             raise ValueError('unexpected trajectory or invalid integration')
@@ -81,17 +83,30 @@ if __name__=='__main__':
     p.add_argument('--sensors',type=Path,default=Path('work/sensors'))
     p.add_argument('--out',type=Path,default=Path('work/formal'))
     p.add_argument('--scenes',nargs='+',default=ORDER,choices=ORDER)
-    p.add_argument('--arms',nargs='+',choices=['sg','stereo','copy'])
+    p.add_argument('--arms',nargs='+',choices=['sg','stereo','copy','sparse'])
+    p.add_argument('--wait-free',action='store_true',help='wait for exclusive access and retain contended attempts')
     a=p.parse_args()
     failed=[]
     for scene in a.scenes:
         for arm in (a.arms or (['sg','stereo'] if ORDER.index(scene)%2==0 else ['stereo','sg'])):
-            try:
-                print(scene,arm,'started',time.strftime('%H:%M:%S'),flush=True)
-                run(a,scene,arm)
-            except Exception as exc:
-                import traceback
-                traceback.print_exc()
-                failed.append((scene,arm,type(exc).__name__))
+            while True:
+                try:
+                    if a.wait_free and not (a.out/scene/arm/'done.json').is_file():
+                        watcher=Watch()
+                        if watcher.read()[1]:
+                            print(scene,arm,'waiting for GPU',time.strftime('%H:%M:%S'),flush=True)
+                            while watcher.read()[1]:
+                                time.sleep(5)
+                    print(scene,arm,'started',time.strftime('%H:%M:%S'),flush=True)
+                    run(a,scene,arm)
+                    break
+                except Exception as exc:
+                    if a.wait_free and str(exc) in ('GPU already in use','unverified GPU exclusivity'):
+                        print(scene,arm,'excluded',str(exc),flush=True)
+                        continue
+                    import traceback
+                    traceback.print_exc()
+                    failed.append((scene,arm,type(exc).__name__))
+                    break
     if failed:
         raise SystemExit(str(failed))

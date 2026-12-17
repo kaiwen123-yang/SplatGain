@@ -6,11 +6,20 @@ import numpy as np
 from experiments.v3d_input import records,virtual_right,BASELINE
 from experiments.v3d_rectify import dense_right
 from experiments.v3d_run import command
+from experiments.v3b_report import read
 from experiments.v3d_track import match,measures,parse
 from splatgain.v3.tum import K
 
 
 class AutonomousChecks(unittest.TestCase):
+    def test_probe_separation(self):
+        p=Path(__file__).resolve().parents[1]/'results/v3d/input'
+        controls=[read(p/f'1_desk_{s}.csv')[0] for s in ('copy','sparse','stereo_wsl')]
+        self.assertEqual(len({r['manifest'] for r in controls}),1)
+        self.assertEqual({r['common'] for r in controls},{'555'})
+        self.assertEqual({r['extra_callbacks'] for r in controls},{'1'})
+        self.assertGreater(int(read(p/'1_desk2_contended.csv')[0]['clients_max']),1)
+
     def test_rectified_disparity(self):
         im=np.tile(np.arange(200,dtype='uint8'),(32,1))
         z=np.full(im.shape,10000,dtype='uint16')
