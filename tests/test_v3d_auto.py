@@ -13,6 +13,16 @@ from splatgain.v3.tum import K
 
 
 class AutonomousChecks(unittest.TestCase):
+    def test_tracking_repeatability(self):
+        p=Path(__file__).resolve().parents[1]/'results/v3d/replay/check.csv'
+        repeated=read(p)
+        self.assertEqual(len(repeated),8)
+        self.assertEqual({r['scene'] for r in repeated},{'1_room','2_desk','2_xyz','3_long_office_household'})
+        for r in repeated:
+            self.assertEqual(r['repeat_sha'],r['formal_sha'])
+            self.assertEqual(r['common'],r['formal'])
+            self.assertEqual(float(r['max_element']),0.)
+
     def test_independent_sensor_seals(self):
         base=Path(__file__).resolve().parents[1]/'results/v3d'
         initial=list(base.glob('1_*/contract.csv'))
