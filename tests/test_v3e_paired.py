@@ -4,6 +4,46 @@ from experiments.v3e_paired import check_events, support, readouts, compare, agg
 
 
 class PairedReadout(unittest.TestCase):
+    def test_paired_indoor_readouts(self):
+        import csv
+        from pathlib import Path
+        from experiments.v3e_rules import decompose
+        root = Path(__file__).resolve().parents[1]/'results/v3e'
+
+        def load(name):
+            with (root/name).open() as f:
+                return list(csv.DictReader(f))
+
+        records = load('geometry.csv')
+        self.assertEqual(len(records), 84)
+        for a, b in zip(decompose(records), load('rules.csv'), strict=True):
+            self.assertEqual({k: str(v) for k, v in a.items()}, b)
+        for method in {r['rule'] for r in records}:
+            sg, go = [r for r in records if r['rule'] == method and r['section'] == 'all']
+            self.assertEqual((sg['arm'], go['arm']), ('sg', 'go'))
+            self.assertEqual(sg['common'], go['common'])
+            for row in (sg, go):
+                self.assertEqual((int(row['valid']), int(row['views'])), (192565612, 1275))
+                self.assertAlmostEqual(sum(float(row[k+'_pct']) for k in
+                                           ('ok10', 'close', 'distant', 'miss')), 100)
+                self.assertEqual(sum(int(row[k+'_valid']) for k in
+                                     ('near', 'middle', 'far')), int(row['valid']))
+            self.assertAlmostEqual(float(sg['ok10_pct'])-float(go['ok10_pct']),
+                                   float(sg['exclusive10_pct'])-float(go['exclusive10_pct']))
+        for r in load('wins.csv'):
+            self.assertEqual(sum(int(r[k]) for k in ['sg_higher10', 'go_higher10', 'tie10']), 1275)
+        for r in load('regions.csv'):
+            self.assertEqual(int(r['views']), 90 if r['lap'] == '0' else 30)
+
+    def test_readout_change_in_both_orders(self):
+        from experiments.v3e_rules import changes, decompose
+        result = changes(4, 0, 1, -7, -9)
+        self.assertEqual(result['aggregation_change'], -5)
+        self.assertEqual(result['intersection_change'], -6)
+        self.assertEqual(result['renderer_remainder'], -2)
+        with self.assertRaises(ValueError):
+            list(decompose([]))
+
     def test_sealed_processes(self):
         import csv
         from pathlib import Path
