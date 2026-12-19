@@ -4,6 +4,23 @@ from experiments.v3e_paired import check_events, support, readouts, compare, agg
 
 
 class PairedReadout(unittest.TestCase):
+    def test_sealed_processes(self):
+        import csv
+        from pathlib import Path
+        src = Path(__file__).resolve().parents[1]/'results/v3e/process.csv'
+        with src.open() as f:
+            sg, go = csv.DictReader(f)
+        self.assertEqual([sg['arm'], go['arm']], ['sg', 'go'])
+        for row, points, width in [(sg, 9029850, 17), (go, 1877764, 62)]:
+            self.assertEqual(int(row['integrations']), 3827)
+            self.assertEqual(int(row['points']), points)
+            header = float(row['ply_mib'])*2**20 - points*4*width
+            self.assertTrue(0 < header < 4096)
+            for key in ('wall_interval_s', 'monotonic_s', 'rss_mib', 'gpu_delta_mib'):
+                self.assertGreater(float(row[key]), 0)
+        self.assertLess(float(go['monotonic_s']), float(go['program_reported_s']))
+        self.assertGreater(float(go['wall_interval_s']), float(go['program_reported_s']))
+
     def test_pooled_quantile_precision_and_overflow(self):
         from experiments.v3e_measure import histogram, quantile, FRAMES, SECTIONS
         vals = np.array([.00121, .13158, .25295, .83319, 1.73213])
