@@ -169,7 +169,11 @@ def run(root, out, workers):
             err = np.linalg.norm(transform(x,query[a][k])-transform(y,query[a][j]),axis=1)
             r[a] = float(np.median(err))
         full.append(r)
-    save(out/'revisits.csv', full)
+    if full:
+        save(out/'revisits.csv', full)
+    else:
+        with (out/'revisits.csv').open('x') as f:
+            f.write('pair,i,j,points,sg,go\n')
     result = []
     for label in ['2-1','3-1','3-2','all']:
         v = [r for r in full if r['pair']==label or label=='all']

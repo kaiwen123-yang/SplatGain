@@ -3,6 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import csv
 import unittest
+from unittest.mock import patch
 import numpy as np
 from scipy.spatial.transform import Rotation
 
@@ -13,6 +14,35 @@ from experiments.v3e_measure import FRAMES
 
 
 class IndoorAutonomous(unittest.TestCase):
+    def test_retry_rejects_inconsistent_rays_and_long_gaps(self):
+        from types import SimpleNamespace
+        from splatgain.v3f_retry import retry
+        from splatgain.odometry import motion
+        a, b = SimpleNamespace(time=0.), SimpleNamespace(time=.04)
+        x = motion(np.array([.02, 0, 0]),np.zeros(3))
+        y = motion(np.array([.21, 0, 0]),np.zeros(3))
+        meta = dict(status='accepted', inliers=22)
+        with patch('splatgain.v3f_retry.register', side_effect=[(x,meta),(y,meta)]*2):
+            self.assertIsNone(retry(a,b)[0])
+        with patch('splatgain.v3f_retry.register', return_value=(x,meta)):
+            np.testing.assert_allclose(retry(a,b)[0],x)
+        b.time = 1.
+        self.assertIsNone(retry(a,b)[0])
+
+    def test_weak_wall_cannot_issue_a_prediction_as_a_pose(self):
+        from splatgain.v3f_retry import RetryTracker
+        from splatgain.odometry import Observation
+        tr = RetryTracker()
+        obs = lambda t: Observation(t,np.eye(3),np.zeros((40,60),'u1'),np.ones((40,60),'f'))
+        tr.push(obs(0.))
+        tr.velocity = np.array([1.,0.,0.,0.,0.,0.])
+        b = obs(.04)
+        self.assertIsNone(tr.push(b)[0])
+        self.assertTrue(tr.coast(b,1))
+        self.assertAlmostEqual(tr.pose[0,3], .04)
+        self.assertFalse(tr.coast(obs(.08),5))
+        self.assertFalse(tr.coast(obs(.28),2))
+
     def test_disparity_uses_recorded_units_and_no_pose(self):
         from experiments.v3d_rectify import dense_right
         img = np.tile(np.arange(200,dtype='u1'), (32,1))

@@ -86,30 +86,52 @@ def refine_depth(a, b, initial, points, uv):
     return T, used
 
 
-def register(a, b, refine=True):
-    """Return T_current_from_previous, or reject and allow a later retry."""
+def register(a, b, refine=True, *, more_features=False, reverse=False, epipolar=False):
+    """Return T_current_from_previous even for a current-depth reverse fit."""
     if not a.time < b.time:
         raise ValueError("expected increasing sensor time")
+    if reverse:
+        a, b = b, a
     info = dict(features=0, correspondences=0, inliers=0, dense=0)
     def reject(cause):
         return None, dict(info, status=cause)
-    p = cv2.goodFeaturesToTrack(a.gray, 700, .007, 8, mask=(a.z>0).astype(np.uint8))
+    corners = (1800, .0003, 4) if more_features else (700, .007, 8)
+    if epipolar:
+        corners = (2200, .00015, 4)
+    p = cv2.goodFeaturesToTrack(a.gray, *corners, mask=(a.z>0).astype(np.uint8))
     if p is None or len(p)<16:
         return reject("few_features")
     info["features"] = len(p)
-    q, s, _ = cv2.calcOpticalFlowPyrLK(a.gray,b.gray,p,None,winSize=(21,21),maxLevel=3)
-    r, t, _ = cv2.calcOpticalFlowPyrLK(b.gray,a.gray,q,None,winSize=(21,21),maxLevel=3)
+    flow = dict(winSize=(21,21), maxLevel=3)
+    if more_features:
+        flow["minEigThreshold"] = 2.e-5
+    if epipolar:
+        flow.update(winSize=(31,31), maxLevel=4, minEigThreshold=2.e-5)
+    q, s, e = cv2.calcOpticalFlowPyrLK(a.gray,b.gray,p,None,**flow)
+    r, t, f = cv2.calcOpticalFlowPyrLK(b.gray,a.gray,q,None,**flow)
     p,q,r = (v.reshape(-1,2) for v in (p,q,r))
     h,w = b.z.shape
     good = ((s*t).ravel()!=0) & (np.linalg.norm(p-r,axis=1)<1.)
     good &= (q[:,0]>=0) & (q[:,0]<w) & (q[:,1]>=0) & (q[:,1]<h)
+    if epipolar:
+        good &= (e[:,0]<24) & (f[:,0]<24) & (q[:,0]<w-1) & (q[:,1]<h-1)
     p,q = p[good],q[good].astype(float)
+    if epipolar and len(p)>=16:
+        # Select by flow photometric error, never by a reference pose.
+        keep = e[good,0].argsort()[:max(45, int(.40*len(p)))]
+        p, q = p[keep], q[keep]
+        F, support = cv2.findFundamentalMat(p,q,cv2.USAC_MAGSAC,1.,.999,2500)
+        if F is None or support is None:
+            return reject("epipolar")
+        good = support.ravel() != 0
+        p, q = p[good], q[good]
     info["correspondences"] = len(p)
     if len(p)<16:
         return reject("few_matches")
     x,y = np.rint(p).astype(int).T
     obj = xyz(p, a.z[y,x], a.K)
-    ok,rot,tra,subset = cv2.solvePnPRansac(obj, q, b.K, None, iterationsCount=150,
+    attempts = 500 if epipolar else 300 if more_features else 150
+    ok,rot,tra,subset = cv2.solvePnPRansac(obj, q, b.K, None, iterationsCount=attempts,
                           reprojectionError=2.5, confidence=.999, flags=cv2.SOLVEPNP_EPNP)
     if not ok:
         return reject("pnp")
@@ -132,7 +154,7 @@ def register(a, b, refine=True):
     info["median_px"] = float(np.median(np.linalg.norm(project(p,b.K)-q,axis=1)))
     if info["median_px"]>1.5:
         return reject("reprojection")
-    return T, dict(info,status="accepted")
+    return (np.linalg.inv(T) if reverse else T), dict(info,status="accepted")
 
 
 class Tracker:

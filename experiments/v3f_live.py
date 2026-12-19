@@ -21,7 +21,7 @@ from experiments.s7_cross import low
 from splatgain.real.sequence import Frame
 from splatgain.seedmap import SeedMap, Gaussians
 from splatgain.stream import SensorFrame
-from splatgain.odometry import transform, xyz
+from splatgain.odometry import Observation, transform, xyz
 from splatgain.v3_track import sample
 from splatgain.v3_map import Keyframes, WindowAdam, evidence, schedule
 from splatgain.v3b_track import Frontend
@@ -224,12 +224,15 @@ def d5(clip, poses, counts, model, out):
         np.savez(f, **values, counts=model.counts, steps=np.asarray(batches))
 
 
-def run(clip, lib, out):
+def run(clip, lib, out, *, retry=False):
     cv2.setNumThreads(1)
     cv2.setRNGSeed(0)
     torch.set_num_threads(1)
     start = perf_counter()
     front = Frontend(mode='full', horizon=16, capacity=160, loop_stride=16)
+    if retry:
+        from splatgain.v3f_retry import RetryTracker
+        front.tracker = RetryTracker()
     state = Stream(19200+3827*3072, lib)
     rows, poses, counts = [], {}, {}
     with (out/'issued.csv').open('x') as f:
@@ -243,6 +246,10 @@ def run(clip, lib, out):
                 # map_cloud is queried with its own refined prior inside register_window.
                 front.attach_map(state)
             T, changes, info = front.push(i, packet)
+            if T is None and retry:
+                missed = Observation.from_rgbd(packet.time,packet.K,packet.rgb,packet.depth)
+                if front.tracker.coast(missed, front.gap):
+                    info['status'] = 'missing_coast'
             if T is not None and i % 8 == 5:
                 # +4 belongs to the held set. +5 is the following non-write sensor.
                 _, obs, check_pose = front.history[-1]
@@ -281,5 +288,6 @@ if __name__ == '__main__':
     p.add_argument('--root', type=Path, required=True)
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--lib', type=Path, required=True)
+    p.add_argument('--retry', action='store_true', help='extra short-gap RGB-D fit after rejection')
     a = p.parse_args()
-    run(Clip(a.root), a.lib, a.out)
+    run(Clip(a.root), a.lib, a.out, retry=a.retry)
