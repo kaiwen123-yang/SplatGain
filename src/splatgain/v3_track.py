@@ -80,6 +80,8 @@ def visible(points, pose, K, shape, pad=2):
 
 def map_cloud(model, obs, pose, count=3000):
     """Closest previously supported centre in each 4x4 bin, before this update."""
+    if hasattr(model, "feedback_subset"):
+        model = model.feedback_subset(obs, pose)
     keep = model.counts >= (2 if model.frames >= 2 else 1)
     ids = np.flatnonzero(keep)
     idx, pc, uv = visible(model.field.center.numpy()[ids], pose, obs.K, obs.z.shape)

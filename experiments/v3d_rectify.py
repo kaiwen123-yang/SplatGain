@@ -15,11 +15,15 @@ def extend(d):
     return lut[labels]
 
 
-def dense_right(gray,z,baseline=.075):
+def dense_right(gray,z,baseline=.075,*,fx=K[0,0],depth_scale=5000.):
+    """depth_scale is the number of stored depth units in one metre."""
+    if (not np.isfinite([baseline,fx,depth_scale]).all()
+            or min(baseline,fx,depth_scale)<=0 or gray.shape!=z.shape or z.ndim!=2):
+        raise ValueError('invalid registered stereo adapter input')
     h,w=z.shape
     # No previous image, pose prediction or global map enters this operation.
     coarse=cv2.resize(z,(w//2,h//2),interpolation=cv2.INTER_NEAREST)
-    disparity=np.float32(K[0,0]*baseline*5000.)/np.maximum(1,extend(coarse))
+    disparity=np.float32(fx*baseline*depth_scale)/np.maximum(1,extend(coarse))
     d=cv2.resize(cv2.medianBlur(disparity,5),(w,h),interpolation=cv2.INTER_LINEAR)
     x=np.arange(w,dtype='f')[None,:]
     y=np.broadcast_to(np.arange(h,dtype='f')[:,None],(h,w))

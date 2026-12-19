@@ -1,0 +1,100 @@
+"""Regression checks for the autonomous corridor protocol."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import csv
+import unittest
+import numpy as np
+from scipy.spatial.transform import Rotation
+
+from experiments.v3f_live import manifest, update_support
+from experiments.v3f_paths import coverage, query_cameras, score, rigid_check
+from experiments.v3f_revisit import consensus, pair_windows
+from experiments.v3e_measure import FRAMES
+
+
+class IndoorAutonomous(unittest.TestCase):
+    def test_disparity_uses_recorded_units_and_no_pose(self):
+        from experiments.v3d_rectify import dense_right
+        img = np.tile(np.arange(200,dtype='u1'), (32,1))
+        mm = np.full_like(img,2000,dtype='u2')
+        a = dense_right(img,mm,fx=460.,depth_scale=1000.)
+        b = dense_right(img,mm*5,fx=460.)
+        np.testing.assert_array_equal(a,b)
+        np.testing.assert_allclose(a[:,30:155],img[:,30:155]+17,atol=1)
+        with self.assertRaises(ValueError):
+            dense_right(img,mm,depth_scale=0)
+
+    def test_no_reference_field_and_no_query_input(self):
+        with TemporaryDirectory() as d:
+            p = Path(d)
+            def write(injected=False, query=False):
+                with (p/'list.csv').open('w', newline='') as f:
+                    w = csv.writer(f)
+                    w.writerow(['id','t','d','map','valid','sha']+(['T_wc'] if injected else []))
+                    for k in range(10204):
+                        if k % 8 != 4 or query:
+                            w.writerow([k, 100*k, 100*k+5, int(k % 8 in (0,3,6)), 10,'a'])
+            write()
+            stamps = manifest(p)
+            self.assertEqual(len(stamps), 8929)
+            self.assertFalse(set(stamps).intersection(FRAMES))
+            self.assertEqual(sum(i % 8 in (0,3,6) for i in stamps), 3827)
+            write(True)
+            with self.assertRaises(ValueError):
+                manifest(p)
+            write(query=True)
+            with self.assertRaises(ValueError):
+                manifest(p)
+
+    def test_interpolate_each_pose_stream_and_keep_its_failure(self):
+        a, b = np.eye(4), np.eye(4)
+        b[:3,:3] = Rotation.from_euler('z',90,degrees=True).as_matrix()
+        b[0,3] = 4
+        t = np.array([0, 25000000, 100000000])
+        q = query_cameras({0:a,2:b},t,[1])[1]
+        self.assertAlmostEqual(q[0,3],1.)
+        self.assertAlmostEqual(Rotation.from_matrix(q[:3,:3]).magnitude(),np.pi/8)
+        self.assertFalse(query_cameras({0:a},t,[1]))
+        self.assertFalse(query_cameras({0:a,2:b},t*2,[1]))
+        with self.assertRaises(ValueError):
+            query_cameras({1:q},t,[1])
+        with self.assertRaises(ValueError):
+            rigid_check({1:np.diag([-1.,1.,1.,1.])})
+
+    def test_absences_are_not_implicit_successes(self):
+        c = coverage(range(9), {0,1,4,5})
+        self.assertEqual([c[k] for k in ['poses','missing','missing_runs','longest_missing','resumed']],
+                         [4,5,2,3,1])
+
+    def test_global_rigid_motion_does_not_hide_scale_error(self):
+        T = np.repeat(np.eye(4)[None], 61, axis=0)
+        T[:,0,3] = np.linspace(0,2,61)
+        t = np.arange(len(T))*33333000
+        keys = list(range(len(T)))
+        est = T.copy()
+        est[:,0,3] += 18.
+        metrics, _, _ = score(dict(enumerate(est)),T,keys,t)
+        self.assertAlmostEqual(metrics['ate_rmse_m'],0.)
+        self.assertAlmostEqual(metrics['rpe_1s_m'],0.)
+        est[:,0,3] += T[:,0,3]
+        metrics, _, _ = score(dict(enumerate(est)),T,keys,t)
+        self.assertGreater(metrics['ate_rmse_m'],0.5)
+        self.assertAlmostEqual(metrics['rpe_1s_m'],1.)
+
+    def test_geometric_pair_filter_excludes_inconsistent_points(self):
+        x = np.random.default_rng(8).normal(size=(34,3))
+        y = x@Rotation.from_rotvec([.1,.3,-.2]).as_matrix()+[1,0,2]
+        y[-7:] += 10
+        used = consensus(x,y,122)
+        self.assertEqual(used.sum(),27)
+        self.assertFalse(used[-7:].any())
+        jobs=list(pair_windows())
+        self.assertEqual(len(jobs),574)
+        self.assertTrue({j for _,k,group in jobs for j in [k]+group}.issubset(FRAMES))
+
+    def test_fixed_association_correction(self):
+        points = np.array([[1.,0.,0.],[0.,0.,1.]])
+        T = np.eye(4)
+        T[0,3] = .08
+        diff = update_support(points,T,np.eye(4),np.array([1,4]))
+        np.testing.assert_allclose(diff[:,0],[.08,.02])
