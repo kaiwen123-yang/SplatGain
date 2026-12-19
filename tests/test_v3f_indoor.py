@@ -14,6 +14,44 @@ from experiments.v3e_measure import FRAMES
 
 
 class IndoorAutonomous(unittest.TestCase):
+    def test_indoor_field_coverage_and_revisit_ledger(self):
+        root = Path(__file__).resolve().parents[1]/'results/v3f'
+        def table(path):
+            with (root/path).open() as f:
+                return list(csv.DictReader(f))
+        coverage_rows = table('coverage.csv')
+        self.assertEqual(len(coverage_rows),6)
+        for row in coverage_rows:
+            self.assertEqual(int(row['offered']),8929)
+            self.assertEqual(int(row['missing'])+int(row['poses']),8929)
+            expected = {'original':(979,420,138), 'sg':(8923,3827,1270), 'go':(8929,3827,1275)}
+            self.assertEqual(tuple(int(row[k]) for k in ('poses','integrated','queries')),
+                             expected[row['arm']])
+        for row in table('trajectories.csv'):
+            self.assertEqual((int(row['common']), int(row['pairs_1s'])), (8923,7619))
+        local, = table('local.csv')
+        for arm in ('sg','go'):
+            repeats = [r for r in table('repeat_summary.csv') if r['arm']==arm]
+            total, = [r for r in repeats if r['pair']=='all']
+            self.assertEqual(int(local['paired']),int(total['pairs']))
+            self.assertEqual(sum(int(r['pairs']) for r in repeats if r['pair']!='all'),
+                             int(total['pairs']))
+            self.assertAlmostEqual(float(total['median_m']),
+                                   float(table('revisit_check.csv')[0][arm+'_m']))
+
+    def test_paired_views_are_by_availability_not_accuracy(self):
+        from experiments.v3f_common import paired_query_ids
+        a = np.full((10204, 4, 4), np.nan)
+        a[list(FRAMES)] = np.eye(4)
+        b = a.copy()
+        b[12, :3, 3] = 999.
+        b[4] = np.nan
+        a[20] = np.nan
+        self.assertEqual(paired_query_ids([a, b]), [k for k in FRAMES if k not in (4, 20)])
+        b[28,0,1] = np.nan
+        with self.assertRaises(ValueError):
+            paired_query_ids([a,b])
+
     def test_retry_rejects_inconsistent_rays_and_long_gaps(self):
         from types import SimpleNamespace
         from splatgain.v3f_retry import retry
