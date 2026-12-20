@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 from scipy.spatial.transform import Rotation
 from splatgain.v3_track_graph import Factor, solve
-from experiments.v3g_retrieve import POLICIES
+from experiments.v3g_retrieve import POLICIES, SAMPLING, OFFSETS
 
 
 def read(path):
@@ -91,14 +91,28 @@ def refit(job):
     return path, info['solved'], info['final_cost']
 
 
-def run(camera, links, out, workers, phases=False):
+def corrupt(edges, index):
+    """Synthetic outlier after verification, independent of any scoring reference."""
+    out = list(edges)
+    j, i, T = edges[index]
+    bad = T.copy()
+    bad[0,3] += 5.
+    bad[:3,:3] = Rotation.from_euler('y',20.,degrees=True).as_matrix() @ T[:3,:3]
+    out[index] = j, i, bad
+    return out
+
+
+def run(camera, links, out, workers, phases=False, sampling=False, offsets=False):
     ids, base = cloud_poses(read(camera))
     if not np.array_equal(ids[ids%8 == 0], np.arange(0,10204,8)):
         raise ValueError('not the recovered trajectory')
     lookup = dict(zip(ids, base))
     records = read(links)
     meta, jobs = [], []
-    for policy in ([f'phase{k}' for k in range(4)] if phases else POLICIES):
+    policies = [f'phase{k}' for k in range(4)] if phases else POLICIES
+    if sampling or offsets:
+        policies = SAMPLING if sampling else OFFSETS
+    for policy in policies:
         probes = {int(r['i']) for r in records if r['policy']==policy}
         if probes != set(range(0,10204,32)):
             raise ValueError('incomplete retrieval')
@@ -106,8 +120,11 @@ def run(camera, links, out, workers, phases=False):
         cases = [(policy, edges)]
         if phases and policy == 'phase0' and len(edges)>1:
             cases += [(f'omission{k+1}', edges[:k]+edges[k+1:]) for k in range(len(edges))]
+        if offsets and policy=='offset0' and len(edges)>2:
+            cases += [(f'corrupt{k+1}',corrupt(edges,k)) for k in (0,len(edges)//2,len(edges)-1)]
         for label, subset in cases:
-            for mode in (['none'] if not subset else (['warm'] if phases else ['cold','warm'])):
+            warm_only = phases or sampling or offsets
+            for mode in (['none'] if not subset else (['warm'] if warm_only else ['cold','warm'])):
                 meta.append(dict(bank=label, fit=mode, probes=len(probes), long_pairs=total,
                                  constraints=len(subset), compatible_probes=passed))
                 jobs.append((ids, base, subset, mode))
@@ -130,5 +147,8 @@ if __name__ == '__main__':
     for k in ('camera','links','out'):
         p.add_argument(k, type=Path)
     p.add_argument('--workers', type=int, default=3)
-    p.add_argument('--phases', action='store_true')
+    g = p.add_mutually_exclusive_group()
+    g.add_argument('--phases', action='store_true')
+    g.add_argument('--sampling', action='store_true')
+    g.add_argument('--offsets', action='store_true')
     run(**vars(p.parse_args()))

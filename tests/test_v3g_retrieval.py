@@ -1,10 +1,39 @@
 import unittest
 
 import numpy as np
-from experiments.v3g_retrieve import banks
+from experiments.v3g_retrieve import banks, schedules
 
 
 class BankTests(unittest.TestCase):
+    def test_bounded_sampling_independent_of_future(self):
+        quality = list(np.arange(1276)%21)
+        standard = schedules(quality)
+        offsets = schedules(quality,True)
+        for i in standard:
+            self.assertEqual(standard[i]['rich8'], offsets[i]['offset0'])
+            for ids in list(standard[i].values())+list(offsets[i].values()):
+                self.assertLessEqual(len(ids),160)
+                self.assertEqual(ids,sorted(set(ids)))
+                self.assertTrue(all(0<=j<i and j%8==0 for j in ids))
+        for mode in (False,True):
+            modified = quality[:936]+[999]*340
+            self.assertEqual(schedules(modified,mode)[7488],schedules(quality,mode)[7488])
+
+    def test_phase_replication_and_common_queries(self):
+        import csv
+        from pathlib import Path
+        root = Path(__file__).resolve().parents[1]/'results/v3g'
+        def records(name):
+            with (root/(name+'.csv')).open() as f:
+                rows=list(csv.DictReader(f))
+            for r in rows:
+                self.assertEqual((r['pairs'],r['strong'],r['probes']),('411','163','319'))
+            return {(r['bank'],r['fit']):r for r in rows}
+        for a,b in [(records('graphs')['stride4','warm'],records('sensitivity')['phase0','warm']),
+                    (records('sampling')['rich8','warm'],records('offsets')['offset0','warm'])]:
+            for k in ('median_m','p90_m','end_m','strong_m','ate_C_m'):
+                self.assertAlmostEqual(float(a[k]),float(b[k]))
+
     def test_strict_prefix_and_budget(self):
         for i in range(0,10204,32):
             for p in (False,True):

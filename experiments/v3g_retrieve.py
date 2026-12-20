@@ -8,6 +8,40 @@ from pathlib import Path
 import numpy as np
 
 POLICIES = ('recent', 'stride4', 'mixed', 'unbounded')
+SAMPLING = ('rich4','rich8','reservoir11','reservoir29','reservoir47')
+OFFSETS = tuple(f'offset{k}' for k in range(8))
+
+
+def schedules(quality, offsets=False):
+    """Snapshot bounded archives before every probe, without future access."""
+    histories = {}
+    rng = {k:np.random.default_rng(int(k[9:])) for k in SAMPLING[2:]}
+    current = {k:[] for k in (OFFSETS if offsets else SAMPLING)}
+    for t in range(len(quality)):
+        if t%4==0:
+            histories[t*8] = {k:sorted(v) for k,v in current.items()}
+        if offsets:
+            start = t+1-8
+            if start>=0:
+                k = OFFSETS[start%8]
+                chosen = start+int(np.argmax(quality[start:t+1]))
+                current[k] = (current[k]+[chosen*8])[-160:]
+            continue
+        for k, gen in rng.items():
+            pool = current[k]
+            if len(pool)<160:
+                pool.append(t*8)
+            else:
+                j = int(gen.integers(t+1))
+                if j<160:
+                    pool[j] = t*8
+        for stride in (4,8):
+            if (t+1)%stride==0:
+                start = t+1-stride
+                chosen = start+int(np.argmax(quality[start:t+1]))
+                k = f'rich{stride}'
+                current[k] = (current[k]+[chosen*8])[-160:]
+    return histories
 
 
 def banks(i, phases=False):
@@ -32,14 +66,15 @@ def load_features(path, i):
         return f, r['thumb'].ravel(), str(r['digest'])
 
 
-def search(i, items, thumbs, phases=False):
+def search(i, items, thumbs, phases=False, schedules_by_id=None):
     import cv2
     from splatgain.v3_track_loop import similarity
     from splatgain.v3_track_pair import pair
     f = items[i]
     sims = thumbs[:i//8] @ thumbs[i//8]
     scores, verified = {}, {}
-    for policy, ids in banks(i, phases).items():
+    selected = banks(i, phases) if schedules_by_id is None else schedules_by_id[i]
+    for policy, ids in selected.items():
         eligible = [j for j in ids if j < i-128 and items[j] is not None]
         shortlist = sorted(eligible, key=lambda j: (-sims[j//8], j))[:12] if f else []
         for j in shortlist:
@@ -62,7 +97,7 @@ def search(i, items, thumbs, phases=False):
             yield row
 
 
-def run(cache, sensors, output, workers, phases=False):
+def run(cache, sensors, output, workers, phases=False, sampling=False, offsets=False):
     import cv2
     cv2.setNumThreads(1)
     with sensors.open() as stream:
@@ -76,9 +111,11 @@ def run(cache, sensors, output, workers, phases=False):
         items[i] = f
         thumbs.append(t)
     thumbs = np.stack(thumbs)
+    quality = [len(items[i].points) if items[i] is not None else 0 for i in idx]
+    archives = schedules(quality,offsets) if sampling or offsets else None
 
     def task(i):
-        return list(search(i, items, thumbs, phases))
+        return list(search(i, items, thumbs, phases, archives))
 
     with ThreadPoolExecutor(workers) as pool, output.open('x', newline='') as stream:
         writer = None
@@ -97,5 +134,8 @@ if __name__ == '__main__':
     for name in ('cache', 'sensors', 'output'):
         p.add_argument(name, type=Path)
     p.add_argument('--workers', type=int, default=4)
-    p.add_argument('--phases', action='store_true')
+    g = p.add_mutually_exclusive_group()
+    g.add_argument('--phases', action='store_true')
+    g.add_argument('--sampling', action='store_true')
+    g.add_argument('--offsets', action='store_true')
     run(**vars(p.parse_args()))
