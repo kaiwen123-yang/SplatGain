@@ -4,7 +4,8 @@ import unittest
 import numpy as np
 
 from experiments.v3i_compact import choose
-from experiments.v3i_gap import eligibility,lap_masks
+from experiments.v3i_gap import eligibility,lap_masks,refold_block
+from splatgain.v3i_fusion import Ledger
 
 
 ROOT=Path(__file__).resolve().parents[1]/'results'/'v3i'
@@ -83,6 +84,20 @@ class RevisionEvidence(unittest.TestCase):
                 self.assertEqual(batch[1]['groups'],batch[2]['groups'])
                 self.assertEqual(len({(r['views'],r['valid'],r['section']) for r in batch}),1)
                 self.assertEqual(int(batch[0]['groups']),1276)
+
+    def test_refold_keeps_non_target_contributions_and_rejects_target_anchor(self):
+        data=np.arange(48,dtype='f').reshape(4,2,6)
+        w=np.array([[1,1],[.5,0],[1,1],[.5,1]],dtype='f')
+        ledger=Ledger(np.array([3,43,51,83]),np.zeros((4,2),dtype='i4'),data,w)
+        before=ledger.check()
+        actual,n=refold_block(ledger,43,83)
+        self.assertEqual(n,3)
+        expected=(data[0]+w[3,:,None]*data[3])/(1+w[3,:,None])
+        np.testing.assert_allclose(actual,expected)
+        for x,y in zip(ledger.check(),before,strict=True):
+            np.testing.assert_array_equal(x,y)
+        with self.assertRaises(ValueError):
+            refold_block(ledger,3,51)
 
     def test_gap_and_compact_denominators(self):
         gap=rows('gap.csv')

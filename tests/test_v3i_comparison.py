@@ -15,6 +15,20 @@ def load(name):
 
 
 class RolloutTests(unittest.TestCase):
+    def test_extra_revised_controls_hold_depth_fixed_while_adding_colour(self):
+        rows=load('revised_controls')
+        self.assertEqual(len(rows),49)
+        indexed={(r['section'],r['arm']):r for r in rows}
+        for tag in ['single','fused']:
+            for section in {r['section'] for r in rows}:
+                a=indexed[section,tag+'_tier']
+                b=indexed[section,tag+'_rgb']
+                for name in ('views','valid','hits','mae_cm','ok10_pct','edge10_pct','miss_pct'):
+                    self.assertEqual(a[name],b[name])
+        for arm in ('rich8','go_shared','evidence_rgb'):
+            self.assertEqual(indexed['all',arm],next(r for r in load('revised_maps')
+                if r['arm']==arm and r['section']=='all'))
+
     def test_final_table_preserves_common_support_and_source_metrics(self):
         table=load('summary')
         self.assertEqual(len(table),8)
