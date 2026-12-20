@@ -30,11 +30,11 @@ def select(manifest, trajectory):
     return [(i,stamps[i],poses[i]) for i in ids]
 
 
-def export(root, cache, manifest, trajectory):
+def export(root, cache, manifest, trajectory, *, selected=None):
     import lz4.frame
     cv2.setNumThreads(1)
     rows=read(manifest)
-    stream=select(rows,trajectory)
+    stream=select(rows,trajectory) if selected is None else selected
     digest={int(r['id']):r['sha'] for r in rows}
     if (cache/'sealed').read_text().strip()!=sha256(manifest.read_bytes()).hexdigest():
         raise ValueError('unverified stream')
@@ -75,8 +75,8 @@ def export(root, cache, manifest, trajectory):
     (root/'prepared').write_text(sha256(trajectory.read_bytes()).hexdigest())
 
 
-def check(root,manifest,trajectory):
-    stream=select(read(manifest),trajectory)
+def check(root,manifest,trajectory, *, selected=None):
+    stream=select(read(manifest),trajectory) if selected is None else selected
     if (root/'prepared').read_text().strip()!=sha256(trajectory.read_bytes()).hexdigest():
         raise ValueError('trajectory changed')
     poses=read(root/'mav0/gt_trajectory.csv')
@@ -94,7 +94,7 @@ def check(root,manifest,trajectory):
     if wall['return_code']!=0:
         raise ValueError('program error')
     row,=read(next(run.glob('*run_summary.csv')))
-    model=run/'gs/merged/iteration_3827/point_cloud.ply'
+    model=run/f'gs/merged/iteration_{len(stream)}/point_cloud.ply'
     if not model.is_file():
         raise ValueError('missing GOFusion output')
     summary=dict(writes=len(used),keyframes=int(row['keyframes']),
