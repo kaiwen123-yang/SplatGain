@@ -60,3 +60,37 @@ class ProfileTests(unittest.TestCase):
                 self.assertEqual(sum(int(r[key]) for r in group),int(record[key]))
             observed = sum(float(r['gain_sum']) for r in group)/int(record['valid'])
             self.assertAlmostEqual(observed,float(record['gain_per_site']))
+
+    def test_filtered_hard_writes_have_matched_controls(self):
+        root = Path(__file__).resolve().parents[1]/'results/v3g'
+        with (root/'hard.csv').open() as f:
+            rows = list(csv.DictReader(f))
+        self.assertEqual(len(rows),33*9*5)
+        groups = {}
+        for r in rows:
+            key = r['scene'], r['index'], r['method'], r['seed']
+            self.assertEqual(sum(int(r[k]) for k in ('keep','edited','drop','split')),204)
+            self.assertLessEqual(int(r['split']),16)
+            self.assertTrue(np.isfinite(float(r['gain_sum'])))
+            groups.setdefault(key,{})[int(r['veto'])] = r
+        self.assertEqual(len(groups),297)
+        for group in groups.values():
+            self.assertEqual(set(group),set(range(5)))
+            for r in range(2,5):
+                for k in ('valid','keep','edited','drop','split','rejected_birth'):
+                    self.assertEqual(group[r][k], group[1][k])
+            self.assertGreaterEqual(int(group[1]['keep']),int(group[0]['keep']))
+
+    def test_veto_retains_baseline_and_denominator(self):
+        root = Path(__file__).resolve().parents[1]/'results/v3g'
+        with (root/'decisions.csv').open() as f:
+            base = {(r['scene'],r['ranking']):r for r in csv.DictReader(f) if r['refit']=='0'}
+        with (root/'veto.csv').open() as f:
+            rows = list(csv.DictReader(f))
+        self.assertEqual(len(rows),36)
+        for r in rows:
+            original = base[r['scene'],r['ranking']]
+            self.assertEqual(r['eligible'],original['valid'])
+            self.assertLessEqual(int(r['proposed']),int(original['actions']))
+            if r['rule']=='all':
+                self.assertAlmostEqual(float(r['gain_per_site']),float(original['gain_per_site']))
