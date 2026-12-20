@@ -1,6 +1,6 @@
 # v3m 对照材料
 
-[观看或下载单个对比视频](https://raw.githubusercontent.com/kaiwen123-yang/SplatGain/main/results/v3m/comparison.mp4) · [研究规划](../../docs/IROS_SYSTEM.md) · [实验记录](../../logs/2026-12-20.md)
+[观看或下载单个对比视频](https://raw.githubusercontent.com/kaiwen123-yang/SplatGain/main/results/v3m/comparison.mp4) · [对照表](comparison.png) · [完整研究报告](../../docs/V3M.md) · [研究规划](../../docs/IROS_SYSTEM.md) · [实验记录](../../logs/2026-12-20.md)
 
 ## 视频导读
 
@@ -11,6 +11,12 @@
 ## 定义
 
 纠错指原版 v3l 漏面或绝对误差大于 10 cm，而 v3m 的预测落在 10 cm 内。误改指相反变化。这里描述两张末图的差异，无法单凭该统计将因果归属分给某一次动作。[走廊逐折指标](corridor.csv)中的 trace 是原版 v3l，v3l 是旧网络接入本轮选点和复核后的控制，dual 是本轮主组。[像素变化](impact.csv)统一对照 trace。[动作数](edits.csv)区分执行、放弃、撤销以及最终保留的来源变化。
+
+## 读取证据
+
+- [TUM 全部地图](tum.csv)、[逐段](by_scene.csv)、[分组](macro.csv)、[配对差](paired.csv)、[复核开关](review_effect.csv)。配对差和复核开关的正值均代表改善。source_rule 为上一版原节奏直接规则，direct 为 v3m 同节奏控制。旧版原节奏不与新版本混合计算等预算优势。
+- [单动作标签](probes.csv)、[模型](models.csv)、[训练后判断力](identify.csv)、[七段原版复算](controls.csv)、[三折原版复算](reference_folds.csv)。训练后探测分段及合并结果属于机制诊断，不是新空间的外部验证。
+- [分折候选一](surface_1.csv) · [分折候选二](surface_2.csv) · [分折候选三](surface_3.csv) · [服务器共享区间核对](storage.csv)
 
 ## 署名
 
