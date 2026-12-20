@@ -15,11 +15,14 @@ from experiments.v3n_coupled import EXTRA,VARIANTS,joint_settle
 from splatgain.v3m_learn import Policy as Previous
 from splatgain.v3l_learn import packet as old_features
 
+SECOND={'fusion':'fusion','fusionmlp':'fusionmlp','fusionbase':'fusion','fusionmlpbase':'fusionmlp'}
+REVISIT=[(a,k) for k in SEEDS for a in SECOND]
 METHODS=(*ARMS,'free','mlpfree','noroll','previous')
 GRID=[('analytic',0),('analyticfree',0),('analyticnoroll',0)]+[(a,k) for k in SEEDS for a in METHODS]
 
 
 def backbone(arm):
+    if arm in SECOND:return SECOND[arm]
     if arm in VARIANTS:return VARIANTS[arm]
     if arm.startswith('analytic'):return 'analytic'
     if arm=='mlpfree':return 'mlp'
@@ -30,6 +33,9 @@ def backbone(arm):
 def network(arm,seed):
     tag=backbone(arm)
     if tag=='analytic':return None,''
+    if arm in SECOND:
+        from experiments.v3n_train_review import load as shared
+        return shared(tag,seed,'cuda'),digest(Path('fit')/f'{tag}_{seed}/model.pt')
     if tag=='previous':
         p=Path(os.environ['PREV'])/f'run/fit/dual_{seed}/model.pt'
         r,=[r for r in read(Path(__file__).resolve().parents[1]/'results/v3m/models.csv')
@@ -119,7 +125,7 @@ def run(s,arm,k):
     tmp=Path(tempfile.mkdtemp(dir=out.parent,prefix=out.name+'.'))
     state=SeedMap(max_additions=3072)
     ledger,book=Ledger(),Origins()
-    prev=pending=middle=None
+    prev=pending=middle=late=None
     timeline=[]
     events=[]
     track=Path('tracks')/(s+'.csv')
@@ -131,7 +137,7 @@ def run(s,arm,k):
             prev=fr
             continue
         if pending is not None:
-            if arm in VARIANTS:state,prev=joint_settle(arm,ledger,book,pending,middle,fr)
+            if arm in VARIANTS or arm in SECOND:state,prev=joint_settle(arm,ledger,book,pending,middle,fr,late)
             else:state=settle(arm,ledger,book,pending,middle,fr)
             pending=middle=None
         before=state
@@ -152,7 +158,10 @@ def run(s,arm,k):
                        shared_fit=0,tail=0,replayed=0,different=int(different.sum()),
                        births_apart=int((book.born[x['ids'].numpy()].reshape(102,2)[ids.numpy(),0]!=
                                           book.born[x['ids'].numpy()].reshape(102,2)[ids.numpy(),1]).sum()))
-            if arm in VARIANTS:event.update(shift_mm=0.,turn_deg=0.,plane_mm=0.,pose_response_mm=0.,reranked=0,moved=0)
+            if arm in SECOND:
+                late=(net,f) if not arm.endswith('base') else None
+                event['review_changed']=0
+            if arm in VARIANTS or arm in SECOND:event.update(shift_mm=0.,turn_deg=0.,plane_mm=0.,pose_response_mm=0.,reranked=0,moved=0)
             events.append(event)
             pending=state,x,props,choice,prior,live,event
         prev=fr
@@ -169,15 +178,20 @@ def run(s,arm,k):
     print(s,arm,k,len(events),sum(t['rollback'] for t in events),flush=True)
 
 
-def worker(extra=False):
+def worker(extra=False,second=False):
     cv2.setNumThreads(1)
     torch.set_num_threads(1)
     torch.cuda.set_per_process_memory_fraction(.026)
     order=['2_xyz','2_desk','3_long_office_household','1_room','1_xyz','1_desk','1_desk2']
     while True:
         pending=progress=False
-        for a,k in (EXTRA if extra else GRID):
+        for a,k in (REVISIT if second else EXTRA if extra else GRID):
             name=backbone(a)
+            if second and not Path(f'fit/{name}_{k}/model.pt').exists():
+                result=Path(os.environ['BASE'])/f'log/sgn_late_{name}_{k}.exit'
+                if result.is_file():raise RuntimeError('failed review fit '+name)
+                pending=True
+                continue
             if name in ARMS and not Path(f'fit/{name}_{k}/model.pt').exists():
                 result=Path(os.environ['BASE'])/f'log/sgn_fit_{name}.exit'
                 if result.is_file():raise RuntimeError('failed fit '+name)
@@ -197,4 +211,4 @@ def worker(extra=False):
             time.sleep(6)
 
 
-if __name__=='__main__':worker('--coupled' in sys.argv)
+if __name__=='__main__':worker('--coupled' in sys.argv,'--review' in sys.argv)

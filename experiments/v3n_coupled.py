@@ -36,7 +36,7 @@ def refine(P,m,table,choice,change):
              reranked=int(picked[naive].sum()),moved=int((np.abs(displacement)>1e-7).sum()))
 
 
-def joint_settle(arm,ledger,book,pending,middle,now):
+def joint_settle(arm,ledger,book,pending,middle,now,late=None):
     state,x,proposals,choice,prior,live,event=pending
     i,fr=middle
     p=packed(state.field)
@@ -50,9 +50,14 @@ def joint_settle(arm,ledger,book,pending,middle,now):
     nominal=camera(fr,P.bounded(np.zeros_like(mask))[0])
     hypothetical=camera(fr,P.bounded(mask)[0])
     depth=change(measure(A,v),measure(B,v))
-    late=review(ingest(state,nominal),ingest(live,hypothetical),x['ids'],now)
-    effect=(depth+late).view(102,2,2).sum(1)
+    subsequent=review(ingest(state,nominal),ingest(live,hypothetical),x['ids'],now)
+    effect=(depth+subsequent).view(102,2,2).sum(1)
+    if late is not None:
+        from splatgain.v3n_review import revise
+        old=refine(P,m,proposals,choice,effect)[0]
+        effect=revise(*late,choice,effect)
     keep,delta,updated,stats=refine(P,m,proposals,choice,effect)
+    if late is not None:event['review_changed']=int(((old>=0)&(keep<0)).sum())
     committed=intervene(state,x,updated,keep,prior)
     _,codes=materialize(updated,keep)
     ids=x['ids'][codes==0]

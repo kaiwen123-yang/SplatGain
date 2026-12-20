@@ -10,7 +10,10 @@ def work(slot,count):
     logs=Path(os.environ['BASE'])/'log'
     from experiments.v3n_coupled import EXTRA
     extra='--coupled' in sys.argv
-    grid=EXTRA if extra else GRID
+    from experiments.v3n_stream import REVISIT
+    second='--review' in sys.argv
+    grid=REVISIT if second else EXTRA if extra else GRID
+    which,njobs=('review',6) if second else ('solve',6) if extra else ('map',16)
     tasks=[(s,arm,k) for arm,k in grid for s in SCENES][slot::count]
     while tasks:
         missing=[]
@@ -22,7 +25,7 @@ def work(slot,count):
                 continue
             if not (out/'summary.csv').exists():
                 out.mkdir(exist_ok=True,parents=True)
-                show=arm in ('joint','mlp','analytic') and k in (0,11)
+                show=arm in ('joint','mlp','analytic','fusion','fusionmlp','coupledopt') and k in (0,11)
                 evaluate(s,arm,k,folder,out,net,save_views=show)
             r,=read(out/'summary.csv')
             seal,=read(folder/'sealed.csv')
@@ -31,7 +34,7 @@ def work(slot,count):
             if any(r[q]!=ref[q] for q in ('queries','writes','planned','gsplat','track','valid','missing')):
                 raise ValueError('changed protocol')
         if missing:
-            if len(missing)==len(tasks) and len(list(logs.glob('sgn_solve_*.exit' if extra else 'sgn_map_*.exit')))==(6 if extra else 16):
+            if len(missing)==len(tasks) and len(list(logs.glob('sgn_'+which+'_*.exit')))==njobs:
                 if any(not Path(f'maps/{s}/{a}_{k}/done.json').exists() for s,a,k in missing):
                     raise ValueError('incomplete upstream map')
             time.sleep(5)

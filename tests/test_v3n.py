@@ -112,3 +112,53 @@ class Coupling(unittest.TestCase):
         self.assertEqual(len(book.born),len(target.counts))
         self.assertGreater(len(target.counts),len(plain.counts))
         self.assertEqual(actual.frames,3)
+
+
+class SharedReview(unittest.TestCase):
+    def test_review_reuses_backbone_and_never_changes_initial_choice(self):
+        from splatgain.v3n_review import Recurrent,revise
+        torch.manual_seed(19)
+        net=Recurrent('fusion',48,4,1)
+        f=dict(nodes=torch.randn(102,2,148),geometry=torch.randn(102,4),evidence=torch.randn(102,17,10),
+               score=torch.randn(102,17),valid=torch.ones(102,17,dtype=torch.bool))
+        proposal=net(f)[0]
+        actions=select(proposal,f['valid'])
+        new=revise(net,f,actions,torch.ones((102,2)))
+        self.assertTrue(torch.equal(new[actions<0],torch.ones_like(new[actions<0])))
+        self.assertFalse(torch.equal(new[actions>=0],torch.ones_like(new[actions>=0])))
+        torch.testing.assert_close(net(f)[0],proposal)
+        self.assertEqual(sum(p.numel() for p in net.parameters()),
+                         sum(p.numel() for p in Recurrent('fusionmlp',48,4,1).parameters()))
+
+    def test_two_step_integration_recomputes_camera_and_ledger(self):
+        from experiments.v3n_coupled import joint_settle
+        from splatgain.v3n_review import Recurrent
+        torch.manual_seed(71)
+        def sample(i):
+            h,w=120,160
+            depth=np.full((h,w),1.98+i*.005,'f')
+            rgb=np.full((h,w,3),.1*i,'f')
+            return Frame(str(i),float(i),np.array([[131.,0.,79.],[0.,131.,59.],[0.,0.,1.]]),np.eye(4),rgb,depth)
+        book,ledger=Origins(),Ledger()
+        previous=SeedMap(max_additions=3072)
+        for t in [1,2]:
+            before=previous
+            previous=ingest(before,sample(t))
+            book.record(before,previous,t)
+            record(ledger,before,previous)
+        x,src,g,f,props,prior=context(ledger,book,before,previous,sample(2),sample(1))
+        model=Recurrent('fusion',48,4,1)
+        with torch.no_grad():
+            plan=select(model(f)[0],f['valid'])
+            staged=intervene(previous,x,props,plan,prior)
+            stats={}
+            result,view=joint_settle('fusion',ledger,book,(previous,x,props,plan,prior,staged,stats),
+                                     (3,sample(3)),sample(4),(model,f))
+        self.assertEqual(stats['rollback'],16)
+        self.assertEqual(stats['retained'],48)
+        self.assertIn('review_changed',stats)
+        self.assertLessEqual(stats['shift_mm'],20.00001)
+        self.assertLessEqual(stats['turn_deg'],1.00001)
+        self.assertEqual(result.frames,3)
+        self.assertEqual(result.last_time,view.time)
+        self.assertEqual(len(result.counts),len(book.born))
