@@ -14,6 +14,30 @@ from experiments.v3e_measure import FRAMES
 
 
 class IndoorAutonomous(unittest.TestCase):
+    def test_final_maps_and_paired_support(self):
+        from experiments.v3e_rules import decompose
+        root = Path(__file__).resolve().parents[1]/'results/v3f'
+        def table(name):
+            with (root/(name+'.csv')).open() as f:
+                return list(csv.DictReader(f))
+        geo = table('geometry')
+        self.assertEqual(len(geo), 84)
+        for cell, saved in zip(decompose(geo), table('rules'), strict=True):
+            self.assertEqual({k: str(v) for k,v in cell.items()}, saved)
+        for r in table('common_views'):
+            n = 1275 if r['case']=='all' else 1270
+            self.assertEqual(int(r['views']), n)
+            if r['case']=='all':
+                original, = [v for v in geo if v['rule']==r['renderer']
+                             and v['arm']==r['arm'] and v['section']=='all']
+                for key in ['ok2_pct','ok10_pct','mae_cm','common_cm']:
+                    self.assertAlmostEqual(float(r[key]),float(original[key]))
+        for r in table('process'):
+            self.assertEqual(int(r['integrations']),3827)
+            self.assertAlmostEqual(float(r['frames_per_s'])*float(r['total_s']),int(r['poses']))
+        for r in table('wins'):
+            self.assertEqual(sum(int(r[k]) for k in ['sg_higher10','go_higher10','tie10']),1275)
+
     def test_indoor_field_coverage_and_revisit_ledger(self):
         root = Path(__file__).resolve().parents[1]/'results/v3f'
         def table(path):
