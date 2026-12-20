@@ -1,12 +1,27 @@
 import unittest
 import numpy as np
 from splatgain.v3k_attitude import orient,integrate,walls,yaw_correction
-from splatgain.v3k_graph import optimise,system,bridge_consensus,measured_edge,ry
+from splatgain.v3k_graph import optimise,system,bridge_consensus,measured_edge,ry,pivot,constrained
 from experiments.v3k_sensors import inertial
 import struct
 
 
 class Geometry(unittest.TestCase):
+    def test_yaw_remains_anchored_at_a_distant_match(self):
+        from scipy.spatial.transform import Rotation
+        src=np.eye(4)
+        src[2,3]=48.
+        dst=src.copy()
+        dst[:3,:3]=Rotation.from_rotvec([.02,.07,.01]).as_matrix()
+        dst[1,3]=.03
+        u=constrained(dst@np.linalg.inv(src))
+        self.assertGreater(abs((u@src)[1,3]-dst[1,3]),.8)
+        far=dst.copy()
+        far[1,3]+=1.
+        T=pivot([(dst,src,22),(dst,src,17),(far,src,12)])
+        np.testing.assert_allclose((T@src)[:3,3],dst[:3,3],atol=1.e-8)
+        np.testing.assert_allclose(T[1,:3],[0.,1.,0.])
+
     def test_frame_clock_and_axis(self):
         b=bytearray(348)
         name=b'camera_accel_gyro_optical_frame\0'

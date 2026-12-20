@@ -9,7 +9,7 @@ from experiments.v3j_protocol import LAPS,keep,queries,digest
 from experiments.v3f_paths import query_cameras
 from experiments.v3g_graph import warp
 from experiments.v3e_paired import save
-from splatgain.v3k_graph import constrained,measured_edge,optimise,bridge_consensus,ry,yaw
+from splatgain.v3k_graph import constrained,measured_edge,optimise,bridge_consensus,pivot
 
 
 class Lap:
@@ -67,10 +67,11 @@ def bridge(root,a,b):
     return bridge_consensus({**a.lookup,**b.lookup},a.ids[-1],b.ids[0],rows)
 
 
-def build(a,b,root,registered,include):
+def build(a,b,root,registered,include,*,legacy=False):
     matches=[(i,j,M,v) for i,j,M,v in links(registered,a.n,b.n) if i in a.valid and j in b.valid]
     i,j,M,_=max(matches,key=lambda q:q[3])
-    b.align(a.lookup[i]@M@np.linalg.inv(b.lookup[j]))
+    if legacy:b.align(a.lookup[i]@M@np.linalg.inv(b.lookup[j]))
+    else:b.align(pivot([(a.lookup[i]@M,b.lookup[j],v) for i,j,M,v in matches]))
     T=np.concatenate([a.P,b.P])
     ids=np.r_[a.knots,b.knots]
     index={k:i for i,k in enumerate(ids)}
@@ -91,7 +92,7 @@ def build(a,b,root,registered,include):
     return keyed,stats
 
 
-def localize(target,retained,source,registered,ns,n):
+def localize(target,retained,source,registered,ns,n,*,include_sensors=False,legacy=False):
     measurements=[]
     by_id={k:j for j,k in enumerate(target.knots)}
     for a in retained:
@@ -99,7 +100,8 @@ def localize(target,retained,source,registered,ns,n):
             if i in a.valid and j in target.valid:
                 measurements.append((j,source[i]@M,v))
     k,X,_=max(measurements,key=lambda t:t[2])
-    target.align(X@np.linalg.inv(target.lookup[k]))
+    if legacy:target.align(X@np.linalg.inv(target.lookup[k]))
+    else:target.align(pivot([(M,target.lookup[j],v) for j,M,v in measurements]))
     T=np.concatenate([np.eye(4)[None],target.P])
     edges=target.chain(1)
     for j,M,_ in measurements:
@@ -109,16 +111,17 @@ def localize(target,retained,source,registered,ns,n):
     result=np.full((10204,4,4),np.nan)
     cams=query_cameras(trace,ns,query=queries(n))
     for k,T in cams.items():result[k]=T
-    return result,dict(anchors=len(measurements),iterations=iters,localized=len(cams),total=len(queries(n)))
+    stats=dict(anchors=len(measurements),iterations=iters,localized=len(cams),total=len(queries(n)))
+    return (result,stats,trace) if include_sensors else (result,stats)
 
 
-def run(root,jroot,sensors,frames,times):
+def run(root,jroot,sensors,frames,times,legacy=False):
     K=np.load(sensors/'K.npy')
     results=[]
     for n in LAPS:
         a,b=[Lap(root/'odom',frames,K,v) for v in LAPS if v!=n]
         for include in (False,True):
-            source,stats=build(a,b,root/'odom',jroot/'independent',include)
+            source,stats=build(a,b,root/'odom',jroot/'independent',include,legacy=legacy)
             for l in (a,b):
                 values=np.stack([source[i] for i in l.ids if i%8 in (0,3,6)])
                 p=values[:,:3,3]
@@ -143,7 +146,7 @@ def run(root,jroot,sensors,frames,times):
             source=dict(zip(z['ids'],z['poses'],strict=True))
         source_laps=[Lap(root/'odom',frames,K,v,mode='dense') for v in LAPS if v!=n]
         target=Lap(root/'odom',frames,K,n)
-        views,stats=localize(target,source_laps,source,jroot/'independent',np.load(times),n)
+        views,stats=localize(target,source_laps,source,jroot/'independent',np.load(times),n,legacy=legacy)
         if digest(d/'track.npz')!=frozen:raise ValueError('changed map poses')
         np.save(d/'queries.npy',views)
         checks.append(dict(fold=n,source=frozen,**stats))
@@ -154,4 +157,5 @@ def run(root,jroot,sensors,frames,times):
 if __name__=='__main__':
     p=ArgumentParser(description=__doc__)
     for k in ('root','jroot','sensors','frames','times'):p.add_argument(k,type=Path)
+    p.add_argument('--legacy',action='store_true',help='reproduce the uncentred failure branch')
     run(**vars(p.parse_args()))

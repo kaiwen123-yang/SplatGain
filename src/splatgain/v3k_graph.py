@@ -24,6 +24,18 @@ def constrained(T):
     return A
 
 
+def pivot(points):
+    """Project a relative rotation about the measured match, not a distant world origin."""
+    if not points:
+        raise ValueError('no pivot')
+    target,source,_=max(points,key=lambda x:x[2])
+    A=constrained(target@np.linalg.inv(source))
+    A[:3,3]=target[:3,3]-A[:3,:3]@source[:3,3]
+    # A yaw never changes height, so all independent inter-lap links constrain one offset.
+    A[1,3]=np.median([dest[1,3]-src[1,3] for dest,src,_ in points])
+    return A
+
+
 def measured_edge(A,B,M):
     return np.r_[A[:3,:3]@M[:3,3],yaw(A[:3,:3]@M[:3,:3]@B[:3,:3].T)]
 
