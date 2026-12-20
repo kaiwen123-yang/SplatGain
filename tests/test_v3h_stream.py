@@ -58,6 +58,24 @@ class Accounting(unittest.TestCase):
 
 
 class UIDTests(unittest.TestCase):
+    def test_matched_corridor_receipts(self):
+        root=Path(__file__).resolve().parents[1]/'results/v3h'
+        with (root/'transfer.csv').open() as f:
+            rows=list(csv.DictReader(f))
+        with (root/'maps.csv').open() as f:
+            base,=[r for r in csv.DictReader(f) if r['arm']=='rich8' and r['section']=='all']
+        self.assertEqual(len(rows),7)
+        self.assertEqual({(r['method'],int(r['seed'])) for r in rows[1:]},
+                         {(a,s) for a in ('diag','joint') for s in (11,29,47)})
+        for key in ('mae_cm','ok10_pct','psnr','ssim','lpips'):
+            self.assertAlmostEqual(float(base[key]),float(rows[0][key]))
+        for r in rows[1:]:
+            self.assertEqual((r['calls'],r['skipped'],r['stale'],r['trailing']),('1275','0','0','0'))
+            self.assertEqual(int(r['same_hits']),191567600)
+            self.assertGreater(int(r['edited']),0)
+            self.assertAlmostEqual(100*(int(r['fixed'])-int(r['broken']))/192565612,
+                                   float(r['ok10_pct'])-float(rows[0]['ok10_pct']))
+
     def test_sparse_ids_and_split(self):
         from experiments.v3h_transfer import remap
         ids=np.array([0,2,5,11])
