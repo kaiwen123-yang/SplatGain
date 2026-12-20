@@ -15,6 +15,7 @@ from experiments.v3_map_seed import checkpoint,save
 from splatgain.seedmap import SeedMap
 from splatgain.v3l_learn import packet as features,Policy as Old
 from splatgain.v3m_learn import decide,ARMS
+from splatgain.v3m_gate import GATES,lock
 from splatgain.v3_learn_data import TRAIN,sensor_stream,packet,packed,project,visibility
 
 # All methods see the same clock, current/old evidence, capacity and review inputs.
@@ -23,6 +24,7 @@ GRID=[('plain',0),('direct',0),('directfixed',0),('directnoaudit',0)]+[(m,k) for
 
 
 def model(arm,k):
+    arm=GATES.get(arm,arm)
     if arm in ('plain','direct','directfixed','directnoaudit'):return None,''
     if arm=='v3l':
         path=Path(os.environ['LAST'])/f'run/fit/trace_{k}/model.pt'
@@ -42,7 +44,8 @@ def propose(arm,net,f):
     scores=None
     if net is not None:
         out=net({k:v.cuda() for k,v in f.items()})
-        scores=tuple(t.cpu() for t in out[:2])
+        scores=tuple(t.cpu() for t in out)
+    if arm in GATES:return lock(f,scores)
     return decide(f,scores,forced=arm in ('v3l','forced','mlpforced','directfixed'),
                   sites='direct' if arm in ('actor','mlpactor') else 'model')
 
@@ -163,7 +166,7 @@ def run(s,arm,k):
     print(s,arm,k,len(events),*(sum(r[v] for r in events) for v in ['executed','rolled','retained']),flush=True)
 
 
-def worker():
+def worker(extra=False):
     cv2.setNumThreads(1)
     torch.set_num_threads(1)
     torch.cuda.set_per_process_memory_fraction(.029)
@@ -171,8 +174,9 @@ def worker():
     while True:
         pending=False
         progress=False
-        for a,k in GRID:
-            if k and a!='v3l':
+        grid=([('rulelock',0)]+[(a,k) for k in SEEDS for a in ('lock','mlplock')]) if extra else GRID
+        for a,k in grid:
+            if k and a!='v3l' and not extra:
                 name=a if a in ARMS else 'mlp' if a.startswith('mlp') else 'dual'
                 if not Path(f'fit/{name}_{k}/model.pt').exists():
                     result=Path(os.environ['BASE'])/f'log/sgm_fit_{name}.exit'
@@ -193,4 +197,4 @@ def worker():
             time.sleep(5)
 
 
-if __name__=='__main__':worker()
+if __name__=='__main__':worker('--locked' in sys.argv)
