@@ -29,7 +29,7 @@ def weights(models,manifest,label):
     return net.cuda().eval(),row['model']
 
 
-def make(data,index,*,sites=None,review=False):
+def make(data,index,*,sites=None,review=False,with_field=False):
     import lz4.frame
     i=data.ids[index]
     with np.load(data.folder/f'{index}.npz') as q:
@@ -75,6 +75,7 @@ def make(data,index,*,sites=None,review=False):
     x=dict(p=p[chosen],ids=torch.from_numpy(chosen),meta=torch.tensor(meta,dtype=torch.float32),
            cur=view(i),old=view(first if review else i-3))
     block=points,chosen,slots[chosen],alt[chosen],x,torch.from_numpy(rev[chosen])
+    if with_field and review:return (*block,view(second),p)
     return (*block,view(second)) if review else block
 
 
