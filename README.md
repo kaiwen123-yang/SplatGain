@@ -1,14 +1,24 @@
 # SplatGain
 
-**2026-12-20 · v3i 三圈走廊、来源撤销与位姿修订**
+**2026-12-20 · v3j 留出整圈建图与跨圈表面验证**
+
+[当前 IROS 规划](docs/IROS_SYSTEM.md) · [三折建图实验](docs/V3J_CORRIDOR.md) · [同预算 Transformer](docs/V3J_LEARN.md) · [数值记录](results/v3j/) · [逐项日志](logs/2026-12-20.md)
+
+每次用另外两圈建图，轮流检验整圈 398、372、388 个视角。共用全程估计轨迹时，v3i、v3j、GOFusion 的深度 MAE 为 70.94、70.44、83.74 cm。v3j 的几何均值有所改善，10 cm 正确率与纹理仍有退化。将目标圈进一步从构图相机估计中隔离后，v3i 与 v3j 为 84.15 和 83.73 cm。限点直接融合、局部更新与逐点数值对照表明，大型注意力模型还没有稳定的独立优势。当前工作优先验证算法，实时性专项后置。
+
+在独立构图相机上，GOFusion 为 92.22 cm，v3j 的深度 MAE 低 9.21%，但画质和点数开销仍落后。两套条件均为单一开发场地，未验证等计算量和能耗。[汇总 CSV](results/v3j/report.csv)
+
+![整圈隔离的两组对照](results/v3j/comparison.png)
+
+**上一轮 · 2026-12-20 · v3i 三圈走廊、来源撤销与位姿修订**
 
 [现行 IROS 规划](docs/IROS_SYSTEM.md) · [两轮重建与反例](docs/V3I_CORRIDOR.md) · [联合模型和消融](docs/V3I_LEARN.md) · [数值原表](results/v3i/summary.csv) · [日志](logs/2026-12-20.md)
 
 三种方法在同一套修订后的相机上重建。v3h、v3i、GOFusion 的渲染点跨圈错位中位数为 0.296、0.255、0.285 m，深度 MAE 为 59.74、26.09、47.35 cm，PSNR 为 17.48、23.13、20.79 dB。v3i 的主要改善来自位姿修订、分组读图和独立补色。相同表示的直接融合为 26.06 cm，大型 Transformer 尚无独立优势。完整版总点数为 GOFusion 的 7.26 倍。测试限于单一开发场地，没有独立真值，也没有匹配算时。实时优化后置。
 
-![两套轨迹的三圈走廊统一评分](results/v3i/comparison.png)
+[v3i 同圈邻近视角评分](results/v3i/comparison.png)
 
-**上一轮 · 2026-12-20 · v3h 走廊重建与联合学习**
+**历史 · 2026-12-20 · v3h 走廊重建与联合学习**
 
 [现行 IROS 规划](docs/IROS_SYSTEM.md) · [走廊实测](docs/V3H_CORRIDOR.md) · [模型和消融](docs/V3H_LEARN.md) · [数值原表](results/v3h/)
 
