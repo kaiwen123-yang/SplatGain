@@ -1,5 +1,13 @@
 # SplatGain
 
+**2026-12-20 · v3h 走廊重建与联合学习**
+
+[现行 IROS 规划](docs/IROS_SYSTEM.md) · [走廊实测](docs/V3H_CORRIDOR.md) · [模型和消融](docs/V3H_LEARN.md) · [数值原表](results/v3h/)
+
+同一条走廊的三圈在地图中更接近了，局部表面误差却增大。固定 3827 次写入与 96 个优化视角，原末态轨和修正轨重建的深度 MAE 为 42.45 和 81.02 cm。GOFusion 在同一修正轨为 56.03 cm。另对 6、12、24 层模型测量实际写回和整族撤销，完整交互没有稳定超过对角组。实时性专项后移。
+
+![三圈走廊统一评分](results/v3h/comparison.png)
+
 **2026-12-20 · [IROS 现行规划](docs/IROS_SYSTEM.md) · [v3g 纠错与结果](docs/V3G_AUDIT.md) · [历史证据索引](docs/V3G_INDEX.md) · [结果图](results/v3g/findings.png)**
 
 在既有走廊实录上，保留长间隔约束并做离线图优化，八个采样起点的重访错位中位数为 0.82–2.61 m，原恢复版为 18.54 m。未按修正轨迹重建整图。几何 Transformer 的历史审核在 6 组序列与种子配对中仅 2 组优于同量随机保留，暂不改变默认系统。
