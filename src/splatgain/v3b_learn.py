@@ -12,7 +12,6 @@ from torch import nn
 import torch.nn.functional as F
 
 from .v3_learn import Operator, Update, camera_delta, composite, edit
-from .v3_learn_data import guard
 
 
 @dataclass
@@ -164,6 +163,7 @@ class DelayedOperator(nn.Module):
 
 
 def load(path,device='cuda'):
+    from .v3_learn_data import guard
     data = torch.load(Path(path),map_location='cpu',weights_only=True)
     if data.get('format')!='delayed-v1' or data.get('complete') is not True:
         raise ValueError('not a completed delayed-update model')
