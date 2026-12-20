@@ -52,10 +52,12 @@ fold(){
     fi
     if [[ ! -e "$work/GOFusion.ply" ]];then ln "$g"/goRun/gs/merged/iteration_*/point_cloud.ply "$work/GOFusion.ply";fi
     if [[ ! -e "$work/go.json" ]];then ln "$g/go.json" "$work/go.json";fi
+    local first
+    first=$(python -c 'from experiments.v3j_protocol import queries;import sys;print(queries(int(sys.argv[1]))[0])' "$n")
     for arm in trace split direct pool group noedge go limit_trace limit_split limit_pool limit_direct limit_none;do
         local here=$work
         if [[ $arm == limit_* ]];then here=$z;fi
-        if [[ ! -s "$here/vis/$arm/rendered.json" ]];then
+        if [[ ! -s "$here/vis/$arm/rendered.json" || ! -s "$here/vis/$arm/$first" ]];then
             python -Bu -m experiments.v3j_render "$p" "$here" "$here" "$p/queries.npy" "$here/vis" "$arm"
         fi
         if [[ ! -s "$here/vis/$arm/summary.csv" ]];then

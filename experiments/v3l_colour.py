@@ -56,7 +56,8 @@ def run(n,arm):
     name=arm+'_colour'
     dest=base/'vis'/name
     dest.mkdir(exist_ok=True,parents=True)
-    if (dest/'summary.csv').is_file():return
+    measured=(dest/'summary.csv').is_file()
+    if measured and all((dest/str(k)).is_file() for k in queries(n)):return
     info=json.loads((src/'rendered.json').read_text())
     field=base/'maps'/arm/'field.npz'
     bg=base/'maps/background.npz'
@@ -74,7 +75,7 @@ def run(n,arm):
         if pos%100==0:print(n,name,pos,flush=True)
     del m
     (dest/'rendered.json').write_text(json.dumps(dict(info,arm=name,colour_sources=3)))
-    score(base/'vis',r/'indoor_check_1219/reference',name)
+    if not measured:score(base/'vis',r/'indoor_check_1219/reference',name)
 
 
 if __name__=='__main__':
