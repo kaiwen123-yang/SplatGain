@@ -13,7 +13,7 @@ from experiments.v3j_learn_stream_report import check_events
 from splatgain.seedmap import SeedMap
 
 METHODS=LABELS+[('v3j',s) for s in SEEDS]+[('seed',0)]
-METRICS=('mae_cm','ok10_pct','edge10_pct','miss_pct','penalty_cm','psnr','points')
+METRICS=('mae_cm','ok10_pct','edge2_pct','miss_pct','penalty_cm','psnr','points')
 
 
 def pairs(detail,arms):
@@ -81,7 +81,9 @@ def terminal(old):
             scores=read(folder/'scores.csv')
             for mode in ('raw','bounded'):
                 group=lambda q:[r for r in q if r['readout']==mode]
-                outcome=aggregate(group(scores),group(ref))
+                observed=group(scores)
+                outcome=aggregate(observed,group(ref))
+                outcome['edge10_pct']=100*sum(int(r['edge_ok10']) for r in observed)/sum(int(r['edge_rays']) for r in observed)
                 if arm in ('direct','v3j','seed'):
                     prior=expected[scene,'joint' if arm=='v3j' else arm,seed,mode]
                     if any(abs(float(prior[k])-float(outcome[k]))>1.e-7 for k in METRICS[:-1]):
@@ -96,7 +98,7 @@ def terminal(old):
         for mode in ('raw','bounded'):
             group=[r for r in rows if r['arm']==name and r['readout']==mode]
             macro.append(dict(arm=name,readout=mode,n=len(group),edits=sum(r['edits'] for r in group),
-               **{k:mean(r[k] for r in group) for k in METRICS}))
+               **{k:mean(r[k] for r in group) for k in METRICS+('edge10_pct',)}))
     comp=pairs(rows,arms)
     for key,table in [('detail',rows),('macro',macro),('pairs',comp)]:
         publish(Path('output'),'stream_'+key,table)
