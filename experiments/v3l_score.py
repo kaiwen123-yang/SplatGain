@@ -82,7 +82,7 @@ def measured(q):
 
 
 @torch.inference_mode()
-def evaluate(s,arm,k,src,out,model):
+def evaluate(s,arm,k,src,out,model,*,save_views=None):
     import gsplat
     f,sha,track,writes=field(src,arm=='go')
     control,=read(Path('external')/s/'verified.csv')
@@ -105,7 +105,7 @@ def evaluate(s,arm,k,src,out,model):
         samples.append((truth,rgb))
         if len(samples)==6 or i==order[-1][0]:
             fill(model,samples,rows)
-        if k in (0,11) and arm in ('go','direct','trace','pool','split'):
+        if save_views if save_views is not None else k in (0,11) and arm in ('go','direct','trace','pool','split'):
             np.savez(out/f'{i}.npz',z=z,rgb=rgb)
     if samples:fill(model,samples,rows)
     if len(rows)==0:raise ValueError('no usable reference pose')
