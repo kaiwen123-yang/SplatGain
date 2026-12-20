@@ -48,12 +48,12 @@ def decide(x,solver,kind,policy):
     return net(x,tokens,route,policy=override)
 
 
-def run(args,output):
+def run(args,output,*,loader=load):
     model = SeedMap(max_additions=3072)
     ids = np.array([],dtype=np.int64)
     next_id = 0
     buffer = DelayBuffer(max_splits=args.budget,undo=args.policy!='no_undo')
-    solver = load(args.model,args.device) if args.model else None
+    solver = loader(args.model,args.device) if args.model else None
     if solver is not None and (solver[0].label!=args.arm or solver[0].seed!=args.seed):
         raise ValueError('wrong model or random seed')
     old,events = None,[]

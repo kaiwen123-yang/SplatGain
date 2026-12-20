@@ -14,6 +14,7 @@ from experiments.v3h_render import decode
 from splatgain.v3.metrics import ssim
 
 ARMS = ('live','original','rich8','go_shared','go_auto')
+TRANSFER = tuple(f'{arm}{seed}' for arm in ('joint','diag') for seed in (11,29,47))
 
 
 def chunks(fn, workers):
@@ -54,7 +55,7 @@ def metrics(rows,mask,counts,arm,points):
 
 
 def run(root,ref,views,arm,workers):
-    if arm not in ARMS:
+    if arm not in ARMS+TRANSFER:
         raise ValueError('unknown arm')
     folder=root/arm
     meta=json.loads((folder/'rendered.json').read_text())
@@ -127,7 +128,7 @@ def finish(root,ref,out,workers):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('arm',choices=ARMS+('finish',))
+    p.add_argument('arm',choices=ARMS+TRANSFER+('finish',))
     p.add_argument('root',type=Path)
     p.add_argument('ref',type=Path)
     p.add_argument('target',type=Path)
