@@ -13,7 +13,7 @@ from splatgain.v3k_graph import constrained,measured_edge,optimise,bridge_consen
 
 
 class Lap:
-    def __init__(self,root,frames,K,n,mode='axes'):
+    def __init__(self,root,frames,K,n,mode='axes',*,floor=True):
         from lz4.frame import decompress
         self.n=n
         data=np.load(root/f'axis{n}.npz')
@@ -23,7 +23,7 @@ class Lap:
         self.loc=dict(zip(self.ids,range(len(self.ids)),strict=True))
         if (self.ids%8==4).any():raise ValueError('query used as odometry')
         self.floor=0
-        if mode=='axes':
+        if mode=='axes' and floor:
             y,x=np.mgrid[0:480:3,0:640:3]
             rays=np.stack([(x-K[0,2])/K[0,0],(y-K[1,2])/K[1,1],np.ones_like(x)],-1)
             ix=[];heights=[]
@@ -67,8 +67,9 @@ def bridge(root,a,b):
     return bridge_consensus({**a.lookup,**b.lookup},a.ids[-1],b.ids[0],rows)
 
 
-def build(a,b,root,registered,include,*,legacy=False):
-    matches=[(i,j,M,v) for i,j,M,v in links(registered,a.n,b.n) if i in a.valid and j in b.valid]
+def build(a,b,root,registered,include,*,legacy=False,observations=None):
+    bank=links(registered,a.n,b.n) if observations is None else observations
+    matches=[(i,j,M,v) for i,j,M,v in bank if i in a.valid and j in b.valid]
     i,j,M,_=max(matches,key=lambda q:q[3])
     if legacy:b.align(a.lookup[i]@M@np.linalg.inv(b.lookup[j]))
     else:b.align(pivot([(a.lookup[i]@M,b.lookup[j],v) for i,j,M,v in matches]))
