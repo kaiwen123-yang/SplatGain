@@ -1,5 +1,7 @@
 .venv/
 work/
+/v3k-cache/
+/work-v3j-private/
 __pycache__/
 *.py[cod]
 *.egg-info/
