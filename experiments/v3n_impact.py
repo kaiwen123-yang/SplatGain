@@ -14,8 +14,8 @@ def run(s):
     cv2.setNumThreads(1)
     torch.set_num_threads(1)
     prev=Path(os.environ['PREV'])/'run'
-    tasks=[('plain',0),('analytic',0),('go',0)]+[(a,k) for k in SEEDS for a in
-            ('dual','joint','mlp','additive','coupled','coupledmlp')]
+    tasks=[('plain',0),('analytic',0),('coupledopt',0),('go',0)]+[(a,k) for k in SEEDS for a in
+            ('dual','joint','mlp','additive','coupled','coupledmlp','fusion','fusionmlp','fusionbase')]
     references=[(i,q) for i,q in query_list(s) if q.pose is not None]
     details=[]
     checks={}
@@ -47,7 +47,7 @@ def run(s):
             checks[a,k]=render_one(a,k)
         if remaining:
             logs=Path(os.environ['BASE'])/'log'
-            if len(waiting)==len(remaining) and len(list(logs.glob('sgn_score_*.exit')))==5 and len(list(logs.glob('sgn_assess_*.exit')))==2:
+            if len(waiting)==len(remaining) and len(list(logs.glob('sgn_score_*.exit')))==5 and len(list(logs.glob('sgn_assess_*.exit')))==2 and len(list(logs.glob('sgn_reviewscore_*.exit')))==2:
                 if any(not Path(f'scores/{s}/{a}_{k}/summary.csv').exists() for a,k in remaining):raise ValueError(remaining)
             time.sleep(6)
         waiting=remaining
