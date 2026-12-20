@@ -36,7 +36,9 @@ def tick(seq,i):
 def loader(a):
     if not a.model:
         return None
-    if a.legacy:
+    if getattr(a,'v3h',False):
+        from splatgain.v3h_learn import load
+    elif a.legacy:
         from experiments.v3_learn_eval import load
     else:
         from splatgain.v3b_learn import load
@@ -252,6 +254,7 @@ if __name__=='__main__':
     p.add_argument('--tum',type=Path,required=True)
     p.add_argument('--out',type=Path,required=True)
     p.add_argument('--model',type=Path)
+    p.add_argument('--v3h',action='store_true',help='use a v3h joint-operator checkpoint')
     for flag in ['legacy','guard','sync','paced','render','feedback','delay']:
         p.add_argument('--'+flag,action='store_true')
     p.add_argument('--anchors',choices=['write','rigid','fixed'],default='fixed')
@@ -269,6 +272,8 @@ if __name__=='__main__':
     p.add_argument('--renderer',choices=['tiled','gsplat','covariance'],default='gsplat')
     p.add_argument('--device',choices=['cuda','cpu'],default='cuda')
     a=p.parse_args()
+    if a.v3h and (a.legacy or not a.model or a.graph):
+        p.error('v3h needs its own model without legacy replay or captured v3b graph')
     if a.guard_delay and not a.delay:
         p.error('historical confirmation requires --delay')
     if a.graph and (not a.model or a.device!='cuda' or a.legacy):

@@ -7,6 +7,21 @@ from experiments.v3h_stream_report import aggregate, METRICS, LABELS
 
 
 class Accounting(unittest.TestCase):
+    def test_feedback_actually_reaches_frontend(self):
+        path=Path(__file__).resolve().parents[1]/'results/v3h/feedback.csv'
+        with path.open() as f:
+            rows=list(csv.DictReader(f))
+        self.assertEqual(len(rows),28)
+        self.assertEqual(len({r['output_sha'] for r in rows}),7)
+        self.assertEqual(len({(r['arm'],r['clock'],r['projection']) for r in rows}),28)
+        for r in rows:
+            self.assertEqual((r['poses'],r['writes'],r['queries']),('559','72','14'))
+            if r['arm']=='seed':
+                self.assertEqual(int(r['accepted_edited']),0)
+            else:
+                self.assertGreater(int(r['accepted_edited']),0)
+                self.assertLessEqual(int(r['accepted_edited']),int(r['attached_edited']))
+
     def test_full_scene_and_numerical_control_pairing(self):
         root=Path(__file__).resolve().parents[1]/'results/v3h'
         def read(k):
