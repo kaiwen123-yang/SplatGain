@@ -37,8 +37,8 @@ def report(arm,label,mode,count,totals):
     if hits!=ok+near+far:
         raise ValueError('wrong accounting')
     return dict(arm=arm,section=label,mode=mode,points=count,views=int(n),valid=int(valid),
-                mae_cm=100*err/hits,miss_pct=100*(1-hits/valid),ok10_pct=100*ok/valid,
-                close_pct=100*near/valid,distant_pct=100*far/valid,severe_pct=100*severe/hits,
+                mae_cm=100*err/hits if hits else '',miss_pct=100*(1-hits/valid),ok10_pct=100*ok/valid,
+                close_pct=100*near/valid,distant_pct=100*far/valid,severe_pct=100*severe/hits if hits else '',
                 capped_cm=100*capped/valid,edge10_pct=100*edgeok/edges,
                 psnr=10*math.log10(255.**2*640*480*3*n/sse))
 

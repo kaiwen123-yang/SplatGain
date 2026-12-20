@@ -8,6 +8,41 @@ from experiments.v3h_inputs import writes
 
 
 class SharedInput(unittest.TestCase):
+    def test_five_readouts_and_cross_lap_support(self):
+        root=Path(__file__).resolve().parents[1]/'results/v3h'
+        with (root/'depth.csv').open() as f:
+            rows=list(csv.DictReader(f))
+        self.assertEqual(len(rows),15)
+        for k in {r['rule'] for r in rows}:
+            group={r['arm']:r for r in rows if r['rule']==k}
+            self.assertEqual(set(group),{'original','rich8','go_shared'})
+            self.assertTrue(all(r['valid']=='192565612' for r in group.values()))
+        with (root/'cross.csv').open() as f:
+            cross=list(csv.DictReader(f))
+        all_rows=[r for r in cross if r['group']=='all']
+        self.assertEqual(len(all_rows),5)
+        for row in all_rows:
+            self.assertEqual((row['pairs'],row['matches'],row['common']),('411','15829','15751'))
+        for k in ('measured_m','measured_common_m'):
+            self.assertEqual(all_rows[2][k],all_rows[3][k])
+
+    def test_view_prior_and_empty_support(self):
+        from experiments.v3h_source import source_weights
+        from experiments.v3h_birth import report
+        x=np.eye(4)
+        y=np.repeat(x[None],3,axis=0)
+        y[1,0,3]=2.
+        y[2,:3,:3]=np.diag([-1,1,-1])
+        w=source_weights(x,y)
+        self.assertEqual(w[0],1.)
+        self.assertTrue(1.>w[1]>w[2]>.02)
+        change=np.eye(4)
+        change[:3,:3]=np.array([[0,-1,0],[1,0,0],[0,0,1]])
+        change[:3,3]=[2.,3.,-1.]
+        np.testing.assert_allclose(w,source_weights(change@x,change@y))
+        row=report('test','test','test',12,[1,55,0,0.,0,0,0,0,1,55,0,2])
+        self.assertEqual((row['mae_cm'],row['miss_pct']),('',100.))
+
     def test_full_heldout_and_same_ray_denominators(self):
         root=Path(__file__).resolve().parents[1]/'results/v3h'
         def read(path):

@@ -63,16 +63,19 @@ def typeface(fonts,size,bold):
 
 def table(fonts,report):
     t={r['arm']:r for r in rows(report/'maps.csv') if r['section']=='all'}
+    for r in rows(report/'cross.csv'):
+        if r['group']=='all':
+            t[r['arm']]['cross']=r['mapped_m']
     im=Image.new('RGB',(2880,1620),'#F6F9FC')
     p=Painter(fonts,im)
     p.bar(0,0,1920,196,NAVY)
     p.text(65,41,'SPLATGAIN     /     v3h     •     三圈走廊    01',23,TEAL,True)
     p.text(1850,41,'2026.12.20     /     640 × 480     /     1,275 个留出视角',23,LIGHT,False,'rm')
-    p.text(64,106,'闭环后首尾更近，重建的深度误差却增大了',47,WHITE,True)
+    p.text(64,106,'跨圈错位减少了，局部深度误差却增大了',47,WHITE,True)
     p.text(66,164,'同一组 3,827 帧从空图重建。冻结 D5 的 96 个精修视角，比较换轨前后的全部留出图像。',25,LIGHT)
     l,r=t['original'],t['rich8']
-    changes=[('命中深度 MAE', 'mae_cm','cm',False),('10 cm 正确率','ok10_pct','个百分点',True),
-             ('全图 PSNR','psnr','dB',True),('漏面率','miss_pct','个百分点',False)]
+    changes=[('跨圈错位中位数','cross','m',False),('命中深度 MAE', 'mae_cm','cm',False),
+             ('10 cm 正确率','ok10_pct','个百分点',True),('全图 PSNR','psnr','dB',True)]
     for j,(label,key,unit,higher) in enumerate(changes):
         x=66+457*j
         diff=float(r[key])-float(l[key])
@@ -81,13 +84,14 @@ def table(fonts,report):
         p.text(x,296,f'{diff:+.2f}  {unit}',37,color,True)
         if j<3:
             p.bar(x+409,226,2,90,'#D3DEE8')
-    p.text(65,367,'统一 gsplat 渲染    /    归一化期望深度，不透明度阈值 0.5',25,INK,True)
+    p.text(65,367,'统一 gsplat 渲染    /    期望深度，不透明度阈值 0.5。跨圈错位按 411 对重访的渲染点计算。',23,INK,True)
     p.text(1850,367,'↑ 越高越好       ↓ 越低越好',22,MUTED,False,'rm')
     p.bar(62,402,1796,66,'#DDE8F1')
     p.text(85,434,'地图与相机来源',24,INK,True)
-    cols=[(509,'高斯 / 万','gaussians'),(697,'MAE / cm ↓','mae_cm'),(882,'10 cm 内 ↑','ok10_pct'),
-          (1057,'误差 >1 m ↓','severe_hit_pct'),(1229,'漏面 ↓','miss_pct'),(1402,'PSNR / dB ↑','psnr'),
-          (1587,'SSIM ↑','ssim'),(1765,'LPIPS ↓','lpips')]
+    cols=[(484,'高斯 / 万','gaussians'),(644,'跨圈 / m ↓','cross'),(810,'MAE / cm ↓','mae_cm'),
+          (970,'10 cm 内 ↑','ok10_pct'),(1138,'误差 >1 m ↓','severe_hit_pct'),
+          (1295,'漏面 ↓','miss_pct'),(1451,'PSNR / dB ↑','psnr'),
+          (1607,'SSIM ↑','ssim'),(1765,'LPIPS ↓','lpips')]
     for x,label,key in cols:
         p.text(x,434,label,22,INK,True,'mm',161)
     names=[('live','原版 v3f · 自主恢复'),('original','原末态轨 · 自研重放'),('rich8','修正轨 v3g · 自研重建'),
@@ -217,7 +221,7 @@ def overview(fonts,root,graph,external):
         p.bar(x,760,int(10*scale),4,LIGHT)
         p.text(x+int(10*scale)+11,762,'10 m',20,LIGHT)
         p.text(x+580,761,f'{len(points)/1e4:.1f} 万个高斯',22,WHITE,False,'rm')
-    p.text(44,855,'首尾距离从 23.07 m 缩短至 0.62 m，三圈之间仍有局部错层。',33,WHITE,True)
+    p.text(44,855,'两次重访同一特征，地图渲染点的错位中位数从 18.57 m 缩短至 0.90 m。',33,WHITE,True)
     p.text(44,921,'接下来逐帧比较实拍、原版自主地图、修正轨重建，以及共享修正轨的 GOFusion。',26,LIGHT)
     p.text(44,992,'白点为起点，红点为终点。各图按轨迹中心平移，密度亮度分别归一化。',22,LIGHT)
     return p.im
