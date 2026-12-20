@@ -1,6 +1,7 @@
 """Recompute the offline common-hit contrast and the four-scene macro table."""
 from argparse import ArgumentParser
 from collections import defaultdict
+from math import fsum
 from pathlib import Path
 from statistics import mean
 
@@ -28,7 +29,8 @@ def common(rows, expected):
             raise ValueError('missing comparison')
         out={k:sum(int(r[k]) for r in part) for k in
              ('valid','common','lost','added','fixed','broken','before_ok','after_ok')}
-        first,second=[100*sum(float(r[k+'_m']) for r in part)/out['common'] for k in ('before','after')]
+        # Keep the published decimals independent of Python's float sum implementation.
+        first,second=[100*fsum(float(r[k+'_m']) for r in part)/out['common'] for k in ('before','after')]
         yield dict(scene=scene,before=before,after=after,views=len(part),**out,
                    before_common_cm=first,after_common_cm=second,delta_cm=second-first,
                    delta_ok2_pp=100*(out['fixed']-out['broken'])/out['valid'])
