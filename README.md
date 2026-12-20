@@ -1,5 +1,9 @@
 # SplatGain
 
+**2026-12-20 · [IROS 现行规划](docs/IROS_SYSTEM.md) · [v3g 纠错与结果](docs/V3G_AUDIT.md) · [历史证据索引](docs/V3G_INDEX.md) · [结果图](results/v3g/findings.png)**
+
+在既有走廊实录上，保留长间隔约束并做离线图优化，八个采样起点的重访错位中位数为 0.82–2.61 m，原恢复版为 18.54 m。未按修正轨迹重建整图。几何 Transformer 的历史审核在 6 组序列与种子配对中仅 2 组优于同量随机保留，暂不改变默认系统。
+
 **一台 Jetson Orin NX 上，怎样用相同或更少的计算量建出更准确的 3DGS 地图？**
 
 SplatGain aims to build a standalone online RGB-D Gaussian mapping system for embedded robots. GOFusion serves as an independent comparison. The current implementation is a research benchmark.
