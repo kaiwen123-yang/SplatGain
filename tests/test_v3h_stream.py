@@ -1,9 +1,36 @@
 import unittest
+import csv
+from pathlib import Path
+from statistics import mean
 import numpy as np
-from experiments.v3h_stream_report import aggregate
+from experiments.v3h_stream_report import aggregate, METRICS, LABELS
 
 
 class Accounting(unittest.TestCase):
+    def test_full_scene_and_numerical_control_pairing(self):
+        root=Path(__file__).resolve().parents[1]/'results/v3h'
+        def read(k):
+            with (root/(k+'.csv')).open() as f:
+                return list(csv.DictReader(f))
+        detail=read('stream_detail')
+        solvers=read('solvers')
+        self.assertEqual((len(detail),len(solvers)),(152,24))
+        self.assertEqual(sum(int(r['queries']) for r in detail+solvers),3564)
+        for scene in ('1_desk','1_desk2','1_room','1_xyz'):
+            for mode in ('bounded','raw'):
+                group=[r for r in detail+solvers if r['scene']==scene and r['readout']==mode]
+                self.assertEqual(len(group),22)
+                self.assertEqual({(r['method'],int(r.get('seed',0))) for r in group},
+                                 set(LABELS)|{(k,0) for k in ('analytic','adam','lm')})
+                for k in ('track_sha','valid','planned','writes','queries'):
+                    self.assertEqual(len({r[k] for r in group}),1)
+                if scene=='1_desk2':
+                    self.assertEqual((group[0]['planned'],group[0]['writes']),('78','59'))
+        for row in read('stream_macro'):
+            group=[r for r in detail if r['method']==row['method'] and r['readout']==row['readout']]
+            for k in METRICS:
+                self.assertAlmostEqual(float(row[k]),mean(float(r[k]) for r in group))
+
     @staticmethod
     def row():
         return dict(index='39',readout='bounded',all_rays=10,edge_rays=3,channels=120,
