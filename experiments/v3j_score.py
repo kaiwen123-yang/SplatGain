@@ -52,13 +52,13 @@ def read(folder):
                 for row in csv.DictReader(f)]
 
 
-def collect(home,arms):
+def collect(home,arms,*,control='evidence'):
     records=[]
     for arm in arms:
         total=[]
         for n in (1,2,3):
             base=home/str(n)/'vis'
-            reference=json.loads((base/'evidence/rendered.json').read_text())
+            reference=json.loads((base/control/'rendered.json').read_text())
             folder=base/arm
             meta=json.loads((folder/'rendered.json').read_text())
             if any(meta[k]!=reference[k] for k in ('inputs','track','views','K','queries','missing','gsplat','fold')):
@@ -82,9 +82,10 @@ if __name__=='__main__':
     p.add_argument('folder',type=Path)
     p.add_argument('target',type=Path)
     p.add_argument('arms',nargs='+')
+    p.add_argument('--control',default='evidence')
     a=p.parse_args()
     if a.action=='score':
         for arm in a.arms:
             score(a.folder,a.target,arm)
     else:
-        save(a.target,collect(a.folder,a.arms))
+        save(a.target,collect(a.folder,a.arms,control=a.control))
