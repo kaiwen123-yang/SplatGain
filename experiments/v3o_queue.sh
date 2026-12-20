@@ -101,6 +101,19 @@ py v3o_report decisions --all
 py v3o_report corridor --all
 py v3o_report tum --all
 py v3o_mechanism
+py v3o_operators
+for n in 1 2 3;do job "swap_$n" py v3o_swap "$n";done
+barrier
+for n in 1 2 3;do
+    for half in 0 1;do job "replace_${n}_$half" render v3o_swap "${n}_$half";done
+done
+barrier
+py v3o_swap collect
+for a in surface mlp;do
+    for k in 11 29 47;do job "support_${a}_$k" data v3o_support "${a}_$k";done
+done
+barrier
+py v3o_support collect
 for n in 1 2 3;do
     for half in 0 1;do job "factor_${n}_$half" render v3o_factor "${n}_$half";done
 done
@@ -112,10 +125,14 @@ py v3o_report pixels
 for j in {0..11};do job "commonpose_$j" render v3o_replay work;done
 barrier
 py v3o_replay collect
+for s in "${all[@]}";do job "xpixel_$s" render v3o_shared_pixels "$s";done
+barrier
+py v3o_shared_pixels collect
 py v3o_influence
 py v3o_storage first
 py v3o_storage second
 py v3o_close
+py v3o_siblings
 py v3o_table
 py v3o_film
 score v3o_frames --verify

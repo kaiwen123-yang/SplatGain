@@ -12,9 +12,9 @@ MUTED='#EDF3F6'
 MINT='#DDF5EF'
 ORANGE='#A94D1D'
 LINE='#D9E4EC'
-NAMES={'plain':'仅常规融合','surface':'v3o  可变表面组','mlp':'等参数 MLP','direct':'直接联合优化','pair':'固定两点组',
+NAMES={'local':'无跨组信息','shuffled':'成员特征错位','mlptrust':'分区验证 MLP','plain':'仅常规融合','surface':'v3o  可变表面组','mlp':'等参数 MLP','direct':'直接联合优化','pair':'固定两点组',
        'joint':'v3n  联合编辑','dual':'v3m  原流程','go':'GOFusion','synchronized':'同步相机复核',
-       'directsync':'同步复核直接法','mlpsync':'同步复核 MLP','passive':'无后续写入标签','early':'仅第一步',
+       'directsync':'同步复核直接法','mlpsync':'同步复核 MLP','passive':'无追加竞争标签','early':'仅第一步',
        'blind':'关闭网络复核','wait':'原位等待','directwait':'等待直接法','mlpwait':'等待 MLP',
        'dense':'稠密竞争监督','densemlp':'稠密竞争 MLP','trust':'分区验证相机','directtrust':'分区验证直接法',
        'cap1':'上限 1 mm','cap5':'上限 5 mm','cap20':'上限 20 mm'}
@@ -35,7 +35,7 @@ def table():
                               for k in q[0] if k.startswith('frozen_')}))
         early=MAIN[:3]+['plain']+MAIN[3:]
     w=2220
-    im=Image.new('RGB',(w,4650),PAPER)
+    im=Image.new('RGB',(w,5100),PAPER)
     d=ImageDraw.Draw(im)
     def word(x,y,s,size=27,fill=NAVY,bold=False,anchor='lm'):
         label(d,(x,y),s,size,fill,bold,anchor)
@@ -80,7 +80,7 @@ def table():
     group('D     走廊限点   /   几何和颜色共用 125 万点上限','相同准入位置，等待组按实际执行量解释',
           [r for r in limit if r['fold']=='0'],['surface','direct','mlp','wait'],'limit_')
     group('E     主要消融   /   fr1 四段','等待组成熟窗口等保留量，初始执行量可不同',
-          [r for r in macro if r['split']=='dev'],['pair','passive','early','blind','mlpwait','directwait','trust','directtrust','mlpsync','directsync'])
+          [r for r in macro if r['split']=='dev'],['pair','passive','early','shuffled','local','blind','mlpwait','directwait','trust','directtrust','mlptrust','mlpsync','directsync'])
     group('F     相机上限   /   fr1 四段','单种子 11，决策后改变中间帧，后续历史可分叉',
           [r for r in macro if r['split']=='dev'],['cap1','cap5','cap20'])
     if (PUB/'transfer.csv').is_file():
@@ -94,6 +94,28 @@ def table():
                            for k in part[0] if k.startswith('shared_') and k!='shared_motion'}))
         group('G     共享相机修正   /   fr1 四段追加对照','均使用直接法审后修正    ·    仅常规融合无策略编辑',
               shared,['surface','direct','mlp','plain'])
+    if (PUB/'transfer_pixels.csv').is_file():
+        plain=[r for r in read(PUB/'mean_pixels.csv') if r['split']=='dev' and r['reference']=='plain']
+        shared=[r for r in read(PUB/'transfer_pixels.csv') if r['scene'].startswith('1_')]
+        rect(52,y,2168,y+49,'#DFE9F1')
+        word(68,y+24,'H     编辑带来的纠错和误改   /   fr1 四段',26,BLUE,True)
+        word(2146,y+24,'各自相对同相机下的普通融合    ·    占全部有效像素的百分点',24,GRAY,False,'rm')
+        y+=50
+        x3=[770,1025,1288,1610,1880,2150]
+        val(x3,y+23,['冻结纠错 ↑','冻结误改 ↓','冻结净增 ↑','共享纠错 ↑','共享误改 ↓','共享净增 ↑'],BLUE,24,True)
+        y+=48
+        for a in ['surface','direct','mlp']:
+            if a=='surface':rect(52,y,2168,y+48,MINT)
+            color=TEAL if a=='surface' else NAVY
+            word(72,y+24,NAMES[a],26,color,a=='surface')
+            items=[]
+            for q in (plain,shared):
+                for k in ('positive_pp','negative_pp','net_pp'):
+                    vals=[float(v[k]) for v in q if v['arm']==a]
+                    items.append(f'{mean(vals):+.5f}' if k=='net_pp' else f'{mean(vals):.5f}')
+            val(x3,y+24,items,color,26,a=='surface')
+            y+=49
+        y+=10
     word(58,y+18,'深度误差以 cm 计，MAE 仅统计命中。截断误差把漏面计作 100 cm。10 cm 正确率、边缘正确率和漏面率以 % 计。',23,GRAY)
     word(58,y+56,'PSNR 以 dB 计。走廊总分汇合有效像素，感知量按帧平均。底色标记预设主组。小数位用于追踪差异，不表示显著性。',23,GRAY)
     y+=102
@@ -108,7 +130,7 @@ def table():
     word(994,y+25,'10 cm 内正确率   /   %    ↑',26,PAPER,True,'mm')
     word(1890,y+25,'全图 PSNR   /   dB    ↑',26,PAPER,True,'mm')
     y+=51
-    word(69,y+21,'可评分数 / 计划数',23,GRAY)
+    word(69,y+21,'计分数 / 计划数',23,GRAY)
     val(x2,y+21,['v3o','同步复核','v3n','直接法','MLP','v3o','v3n','GOFusion'],BLUE,24,True)
     y+=46
     for k in range(10):
