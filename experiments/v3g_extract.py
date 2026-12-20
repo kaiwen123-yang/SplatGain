@@ -42,7 +42,7 @@ def extract_one(i, rgb, dep, K, remap, digest, out):
     tmp.replace(out/f'{i}.npz')
 
 
-def run(bag, sensors, calibration, out, workers):
+def run(bag, sensors, calibration, out, workers, *, mapped=False, process=extract_one):
     from mcap.reader import NonSeekingReader
     cv2.setNumThreads(1)
     out.mkdir(parents=True, exist_ok=True)
@@ -58,9 +58,9 @@ def run(bag, sensors, calibration, out, workers):
     wanted = {}
     for row in rows:
         i = int(row['id'])
-        if i % 8:
+        if i % 8 not in ((0,3,6) if mapped else (0,)):
             continue
-        if (out/f'{i}.npz').exists():
+        if not mapped and (out/f'{i}.npz').exists():
             with np.load(out/f'{i}.npz') as f:
                 if str(f['digest']) != row['sha'] or int(f['index']) != i:
                     raise ValueError('stale cache')
@@ -86,7 +86,7 @@ def run(bag, sensors, calibration, out, workers):
                     buf = incomplete.setdefault(i, {})
                     buf[topic] = msg.data[72:]
                     if len(buf) == 2:
-                        pending.append(pool.submit(extract_one, i, buf['color'], buf['depth'],
+                        pending.append(pool.submit(process, i, buf['color'], buf['depth'],
                                                    K, remap, sha, out))
                         del incomplete[i]
                         n += 1
@@ -98,7 +98,8 @@ def run(bag, sensors, calibration, out, workers):
         job.result()
     if wanted or incomplete:
         raise ValueError('incomplete MCAP extraction')
-    print('verified anchors', len(range(0, 10204, 8)), 'new', n)
+    print('verified', 'mapping' if mapped else 'anchors', 'new', n)
+    return n
 
 
 if __name__ == '__main__':
