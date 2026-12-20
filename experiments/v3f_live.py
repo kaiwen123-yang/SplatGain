@@ -182,7 +182,7 @@ class Stream:
             self.history[j] = (T.copy(), born, members, local)
 
 
-def d5(clip, poses, counts, model, out):
+def d5(clip, poses, counts, model, out, *, fixed_steps=None):
     """D5 with CPU storage, tiled evidence and up to three cameras per step."""
     use = list(poses)
     params = {k: v.to('cuda', copy=True) for k, v in vars(model.field).items()
@@ -209,7 +209,14 @@ def d5(clip, poses, counts, model, out):
         if j % 256 == 0:
             print('evidence', j, len(use), flush=True)
     fake = [SimpleNamespace(pose=poses[i], depth=np.broadcast_to(np.uint8(1), counts[i])) for i in use]
-    batches = [[use[i] for i in ids] for ids in schedule(fake, 32)]
+    if fixed_steps is None:
+        batches = [[use[i] for i in ids] for ids in schedule(fake, 32)]
+    else:
+        steps = np.asarray(fixed_steps)
+        if (steps.shape != (32, 3) or steps.dtype.kind not in 'iu' or
+                len(np.unique(steps)) != 96 or not set(steps.ravel()) <= set(use)):
+            raise ValueError('incompatible frozen D5 step list')
+        batches = steps.tolist()
     opt = WindowAdam(params, 5, acc)
     for j, ids in enumerate(batches):
         w = Keyframes.from_frames([view(clip.sensor(i), poses[i]) for i in sorted(ids)])
