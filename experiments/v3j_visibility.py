@@ -100,7 +100,7 @@ def fit(data,net,out):
         stats.append(loss.item())
         if not step%80:
             print('view',data.info['fold'],step,stats[-1],flush=True)
-    meta=dict(fold=data.info['fold'],steps=len(stats),cost=float(np.mean(stats)),inputs=data.info['inputs'],
+    meta=dict(fold=data.info['fold'],steps=len(stats),cost=float(np.mean(stats)),inputs=data.info['inputs'],isolated=net.isolated,
               params=sum(p.numel() for p in net.parameters()),seed=11,model=digest(data.field),bg=digest(data.extra))
     torch.save(dict(meta=meta,state=net.state_dict()),out/'view.tmp')
     (out/'view.tmp').replace(out/'view.pt')
@@ -112,7 +112,7 @@ def render(data,net,meta,views,dst):
     import gsplat
     X=np.load(views)
     fold=data.info['fold']
-    arms=['consensus','view_attention']
+    arms=['view_local'] if net.isolated else ['consensus','view_attention']
     for arm in arms:
         (dst/arm).mkdir(exist_ok=True,parents=True)
     frames=queries(fold)
@@ -127,7 +127,7 @@ def render(data,net,meta,views,dst):
         x,geom,color=evidence(layers)
         with torch.autocast('cuda',dtype=torch.bfloat16):
             action=net(x)
-        for arm,correction in zip(arms,(None,action),strict=True):
+        for arm,correction in zip(arms,(action,) if net.isolated else (None,action),strict=True):
             c,d,hit,visible=decide(layers,geom,color,correction)
             rgb=(torch.where(visible[...,None],c,background)*255).clamp(0,255).round().byte()
             z=torch.where(hit,d,full)
@@ -141,16 +141,17 @@ def render(data,net,meta,views,dst):
         (dst/arm/'rendered.json').write_text(json.dumps(state,indent=2))
 
 
-def run(root,work,out,views,dst):
+def run(root,work,out,views,dst,isolated=False):
     torch.set_num_threads(1)
     torch.manual_seed(11)
     data=SourceCamera(root,work)
-    net=Visibility().cuda()
+    net=Visibility(isolated=isolated).cuda()
     out.mkdir(exist_ok=True,parents=True)
     if (out/'view.pt').exists():
         rec=torch.load(out/'view.pt',map_location='cuda',weights_only=True)
         meta=rec['meta']
-        if meta['model']!=digest(data.field) or meta['bg']!=digest(data.extra):
+        if (meta['model']!=digest(data.field) or meta['bg']!=digest(data.extra)
+                or meta.get('isolated',False)!=isolated):
             raise ValueError('wrong inputs')
         net.load_state_dict(rec['state'])
     else:
@@ -163,4 +164,5 @@ if __name__=='__main__':
     p=ArgumentParser(description=__doc__)
     for k in ('root','work','out','views','dst'):
         p.add_argument(k,type=Path)
+    p.add_argument('--isolated',action='store_true')
     run(**vars(p.parse_args()))

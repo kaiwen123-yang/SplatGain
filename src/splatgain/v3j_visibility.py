@@ -49,8 +49,9 @@ def decide(layers,direct,cweights,logits=None):
 
 class Visibility(nn.Module):
     """A shared context assigns weights to measured splats without inventing new depths."""
-    def __init__(self,d=768,heads=12,depth=6):
+    def __init__(self,d=768,heads=12,depth=6,isolated=False):
         super().__init__()
+        self.isolated=isolated
         self.start=nn.Linear(74,d)
         self.body=nn.ModuleList([Layer(d,heads) for _ in range(depth)])
         self.output=nn.Sequential(nn.LayerNorm(d),nn.Linear(d,32))
@@ -63,7 +64,7 @@ class Visibility(nn.Module):
         features=F.adaptive_avg_pool2d(x.permute(2,0,1),(15,20)).flatten(1).T
         h=self.start(features)
         for layer in self.body:
-            h=layer(h,False)
+            h=layer(h,self.isolated)
         y=self.output(h).T.reshape(1,32,15,20)
         context=F.interpolate(y.float(),size=(H,W),mode='bilinear',align_corners=False)
         return self.fine(torch.cat([x,context[0].permute(1,2,0)],-1))
