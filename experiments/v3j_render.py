@@ -45,7 +45,8 @@ def render(root,work,maps,views,out,arm):
         learned=arm not in ('evidence','single','fused','physical')
         source=(maps if learned else work)/'maps'/arm
         field=source/'field.npz'
-        bg=work/'maps/background.npz'
+        bg=(maps/'maps/budget_background.npz' if arm in ('small_direct','small_joint')
+            else work/'maps/background.npz')
         stats=json.loads((source/'done.json').read_text())
         if (stats['version']!=arm or stats['groups']!=info['anchors'] or
                 (learned and (stats['poses']!=info['poses'] or stats['inputs']!=info['inputs']))):
