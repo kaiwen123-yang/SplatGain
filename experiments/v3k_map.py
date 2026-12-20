@@ -29,7 +29,7 @@ def weights(models,manifest,label):
     return net.cuda().eval(),row['model']
 
 
-def make(data,index):
+def make(data,index,*,sites=None,review=False):
     import lz4.frame
     i=data.ids[index]
     with np.load(data.folder/f'{index}.npz') as q:
@@ -42,6 +42,10 @@ def make(data,index):
         w=raw[slots.clip(min=0),np.arange(len(points))]/raw.sum(0)
         if ((slots>=0)&(w<=0)).any():raise ValueError('not a contributor')
         physical=q['tag']
+        if review:
+            first,second=map(int,q['witness'])
+            if first==second or not {first,second}.isdisjoint(set(q['ids'])):
+                raise ValueError('witness is a contributor')
     T=data.cams[index]
     with np.load(data.folder.parent/'ledger'/f'{i}.npz') as ledger:
         grid=ledger['pixels'][0]
@@ -54,7 +58,7 @@ def make(data,index):
     rev=np.column_stack([difference,alt[:,:3]-points[:,:3],alt[:,3:]-points[:,11:14],
         eligible,np.linalg.norm(difference,axis=1)>1.e-5,w*eligible]).astype('f')
     uv=np.c_[grid%640,grid//640]
-    chosen=select_sites(rev,(physical>=2).sum(0),uv)
+    chosen=select_sites(rev,(physical>=2).sum(0),uv) if sites is None else sites
     if len(np.unique(chosen))!=204:raise ValueError('duplicate site')
     axes=Rotation.from_quat(points[:,[4,5,6,3]]).as_matrix()
     p=torch.from_numpy(np.column_stack([points[:,:3],axes.reshape(-1,9),points[:,7:14]]).astype('f'))
@@ -69,14 +73,16 @@ def make(data,index):
         return visibility(p,chosen,Frame(str(k),k/30.,kk,data.poses[k],rgb,z))
     meta=np.stack([~eligible,np.log1p(n),np.where(eligible,w,1.)],1)[chosen]
     x=dict(p=p[chosen],ids=torch.from_numpy(chosen),meta=torch.tensor(meta,dtype=torch.float32),
-           cur=view(i),old=view(i-3))
-    return points,chosen,slots[chosen],alt[chosen],x,torch.from_numpy(rev[chosen])
+           cur=view(i),old=view(first if review else i-3))
+    block=points,chosen,slots[chosen],alt[chosen],x,torch.from_numpy(rev[chosen])
+    return (*block,view(second)) if review else block
 
 
-def write(points,chosen,slots,alt,plan):
+def write(points,chosen,slots,alt,plan,*,allow_skip=False):
     selected=plan['act'].cpu().numpy()>0
     revoke=plan['revoke'].cpu().numpy()
-    if selected.sum()!=64 or np.any(slots[revoke]<0):
+    if (selected.sum()>64 or (not allow_skip and selected.sum()!=64) or np.any(revoke&~selected)
+            or np.any(slots[revoke]<0)):
         raise ValueError('bad budget or rollback')
     values=plan['points'].cpu().numpy()
     out=points.copy()
