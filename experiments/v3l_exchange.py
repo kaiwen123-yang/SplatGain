@@ -37,4 +37,4 @@ def exchange(arm,data,props,output):
     top=active[gain[active].argsort(stable=True,descending=True)[:8]]
     logits=immediate.clone()
     logits[top,proposal[top]]=best[top]+1.
-    return decision(data,props,chosen.float(),logits)
+    return decision(data,props,chosen.float(),logits.masked_fill(~ok,0.))
