@@ -1,6 +1,6 @@
 # SplatGain v3n 复核入口
 
-[下载对比视频](https://raw.githubusercontent.com/kaiwen123-yang/SplatGain/main/results/v3n/comparison.mp4) · [项目规划](../../docs/IROS_SYSTEM.md)
+[下载对比视频](https://raw.githubusercontent.com/kaiwen123-yang/SplatGain/main/results/v3n/comparison.mp4) · [统一对照表](comparison.png) · [方法与结论](../../docs/V3N.md) · [项目规划](../../docs/IROS_SYSTEM.md)
 
 H.264，1600 × 944，12 fps，2,301 帧，191.75 秒。
 
@@ -33,6 +33,10 @@ TUM 的三种子和逐段均值与视频中单一种子分开解释。正式对�
 - [对照复算](references.csv)、[主组模型](models.csv)、[双次复核模型](review_models.csv)、[单项与联合效果的差值](interactions.csv)、[严格同起点复核](matched.csv)。
 - [完整场与限点结果](corridor.csv)、[相对 v3m 的纠错和退化](impact.csv)、[主线写入](edits.csv)、[双次决策写入](edits_review.csv)。fold 0 为三折合并。
 - [第一折来源](sites_1.csv)、[第二折来源](sites_2.csv)、[第三折来源](sites_3.csv)、[主场共享区间](storage_first.csv)、[复核场共享区间](storage_second.csv)。
+
+- [逐个 TUM 末图](tum.csv)、[逐序列](by_scene.csv)、[开发与训练内](macro.csv)、[成对胜负](paired.csv)、[核对实际写入](accounting.csv)。paired 表中的正值代表被测组改善，loo_min 为每次去掉一个场景后平均改善的最小值。
+- [逐像素变化](pixels.csv)、[按场景等权的纠错和误改](mean_pixels.csv)。plain 为常规融合无额外编辑，dual 为对应种子的 v3m。原始观测和全图判断不能直接和稀疏模板混合。
+- [相机与配额诊断](diagnosis.csv)。withdrawn 和 helpful_dropped 等以高斯对为单位，命中改善依据当前审核时的信号。tum 表内的初写、撤回与保留量以单个 UID 为单位。
 
 ## 数据署名
 
