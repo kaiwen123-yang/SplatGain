@@ -5,7 +5,7 @@ from argparse import ArgumentParser
 import cv2
 import numpy as np
 from scipy.spatial.transform import Rotation
-from splatgain.v3.tum import pairs,role,K
+from splatgain.v3.tum import pairs,role
 from experiments.v3h_stream_report import publish,read
 from experiments.v3h_render import digest
 
@@ -52,15 +52,25 @@ def stage(data,env,scene,folder):
     for name in ('okvis2.yaml','se2.yaml','optimization_params_tum_rgbd_gs.json'):
         txt=(env/'config'/name).read_text()
         if name.endswith('yaml'):
-            for src,dst in [('640','160'),('480','120'),('462.8503723144531','131.25'),('462.8101806640625','131.25'),
+            for src,dst in [('[640, 480]','[160, 120]'),('width: 640','width: 160'),('height: 480','height: 120'),('462.8503723144531','131.25'),('462.8101806640625','131.25'),
                             ('324.31158447265625','79.625'),('238.92179871','59.625')]:
                 txt=txt.replace(src,dst)
             txt=txt.replace('238.9217987060547','59.625')
             for key in ['scale','depth_scaling_factor']:
                 txt=re.sub('(?m)^(\\s*'+key+':) 0.001\\s*$','\\g<1> 0.0002',txt)
+            if name=='okvis2.yaml':
+                txt=txt.replace('detection_threshold: 46.0','detection_threshold: 8.0')
+                for line in ('focal_length: [131.25, 131.25]','principal_point: [79.625, 59.625]',
+                             'image_dimension: [160, 120]'):
+                    if txt.count(line)!=3 or txt.count('detection_threshold: 8.0')!=1:raise ValueError('camera mismatch: '+line)
+            else:
+                for field,want in dict(width=160,height=120,fx=131.25,fy=131.25,cx=79.625,cy=59.625,
+                                       scale=.0002,depth_scaling_factor=.0002).items():
+                    vals=re.findall(r'(?m)^\s*'+field+r': ([0-9.]+)\s*$',txt)
+                    if list(map(float,vals))!=[want]:raise ValueError('invalid '+field)
         (cfg/name).write_text(txt)
     return names,dict(scene=scene,planned=len(frames[::8]),writes=len(valid),skipped=len(frames[::8])-len(valid),
-                       track=digest(cameras),sensor=check.hexdigest(),width=160,height=120)
+                       track=digest(cameras),sensor=check.hexdigest(),width=160,height=120,detection=8,config=digest(cfg/'okvis2.yaml'),mapping=digest(cfg/'se2.yaml'))
 
 
 def run(data,env,scene):
@@ -71,11 +81,12 @@ def run(data,env,scene):
     names,meta=stage(data,env,scene,folder)
     dst=folder/'goRun'
     if (folder/'verified.csv').exists():
-        if read(folder/'verified.csv')[0]['sensor']!=meta['sensor']:raise ValueError('changed inputs')
+        if any(read(folder/'verified.csv')[0][k]!=str(v) for k,v in meta.items()):raise ValueError('changed inputs')
         return
     dst.mkdir()
     root=env.resolve()
-    lib=Path('/root/miniconda3/lib/python3.12/site-packages')
+    import site
+    lib=Path(site.getsitepackages()[0])
     paths=[root/'portable',root/'lib',Path('/usr/local/cuda/lib64'),lib/'torch/lib',lib/'nvidia/cudnn/lib',
            lib/'nvidia/cusparselt/lib',lib/'nvidia/nccl/lib']
     process_env=dict(os.environ,LD_LIBRARY_PATH=':'.join(map(str,paths))+':'+os.environ.get('LD_LIBRARY_PATH',''),
@@ -91,6 +102,7 @@ def run(data,env,scene):
     ply=dst/f'gs/merged/iteration_{len(names)}/point_cloud.ply'
     meta.update(keyframes=int(result['keyframes']),points=int(result['final_global_gaussian_count']),
           sha=digest(ply),binary=BINARY,global20=int('20/20' in buf))
+    if not meta['global20']:raise ValueError('incomplete final optimisation')
     publish(folder,'verified',[meta])
     print('verified',meta,flush=True)
 
