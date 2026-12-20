@@ -89,3 +89,51 @@ done
 python -m experiments.v3h_learn_pair --fit fit --dev dev.pt --responses pair --out results/v3h/learn
 python -m unittest discover -v -s tests -p 'test_v3h_learn*.py'
 ```
+
+## 6、12、24 层与整族回退
+
+[训练队列](../experiments/v3h_learn_depth.sh) · [前向封存](../experiments/v3h_learn_depth_infer.py) · [硬写入与撤销](../experiments/v3h_learn_depth_score.py) · [结果校验](../experiments/v3h_learn_depth_report.py) · [实测摘要](../results/v3h/learn/depth_summary.csv) · [训练记录](../results/v3h/learn/depth_models.csv)
+
+**扩大模型未稳定提高后视收益。** 在相同训练窗口、相同优化步数下，6 层对角组的宏平均收益最高。以场景与种子配对，完整组胜过对应对角组的次数分别是 0/6、2/6、1/6。24 层完整组相较同深度对角组修复率高 6.01 个百分点，损害率也高 7.44 个百分点。绝对增益和位置计数回答不同问题。
+
+| 层数 | 中间边际 | 参数量 | 冻结遮挡后视收益 | 写入后重关联收益 | 撤销分裂后收益 | 保留分裂净效应 | 修复率 | 损害率 |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| 6 | 完整 | 42,620,965 | 0.9868 | 0.8713 | 0.8285 | +0.0429 | 47.22% | 21.81% |
+| 6 | 对角 | 42,620,965 | 1.0861 | 0.9863 | 0.9210 | +0.0653 | 42.80% | 13.10% |
+| 12 | 完整 | 85,148,197 | 0.9578 | 0.8045 | 0.7973 | +0.0072 | 38.81% | 20.02% |
+| 12 | 对角 | 85,148,197 | 1.0033 | 0.8698 | 0.8497 | +0.0201 | 38.28% | 18.02% |
+| 24 | 完整 | 170,202,661 | 0.9658 | 0.8571 | 0.7925 | +0.0647 | 46.81% | 22.38% |
+| 24 | 对角 | 170,202,661 | 0.9873 | 0.8728 | 0.8182 | +0.0546 | 40.79% | 14.94% |
+
+收益单位为每个有后续观测的位置所减少的代理代价，单位为代理 mm。代价还含颜色、覆盖和深度截断项，不能解释成几何误差降低了多少毫米。以普通融合为零，每个位置对其有观测的第 1、2、4 个后续关键帧求平均。各场景各种子内部按有观测位置汇总，再对两个场景和三个种子等权。每种组合 99 个前缀与种子配对、16,770 个有效位置。代价减少超过 0.000001 计修复，增加超过同一值计损害。持平仍在分母中。
+
+- 三个深度各有 joint、diag 两臂和 11、29、47 三种子。沿用原来六个 6 层模型。新训练 12 个模型共 6,912 步。加上前六臂，合计 30 个不同模型和 17,280 次更新。只改变层数，求解仍在一半层数后插入。各深度共用 1,024 个 token、768 宽度、12 头、576 步和相同数据顺序。层数增加会提高成本，本实验没有匹配总计算量或实际运行时间。
+- 18 个模型统一用双线程 CPU FP32 在同一组 33 个前缀上封存提案。每个前缀独立，从原图重启。按分裂边际保留 16 个，超额者改为连续编辑，推迟者不写入。冻结遮挡列在原来的逐点前后景下评估真实行动。写入列重新选取最近 16 个投影高斯并排序融合。6 层 198 行均与[原先单独运行](../results/v3h/hard_detail.csv)的 10 个关键字段逐项一致。
+- 撤销时恢复本窗口所有分裂父点并去掉全部新子点，其他写入保留。程序逐项检查父子索引和恢复后的参数与从未分裂的分支完全相同。保留整组分裂的净效应等于写入后重关联收益减撤销后收益。6 层完整组在 desk 是 +0.0912，xyz 是 −0.0054。12 层完整组在 xyz 三个种子均为负。不能把整窗效果分摊给某个单独的孩子，也未检验持续多轮融合后的世系恢复。
+- 对应[6 层](../results/v3h/learn/depth6.csv)、[12 层](../results/v3h/learn/depth12.csv)、[24 层](../results/v3h/learn/depth24.csv)的逐前缀表均保留了分母、写入、撤销和未行动但代价变化的位置数。后者来自相邻高斯重排等因素。两个开发场景与三圈走廊不同，未把学习结果归给走廊轨迹修正。
+
+### 深度实验复现
+
+沿用前述缓存和 dev.pt，保留六层 fit 目录。完成训练后再执行推断和评分。分机运行时需验证封存提案在两端的文件摘要相同。报告依赖六层原始结果和已提交的 hard_detail.csv。
+
+```bash
+export PYTHONPATH=src:. OMP_NUM_THREADS=1
+for d in 12 24; do
+    for arm in joint diag; do
+        tmux new-session -d -s "sgv3h-$d-$arm" "bash experiments/v3h_learn_depth.sh $d $arm"
+    done
+done
+# 每组完成后可单独执行推断及两场景重放
+for d in 6 12 24; do
+    python -m experiments.v3h_learn_depth_infer --depth "$d" --dev dev.pt
+    for s in desk xyz; do
+        python -m experiments.v3h_learn_depth_score --scene "$s" --depth "$d" \
+          --root "$TUM" --track "$TRACK/${s}_40/track.csv" --frozen "$FROZEN" \
+          --predictions depth --output "depth/${d}_$s.csv"
+    done
+    python -m experiments.v3h_learn_depth_report merge --depth "$d"
+done
+python -m experiments.v3h_learn_depth_report receipts
+python -m experiments.v3h_learn_depth_report report
+python -m unittest discover -v -s tests -p 'test_v3h_learn*.py'
+```
