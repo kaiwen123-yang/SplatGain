@@ -4,13 +4,13 @@ from pathlib import Path
 import json
 import numpy as np
 import torch
-import lz4.frame
 from experiments.v3h_render import digest,run as static
 from experiments.v3i_view import CameraMap
 from experiments.v3j_protocol import queries
 
 
 def encode(dest,k,rgb,z):
+    import lz4.frame
     if rgb.shape!=(480,640,3) or z.shape!=(480,640) or not np.isfinite(z).all() or (z<0).any():
         raise ValueError('invalid pixel values')
     if rgb.dtype!=np.uint8:

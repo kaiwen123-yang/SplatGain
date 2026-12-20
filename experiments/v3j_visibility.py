@@ -5,7 +5,6 @@ from hashlib import sha256
 import json
 import numpy as np
 import torch
-import lz4.frame
 from experiments.v3j_protocol import verify,keep,queries,lap
 from experiments.v3j_render import encode
 from experiments.v3h_render import digest
@@ -70,6 +69,7 @@ class SourceCamera:
         return torch.stack(parts,2),fallback
 
     def witness(self,j):
+        import lz4.frame
         i=self.ids[j]
         b=lz4.frame.decompress((self.frames/str(i)).read_bytes())
         if sha256(b).hexdigest()!=self.hashes[i]:

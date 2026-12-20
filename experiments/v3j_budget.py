@@ -6,7 +6,6 @@ import math
 import cv2
 import numpy as np
 import torch
-import lz4.frame
 from experiments.v3j_fit import Packets,predict
 from experiments.v3i_map import package
 from experiments.v3i_compact import interleave,choose
@@ -28,6 +27,7 @@ def admission(grid):
 
 @torch.no_grad()
 def run(root,work,out):
+    import lz4.frame
     cv2.setNumThreads(1)
     torch.set_num_threads(1)
     data=Packets(root,work)
