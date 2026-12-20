@@ -65,3 +65,18 @@ class RevisionEvidence(unittest.TestCase):
                 self.assertEqual(int(r['adjacent']),0)
             else:
                 self.assertGreater(int(r['adjacent']),1200)
+
+    def test_gap_and_compact_denominators(self):
+        gap=rows('gap.csv')
+        limited=rows('compact.csv')
+        self.assertEqual((len(gap),len(limited)),(6,4))
+        for tag in ('fixed','revised'):
+            g=[r for r in gap if r['track']==tag]
+            self.assertEqual([r['mode'] for r in g],['0','8','32'])
+            self.assertTrue(all(r['views']=='319' and r['valid']=='47518353' for r in g))
+            a,b=[r for r in limited if r['track']==tag]
+            self.assertTrue(int(b['combined'])<=2020025)
+            self.assertEqual(int(b['combined']),int(a['gaussians'])+int(b['proxy']))
+            self.assertGreater(int(b['proxy']),0)
+            for f in ('valid','hits','mae_cm','ok10_pct','edge10_pct'):
+                self.assertEqual(a[f],b[f])
