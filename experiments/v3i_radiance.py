@@ -43,7 +43,7 @@ def background(rgb,depth,K,T):
                             np.log(confidence/(1.-confidence)),small[v,u]/255.)).astype('f')
 
 
-def build(cache,sensors,track,out):
+def build(cache,sensors,track,out,*,anchors=None):
     import lz4.frame
     from hashlib import sha256
     cv2.setNumThreads(1)
@@ -59,7 +59,7 @@ def build(cache,sensors,track,out):
         rgb=np.frombuffer(packet,'u1',count=640*480*3).reshape(480,640,3)
         depth=np.frombuffer(packet,'<u2',offset=640*480*3).reshape(480,640)
         return background(rgb,depth,K,cams[i])
-    keys=list(range(3,10204,8))
+    keys=list(range(3,10204,8)) if anchors is None else anchors
     with ThreadPoolExecutor(4) as pool:
         blocks=list(pool.map(get,keys))
     ids=np.r_[0,np.cumsum([len(b) for b in blocks])]

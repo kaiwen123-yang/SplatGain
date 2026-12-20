@@ -30,12 +30,18 @@ def groups(keys,poses):
         yield group
 
 
-def run(sensors,frames,prior,track,out,workers):
+def run(sensors,frames,prior,track,out,workers,*,fold=None):
     import lz4.frame
     cv2.setNumThreads(1)
     with (sensors/'list.csv').open() as f:
         manifest=list(csv.DictReader(f))
-    ordered=writes(manifest)
+    if fold is None:
+        ordered=writes(manifest)
+    else:
+        from experiments.v3j_protocol import keep,verify
+        ordered=keep(fold)
+        if verify(sensors)[0]['fold']!=fold or frames.resolve()!=(sensors/'frames').resolve():
+            raise ValueError('invalid partition')
     hashes={int(r['id']):r['sha'] for r in manifest if int(r['map'])}
     digest=hashlib.sha256((sensors/'list.csv').read_bytes()).hexdigest()
     if (frames/'sealed').read_text().strip()!=digest:
@@ -44,14 +50,15 @@ def run(sensors,frames,prior,track,out,workers):
     def load(p):
         with np.load(p) as d:
             keys=d['ids']
-            if len(keys)!=8923 or (keys%8==4).any() or np.any(np.diff(keys)<=0):
+            wrong=(len(keys)!=8923 if fold is None else not np.array_equal(keys,ordered))
+            if wrong or (keys%8==4).any() or np.any(np.diff(keys)<=0):
                 raise ValueError('invalid camera sequence')
             return dict(zip(keys,d['poses'],strict=True))
     a,b=load(prior),load(track)
     if set(a)!=set(b) or not set(ordered)<=set(b):
         raise ValueError('changed camera coverage')
     queue=list(groups(ordered,b))
-    if len(queue)!=1276 or {j for g in queue for j in g}!=set(ordered):
+    if len(queue)!=(1276 if fold is None else len(ordered)//3) or {j for g in queue for j in g}!=set(ordered):
         raise ValueError('dropped writes')
     out.mkdir(exist_ok=False,parents=True)
     @lru_cache(maxsize=80)
@@ -101,6 +108,8 @@ def run(sensors,frames,prior,track,out,workers):
               trajectory=hashlib.sha256(track.read_bytes()).hexdigest(),
               prior=hashlib.sha256(prior.read_bytes()).hexdigest(),
               **{k:sum(r[k] for r in results) for k in list(results[0])[1:]})
+    if fold is not None:
+        info['fold']=fold
     (out/'sealed.json').write_text(json.dumps(info,indent=2))
     print(info)
 

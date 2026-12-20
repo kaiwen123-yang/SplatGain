@@ -55,7 +55,7 @@ def compact(p,counts):
 
 
 def package(out,arr,offsets,cameras,stats,mode):
-    if len(offsets)!=1277 or offsets[0]!=0 or offsets[-1]!=len(arr):
+    if len(offsets)!=len(cameras)+1 or offsets[0]!=0 or offsets[-1]!=len(arr):
         raise ValueError('wrong grouping')
     if (np.diff(offsets)<0).any() or not len(arr):
         raise ValueError('bad offsets')
@@ -76,7 +76,13 @@ def ledger_input(folder):
         rows=list(csv.DictReader(f))
     ids=[int(r['anchor']) for r in rows]
     offsets=np.r_[0,np.cumsum([int(r['points']) for r in rows])]
-    if ids!=list(range(3,10204,8)) or receipt['points']!=offsets[-1] or receipt['writes']!=3827:
+    expected=list(range(3,10204,8))
+    writes=3827
+    if 'fold' in receipt:
+        from experiments.v3j_protocol import keep
+        keys=keep(receipt['fold'])
+        expected,writes=keys[1::3],len(keys)
+    if ids!=expected or receipt['points']!=offsets[-1] or receipt['writes']!=writes:
         raise ValueError('incorrect source ledger')
     return ids,offsets,receipt
 

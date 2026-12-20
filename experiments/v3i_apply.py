@@ -120,7 +120,7 @@ def edit(net,route,tokens,policy,sample,packet,rev):
 
 
 @torch.no_grad()
-def run(ledger,sensors,frames,track,weights,out,arms,workers):
+def run(ledger,sensors,frames,track,weights,out,arms,workers,*,partition=None):
     import cv2
     torch.set_num_threads(1)
     cv2.setNumThreads(1)
@@ -137,7 +137,7 @@ def run(ledger,sensors,frames,track,weights,out,arms,workers):
         if nets[model][0].seed!=11 or nets[model][0].label!=model:
             raise ValueError('wrong model')
         hashes[name]=sha256(path.read_bytes()).hexdigest()
-    clip=Frozen(sensors,frames)
+    clip=Frozen(sensors,frames) if partition is None else partition
     ids,offsets,receipt=ledger_input(ledger)
     if sha256(track.read_bytes()).hexdigest()!=receipt['trajectory'] or clip.digest!=receipt['input_sha']:
         raise ValueError('wrong inputs')
