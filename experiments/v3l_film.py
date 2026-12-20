@@ -148,7 +148,7 @@ def corridor(n):
 def encode(path,frames):
     tmp=path.with_suffix('.pending.mp4')
     args=['ffmpeg','-nostdin','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}',
-          '-framerate',str(RATE),'-i','pipe:0','-an','-c:v','libx264','-threads','3','-preset','fast','-crf','22',
+          '-framerate',str(RATE),'-i','pipe:0','-an','-c:v','libx264','-threads','3','-preset','medium','-crf','25',
           '-pix_fmt','yuv420p','-movflags','+faststart',str(tmp)]
     count=0
     with subprocess.Popen(args,stdin=subprocess.PIPE) as p:
