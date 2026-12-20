@@ -1,6 +1,14 @@
 # SplatGain
 
-**2026-12-20 · v3j 留出整圈建图与跨圈表面验证**
+**2026-12-20 · v3k 抑制共同漂移与多步反事实学习**
+
+[当前 IROS 规划](docs/IROS_SYSTEM.md) · [走廊方法与失败记录](docs/V3K_CORRIDOR.md) · [位置和动作分离](docs/V3K_LEARN.md) · [汇总数据](results/v3k/report.csv) · [日志](logs/2026-12-20.md)
+
+独立构图后，六段源轨迹的起止距离从 17.88–22.61 m 降至 1.56–2.89 m。v3j 原系统的深度 MAE 为 83.73 cm；v3k 主实验为 52.43 cm，追加定位复核后为 49.88 cm。固定主实验相机，v3j 也达到 52.66 cm。GOFusion 在同轨迹上为 61.30 cm，颜色、漏面及总高斯数量更好。多步 Transformer 的持续更新优势依赖场景和投影方式，尚无稳定超越直接规则和等容量 MLP 的证据。所有走廊结果来自一个开发场地，没有独立真值或同机资源优势结论。
+
+![三折闭环与位姿复核，TUM 两种读法](results/v3k/comparison.png)
+
+**上一轮 · 2026-12-20 · v3j 留出整圈建图与跨圈表面验证**
 
 [当前 IROS 规划](docs/IROS_SYSTEM.md) · [三折建图实验](docs/V3J_CORRIDOR.md) · [同预算 Transformer](docs/V3J_LEARN.md) · [数值记录](results/v3j/) · [逐项日志](logs/2026-12-20.md)
 
@@ -8,7 +16,7 @@
 
 在独立构图相机上，GOFusion 为 92.22 cm，v3j 的深度 MAE 低 9.21%，但画质和点数开销仍落后。两套条件均为单一开发场地，未验证等计算量和能耗。[汇总 CSV](results/v3j/report.csv)
 
-![整圈隔离的两组对照](results/v3j/comparison.png)
+[v3j 整圈隔离的两组对照](results/v3j/comparison.png)
 
 **上一轮 · 2026-12-20 · v3i 三圈走廊、来源撤销与位姿修订**
 
