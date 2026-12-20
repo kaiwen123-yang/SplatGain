@@ -16,8 +16,12 @@ CELLS = [(arm, seed) for arm in FIXED+LEARNED for seed in (SEEDS if arm in LEARN
 FREQUENCIES = ('revoke', 'narrow', 'broaden', 'refit')
 
 
-def verify(rows, old, scene, i, mm):
-    expected = set(CELLS)
+EXPLORATORY = ('distribution','dist_mlp','dist_plain','distribution_raw','dist_plain_raw',
+               'dist_mlp_raw','dist_no_undo','dist_off','v3i')
+
+
+def verify(rows, old, scene, i, mm, cells=CELLS):
+    expected = set(cells)
     if len(rows) != len(expected) or {(r['arm'],int(r['seed'])) for r in rows} != expected:
         raise ValueError('incomplete or duplicate branch')
     ref = None
@@ -40,14 +44,22 @@ def verify(rows, old, scene, i, mm):
                     raise ValueError(f'v3i result changed: {scene}/{i}/{mm}/{k}')
         elif (int(r['edited']) != 64 or int(r['drop']) or int(r['split'])
               or sum(int(r[k]) for k in FREQUENCIES) != 64 or r['revoke'] != r['restore']
-              or (r['arm'] in ('disable_undo','direct_no_undo') and int(r['revoke']))
+              or (r['arm'] in ('disable_undo','direct_no_undo','dist_no_undo') and int(r['revoke']))
               or (r['arm']=='expand' and int(r['broaden']) != 64)
               or (r['arm']=='direct' and int(r['changed_vs_direct']))
-              or (r['arm']=='joint' and int(r['changed_vs_joint']))):
+              or (r['arm'] in ('joint','distribution') and int(r['changed_vs_joint']))):
             raise ValueError('wrong budget, mask or control')
 
 
-def report(shards, previous, out):
+def report(shards, previous, out, exploratory=False):
+    labels, arms = CELLS, FIXED+LEARNED
+    if exploratory:
+        arms = ('direct',)+EXPLORATORY
+        labels = [('direct',0)]+[(arm,seed) for arm in EXPLORATORY for seed in SEEDS]
+        shards /= 'exploratory'
+        original = {(r['scene'],r['index'],r['magnitude_mm']):r
+                    for r in read(out/'hard_detail.csv') if r['arm']=='direct'}
+        out /= 'exploratory'
     scenarios = {'desk':14, 'xyz':19}
     detail, cells = [], []
     for scene, count in scenarios.items():
@@ -60,10 +72,14 @@ def report(shards, previous, out):
             group = []
             for i in indices:
                 rows = read(shards/scene/f'{i}_{mm}.csv')
-                verify(rows, old, scene, i, mm)
+                verify(rows, old, scene, i, mm, labels)
+                if exploratory:
+                    direct, = [r for r in rows if r['arm']=='direct']
+                    if direct != original[scene,str(i),str(mm)]:
+                        raise ValueError('direct action or evaluation changed')
                 group.extend(rows)
             detail.extend(group)
-            for arm, seed in CELLS:
+            for arm, seed in labels:
                 subset = [r for r in group if r['arm']==arm and int(r['seed'])==seed]
                 def total(k):
                     return sum(int(r[k]) for r in subset)
@@ -76,7 +92,7 @@ def report(shards, previous, out):
                 cells.append(metrics)
     macro = []
     for mm in (0,15,40):
-        for arm in FIXED+LEARNED:
+        for arm in arms:
             group = [r for r in cells if r['arm']==arm and r['magnitude_mm']==mm]
             stats = dict(magnitude_mm=mm, arm=arm, seeds=len(group)//2)
             for k in list(group[0])[4:]:
@@ -96,5 +112,6 @@ if __name__ == '__main__':
     p.add_argument('--shards', type=Path, default=Path('hard'))
     p.add_argument('--previous', type=Path, default=Path('results/v3i/learn'))
     p.add_argument('--out', type=Path, default=Path('results/v3j/learn'))
+    p.add_argument('--exploratory', action='store_true')
     a = p.parse_args()
-    report(a.shards, a.previous, a.out)
+    report(a.shards, a.previous, a.out, a.exploratory)

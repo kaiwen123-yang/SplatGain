@@ -43,16 +43,20 @@ def load(path):
 
 def decisions(a, state):
     data = {}
+    labels, folder = LABELS, 'decisions'
+    if a.exploratory:
+        from experiments.v3j_learn_dist_infer import LABELS as dist_labels
+        labels, folder = dist_labels, 'dist_decisions'
     for row in read(a.out/'decisions.csv'):
         arm, seed = row['arm'], int(row['seed'])
-        path = a.root/'decisions'/f'{arm}_{seed}.pt'
+        path = a.root/folder/f'{arm}_{seed}.pt'
         record = load(path)
         if (file_sha(path) != row['decisions_sha256'] or record['sha'] != row['model_sha256']
                 or (record['arm'], record['seed']) != (arm, seed) or (arm, seed) in data
                 or set(record['decisions']) != set(state)):
             raise ValueError('wrong decision manifest')
         data[arm, seed] = record['decisions']
-    if set(data) != set(LABELS):
+    if set(data) != set(labels):
         raise ValueError('incomplete equal-budget comparison')
     for seed in SEEDS:
         old = load(a.root/'v3i'/'decisions'/f'joint_{seed}.pt')
@@ -124,7 +128,8 @@ def evaluate(a):
                 frequencies = {op:int((labels==j+1).sum()) for j,op in enumerate(ACTIONS)}
                 changed = int((labels != plans['direct',0][key]['act']).sum())
                 if seed:
-                    flipped = int((labels != plans['joint',seed][key]['act']).sum())
+                    baseline = 'distribution' if a.exploratory else 'joint'
+                    flipped = int((labels != plans[baseline,seed][key]['act']).sum())
             records.append(dict(scene=scene, index=i, magnitude_mm=a.mm, arm=arm, seed=seed,
                                 **counts, revoke=int(plan['revoke'].sum()), **frequencies,
                                 changed_vs_direct=changed, changed_vs_joint=flipped,
@@ -146,4 +151,9 @@ if __name__ == '__main__':
     p.add_argument('--shards', type=Path, default=Path('hard'))
     p.add_argument('--scene', choices=('desk','xyz'), required=True)
     p.add_argument('--mm', type=int, choices=(0,15,40), required=True)
-    evaluate(p.parse_args())
+    p.add_argument('--exploratory', action='store_true')
+    args = p.parse_args()
+    if args.exploratory:
+        args.out /= 'exploratory'
+        args.shards /= 'exploratory'
+    evaluate(args)
