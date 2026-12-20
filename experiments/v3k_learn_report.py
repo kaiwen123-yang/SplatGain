@@ -146,6 +146,7 @@ def fixed():
 if __name__=='__main__':
     p=ArgumentParser(description=__doc__)
     p.add_argument('action',choices=['terminal','fixed'])
+    p.add_argument('--old',type=Path,default=Path('../SplatGain-v3j-learn'))
     a=p.parse_args()
     if a.action=='fixed':fixed()
-    else:terminal(Path('../SplatGain-v3j-learn'))
+    else:terminal(a.old)
