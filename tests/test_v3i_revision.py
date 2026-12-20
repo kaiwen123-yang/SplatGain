@@ -1,0 +1,67 @@
+from pathlib import Path
+import csv
+import unittest
+import numpy as np
+
+from experiments.v3i_compact import choose
+from experiments.v3i_gap import eligibility
+
+
+ROOT=Path(__file__).resolve().parents[1]/'results'/'v3i'
+
+
+def rows(name):
+    with (ROOT/name).open() as f:
+        return list(csv.DictReader(f))
+
+
+class RevisionEvidence(unittest.TestCase):
+    def test_restore_all_recorded_source_actions(self):
+        log=rows('undo.csv')
+        self.assertEqual(len(log),2)
+        for tag,src in [('fixed','edits.csv'),('refined','revised_edits.csv')]:
+            item,=[r for r in log if r['track']==tag]
+            evidence,=[r for r in rows(src) if r['version']=='evidence']
+            self.assertEqual(item['withdrawals'],evidence['revoked'])
+            self.assertEqual(int(item['restore_mismatch']),0)
+            self.assertEqual(int(item['points']),12069191)
+
+    def test_exact_trajectory_and_corruption_denominators(self):
+        records=rows('graph.csv')
+        self.assertEqual(len(records),5)
+        for r in records:
+            self.assertEqual((r['common'],r['pairs'],r['pairs_1s']),('8923','411','7619'))
+        self.assertEqual(records[0]['edges'],'15')
+        self.assertEqual(records[1]['edges'],'201')
+        a,b=rows('ledger.csv')[0],rows('revised_ledger.csv')[0]
+        self.assertEqual(a['trajectory'],b['prior'])
+        for k in ('writes','input_sha','groups','points'):
+            self.assertEqual(a[k],b[k])
+
+    def test_subsampling_is_deterministic_and_in_bounds(self):
+        points=np.random.default_rng(3).normal(size=(243,3))
+        points[:,2]=3.
+        K=np.array([[400,0,320],[0,400,240],[0,0,1.]])
+        ids=choose(points,np.eye(4),K)
+        self.assertEqual(len(ids),30)
+        self.assertTrue((np.diff(ids)>0).all())
+        np.testing.assert_array_equal(ids,choose(points,np.eye(4),K))
+        with self.assertRaises(ValueError):
+            choose(points,np.eye(4),K,0)
+
+    def test_exclude_every_support_and_review_frame(self):
+        keys=np.array([3,43,83,123,163])
+        d=np.array([[3,0],[43,10],[83,43],[123,37],[163,155]])
+        np.testing.assert_array_equal(eligibility(keys,d,36,8),[True,False,False,False,True])
+        np.testing.assert_array_equal(eligibility(keys,d,36,32),[True,False,False,False,True])
+        np.testing.assert_array_equal(eligibility(keys,d,36,33),[False,False,False,False,True])
+
+    def test_heldout_is_not_a_distant_view_guarantee(self):
+        records=rows('retrieval.csv')
+        self.assertEqual(len(records),4)
+        for r in records:
+            self.assertEqual((r['views'],r['valid']),('1275','192565612'))
+            if r['exclude']=='32':
+                self.assertEqual(int(r['adjacent']),0)
+            else:
+                self.assertGreater(int(r['adjacent']),1200)
