@@ -17,8 +17,8 @@ fr1/desk 与 xyz 各 14、19 个窗口。由传感器空图重放核对完整地
 每个位置比较四个动作。未入选的位置保留普通融合。
 
 1. 恢复最近来源匹配前的中心和颜色，贡献计数减一。缺少有效快照时禁止。真实写入重新查 ID，核对逆操作并写回原快照。若仅属性没变但减少了一次贡献，仍计为撤销。
-2. 收窄两个切向尺度，对数标准差减 0.34，透明度 logit 减 2。
-3. 扩展两个切向尺度，对数标准差加 0.34，透明度 logit 加 1。
+2. 收窄两个切向尺度，对数标准差减 0.34，不透明度 logit 减 2。
+3. 扩展两个切向尺度，对数标准差加 0.34，不透明度 logit 加 1。
 4. 对当前和旧视角投影周围的 2×2 像素，在 5 cm 内按像素距离和深度差重新加权。保持原点一份先验权重，沿真实相机射线更新中心和颜色，旧视角权重乘 0.5。重拟合没有实际改变时禁止。
 
 直接组在原有前后景上，逐个动作计算合成前后代价差。沿用 v3i 的深度截断、错误过近、覆盖和颜色代价。将当前与历史视角按 1 与 0.5 加权，忽略没有有效深度的视角。每个 ID 取最优合法动作，按分数选前 64 个，平分按原始次序处理。另列两个视角同时有效时扣去一半收益分歧的 consensus、禁止逆操作的 direct_no_undo、只在扩展中选优的 expand。严格相等的配额可能强制选择低收益行动。四种动作均不分裂、不新增、不删除高斯，后续新增点仍取决于真实匹配。
@@ -86,3 +86,72 @@ fr2 两段的 576 个样本训练两轮，fr3 的 288 个样本单独选择混�
 分布探索组使用 fr3 校准后固定的混合权重。在两种投影下，MAE 分别为 18.5307 和 17.1591 cm，相对同预算直接规则下降 0.302 和 0.080 mm。两种投影各有 6/12 个配对改善，10 cm 正确率平均各低 0.087 和 0.023 个百分点，PSNR 各低约 0.003 和 0.002 dB。此组在两种投影下的 MAE 都高于普通融合和原 v3i。第一轮 MLP 则为 18.0603、17.1580 cm，两个读数都比第一轮联合更低。
 
 这一批共 136 张新末图、16 张历史锚点，按两种投影核对 6,156 个查询读数。四段每个种子合计 25,280 次等额编辑。新增组采用 GPU 网络推断，原 v3i 是历史 CPU 推断。评分统一用 CPU FP64 Tiled。编辑数一致不能推断计算量、显存、用时或端侧能耗一致。
+
+## 最后一次探索，固定当前直接组所选的位置
+
+[共同位置持续写入](../experiments/v3j_learn_shared.py) · [独立汇总程序](../experiments/v3j_learn_shared_report.py) · [12 张图逐图数据](../results/v3j/learn/shared_detail.csv) · [单列配对结果](../results/v3j/learn/shared_pairs.csv)
+
+得知交叉组 $A$ 在固定前缀上三档局部深度与 PSNR 同时改善后，再对四段、三种子从空图持续实施该策略。每帧按本分支当前地图重新计算两种选择，严格保留本次解析规则选出的 64 个 ID。只在双方共同选中且动作不同时，改用第一轮联合权重的动作。12 张地图共 75,840 个编辑，两种规则共同选择 58,893 个位置，实际替换 1,855 个动作，占全部编辑的 2.45%。有 268 次实际来源撤销。12 张末图的 486 个读数与前一批分列。
+
+**局部改善未延续到整图。** 原始和限幅 MAE 为 18.8852、17.1756 cm，分别比直接组高 3.244、0.084 mm。两种投影的 10 cm 正确率为 65.8398%、66.2133%，直接组为 65.9689%、66.2135%。在每种读出下，都只有 1/12 的场景种子配对同时提高深度、10 cm 正确率和 PSNR。
+
+v3j 证实网络能改变实际分配与动作，也暴露出两个限制。第一，当前可见射线的条件代价受到覆盖、颜色和截断项影响，改善代理量无法保证改善第一命中深度。第二，在冻结的相邻关键帧上选择动作，没有计入该动作改变后续关联、重新采样和遮挡的完整影响。若继续研究，应在训练场景上以相同输入分支重放多次更新，按后续完整视图共同评估命中、尾部、漏面与颜色，先核对多步收益是否真的改变所选位置和动作。这个方向仍是待检验的假设。
+
+## 复现顺序
+
+在仓库根目录使用与 v3i 相同的 Python、PyTorch、OpenCV、SciPy 和 C++ 编译器。工作机使用 PyTorch 2.8.0+cu128。私有输入包含三段训练 cache 与 sources、四段传感器 data 与 tracks、dev.pt、dev_state.pt、v3h_maps 的普通融合和 v3i 下原 decisions、maps。公开的 v3i 摘要位于 results/v3i/learn。保留上次产物，改变模型或输入时使用全新工作目录。以下按阶段顺序列出命令，同阶段不同场景、模型或槽可以各在独立 tmux 会话运行，每个进程限单线程。相邻阶段以所有前置输出完整且命令正常退出为条件。
+
+```bash
+export CODEX_HOOK=0 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+export PYTHONPATH=src:. PYTHONDONTWRITEBYTECODE=1
+for s in desk xyz; do
+    python -m experiments.v3j_learn_prefix --scene "$s"
+done
+for s in 2_xyz 2_desk 3_long_office_household; do
+    python -m experiments.v3j_learn_data --scene "$s"
+done
+for arm in joint independent plain mlp no_witness myopic; do
+    bash experiments/v3j_learn_queue.sh "$arm"
+done
+python -m experiments.v3j_learn_infer
+for mm in 0 15 40; do
+    for s in desk xyz; do
+        python -m experiments.v3j_learn_hard --mm "$mm" --scene "$s"
+    done
+done
+python -m experiments.v3j_learn_hard_report
+
+for s in 2_xyz 2_desk 3_long_office_household; do
+    python -m experiments.v3j_learn_dist_data --scene "$s"
+done
+for arm in distribution dist_plain dist_mlp; do
+    for seed in 11 29 47; do
+        python -m experiments.v3j_learn_dist_train --arm "$arm" --seed "$seed"
+    done
+done
+python -m experiments.v3j_learn_dist_infer
+for mm in 0 15 40; do
+    for s in desk xyz; do
+        python -m experiments.v3j_learn_hard --exploratory --mm "$mm" --scene "$s"
+    done
+done
+python -m experiments.v3j_learn_hard_report --exploratory
+
+for i in {0..8}; do
+    python -m experiments.v3j_learn_stream --slot "$i" --slots 9
+done
+for seed in 11 29 47; do
+    python -m experiments.v3j_learn_dist_stream --seed "$seed"
+done
+python -m experiments.v3j_learn_stream_report
+python -m experiments.v3j_learn_sensitivity
+for mm in 0 15 40; do
+    python -m experiments.v3j_learn_cross --mm "$mm"
+done
+python -m experiments.v3j_learn_cross
+for i in {0..3}; do
+    python -m experiments.v3j_learn_shared --slot "$i"
+done
+python -m experiments.v3j_learn_shared_report
+python -m unittest discover -s tests -p 'test_v3j_learn*.py' -v
+```
