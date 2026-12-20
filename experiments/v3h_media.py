@@ -118,13 +118,14 @@ def table(fonts,report):
     return im
 
 
-def panel_base(fonts):
+def panel_base(fonts, *, names=NAMES, title='三圈走廊  /  同帧建图对照',
+               subtitle='SplatGain   ·   3DGS     /     上排为实拍与渲染，下排为实测深度与逐像素误差'):
     p=Painter(fonts,Image.new('RGB',(1920,1080),NAVY))
-    p.text(32,47,'三圈走廊  /  同帧建图对照',35,WHITE,True)
-    p.text(32,94,'SplatGain   ·   3DGS     /     上排为实拍与渲染，下排为实测深度与逐像素误差',22,LIGHT)
+    p.text(32,47,title,35,WHITE,True,width=1100)
+    p.text(32,94,subtitle,22,LIGHT,width=1120)
     for k,x in enumerate(X):
         p.bar(x,132,452,4,PALETTE[k])
-        p.text(x,166,NAMES[k],26,PALETTE[k],True)
+        p.text(x,166,names[k],26,PALETTE[k],True,width=450)
         p.text(x,553,'参考深度    近亮 / 远暗' if not k else '与实测深度比较',21,LIGHT)
     p.text(X[0],958,'有效参考范围   0.30 – 8.00 m',23,WHITE)
     p.text(X[0],993,'三组均用统一的期望深度读出',20,LIGHT)
@@ -140,7 +141,7 @@ def box(x):
     return tuple(bytes.fromhex(x[1:]))
 
 
-def frame(ref,vis,k):
+def frame(ref,vis,k,methods=METHODS):
     obs=read(ref/str(k),(480,640,3),'u1')
     z=read(ref/f'{k}.depth',(480,640),'<u2').astype('f')*.001
     valid=(z>=.3)&(z<=8.)
@@ -148,7 +149,7 @@ def frame(ref,vis,k):
     dep=cv2.applyColorMap(ir,cv2.COLORMAP_CIVIDIS)[:,:,::-1].copy()
     dep[~valid]=box('#202A3C')
     panels=[(obs,dep)]
-    for arm in METHODS:
+    for arm in methods:
         rgb,d=decode(vis/arm,k)
         dist=d-z
         index=np.where(~valid,0,np.where(d<=0,4,np.where(dist<-.1,2,np.where(dist>.1,3,1))))
@@ -159,7 +160,7 @@ def frame(ref,vis,k):
              cv2.flip(cv2.resize(b,(452,339),interpolation=cv2.INTER_NEAREST),-1)) for a,b in panels]
 
 
-def compose(base,panels,fonts,stats,n,stamp):
+def compose(base,panels,fonts,stats,n,stamp,methods=METHODS):
     p=Painter(fonts,base.copy())
     k=FRAMES[n]
     part=next(PARTS[tag] for tag,lo,hi in SECTIONS[1:] if lo<=k<hi)
@@ -172,7 +173,7 @@ def compose(base,panels,fonts,stats,n,stamp):
         p.im.paste(Image.fromarray(b),(x,577))
         if not j:
             continue
-        r=stats[METHODS[j-1]][n]
+        r=stats[methods[j-1]][n]
         if int(r['index'])!=k:
             raise ValueError('video desynchronization')
         valid=int(r['valid'])

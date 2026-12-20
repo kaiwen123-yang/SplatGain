@@ -1,0 +1,13 @@
+track,arm,reference,views,both,only_depth,only_rgb,neither,unpaired_hit,all_quality,depth_better,depth_tie,rgb_better,rgb_tie
+fixed,evidence_rgb,rich8,1275,1237,1,30,2,5,1197,1238,0,1267,0
+fixed,evidence_rgb,go_shared,1275,1159,25,81,5,5,636,1184,0,1240,0
+fixed,small_rgb,rich8,1275,1243,8,17,2,5,418,1251,0,1260,0
+fixed,small_rgb,go_shared,1275,1046,149,41,34,5,13,1195,0,1087,0
+fixed,evidence_tier,rich8,1275,1190,48,30,2,5,905,1238,0,1220,0
+fixed,evidence_tier,go_shared,1275,538,646,43,43,5,92,1184,0,581,0
+revised,evidence_rgb,rich8,1275,1204,1,63,2,5,1157,1205,0,1267,0
+revised,evidence_rgb,go_shared,1275,1151,49,45,25,5,572,1200,0,1196,0
+revised,small_rgb,rich8,1275,1181,27,38,24,5,352,1208,0,1219,0
+revised,small_rgb,go_shared,1275,1051,159,22,38,5,4,1210,0,1073,0
+revised,evidence_tier,rich8,1275,1171,34,58,7,5,853,1205,0,1229,0
+revised,evidence_tier,go_shared,1275,554,646,21,49,5,83,1200,0,575,0
