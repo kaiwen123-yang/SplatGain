@@ -13,7 +13,7 @@ from experiments.v3i_render import combine,rank_blocks,check_index
 
 
 class CameraMap:
-    def __init__(self,field,background,K):
+    def __init__(self,field,background,K,*,groups=1276):
         import torch
         self.K=torch.as_tensor(K,dtype=torch.float32,device='cuda').clone()[None]
         self.K[:,:2,2]+=.5
@@ -25,7 +25,7 @@ class CameraMap:
             self.sky=bg['offsets']
             if not np.array_equal(self.poses,bg['anchors']) or self.sky[-1]!=len(self.b[0]):
                 raise ValueError('different anchor order or count')
-        check_index(len(self.p[0]),self.offsets,self.poses)
+        check_index(len(self.p[0]),self.offsets,self.poses,groups)
 
     def __call__(self,T):
         import torch

@@ -80,7 +80,7 @@ def digest(path):
     return h.hexdigest()
 
 
-def run(path,views,Kfile,out):
+def run(path,views,Kfile,out,*,frames=FRAMES):
     import torch
     import gsplat
     import lz4.frame as lz
@@ -97,7 +97,7 @@ def run(path,views,Kfile,out):
     K[:,:2,2]+=.5
     p,q,s,o,rgb,sh=scene(path)
     blank=0
-    for n,i in enumerate(FRAMES):
+    for n,i in enumerate(frames):
         dst=out/str(i)
         valid=np.isfinite(X[i]).all()
         blank+=int(not valid)
@@ -122,7 +122,7 @@ def run(path,views,Kfile,out):
         tmp.replace(dst)
         if n%100==0:
             print('render',n,flush=True)
-    meta.update(queries=len(FRAMES),missing=blank,points=len(p))
+    meta.update(queries=len(frames),missing=blank,points=len(p))
     (out/'rendered.json').write_text(json.dumps(meta,indent=2))
     print(meta)
 
@@ -134,7 +134,7 @@ def decode(root,k):
             np.frombuffer(b,'<f4',offset=480*640*3).reshape(480,640))
 
 
-def percept(out,ref):
+def percept(out,ref,*,frames=FRAMES):
     import lpips
     import torch
     torch.set_num_threads(1)
@@ -144,12 +144,12 @@ def percept(out,ref):
         return torch.from_numpy(np.stack(x)).cuda().permute(0,3,1,2).contiguous().float()/127.5-1
     scores=[]
     with torch.inference_mode():
-        for j in range(0,len(FRAMES),8):
-            group=FRAMES[j:j+8]
+        for j in range(0,len(frames),8):
+            group=frames[j:j+8]
             a=tensor([decode(out,k)[0] for k in group])
             b=tensor([read(ref/str(k),(480,640,3),'u1') for k in group])
             scores.extend(model(a,b).flatten().cpu().tolist())
-    if len(scores)!=1275 or not np.isfinite(scores).all():
+    if len(scores)!=len(frames) or not np.isfinite(scores).all():
         raise ValueError('incomplete perception')
     (out/'lpips.json').write_text(json.dumps(scores))
     print('LPIPS',len(scores),np.mean(scores))

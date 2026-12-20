@@ -29,9 +29,9 @@ def combine(global_image,global_alpha,local_image,local_alpha):
     return torch.cat((c,z),-1),torch.where(local_alpha>=.5,local_alpha,global_alpha)
 
 
-def check_index(n,offsets,cameras):
-    if (len(offsets)!=1277 or offsets[-1]!=n or offsets[0]!=0 or (np.diff(offsets)<=0).any()
-            or cameras.shape!=(1276,4,4) or not np.isfinite(cameras).all()):
+def check_index(n,offsets,cameras,groups=1276):
+    if (len(offsets)!=groups+1 or offsets[-1]!=n or offsets[0]!=0 or (np.diff(offsets)<=0).any()
+            or cameras.shape!=(groups,4,4) or not np.isfinite(cameras).all()):
         raise ValueError('misaligned map index')
 
 

@@ -160,13 +160,13 @@ def frame(ref,vis,k,methods=METHODS):
              cv2.flip(cv2.resize(b,(452,339),interpolation=cv2.INTER_NEAREST),-1)) for a,b in panels]
 
 
-def compose(base,panels,fonts,stats,n,stamp,methods=METHODS):
+def compose(base,panels,fonts,stats,n,stamp,methods=METHODS,*,frames=FRAMES):
     p=Painter(fonts,base.copy())
-    k=FRAMES[n]
+    k=frames[n]
     part=next(PARTS[tag] for tag,lo,hi in SECTIONS[1:] if lo<=k<hi)
     p.text(1888,43,f'{part}     /     实录 {int(stamp)//60:02}:{stamp%60:04.1f}     /     原编号 {k:05}',26,WHITE,True,'rm')
     p.bar(1204,85,684,7,'#395163')
-    p.bar(1204,85,max(1,round(684*(n+1)/len(FRAMES))),7,TEAL)
+    p.bar(1204,85,max(1,round(684*(n+1)/len(frames))),7,TEAL)
     for j,(a,b) in enumerate(panels):
         x=X[j]
         p.im.paste(Image.fromarray(a),(x,192))
