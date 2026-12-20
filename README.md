@@ -1,12 +1,20 @@
 # SplatGain
 
-**2026-12-20 · v3h 走廊重建与联合学习**
+**2026-12-20 · v3i 三圈走廊、来源撤销与位姿修订**
+
+[现行 IROS 规划](docs/IROS_SYSTEM.md) · [两轮重建与反例](docs/V3I_CORRIDOR.md) · [联合模型和消融](docs/V3I_LEARN.md) · [数值原表](results/v3i/summary.csv) · [日志](logs/2026-12-20.md)
+
+三种方法在同一套修订后的相机上重建。v3h、v3i、GOFusion 的渲染点跨圈错位中位数为 0.296、0.255、0.285 m，深度 MAE 为 59.74、26.09、47.35 cm，PSNR 为 17.48、23.13、20.79 dB。v3i 的主要改善来自位姿修订、分组读图和独立补色。相同表示的直接融合为 26.06 cm，大型 Transformer 尚无独立优势。完整版总点数为 GOFusion 的 7.26 倍。测试限于单一开发场地，没有独立真值，也没有匹配算时。实时优化后置。
+
+![两套轨迹的三圈走廊统一评分](results/v3i/comparison.png)
+
+**上一轮 · 2026-12-20 · v3h 走廊重建与联合学习**
 
 [现行 IROS 规划](docs/IROS_SYSTEM.md) · [走廊实测](docs/V3H_CORRIDOR.md) · [模型和消融](docs/V3H_LEARN.md) · [数值原表](results/v3h/)
 
 同一条走廊的三圈在地图中更接近了，局部表面误差却增大。固定 3827 次写入与 96 个优化视角，原末态轨和修正轨重建的深度 MAE 为 42.45 和 81.02 cm。GOFusion 在同一修正轨为 56.03 cm。另对 6、12、24 层模型测量实际写回和整族撤销，完整交互没有稳定超过对角组。实时性专项后移。
 
-![三圈走廊统一评分](results/v3h/comparison.png)
+[v3h 历史评分表](results/v3h/comparison.png)
 
 **2026-12-20 · [IROS 现行规划](docs/IROS_SYSTEM.md) · [v3g 纠错与结果](docs/V3G_AUDIT.md) · [历史证据索引](docs/V3G_INDEX.md) · [结果图](results/v3g/findings.png)**
 

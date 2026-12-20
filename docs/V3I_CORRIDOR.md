@@ -111,7 +111,7 @@ $$
 - [实测复现入口](../experiments/v3i_corridor.sh)把输入、旧轨与新轨、学习权重、已验证的参考地图和评分缓存目录分开。使用 `bash -n` 核对脚本。完整实验使用各阶段分别在 tmux 中执行，最终回执存于[日志](../logs/2026-12-20.md)，没有再从头跑一次总脚本。
 - 要读取完整地图，使用同一轨迹版本下的 `maps/evidence/field.npz`、`maps/background.npz` 和 `maps/K.npy`。压缩版改用 `maps/small/field.npz` 与 `maps/small/background.npz`。在已安装 PyTorch、gsplat 和兼容 CUDA 的项目环境，以 `PYTHONPATH=src:. python -m experiments.v3i_view "$FIELD" "$BACKGROUND" "$K" view.npz --camera "$POSE"` 读取。相机为 4×4、从相机到世界的刚体矩阵，可省略相机并指定 --anchor。输出 RGB8 和以米为单位的 Z 深度。录制设备倒装，视频中同时翻转所有面板，数据坐标保持不变。
 - [无图像输入的读取器](../experiments/v3i_view.py)对两套完整版各选择五个阶段重放，RGB 和深度逐像素等于原评测结果。原始影像与逐帧相机、地图及权重只在授权工作区保存，公开文件只包含方法和汇总。
-- 两套轨迹分别设置独立的 `OUTPUT`，准备 `SENS FRAMES PRIOR TRACK WEIGHTS VIEWS REF V3H GO REGISTRY` 后运行 `bash experiments/v3i_corridor.sh`。每组都包含直接多源、单源、压缩、缩减来源和分圈撤销对照。两个输出目录保留各自的 `vis` 和 `matches` 时，用 `python -m experiments.v3i_wins "$A/vis" "$B/vis" "$OUT/wins.csv"` 计算同帧胜负。视频使用系统可用的中文字体、私有时间清单与两个输出目录。依次执行下列五步，生成一份视频和一张汇总表。
+- 两套轨迹分别设置独立的 `OUTPUT`，准备 `SENS FRAMES PRIOR TRACK WEIGHTS VIEWS REF V3H GO REGISTRY` 后运行 `bash experiments/v3i_corridor.sh`。每组都包含直接多源、单源、压缩、缩减来源和分圈撤销对照。两个输出目录保留各自的 `vis` 和 `matches` 时，用 `python -m experiments.v3i_wins "$A/vis" "$B/vis" "$OUT/wins.csv"` 计算同帧胜负。请将 `FONTS` 指向本机已有 `msyh.ttc` 和 `msyhbd.ttc` 的目录，`TIMES` 指向私有时间清单。依次执行下列五步，生成一份视频和一张汇总表。
 
 ```bash
 set -e
