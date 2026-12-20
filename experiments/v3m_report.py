@@ -91,6 +91,17 @@ def tum():
                               improvement=diff.mean(),wins=int((diff>0).sum()),pairs=diff.size,
                               scenes_won=int((diff.mean(1)>0).sum()),seeds_won=int((diff.mean(0)>0).sum()),
                               low_scene=diff.mean(1).min(),high_scene=diff.mean(1).max()))
+    index={(v['scene'],v['arm'],v['seed']):v for v in rows}
+    effects=[]
+    for s in SCENES:
+        for a,b in [('dual','noaudit'),('mlp','mlpnoaudit'),('direct','directnoaudit')]:
+            for k in ([0] if a=='direct' else SEEDS):
+                on,off=index[s,a,k],index[s,b,k]
+                assert on['queries']==off['queries'] and on['offered']==off['offered']
+                effects.append(dict(scene=s,arm=a,seed=k,executed_on=on['executed'],executed_off=off['executed'],
+                    rolled=on['rolled'],**{q:(float(on[q])-float(off[q]))*(1 if q in
+                    ['ok10_pct','edge10_pct','psnr','ssim'] else -1) for q in METRICS[1:]}))
+    publish(PUB,'review_effect',effects)
     for fname,values in [('tum',rows),('by_scene',byscene),('macro',groups),('paired',comparisons)]:
         publish(PUB,fname,values)
     print('maps',len(rows),'new',len(GRID+LOCKED)*len(SCENES),'scored',sum(int(r['views']) for r in rows))
