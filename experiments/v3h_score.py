@@ -54,8 +54,8 @@ def metrics(rows,mask,counts,arm,points):
     return result
 
 
-def run(root,ref,views,arm,workers):
-    if arm not in ARMS+TRANSFER:
+def run(root,ref,views,arm,workers,*,additional=()):
+    if arm not in ARMS+TRANSFER+additional:
         raise ValueError('unknown arm')
     folder=root/arm
     meta=json.loads((folder/'rendered.json').read_text())
