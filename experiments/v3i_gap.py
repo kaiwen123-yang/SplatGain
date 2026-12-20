@@ -1,13 +1,12 @@
 """Stress test temporal proximity. Drop entire dependent blocks, never just their colour."""
 from argparse import ArgumentParser
-import csv
 from pathlib import Path
 import cv2
 import numpy as np
 
 from experiments.v3h_birth import one,report
 from experiments.v3e_paired import save,support
-from experiments.v3e_measure import read,FRAMES
+from experiments.v3e_measure import read,FRAMES,SECTIONS
 from experiments.v3h_render import scene,decode
 from experiments.v3i_render import combine
 from splatgain.v3i_fusion import pose_cost
@@ -17,7 +16,19 @@ def eligibility(keys,dependencies,i,gap):
     return (abs(keys-i)>gap)&(np.abs(dependencies-i)>gap).all(1)
 
 
-def run(root,views,Kfile,ref,rendered,out):
+def lap_masks(keys,dependencies,lo,hi,seed=11):
+    """Remove whole groups touched by the target lap. Keep poses and associations fixed."""
+    if hi<=lo or len(dependencies)!=len(keys):
+        raise ValueError('bad lap bounds or dependencies')
+    touches=(keys>=lo)&(keys<hi)
+    touches|=((dependencies>=lo)&(dependencies<hi)).any(1)
+    keep=~touches
+    random=np.zeros(len(keys),dtype=bool)
+    random[np.random.default_rng(seed).permutation(len(keys))[:keep.sum()]]=True
+    return dict(all=np.ones_like(keep),exclude_lap=keep,random_groups=random)
+
+
+def run(root,views,Kfile,ref,rendered,out,exclude_lap=False):
     import gsplat
     import torch
     torch.set_num_threads(1)
@@ -50,10 +61,9 @@ def run(root,views,Kfile,ref,rendered,out):
         im,alpha,_=gsplat.rasterization(*p,V,K,640,480,near_plane=.05,eps2d=.09,packed=False,
                                        render_mode='RGB+ED',backgrounds=K.new_full((1,3),bgval))
         return im,alpha
-    def render(k,gap):
+    def render(k,allowed):
         if not np.isfinite(X[k]).all():
             return np.zeros((480,640,3),'u1'),np.zeros((480,640),'f')
-        allowed=eligibility(keys,deps,k,gap)
         order=np.argsort(np.where(allowed,pose_cost(cams,X[k]),np.inf),kind='stable')
         if allowed.sum()<81 or not allowed[order[:81]].all():
             raise ValueError('too few eligible groups')
@@ -75,10 +85,32 @@ def run(root,views,Kfile,ref,rendered,out):
             c=c+beta*(premult-c)+(1.-part[1])*extra[...,:3]
         return (c[0].clamp(0.,1.)*255).round().byte().cpu().numpy(),torch.where(
             alpha[0,:,:,0]>=.5,im[0,:,:,3],0.).cpu().numpy()
+    if exclude_lap:
+        rows=[]
+        with torch.inference_mode():
+            for label,lo,hi in SECTIONS[2:5]:
+                masks=lap_masks(keys,deps,lo,hi)
+                totals={m:np.zeros(12) for m in masks}
+                for k in FRAMES[::4]:
+                    if not lo<=k<hi:
+                        continue
+                    truth=read(ref/str(k),(480,640,3),'u1')
+                    ctx=support(read(ref/f'{k}.depth',(480,640),'<u2'))
+                    for m,allowed in masks.items():
+                        rgb,z=render(k,allowed)
+                        totals[m]+=one(ctx,truth,rgb,z)
+                for m,allowed in masks.items():
+                    points=int(np.diff(offsets)[allowed].sum())
+                    row=report('evidence_rgb',label,m,points,totals[m])
+                    row.update(groups=int(allowed.sum()),extra_rgb=int(np.diff(bg)[allowed].sum()))
+                    rows.append(row)
+                    print(label,m,row['views'],row['groups'],row['mae_cm'],row['ok10_pct'],flush=True)
+        save(out,rows)
+        return
     sums={g:np.zeros(12) for g in (0,8,32)}
     with torch.inference_mode():
         for n,k in enumerate(FRAMES[::4]):
-            images={0:decode(rendered,k),8:render(k,8),32:render(k,32)}
+            images={0:decode(rendered,k),**{g:render(k,eligibility(keys,deps,k,g)) for g in (8,32)}}
             truth=read(ref/str(k),(480,640,3),'u1')
             ctx=support(read(ref/f'{k}.depth',(480,640),'<u2'))
             for g,(rgb,z) in images.items():
@@ -94,4 +126,5 @@ if __name__=='__main__':
     p=ArgumentParser(description=__doc__)
     for k in ('root','views','Kfile','ref','rendered','out'):
         p.add_argument(k,type=Path)
+    p.add_argument('--exclude-lap',action='store_true',help='rerender all, lap-removed and matched group counts')
     run(**vars(p.parse_args()))

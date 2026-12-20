@@ -4,7 +4,7 @@ import unittest
 import numpy as np
 
 from experiments.v3i_compact import choose
-from experiments.v3i_gap import eligibility
+from experiments.v3i_gap import eligibility,lap_masks
 
 
 ROOT=Path(__file__).resolve().parents[1]/'results'/'v3i'
@@ -65,6 +65,24 @@ class RevisionEvidence(unittest.TestCase):
                 self.assertEqual(int(r['adjacent']),0)
             else:
                 self.assertGreater(int(r['adjacent']),1200)
+
+    def test_lap_exclusion_checks_all_sources_boundary_and_group_count(self):
+        keys=np.array([3,43,83,123,163])
+        d=np.array([[3,40],[43,0],[83,80],[123,-50000],[163,79]])
+        masks=lap_masks(keys,d,40,80)
+        np.testing.assert_array_equal(masks['exclude_lap'],[False,False,True,True,False])
+        self.assertEqual(int(masks['random_groups'].sum()),2)
+        np.testing.assert_array_equal(masks['random_groups'],lap_masks(keys,d,40,80)['random_groups'])
+        for name in ('lap_fixed.csv','lap_revised.csv'):
+            table=rows(name)
+            self.assertEqual(len(table),9)
+            self.assertEqual(sum(int(r['views']) for r in table[::3]),289)
+            for i in range(0,9,3):
+                batch=table[i:i+3]
+                self.assertEqual([r['mode'] for r in batch],['all','exclude_lap','random_groups'])
+                self.assertEqual(batch[1]['groups'],batch[2]['groups'])
+                self.assertEqual(len({(r['views'],r['valid'],r['section']) for r in batch}),1)
+                self.assertEqual(int(batch[0]['groups']),1276)
 
     def test_gap_and_compact_denominators(self):
         gap=rows('gap.csv')
