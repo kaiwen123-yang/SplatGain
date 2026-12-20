@@ -16,7 +16,7 @@ from experiments.v3l_external import SCENES
 from splatgain.v3_learn_data import TRAIN
 from experiments.v3l_train import SEEDS,load
 from splatgain.v3l_learn import ARMS,packet as observed
-from experiments.v3k_map import weights
+from experiments.v3l_exchange import EXCHANGES,exchange
 from experiments.v3j_learn_infer import decide
 
 from experiments.s9_report import save
@@ -55,6 +55,7 @@ def policy(arm,net,data,props):
         return result
     device=next(net.parameters()).device
     u,v=net({k:x.to(device) for k,x in data.items()})
+    if arm in EXCHANGES:return exchange(arm,data,props,(u.cpu(),v.cpu()))
     return combine(data,props,(u.cpu(),v.cpu()),'both')
 
 
@@ -63,9 +64,11 @@ def run(scene,arm,seed):
     track=Path('tracks')/(scene+'.csv')
     out=Path('maps')/scene/f'{arm}_{seed}'
     out.parent.mkdir(parents=True,exist_ok=True)
-    net,digest=inference(arm,seed,'cuda')
+    label=arm.split('_')[0] if arm in EXCHANGES else arm
+    net,digest=inference(label,seed,'cuda')
     cfg=dict(scene=scene,arm=arm,seed=seed,model=digest,track=file_sha(track),
         policy=file_sha(Path('src/splatgain/v3l_learn.py')),writer=file_sha(Path(__file__)),budget=BUDGET)
+    if arm in EXCHANGES:cfg['exchange']=file_sha(Path('experiments/v3l_exchange.py'))
     if out.exists():
         if json.loads((out/'done.json').read_text())!=cfg:raise ValueError('changed input')
         return
@@ -92,7 +95,8 @@ def run(scene,arm,seed):
                 act=plan['act']
                 newsite=(act>0)&(direct==0)
                 swap=(act>0)&(direct>0)&(act!=direct)
-                if (arm=='act' and newsite.any()) or (arm=='site' and swap.any()):
+                if ((arm.endswith('_act') and newsite.any()) or (arm.endswith('_site') and swap.any())
+                        or (arm.endswith('_guard') and (newsite.sum()>8 or swap.sum()>8))):
                     raise ValueError('intervention leakage')
                 trial,gather,stats=write_ready(trial,x,plan['points'],plan['logits'],max_splits=0,compact=True)
                 if (not np.array_equal(gather.numpy(),ids) or stats['edited']!=BUDGET or
@@ -115,17 +119,18 @@ def run(scene,arm,seed):
     print('published',scene,arm,seed,len(trial.counts),flush=True)
 
 
-def worker():
+def worker(extra=False):
     cv2.setNumThreads(1)
     torch.set_num_threads(1)
     torch.cuda.set_per_process_memory_fraction(.023)
     durations=('2_xyz','2_desk','3_long_office_household','1_room','1_xyz','1_desk','1_desk2')
+    queue=[(m,k) for k in SEEDS for m in EXCHANGES] if extra else LABELS
     locks=Path('locks')
     locks.mkdir(exist_ok=True)
     while True:
         pending=0
         progress=False
-        for arm,k in LABELS:
+        for arm,k in queue:
             if arm in ARMS and not Path(f'fit/{arm}_{k}/model.pt').exists():
                 exitfile=Path(os.environ['BASE'])/f'log/sgl_fit_{arm}.exit'
                 if exitfile.exists():raise RuntimeError(f'unfinished training {arm} {k}')
@@ -145,4 +150,7 @@ def worker():
             time.sleep(5)
 
 
-if __name__=='__main__':worker()
+if __name__=='__main__':
+    p=ArgumentParser(description=__doc__)
+    p.add_argument('--exchange',action='store_true')
+    worker(p.parse_args().exchange)
