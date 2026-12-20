@@ -67,7 +67,7 @@ def bridge(root,a,b):
     return bridge_consensus({**a.lookup,**b.lookup},a.ids[-1],b.ids[0],rows)
 
 
-def build(a,b,root,registered,include,*,legacy=False,observations=None):
+def build(a,b,root,registered,include,*,legacy=False,observations=None,connector=bridge):
     bank=links(registered,a.n,b.n) if observations is None else observations
     matches=[(i,j,M,v) for i,j,M,v in bank if i in a.valid and j in b.valid]
     i,j,M,_=max(matches,key=lambda q:q[3])
@@ -78,7 +78,7 @@ def build(a,b,root,registered,include,*,legacy=False,observations=None):
     index={k:i for i,k in enumerate(ids)}
     edges=a.chain(0)+b.chain(len(a.P))
     edges.extend((index[i],index[j],measured_edge(a.lookup[i],b.lookup[j],M),1) for i,j,M,_ in matches)
-    conn,info=bridge(root,a,b)
+    conn,info=connector(root,a,b)
     if include and conn is not None:
         edges.append((len(a.P)-1,len(a.P),measured_edge(a.P[-1],b.P[0],conn),2))
     if include and conn is None:raise ValueError('unverified boundary')
