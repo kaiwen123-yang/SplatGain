@@ -93,7 +93,7 @@ def report(exchange):
                            cells_won=int((delta>0).sum()),cells=int(delta.size))
                 checks_delta.append(check)
     for name,items in [('tum',rows),('by_scene',paired),('macro',macro),('paired',checks_delta),('seals',checks)]:
-        publish(OUT,('all_' if exchange else '')+name,items)
+        publish(OUT,name,items)
     for r in macro:
         print(r['split'],r['arm'],*[round(r[k],5) for k in ('mae_cm','capped_cm','ok10_pct','psnr')],flush=True)
 
