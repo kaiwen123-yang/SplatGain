@@ -50,10 +50,10 @@ def intervene(model,x,props,action,prior):
     return state
 
 
-def panel(model,x,later):
+def panel(model,x,later,horizons=(1,2,4,8)):
     original=packed(model.field)
     return [(k,frame,project(original,frame)[0][x['ids'].numpy()],visibility(original,x['ids'].numpy(),frame))
-            for k,frame in enumerate(later,1) if k in (1,2,4,8)]
+            for k,frame in enumerate(later,1) if k in horizons]
 
 
 def rollout(model,views,later,ids):

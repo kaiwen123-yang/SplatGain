@@ -44,7 +44,7 @@ def freeze(old):
 
 
 @torch.no_grad()
-def evaluate(slot,slots):
+def evaluate(slot,slots,extended=False):
     data=inputs()
     plans=load(Path('panel/plans.pt'))
     if set(plans)!=set(CONDITIONS):raise ValueError('missing policy')
@@ -62,15 +62,18 @@ def evaluate(slot,slots):
                     or sha256(ids.tobytes()).hexdigest()!=row['ids_sha']
                     or not torch.equal(packed(model.field)[ids],x['p'])):
                 raise ValueError('different state')
-            steps=[k for k,f in stream.items() if k>i and f is not None][:8]
+            limit=32 if extended else 8
+            steps=[k for k,f in stream.items() if k>i and f is not None][:limit]
+            if extended and len(steps)<32:continue
             if not steps:raise ValueError('missing future')
             later=[stream[k] for k in steps]
-            views=panel(model,x,later)
+            views=panel(model,x,later,(1,2,4,8,16,32) if extended else (1,2,4,8))
             base,changes,quality=rollout(model,views,later,ids)
             features,props=prepare(x,rev)
             direct=plans['direct',0][scene,i]
             result=[]
             for (name,seed),policy_table in plans.items():
+                if extended and name not in ('direct','split','mlp','one','v3j','act','site','tied'):continue
                 act=policy_table[scene,i]
                 if not features['valid'][act>0,act[act>0]-1].all():raise ValueError('illegal action')
                 branch=intervene(model,x,props,act-1,src[i]['prior'])
@@ -85,7 +88,7 @@ def evaluate(slot,slots):
                         common_change=int(((act>0)&(direct>0)&(act!=direct)).sum()),
                         association_flip=int((m[:step-1]!=changes[:step-1]).sum()),rays=rays,
                         hits=hits,abs_m=err,ok10=ok,sse=sse,seen=int(support.sum()),gain=float(delta.sum())))
-            publish(Path('panel'),f'{scene}_{i}',result)
+            publish(Path('long' if extended else 'panel'),f'{scene}_{i}',result)
             print('done',scene,i,len(steps),len(result),flush=True)
 
 
@@ -94,9 +97,10 @@ if __name__=='__main__':
     p.add_argument('job')
     p.add_argument('--old',type=Path,default=Path('../SplatGain-v3j-learn'))
     p.add_argument('--slots',type=int,default=4)
+    p.add_argument('--extended',action='store_true')
     a=p.parse_args()
     torch.set_num_threads(1)
     cv2.setNumThreads(1)
     Path('panel').mkdir(exist_ok=True)
     if a.job=='freeze':freeze(a.old)
-    else:evaluate(int(a.job),a.slots)
+    else:evaluate(int(a.job),a.slots,a.extended)
