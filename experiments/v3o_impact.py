@@ -17,7 +17,7 @@ def run(s):
     prior=Path(os.environ['PRIOR'])/'run'
     tasks=[('plain',0),('direct',0),('directtrust',0),('directsync',0),('directwait',0),('go',0)]
     tasks+=[(a,k) for k in SEEDS for a in ('dual','joint','surface','mlp','passive','early','blind','pair',
-                                       'wait','mlpwait','trust','mlptrust','synchronized','mlpsync')]
+                                       'wait','mlpwait','trust','mlptrust','synchronized','mlpsync','dense','densemlp')]
     tasks+=[(a,11) for a in ('cap20','cap5','cap1')]
     references=[(i,q) for i,q in query_list(s) if q.pose is not None]
     details=[]
@@ -50,7 +50,7 @@ def run(s):
             checks[a,k]=render_one(a,k)
         if remaining:
             logs=Path(os.environ['BASE'])/'log'
-            if len(waiting)==len(remaining) and len(list(logs.glob('sgo_score_*.exit')))==5 and len(list(logs.glob('sgo_syncscore_*.exit')))==2:
+            if len(waiting)==len(remaining) and len(list(logs.glob('sgo_score_*.exit')))==5 and len(list(logs.glob('sgo_syncscore_*.exit')))==2 and len(list(logs.glob('sgo_newscore_*.exit')))==2:
                 if any(not Path(f'scores/{s}/{a}_{k}/summary.csv').exists() for a,k in remaining):raise ValueError(remaining)
             time.sleep(6)
         waiting=remaining

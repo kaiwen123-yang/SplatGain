@@ -11,6 +11,10 @@ def work(slot,count):
     sync='--sync' in sys.argv
     grid=EXTRA if sync else GRID
     which,njobs=('sync',6) if sync else ('map',18)
+    if '--dense' in sys.argv:
+        from experiments.v3o_extension import JOBS
+        grid=JOBS
+        which,njobs='new',6
     tasks=[(s,arm,k) for arm,k in grid for s in SCENES][slot::count]
     while tasks:
         missing=[]

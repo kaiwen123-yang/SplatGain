@@ -67,7 +67,9 @@ def execute(block,f,q,kinds,images,plan,arm,net,fr):
 
 
 @torch.no_grad()
-def build(n):
+def build(n,dense=False):
+    methods=('dense','densemlp') if dense else ARMS
+    limited=() if dense else LIMITED
     torch.set_num_threads(1)
     r=Path(os.environ['COR'])
     prev=Path(os.environ['PRIOR'])/'corridor'
@@ -84,12 +86,12 @@ def build(n):
     with np.load(limit/'background.npz') as z:
         assert np.array_equal(z['anchors'],data.cams)
         extra=len(z['center'])
-    nets={name(a):None for a in ARMS}
+    nets={name(a):None for a in methods}
     for key in nets:nets[key]=model(key,11)
-    final={a:np.empty((int(data.offsets[-1]),15),'f') for a in ARMS}
-    small={a:np.empty((LIMIT,15),'f') for a in LIMITED}
-    audit={a:[] for a in ARMS}
-    traces={a:[] for a in ARMS}
+    final={a:np.empty((int(data.offsets[-1]),15),'f') for a in methods}
+    small={a:np.empty((LIMIT,15),'f') for a in limited}
+    audit={a:[] for a in methods}
+    traces={a:[] for a in methods}
     offsets=[0]
     deposit=sha256()
     def payload(j):
@@ -107,15 +109,15 @@ def build(n):
                 if hi+extra>LIMIT or not np.isin(ids,slot).all():raise ValueError('budget')
                 deposit.update(slot.astype('<i8').tobytes())
                 offsets.append(hi)
-                for singleton in [False,True]:
+                for singleton in ([False] if dense else [False,True]):
                     if singleton:f,q,k=prepare(field,x,rev,sources[j],True)
-                    proposals={m:propose(f,nets[name(m)][0],m) for m in ARMS if (m=='pair')==singleton}
+                    proposals={m:propose(f,nets[name(m)][0],m) for m in methods if (m=='pair')==singleton}
                     images=signals(v,field,x,f['groups'],f['owner'],q,outputs=True)
                     second=witness(data,j,Kmat)
                     for arm,decision in proposals.items():
                         state,kept,active,counts=execute(block,f,q,k,images,decision,arm,nets[name(arm)][0],second)
                         final[arm][a:b]=state
-                        if arm in LIMITED:
+                        if arm in limited:
                             small[arm][lo:hi]=state[slot]
                             small[arm][lo:hi,7:9]+=.5*np.log(len(state)/len(slot))
                         audit[arm].append((decision.numpy().astype('i1'),kept.numpy().astype('i1'),
@@ -124,7 +126,7 @@ def build(n):
                         traces[arm].append(counts)
             if not start%80:print(n,start,len(sites),flush=True)
     rows=[]
-    for arm in ARMS:
+    for arm in methods:
         d=work/'maps'/arm
         d.mkdir(exist_ok=True,parents=True)
         actions,kept,w,owner,withdrawn=map(np.stack,zip(*audit[arm],strict=True))
@@ -136,11 +138,11 @@ def build(n):
                 **{key:sum(r[key] for r in traces[arm]) for key in traces[arm][0]})
         package(d,final[arm],data.offsets,data.cams,info,arm)
         rows.append(dict(arm=arm,**info))
-        if arm in LIMITED:
+        if arm in limited:
             tag='limit_'+arm
             package(limit/tag,small[arm][:offsets[-1]],offsets,data.cams,
                     dict(**info,ids=deposit.hexdigest(),extra_points=extra,limit=LIMIT),tag)
-    publish(work,'decisions',rows)
+    publish(work,'dense_decisions' if dense else 'decisions',rows)
 
 
-if __name__=='__main__':build(int(sys.argv[1]))
+if __name__=='__main__':build(int(sys.argv[1]),'--dense' in sys.argv)

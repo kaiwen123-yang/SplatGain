@@ -12,6 +12,11 @@ from experiments.v3j_score import collect
 from splatgain.v3_learn_data import DEV,TRAIN
 
 ROOT=Path('results/v3o')
+EXTENDED='--all' in sys.argv
+if EXTENDED:
+    from experiments.v3o_extension import JOBS,NAMES
+    ARMS=ARMS+NAMES
+    GRID=GRID+JOBS
 DATA=Path(os.environ['DATA'])
 COR=Path(os.environ['COR'])
 REF=[('go',0)]+[(a,k) for a in ('dual','joint') for k in SEEDS]
@@ -22,6 +27,7 @@ STATS=('writes','waiting','rolled','retained','switches','positive','negative','
 
 def weights():
     w={(r['arm'],int(r['seed'])):r['model'] for r in read(ROOT/'models.csv')}
+    if EXTENDED:w.update({(r['arm'],int(r['seed'])):r['model'] for r in read(ROOT/'extra_models.csv')})
     w['direct',0]=''
     return w
 
@@ -34,7 +40,7 @@ def paired(rows):
             ('wait',['mlpwait','directwait','surface']),
             ('trust',['surface','mlptrust','directtrust','cap20','cap5','cap1']),
             ('synchronized',['trust','directsync','mlpsync','surface']),
-            ('cap1',['cap5','cap20','surface']),('cap5',['cap20','surface'])]:
+            ('cap1',['cap5','cap20','surface']),('cap5',['cap20','surface'])]+([('dense',['densemlp','surface','mlp','passive','direct','joint'])] if EXTENDED else []):
             for base in controls:
                 def seeds(a):return {r['seed'] for r in rows if r['arm']==a}
                 I,J=seeds(subject),seeds(base)
@@ -117,7 +123,7 @@ def tum():
             total={k:sum(r[k] for r in z)/count if z[0][k]!='' else '' for k in STATS+('windows','tail_writes','mature_retained')}
             macro.append(dict(split=split,arm=a,seeds=count,views=sum(int(v['views']) for v in q),
                          **{k:mean(r[k] for r in q) for k in FIELDS},**total))
-    assert len(rows)==392 and len(verification)==343
+    assert len(rows)==(434 if EXTENDED else 392) and len(verification)==(385 if EXTENDED else 343)
     for filename,items in [('tum',rows),('by_scene',byscene),('macro',macro),('paired',list(paired(rows))),('seals',verification)]:
         publish(ROOT,filename,items)
     for r in macro:
@@ -132,7 +138,7 @@ def decisions():
         work=COR/f'maps/{n}'
         reference=None
         sites=None
-        for r in read(work/'decisions.csv'):
+        for r in read(work/'decisions.csv')+(read(work/'dense_decisions.csv') if EXTENDED else []):
             a=r['arm']
             assert r['model']==bank[name(a),0 if name(a)=='direct' else 11]
             with np.load(work/'maps'/a/'edit.npz') as d:

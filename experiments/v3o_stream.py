@@ -22,6 +22,7 @@ VARY=set(COUPLED)|{'trust','mlptrust','directtrust','cap1','cap5','cap20'}
 
 
 def name(arm):
+    if arm in ('dense','densemlp'):return arm
     if arm.startswith('direct'):return 'direct'
     if arm.startswith('mlp'):return 'mlp'
     return arm if arm in ARMS else 'surface'
@@ -30,6 +31,9 @@ def name(arm):
 def model(arm,k):
     key=name(arm)
     if key=='direct':return None,''
+    if key in ('dense','densemlp'):
+        from experiments.v3o_dense_fit import load as dense_load
+        return dense_load(key,k,'cuda'),digest(Path(f'fit/{key}_{k}/model.pt'))
     return load(key,k,'cuda'),digest(Path(f'fit/{key}_{k}/model.pt'))
 
 
@@ -38,7 +42,7 @@ def propose(f,net,arm):
         score=f['direct']
         heads=None
     else:
-        value,signal=net({k:v.cuda() for k,v in f.items()})
+        value,signal=net({k:v.to(next(net.parameters()).device) for k,v in f.items()})
         score,heads=value.cpu(),signal.cpu()
     plan=decide(f,score)
     selected=plan>=0

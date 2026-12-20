@@ -1,0 +1,7 @@
+method,subset,tests,changed,reversal,mean_abs
+near_refit,cross,846,8,0,5.6946566482525905e-06
+near_refit,full,3396,49,2,0.0041672983608571695
+dense_refit,cross,846,475,16,0.17274758724240372
+near_mixed,cross,846,16,1,0.009478370999217245
+dense_mixed,cross,846,678,82,1.4660476059743686
+dense_mixed,full,3396,2742,320,1.6295818217272582
