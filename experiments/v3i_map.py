@@ -81,11 +81,13 @@ def ledger_input(folder):
     return ids,offsets,receipt
 
 
-def build(ledger,out,workers):
+def build(ledger,out,workers,modes=BASIC):
     import torch
     torch.set_num_threads(1)
     ids,offsets,receipt=ledger_input(ledger)
-    available=[m for m in BASIC if not (out/m/'done.json').is_file()]
+    if not modes or len(set(modes))!=len(modes) or not set(modes).issubset(BASIC):
+        raise ValueError('invalid map selection')
+    available=[m for m in modes if not (out/m/'done.json').is_file()]
     if not available:
         return
     fields={k:np.empty((offsets[-1],15),'f') for k in available}
@@ -127,4 +129,5 @@ if __name__=='__main__':
     p.add_argument('ledger',type=Path)
     p.add_argument('out',type=Path)
     p.add_argument('--workers',type=int,default=4)
+    p.add_argument('--modes',nargs='+',choices=BASIC,default=BASIC)
     build(**vars(p.parse_args()))
