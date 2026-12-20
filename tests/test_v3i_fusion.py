@@ -1,9 +1,31 @@
 import unittest
 import numpy as np
-from splatgain.v3i_fusion import Ledger,compatible,gather,pose_cost,revise
+from splatgain.v3i_fusion import Ledger,SourceState,pose_cost,revise
 
 
 class SourceTests(unittest.TestCase):
+    def test_versioned_rollback_is_atomic_and_not_transferable(self):
+        ledger=Ledger(np.arange(3),np.zeros((3,2),int),np.arange(36).reshape(3,2,6).astype('f'),
+                      np.array([[1.,1.],[.2,.5],[.1,0.]],'f'))
+        state=SourceState(ledger)
+        first=state.withdraw(0,np.array([0,1]),generation=0)
+        with self.assertRaises(ValueError):
+            state.withdraw(1,np.array([0]),generation=0)
+        with self.assertRaises(ValueError):
+            state.withdraw(1,np.array([0,1]),generation=1)
+        second=state.withdraw(1,np.array([0]),generation=1)
+        with self.assertRaises(ValueError):
+            state.restore(first)
+        with self.assertRaises(ValueError):
+            SourceState(ledger).restore(second)
+        state.restore(second)
+        state.restore(first)
+        self.assertEqual(state.generation,4)
+        for a,b in zip(state.read(),ledger.check()):
+            np.testing.assert_array_equal(a,b)
+        with self.assertRaises(ValueError):
+            state.restore(first)
+
     def test_refold_and_individual_undo(self):
         values=np.arange(36,dtype='f').reshape(3,2,6)
         ledger=Ledger(np.array([7,13,17]),np.ones((3,2),int),values,

@@ -149,3 +149,43 @@ def revise(ids,frames,prior,corrected,K,uv):
     stale=make(stale_values,old_weights,old_pixels)
     final=make(new_values,new_weights,new_pixels)
     return old,stale,final,flags,conflicts
+
+class SourceState:
+    """Versioned contribution mask for a single immutable anchor block.
+
+    Rollback is last-in, first-out. A recomputed association graph must start a
+    new instance: an old receipt cannot address a row of the new graph.
+    """
+    def __init__(self, table):
+        self.table=table
+        self.active=table.weight>0
+        self.generation=0
+        self._stack=[]
+
+    def read(self):
+        return self.table.fuse(self.active)
+
+    def withdraw(self, source, sites, *, generation):
+        if generation!=self.generation:
+            raise ValueError('stale generation')
+        rows=np.asarray(sites)
+        key=np.flatnonzero(self.table.ids==source)
+        if (len(key)!=1 or rows.ndim!=1 or not len(rows) or rows.dtype.kind not in 'iu'
+                or (rows<0).any() or (rows>=self.active.shape[1]).any()
+                or len(np.unique(rows))!=len(rows)):
+            raise ValueError('invalid withdrawal')
+        j=int(key[0])
+        if not self.active[j,rows].all() or (self.active[:,rows].sum(axis=0)<=1).any():
+            raise ValueError('unavailable or last remaining support')
+        receipt=object()
+        self._stack.append((receipt,j,rows.copy()))
+        self.active[j,rows]=False
+        self.generation+=1
+        return receipt
+
+    def restore(self, receipt):
+        if not self._stack or self._stack[-1][0] is not receipt:
+            raise ValueError('stale or foreign receipt')
+        _,j,rows=self._stack.pop()
+        self.active[j,rows]=True
+        self.generation+=1
