@@ -1,6 +1,6 @@
 # SplatGain v3o 实验材料
 
-[下载单个对比视频](https://raw.githubusercontent.com/kaiwen123-yang/SplatGain/eb59281c1cf01afe874eb8eae8fc786145e6f690/results/v3o/comparison.mp4) · [单张对照总表](comparison.png) · [现行规划](../../docs/IROS_SYSTEM.md) · [本轮记录](../../logs/2026-12-21.md)
+[下载单个对比视频](https://raw.githubusercontent.com/kaiwen123-yang/SplatGain/eb59281c1cf01afe874eb8eae8fc786145e6f690/results/v3o/comparison.mp4) · [单张对照总表](comparison.png) · [完整分析](../../docs/V3O.md) · [现行规划](../../docs/IROS_SYSTEM.md) · [本轮记录](../../logs/2026-12-21.md)
 
 ## 观看顺序
 
