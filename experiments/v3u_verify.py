@@ -12,7 +12,7 @@ B=DATA.parent
 def audit():
     thresholds()
     def rows(k):return read(PUB/(k+'.csv'))
-    sizes=dict(block_effects=21,trajectory_effects=210,matched_horizon=24,contrast_models=6,contrast_tum=42,contrast_macro=4,within_train=24,cold_tum=42,cold_models=6,cold_macro=4,analytic=7,panel_check=28,anchors=7,references=98,revisit=36,branches=12800,edits=2752,diagnostic=12096,models=18,
+    sizes=dict(recovery=8,recovery_cases=24,block_effects=21,trajectory_effects=210,matched_horizon=24,contrast_models=6,contrast_tum=42,contrast_macro=4,within_train=24,cold_tum=42,cold_models=6,cold_macro=4,analytic=7,panel_check=28,anchors=7,references=98,revisit=36,branches=12800,edits=2752,diagnostic=12096,models=18,
         permutation=1512,timing=1344,allocation=144,foregone=16,combinations=16,film_frames=287,film_focus=5,
         tum=329,seals=224,cost=224,corridor=100,corridor_receipts=75,decisions=24,
         distance=64,distance_scenes=672,pair_scenes=714,region_scenes=756,pair_summary=68,region_summary=72,map_bytes=15)
@@ -52,6 +52,12 @@ def audit():
         assert int(stable)==int(truth[key])
         status=status and stable
     assert int(truth['all_criteria'])==int(status)
+    for check in rows('recovery'):
+        if check['seed']!='0':continue
+        for arm,part in [('joint','only_joint'),(check['control'],'only_control')]:
+            q=[r for r in rows('region_summary') if r['split']=='dev' and r['arm']==arm]
+            assert sum(int(r['lost_s_to_t']) for r in q)==int(check['target'])
+            assert sum(int(r['regained']) for r in q)==int(check['both'])+int(check[part])
     for r in rows('film_frames'):
         assert int(r['fixed'])-int(r['harmed'])==int(r['edge_net'])+int(r['interior_net'])
     for s in sorted({v['scene'] for v in rows('seals')}):

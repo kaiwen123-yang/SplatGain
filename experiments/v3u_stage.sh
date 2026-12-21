@@ -69,6 +69,7 @@ PY
             python -Bu -m experiments.v3u_regions "$s"
         done
         python -Bu -m experiments.v3u_regions collect
+        python -Bu -m experiments.v3u_recovery
         ;;
     board*) n=${1#board};wait_ok learn "ledger$n";python -Bu -m experiments.v3u_board "$n" ;;
     held*) n=${1#held};wait_ok "board$n";python -Bu "$RENDER" experiments.v3u_corridor "$n" ;;

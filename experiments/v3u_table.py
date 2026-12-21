@@ -162,6 +162,12 @@ def make():
         row=pairwise[split,arm]
         s.row([('开发' if split=='dev' else '训练来源')+(' · Transformer' if arm=='joint' else ' · MLP')]+
             [num(row,f,5) for f in ('ok10_pct','edge10_pct','fix_pp','harm_pp','mae_cm','miss_pct','psnr','lpips')],j,arm=='joint')
+    title('S','旧修复归因 · 对照也找回了多少？','目标集合与 D 区相同。仅主组减仅对照为净变化。种子之间目标集合不同，合计按像素加权。')
+    s.row(['对照  /  种子','介入次数','目标数','都找回','仅主组','仅对照','都没找回','净变化','主组找回 %'])
+    for j,r in enumerate(read(PUB/'recovery.csv')):
+        key=('直接几何' if r['control']=='ddd' else '同参 MLP')+'    /    '+('合计' if r['seed']=='0' else r['seed'])
+        s.row([key,r['activated']+'/'+r['windows']]+[f"{int(r[k]):,}" for k in ('target','both','only_joint','only_control','neither')]+
+            [f"{int(r['net']):+,}",num(r,'recovery_micro',3)],j,r['seed']=='0')
     s.note('外部系统采用原生建图。只核对封存条件下的地图质量，本轮没有独立新场地、机器人运行或 Orin NX 耗时功耗结论。')
     s.note('来源     SplatGain  /  results/v3u      ·      10 cm 以内含边界，漏面计错。其余消融和逐种子复核见公开 CSV。')
     assert s.y+40<s.page.height
