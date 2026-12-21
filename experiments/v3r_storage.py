@@ -119,6 +119,25 @@ def coalesce():
     publish(OUT,'storage',rows)
 
 
+def reviewers():
+    assert len(read(OUT/'receipt.csv'))==14 and len(read(OUT/'storage.csv'))==379
+    records=read(OUT/'review_budget.csv')
+    result=[]
+    for n in ('1','2','3'):
+        d=C/f'maps/{n}/maps'
+        group=[r for r in records if r['fold']==n]
+        assert [r['arm'] for r in group]==['native','reviewd','reviewm']
+        paths=[d/arm/'field.npz' for arm in ('ttt','reviewd','reviewm')]
+        for p,r in zip(paths,group,strict=True):
+            assert p.resolve()==p and p.stat().st_nlink==1 and digest(p)==r['map_sha']
+        for p,r,m in zip(paths,group,share(paths),strict=True):
+            assert digest(p)==r['map_sha']
+            if r['arm']!='native':
+                result.append(dict(fold=n,arm=r['arm'],size=p.stat().st_size,shared=m,hash=r['map_sha']))
+    publish(OUT,'review_storage',result)
+    print('shared reviewer bytes',sum(r['shared'] for r in result))
+
+
 def ledger():
     # Retain compact map packets used by the next solver. Ledger NPZ files fed only association.
     assert len(read(OUT/'inventory.csv'))==78
@@ -152,6 +171,7 @@ def finish():
 if __name__=='__main__':
     mode=sys.argv[1]
     if mode=='share':coalesce()
+    elif mode=='review':reviewers()
     else:
         name='release_'+mode
         assert not (OUT/(name+'.csv')).exists()
