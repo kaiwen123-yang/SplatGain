@@ -1,6 +1,6 @@
 # SplatGain v3q 实验材料
 
-[完整对比视频](https://raw.githubusercontent.com/kaiwen123-yang/SplatGain/main/results/v3q/comparison.mp4) · [现行规划](../../docs/IROS_SYSTEM.md) · [北京时间工作日志](../../logs/2026-12-21.md)
+[完整对比视频](https://raw.githubusercontent.com/kaiwen123-yang/SplatGain/47debb7d63e9533cf744548f32cee273f1d2b610/results/v3q/comparison.mp4) · [现行规划](../../docs/IROS_SYSTEM.md) · [北京时间工作日志](../../logs/2026-12-21.md)
 
 ## 看片顺序
 
