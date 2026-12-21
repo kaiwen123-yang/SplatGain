@@ -18,3 +18,4 @@ rc=0
 for pid in "$x" "$y" "$z";do wait "$pid" || rc=1;done
 ((rc==0))
 python -Bu -m experiments.v3u_follow collect
+python -Bu -m experiments.v3u_horizon
