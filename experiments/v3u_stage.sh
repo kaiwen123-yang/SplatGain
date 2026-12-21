@@ -53,6 +53,7 @@ PY
         python -Bu -m experiments.v3u_report
         python -Bu -m experiments.v3u_thresholds
         ;;
+    distance) wait_ok scores;python -Bu -m experiments.v3u_distance ;;
     regions)
         wait_ok scores
         for s in 1_desk 1_desk2 1_xyz 1_room 2_desk 2_xyz 3_long_office_household; do
@@ -68,6 +69,6 @@ PY
     follow) wait_ok learn;bash experiments/v3u_follow.sh ;;
     table) wait_ok regions views diagnostics revisit;python -Bu -m experiments.v3u_table ;;
     film) wait_ok regions views;cd "$DATA";python -Bu "$RENDER" experiments.v3u_film ;;
-    verify) wait_ok table film follow;cd "$BASE/repo";python -Bu -m experiments.v3u_verify ;;
+    verify) wait_ok table film follow distance;cd "$BASE/repo";python -Bu -m experiments.v3u_verify ;;
     *) echo "Unknown stage";exit 1 ;;
 esac
