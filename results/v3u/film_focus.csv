@@ -1,0 +1,6 @@
+rank,example,scene,index,valid,edge,fixed,harmed,edge_net,interior_net,net,previous,restored
+1,historical,1_desk2,279,225102,1337,6514,5765,4,745,749,3037,1277
+2,historical,2_desk,1439,256848,3830,674,871,-2,-195,-197,580,96
+3,extreme,1_room,199,207214,895,15136,14360,-15,791,776,7778,2861
+4,extreme,1_desk2,239,203488,2544,8720,7690,41,989,1030,4570,1854
+5,extreme,1_room,159,228302,2132,8072,9494,-29,-1393,-1422,3607,1456
