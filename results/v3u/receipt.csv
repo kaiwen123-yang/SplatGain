@@ -1,0 +1,8 @@
+protocol,new,unique_new,conditions,queries,readouts
+TUM,224,117,47,287,13489
+TUM_cold,42,11,6,287,1722
+TUM_contrast,42,25,6,287,1722
+TUM_repeat,63,40,9,287,2583
+held_1,14,14,25,398,9950
+held_2,14,14,25,372,9300
+held_3,14,14,25,388,9700
