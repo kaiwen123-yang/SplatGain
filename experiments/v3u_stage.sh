@@ -38,6 +38,7 @@ case "$1" in
     learn) wait_ok forks;bash experiments/v3u_fit.sh ;;
     ready) wait_ok forks;bash experiments/v3u_ready.sh ;;
     cold) wait_ok forks;bash experiments/v3u_cold.sh ;;
+    calibration) wait_ok learn cold_joint cold_pool;python -Bu -m experiments.v3u_calibration ;;
     maps)
         wait_ok learn anchors
         pool write "${NMAP:-17}" python -Bu -m experiments.v3u_stream map
