@@ -26,11 +26,11 @@ def close():
     auth={(v['scene'],v['arm'],v['seed']):v for v in records('seals',371)}
     old=records('references',65)
     controls=records('corridor',112)
-    fields=records('storage',66)
+    fields=records('storage',75)
     models=records('models',18)
     assert sum(int(v['steps']) for v in models)==15552
     for name,k in [('prefixes',344),('counterfactual',1720),('interaction',344),('loop',12),
-             ('direction',1008),('channels',336),('first_pass',42),('decisions',63),('impact',66),
+             ('direction',1008),('channels',336),('first_pass',42),('decisions',63),('impact',75),
              ('localization',3),('relocalized',84),('matched',196)]:records(name,k)
     results=[]
     for s in SCENES:
@@ -59,13 +59,13 @@ def close():
     for n in ('1','2','3'):
         base=[r for r in controls if r['fold']==n]
         fresh=[x for x in fields if x['fold']==n]
-        assert len(base)==25 and len(fresh)==22
+        assert len(base)==28 and len(fresh)==25
         for x in fresh:
             a=x['arm']
             z=COR/('limit' if a.startswith('limit_') else 'maps')/n/'vis'/a
             assert json.loads((z/'rendered.json').read_text())['model']==x['sha']
         assert all(int(r['views'])==len(queries(int(n))) for r in base)
-        results.append(dict(scene='lap'+n,controls=3,new=22,distinct=len({x['sha'] for x in fresh}),configurations=25,
+        results.append(dict(scene='lap'+n,controls=3,new=25,distinct=len({x['sha'] for x in fresh}),configurations=28,
                         planned=len(queries(int(n))),scored=int(base[0]['views']),included_failures=int(base[0]['missing'])))
     assert sum(r['included_failures'] for r in results)==6
     publish(PUB,'receipt',results)

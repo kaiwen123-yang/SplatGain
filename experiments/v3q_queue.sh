@@ -86,6 +86,7 @@ for s in "${all[@]}";do job "direction_$s" py v3q_direction "$s";done
 barrier
 data v3q_train collect
 py v3q_direction collect
+py v3q_attribution
 for a in joint mlp;do for k in 11 29 47;do job "channel_${a}_$k" data v3q_channels "${a}_$k";done;done
 for n in 1 2 3;do job "readold_$n" render v3q_relocalized "$n" ref;done
 barrier
@@ -105,6 +106,8 @@ job matched_1 data v3q_matched 1_desk2 2_desk
 job matched_2 data v3q_matched 1_room 1_xyz 3_long_office_household
 barrier
 py v3q_report corridor
+py v3q_actions
+render v3q_width
 py v3q_matched collect
 py v3q_relocalized collect
 for n in 1 2 3;do
