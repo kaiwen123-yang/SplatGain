@@ -31,7 +31,14 @@ def run(slot,n):
             if not (d/'correct.bin').exists():mask(s,source,d)
             print(s,a,k,'scored',flush=True)
         if missing:
-            if len(list(LOG.glob('sgq_map_*.exit')))==18:
+            complete=len(list(LOG.glob('sgq_map_*.exit')))==18
+            if any(a.startswith('veto') for _,a,_ in missing):
+                complete=len(list(LOG.glob('sgq_veto_*.exit')))==8
+                if (LOG/'sgq_vboost.sh').is_file():
+                    complete=complete and len(list(LOG.glob('sgq_vboost_*.exit')))==8
+            elif any(a.startswith('sight') for _,a,_ in missing):
+                complete=len(list(LOG.glob('sgq_sight_*.exit')))==6
+            if complete:
                 for s,a,k in missing:
                     if not (DATA/f'maps/{s}/{a}_{k}/done.json').exists():raise ValueError((s,a,k))
             time.sleep(6)
