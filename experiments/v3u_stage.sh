@@ -64,8 +64,9 @@ PY
     views) wait_ok held1 held2 held3;python -Bu "$RENDER" experiments.v3u_corridor collect
            python -Bu -m experiments.v3u_bytes ;;
     diagnostics) wait_ok learn;python -Bu -m experiments.v3u_diagnostic ;;
+    follow) wait_ok learn;bash experiments/v3u_follow.sh ;;
     table) wait_ok regions views diagnostics revisit;python -Bu -m experiments.v3u_table ;;
     film) wait_ok regions views;cd "$DATA";python -Bu "$RENDER" experiments.v3u_film ;;
-    verify) wait_ok table film;cd "$BASE/repo";python -Bu -m experiments.v3u_verify ;;
+    verify) wait_ok table film follow;cd "$BASE/repo";python -Bu -m experiments.v3u_verify ;;
     *) echo "Unknown stage";exit 1 ;;
 esac
