@@ -83,6 +83,12 @@ stage guardheld bash experiments/v3t_guard_held.sh &
 extra_held=$!
 for p in "$extra_maps" "$extra_scores" "$extra_held";do wait "$p" || rc=1;done
 ((rc==0))
+stage gapmaps bash experiments/v3t_gap_map.sh &
+gm=$!
+stage gapscores bash experiments/v3t_gap_score.sh &
+gs=$!
+for p in "$gm" "$gs";do wait "$p" || rc=1;done
+((rc==0))
 stage table bash experiments/v3t_wait.sh table
 stage movie bash experiments/v3t_wait.sh movie
 stage verify python -Bu -m experiments.v3t_verify

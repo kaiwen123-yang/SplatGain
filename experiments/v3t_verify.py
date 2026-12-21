@@ -76,6 +76,13 @@ def verify():
         for t in new:
             assert digest(BASE/f"guard_boards/{k}/{t['arm']}/field.npz")==t['model']
         append('held_extra_'+k,4,len({t['model'] for t in new}),4*int(v[0]['views']),int(v[0]['views']))
+    gap=rows('gap_details')
+    assert len(gap)==42 and len(rows('gap_macro'))==4
+    for r in gap:
+        f=BASE/f"run/maps/{r['scene']}/{r['arm']}_{r['seed']}"
+        assert json.loads((f/'done.json').read_text())['output_sha']==r['image']
+    append('spacing_extra',42,len({t['image'] for t in gap}),287*6,287)
+    assert sum(t['new_fields'] for t in summary)==322 and sum(t['readouts'] for t in summary)==46754
     publish(PUB,'receipt',summary)
     table=PUB/'comparison.png'
     with Image.open(table) as im:

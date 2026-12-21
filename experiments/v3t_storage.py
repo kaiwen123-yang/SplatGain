@@ -86,6 +86,13 @@ def compact(family):
                 group=[BASE/f'boards/{n}/{tag}{a}/field.npz' for a in ('selective','pool','noedge','force','frequency')]
                 group.extend(BASE/f'guard_boards/{n}/{tag}{a}/field.npz' for a in ('guarded','guardpool'))
                 coalesce(str(n),group)
+    elif family=='spacing':
+        meta=read(PUB/'gap_details.csv')
+        assert len(meta)==42
+        for s in sorted(set(r['scene'] for r in meta)):
+            group=[DATA/f"maps/{s}/{r['arm']}_{r['seed']}/map.npz" for r in meta if r['scene']==s]
+            assert len(group)==6
+            coalesce(s,group)
     elif family=='tum':
         meta=read(PUB/'seals.csv')
         assert len(meta)==196

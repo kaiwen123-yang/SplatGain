@@ -125,6 +125,13 @@ def make():
         val=lambda b,tag='':float(side['0',tag+b]['ok10_pct'])
         s.row([title,sign(val(arm))[1:],sign(val(arm,'limit_'))[1:]]+[sign(val(arm,tag)-val(z,tag),6)
           for z in ('ddd',parent) for tag in ('','limit_')],j)
+    s.section('Q    追加探索 · 两次介入至少间隔 8 次写入','距离不足 8 步时使用直接解，不减少真实编辑预算。与原主组分开解释。')
+    s.row(['策略','成熟窗口','介入提案','实际介入','10 cm %','减直接法','减原模型','边缘变化','非边缘误改差'])
+    for j,r in enumerate(read(PUB/'gap_macro.csv')):
+        title=('开发' if r['split']=='dev' else '训练来源')+' · '+('Transformer' if r['arm']=='gap' else 'MLP')
+        s.row([title,r['windows'],r['offered'],r['accepted'],num(r,'ok10_pct',5),sign(r['change_vs_D']),
+               sign(r['change_vs_model']),sign(r['edge_change']),sign(r['harm_change'])],j)
+    s.note('在被拒绝的窗口仍使用直接几何方案。间隔控制同时改变次数和时序，不能单独归因于重叠。')
     s.note('数据来源    TUM RGB-D  /  J. Sturm et al.  /  IROS 2012     ·     走廊三次行走为同一场地。效果不能外推到新地点或板端。')
     assert s.y+40<9400
     image=s.page.crop((0,0,2512,s.y+40))
