@@ -1,6 +1,6 @@
 # SplatGain v3p 实验目录
 
-[下载完整对比视频](https://raw.githubusercontent.com/kaiwen123-yang/SplatGain/5ada4089ea113f7f04d701cbb7ed8ab2bbaa6140/results/v3p/comparison.mp4) · [研究规划](../../docs/IROS_SYSTEM.md) · [北京时间工作日志](../../logs/2026-12-21.md)
+[下载完整对比视频](https://raw.githubusercontent.com/kaiwen123-yang/SplatGain/5ada4089ea113f7f04d701cbb7ed8ab2bbaa6140/results/v3p/comparison.mp4) · [查看高清总表](comparison.png) · [实验分析](../../docs/V3P.md) · [研究规划](../../docs/IROS_SYSTEM.md) · [北京时间工作日志](../../logs/2026-12-21.md)
 
 ## 看片指南
 
@@ -26,6 +26,22 @@
 | limit_ 前缀 | 走廊几何加无深度颜色层最多 125 万个高斯 |
 
 预设主比较是完整 Transformer 对解析直接法与等参 MLP。追加训练和可变配额实验是后续诊断。所有处理均在 D57 上完成。当前是离线算法实验，不涉及平台实时性。
+
+另外增加了同时关闭局部相机修正和策略子点出生的控制。factorial.csv 里的 pose_only 和 child_only 以继续编辑旧高斯为前提，分别表示只开启相机修正或只开启策略子点。普通 RGB-D 融合的常规新增始终存在。两项的交互按“两项都开 − 仅相机 − 仅新增 + 两项都关”计算。
+
+## 复核材料
+
+- [历史地图和相机](references.csv) · [时间前缀](prefixes.csv) · [射线支持](ray_support.csv) · [走廊见证](visibility.csv) · [第 4、8 步反事实](forks.csv) · [模型与训练摘要](models.csv) · [精度头干预](precision_probe.csv)
+- [直接法初检](direct_check.csv) · [同起点对照](matched.csv) · [重放一致性](revisit_traces.csv) · [补充训练](refit_models.csv) · [两因素配对](factorial.csv)
+- [七段明细](tum.csv) · [逐场景](by_scene.csv) · [开发与训练内汇总](macro.csv) · [配对及删场景](paired.csv) · [删帧影响](influence.csv)
+- [逐像素增减](pixels.csv) · [实际预算](accounting.csv) · [姿态和出生](mechanism.csv) · [地图指纹](seals.csv) · [分距离与近远错误计数](depth_counts.csv) · [最终核对](receipt.csv)
+- [走廊每折和合计](corridor.csv) · [走廊实际编辑](decisions.csv) · [相对 v3o 的变化](impact.csv) · [可变新增动作](child_allocation.csv) · [共享区间](storage.csv) · [其他共享区间](storage_other.csv)
+
+TUM 的 fix_pp、harm_pp 相对普通融合。pixels.csv 另列相对 v3o 和共享相机的对照。配对表的 improvement 均统一为正值表示左侧方法较优。走廊 fold=0 汇总三折有效深度像素，点数取每折均值。种子 0 用于标记确定性对照。未见空间、独立全局闭环和相同硬件代价均需额外验证。
+
+## 复现范围
+
+[批处理入口](../../experiments/v3p_queue.sh)面向 D57 端的新工作目录，沿用历次实验已验证的数据、依赖、相机和地图。普通 RGB-D 输入、走廊关键帧、权重及可继续写入的地图不在公开仓库中。临时影片输入清理后可先运行 [v3p_frames](../../experiments/v3p_frames.py) 重建，再执行生成影片的程序。
 
 ## 图像与数据署名
 
