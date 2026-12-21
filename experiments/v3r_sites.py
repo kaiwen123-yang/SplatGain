@@ -26,7 +26,7 @@ def run(n):
     root=cor/'paths'/str(n)
     data=Packets(root,work)
     K=np.load(root/'K.npy')
-    old=np.load(Path(os.environ['PREV'])/f'corridor/maps/{n}/selection.npz')['sites']
+    old=None if n=='all' else np.load(Path(os.environ['PREV'])/f'corridor/maps/{n}/selection.npz')['sites']
     @lru_cache(40)
     def view(i):
         raw=decompress((root/'frames'/str(i)).read_bytes())
@@ -57,6 +57,7 @@ def run(n):
         audit.append(b)
         check.append(c)
         chosen_counts.update(int(g) for g in groups[selected])
+        if old is None:continue
         past.update(groups[old[j]].tolist())
         _,error,pixels,visible=projected(points,data.poses[c],K,view(c))
         def count(q,mask):return len(np.unique(pixels[q][mask[q]]))
@@ -66,6 +67,9 @@ def run(n):
             old_cells=len(np.unique(groups[old[j]])),new_cells=len(np.unique(groups[selected])),
             retained=int(np.isin(selected,old[j]).sum())))
         if j%150==0:print(n,j,flush=True)
+    if old is None:
+        np.savez(work/'selection.npz',sites=keys,review=audit,diagnostic=check)
+        return
     np.savez(work/'selection.npz',sites=keys,old=old,review=audit,diagnostic=check)
     out=Path('results/v3r')
     summary=dict(fold=n,blocks=len(keys),old_unique=len(past),new_unique=len(chosen_counts),

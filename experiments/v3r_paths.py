@@ -20,15 +20,9 @@ ROOT=COR/'paths'
 PUB=Path('results/v3r')
 
 
-def run(n):
-    cv2.setNumThreads(1)
-    base=OLD/f'center/splits/{n}'
-    dest=ROOT/str(n)
-    dest.mkdir(exist_ok=True)
-    meta,rows=verify(base)
-    K=np.load(base/'K.npy')
+def surface(base,n,old,rows):
     keys=keep(n)
-    assert n==meta['fold'] and all(lap(i)!=n and i%8!=4 for i in keys)
+    K=np.load(base/'K.npy')
     bank={int(r['id']):r['sha'] for r in rows}
     @lru_cache(maxsize=120)
     def sensor(i):
@@ -37,14 +31,6 @@ def run(n):
         assert sha256(b).hexdigest()==bank[i]
         mm=np.frombuffer(b,'<u2',offset=921600).reshape(480,640)
         return samples(mm.astype('f')*.001,K)
-    a,b=[Lap(OLD/'odom',base/'frames',K,k) for k in LAPS if k!=n]
-    open_map,first=build(a,b,OLD/'odom',LINK,False)
-    tracked,info=build(a,b,OLD/'odom',LINK,True)
-    with np.load(base/'track.npz') as z:
-        assert np.array_equal(z['ids'],keys)
-        old=z['poses']
-    discrepancy=np.max(abs(np.stack([tracked[i] for i in keys])-old))
-    assert discrepancy<1.e-6,discrepancy
     cams=old[1::3]
     ids=np.asarray(keys)[1::3]
     owner=np.array([lap(i) for i in ids])
@@ -81,6 +67,29 @@ def run(n):
     assert np.allclose(new[1::3],revised,atol=1.e-8) and np.isfinite(new).all()
     assert np.allclose(np.linalg.det(new[:,:3,:3]),1.,atol=1.e-6)
     assert set(map(int,bank))==set(keys)
+    return new,x,probe,rel
+
+
+def run(n):
+    cv2.setNumThreads(1)
+    base=OLD/f'center/splits/{n}'
+    dest=ROOT/str(n)
+    dest.mkdir(exist_ok=True)
+    meta,rows=verify(base)
+    K=np.load(base/'K.npy')
+    keys=keep(n)
+    assert n==meta['fold'] and all(lap(i)!=n and i%8!=4 for i in keys)
+    a,b=[Lap(OLD/'odom',base/'frames',K,k) for k in LAPS if k!=n]
+    open_map,first=build(a,b,OLD/'odom',LINK,False)
+    tracked,info=build(a,b,OLD/'odom',LINK,True)
+    with np.load(base/'track.npz') as z:
+        assert np.array_equal(z['ids'],keys)
+        old=z['poses']
+    discrepancy=np.max(abs(np.stack([tracked[i] for i in keys])-old))
+    assert discrepancy<1.e-6,discrepancy
+    new,x,probe,rel=surface(base,n,old,rows)
+    cams=old[1::3]
+    ids=np.asarray(keys)[1::3]
     for key in ('list.csv','K.npy','frames'):
         p=dest/key
         if not p.exists():p.symlink_to(base/key)

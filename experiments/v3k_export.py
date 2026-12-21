@@ -36,8 +36,8 @@ def export(manifest,frames,out):
             if j%500==0:print(j,flush=True)
 
 
-def fold(root,out):
-    for n in LAPS:
+def fold(root,out,folds=LAPS):
+    for n in folds:
         src=root/str(n)
         info,rows=verify(src)
         cams=poses(src/'track.npz',keep(n))

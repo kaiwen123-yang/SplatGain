@@ -19,7 +19,7 @@ def lap(i):
 
 
 def keep(fold):
-    if fold not in LAPS:
+    if fold not in LAPS and fold!='all':
         raise ValueError('unknown holdout')
     return [i for i in range(10204) if lap(i) not in (0,fold) and i%8 in (0,3,6)]
 

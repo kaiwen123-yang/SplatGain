@@ -12,7 +12,7 @@ from splatgain.v3r_policy import NAMES,LIMITED,providers,panel,fit,choose,accept
 
 
 @torch.inference_mode()
-def build(n):
+def build(n,arms=NAMES,limited=LIMITED):
     torch.set_num_threads(1)
     cv2.setNumThreads(1)
     root=ROOT/f'paths/{n}'
@@ -23,7 +23,8 @@ def build(n):
     K=np.load(root/'K.npy')
     K[:2,2]-=1
     K[:2]/=4
-    with np.load(limit/'background.npz') as z:extra=len(z['center'])
+    if limited:
+        with np.load(limit/'background.npz') as z:extra=len(z['center'])
     models={k:model(k,11) for k in 'tdm'}
     count=len(sites)
     handles=[]
@@ -31,12 +32,12 @@ def build(n):
         h=tempfile.TemporaryFile(dir=os.environ['TMPDIR'])
         handles.append(h)
         return np.memmap(h,mode='w+',dtype='f',shape=(int(size),15))
-    full={a:reserve(data.offsets[-1]+16*count) for a in NAMES}
-    small={a:reserve(LIMIT) for a in LIMITED}
-    offsets={a:[0] for a in NAMES}
-    kept={a:[0] for a in LIMITED}
-    logs={a:[] for a in NAMES}
-    traces={a:[] for a in NAMES}
+    full={a:reserve(data.offsets[-1]+16*count) for a in arms}
+    small={a:reserve(LIMIT) for a in limited}
+    offsets={a:[0] for a in arms}
+    kept={a:[0] for a in limited}
+    logs={a:[] for a in arms}
+    traces={a:[] for a in arms}
     common_ids=sha256()
     digest=sha256(sites.astype('<i8').tobytes()+sources.astype('<i8').tobytes()).hexdigest()
     def payload(j):
@@ -56,7 +57,7 @@ def build(n):
                 assert np.isin(b[1],common).all()
                 common_ids.update(common.astype('<i8').tobytes())
                 offers=select(p,models)
-                for a in NAMES:
+                for a in arms:
                     net=models[providers(a)[0]][0]
                     plan,par=choose(p,a,offers)
                     stage=fit(p,a,plan,par,guard)
@@ -74,7 +75,7 @@ def build(n):
                     hi=lo+len(field)
                     full[a][lo:hi]=field
                     offsets[a].append(hi)
-                    if a in LIMITED:
+                    if a in limited:
                         start=kept[a][-1]
                         stop=start+len(common)+m
                         assert stop+extra<=LIMIT
@@ -88,7 +89,7 @@ def build(n):
                                       out['pose'].numpy(),stage['pose'].numpy(),np.where(out['revoke'].numpy(),b[2],-1)))
             if t%40==0:print(n,t,count,flush=True)
     receipts=[]
-    for a in NAMES:
+    for a in arms:
         d=base/'maps'/a
         d.mkdir(exist_ok=True)
         x,y,parents,pos,pre,undo=map(np.stack,zip(*traces[a],strict=True))
@@ -99,7 +100,7 @@ def build(n):
         info=dict(fold=n,inputs=data.meta['inputs'],poses=data.meta['poses'],sites=digest,
                    model=signature(models,a),blocks=count,**{k:sum(r[k] for r in logs[a]) for k in logs[a][0]})
         package(d,full[a][:offsets[a][-1]],offsets[a],data.cams,info,a)
-        if a in LIMITED:
+        if a in limited:
             tag='limit_'+a
             package(limit/tag,small[a][:kept[a][-1]],kept[a],data.cams,
                     dict(**info,ids=common_ids.hexdigest(),extra_points=extra,limit=LIMIT),tag)
