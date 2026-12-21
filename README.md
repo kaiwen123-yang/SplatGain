@@ -1,5 +1,13 @@
 # SplatGain
 
+**2026-12-21 · v3t 学习何时介入**
+
+[唯一规划](docs/IROS_SYSTEM.md) · [实验报告](docs/V3T.md) · [方法与公式](docs/V3T_METHOD.md) · [高清总表](results/v3t/comparison.png) · [观看对比影片](https://raw.githubusercontent.com/kaiwen123-yang/SplatGain/708df3db89802d22cd706e07678129a9cfbcad2c/results/v3t/comparison.mp4) · [全部结果](results/v3t/README.md)
+
+四段 fr1 的 10 cm 正确率，主组 66.01274%、直接法 66.06310%、同参 MLP 66.04730%、v3s 66.05608%。主组没有同时保住边缘和降低非边缘误改。三折同轨迹走廊多出的正确像素相对总体数量很少。保留负结果，未升级默认策略，未作实时或 NX 结论。
+
+---
+
 **2026-12-21 · v3s 条件更新与整圈复核**
 
 [唯一研究规划](docs/IROS_SYSTEM.md) · [实验报告](docs/V3S.md) · [方法与论文证据](docs/V3S_EVIDENCE.md) · [对照影片](https://raw.githubusercontent.com/kaiwen123-yang/SplatGain/45bc569a6996141e6cc8bf621819f19a5475d61a/results/v3s/comparison.mp4) · [高清总表](results/v3s/comparison.png) · [完整数据](results/v3s/README.md)
