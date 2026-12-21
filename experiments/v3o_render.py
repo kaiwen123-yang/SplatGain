@@ -44,7 +44,7 @@ def diagnose(args):
 
 
 @torch.inference_mode()
-def score(n,key,net):
+def score(n,key,net,*,reference='joint'):
     cor=Path(os.environ['COR'])
     root=cor/f'sg-v3k/center/splits/{n}'
     work=cor/('limit' if key.startswith('limit_') else 'maps')/str(n)
@@ -55,7 +55,7 @@ def score(n,key,net):
     model=folder/'field.npz'
     bg=work/'maps/background.npz'
     header=json.loads((folder/'done.json').read_text())
-    control=cor/f'maps/{n}/vis/joint'
+    control=cor/f'maps/{n}/vis/{reference}'
     base=json.loads((control/'rendered.json').read_text())
     cameras=np.load(root/'queries.npy')
     if (header['inputs']!=base['inputs'] or header['poses']!=base['track'] or header['version']!=key or
