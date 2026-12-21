@@ -26,22 +26,25 @@ def factors(poses,i,j):
     return A[:,6:]
 
 
-def correct(poses,labels,links,*,smooth=True):
+def correct(poses,labels,links,*,smooth=True,protect=()):
     if not links:raise ValueError('no supported loop observations')
     n=len(poses)
     adjacent=np.flatnonzero(labels[:-1]==labels[1:]) if smooth else np.empty(0,dtype=int)
     records=[(i+1,i,np.zeros(6)) for i in adjacent]+links
+    records.extend((a,b,np.zeros(6)) for a,b in protect)
     i,j,z=[np.asarray(t) for t in zip(*records,strict=True)]
     assert (labels[i[len(adjacent):]]!=labels[j[len(adjacent):]]).all()
     A=factors(poses,i,j)
     scale=np.broadcast_to([.048]*3+[.021]*3,z.shape).copy()
     scale[:len(adjacent)]=[.017]*3+[.008]*3
+    if len(protect):scale[-len(protect):]=[.005]*3+[.002]*3
     prior=diags(np.tile(1./np.square([.11]*3+[.040]*3),n-1))
     x=np.zeros((n-1)*6)
     for _ in range(6):
         residual=((A@x).reshape(-1,6)-z)/scale
         weights=1./(1.+np.square(residual).sum(1)/16.)
         weights[:len(adjacent)]=1.
+        if len(protect):weights[-len(protect):]=1.
         W=A.T@diags((weights[:,None]/scale**2).ravel())
         trial=spsolve(W@A+prior,W@z.ravel())
         assert np.isfinite(trial).all()

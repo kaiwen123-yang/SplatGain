@@ -20,7 +20,7 @@ ROOT=COR/'paths'
 PUB=Path('results/v3r')
 
 
-def surface(base,n,old,rows):
+def surface(base,n,old,rows,*,exclude=()):
     keys=keep(n)
     K=np.load(base/'K.npy')
     bank={int(r['id']):r['sha'] for r in rows}
@@ -34,11 +34,14 @@ def surface(base,n,old,rows):
     cams=old[1::3]
     ids=np.asarray(keys)[1::3]
     owner=np.array([lap(i) for i in ids])
+    eligible=np.ones(len(ids),bool)
+    if len(exclude):eligible=(abs(ids[:,None]-np.asarray(exclude).reshape(1,-1))>27).all(1)
     rel=[]
     probe=[]
     for j,i in enumerate(ids):
+        if not eligible[j]:continue
         T=cams[j]
-        other=np.flatnonzero(owner!=owner[j])
+        other=np.flatnonzero((owner!=owner[j])&eligible)
         use=other[np.argsort(pose_cost(cams[other],T),kind='stable')[:4]]
         worlds=[(cams[k],sensor(ids[k])) for k in use]
         S,ok,dist=refine(T,sensor(i),worlds,K)
