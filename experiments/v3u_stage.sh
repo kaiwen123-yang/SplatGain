@@ -51,6 +51,7 @@ PY
         pool score 3 python -Bu "$RENDER" experiments.v3u_eval
         wait_ok maps
         python -Bu -m experiments.v3u_report
+        python -Bu -m experiments.v3u_thresholds
         ;;
     regions)
         wait_ok scores
