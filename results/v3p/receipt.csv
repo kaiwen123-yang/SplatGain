@@ -1,0 +1,11 @@
+scene,new,controls,variants,planned_per_variant,scored_per_variant,failures_included,distinct_new
+1_desk,69,8,77,14,14,0,69
+1_desk2,69,8,77,15,15,0,69
+1_room,69,8,77,33,33,0,69
+1_xyz,69,8,77,19,19,0,68
+2_desk,69,8,77,72,54,0,69
+2_xyz,69,8,77,90,90,0,69
+3_long_office_household,69,8,77,62,62,0,69
+lap1,30,3,33,398,398,1,30
+lap2,30,3,33,372,372,3,30
+lap3,30,3,33,388,388,2,30
