@@ -95,7 +95,7 @@ def corridor(n):
     rows={a:read(base/a/'scores.csv') for a,_ in ARMS}
     heat={}
     for key,_ in ARMS:
-        if key in ('go','coupled','adaptive'):continue
+        if key in ('go','coupled','adaptive') and not (base/key/'grid.npz').exists():continue
         with np.load(base/key/'grid.npz') as q:
             assert np.array_equal(q['ids'],order)
             heat[key]=q['cells'].astype('i4')
