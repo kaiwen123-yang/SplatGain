@@ -7,7 +7,6 @@ import numpy as np
 from experiments.v3h_stream_report import read,publish
 
 PUB=Path(__file__).resolve().parents[1]/'results/v3r'
-C=Path(os.environ['COR'])
 FEATURES=('location_review','same_cost_action','precision')
 BINARY=list(product((0,1),repeat=3))
 
@@ -68,6 +67,7 @@ def tum():
 
 
 def events():
+    C=Path(os.environ['COR'])
     rows=[]
     for n in [1,2,3,'all']:
         d=C/f'maps/{n}'
