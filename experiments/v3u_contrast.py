@@ -3,7 +3,7 @@ from pathlib import Path
 import cv2,torch,hashlib,os,sys,gzip,fcntl,time
 from statistics import mean
 from experiments.v3u_train import init,load,BS,EPOCHS,subset,threshold,choose,predict,objective,checksum,Continuous,read,publish,DATA,SEEDS,PUB,signature,digest
-from experiments.v3u_stream import ORDER,run
+from experiments.v3u_stream import ORDER,run,NAMES
 from experiments.v3r_report import DEV,TRAIN,FIELDS
 import numpy as np
 from splatgain.v3u_contrast import robust_loss
