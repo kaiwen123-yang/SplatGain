@@ -47,6 +47,25 @@ class TestV3R(unittest.TestCase):
         self.assertLessEqual(np.linalg.norm(d[:,:3],axis=1).max(),.18)
         with self.assertRaises(ValueError):correct(T,labels,[])
 
+    def test_loop_protection_limits_relative_twist(self):
+        T=np.tile(np.eye(4),(4,1,1))
+        labels=np.array([0,0,1,1])
+        link=[(2,0,np.array([.07,0,0,0,0,.01]))]
+        _,base=correct(T,labels,link)
+        _,guarded=correct(T,labels,link,protect=[(2,0)])
+        self.assertLess(np.linalg.norm(guarded[2]),np.linalg.norm(base[2]))
+        self.assertTrue(np.array_equal(guarded[0],np.zeros(6)))
+
+    def test_decomposition_interactions(self):
+        from experiments.v3r_effects import decompose
+        scores={key:3*(key[0]=='t')-2*(key[1]=='t')+4*(key[0:2]=='tt')+6*(key=='ttt') for key in CUBES['d']}
+        r=decompose(scores,'d')
+        self.assertEqual(r['location_review'],7.)
+        self.assertEqual(r['same_cost_action'],2.)
+        self.assertEqual(r['precision'],2.)
+        self.assertEqual(r['change'],11.)
+        self.assertLess(r['same_cost_action_min'],0.)
+
     def test_graph_lever_arm(self):
         t=np.tile(np.eye(4),(3,1,1))
         t[1,:3,3]=[.3,2.,-1.]
