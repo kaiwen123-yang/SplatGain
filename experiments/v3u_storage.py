@@ -75,7 +75,7 @@ def compact(family):
         sums=[digest(p) for p in paths]
         for p,b,sha in zip(paths,share(paths),sums,strict=True):
             assert digest(p)==sha
-            rows.append(dict(scope=group,group=p.parent.name,bytes=p.stat().st_size,shared_ranges=b,file_sha=sha))
+            rows.append(dict(scope=group,group=str(p.parent.relative_to(BASE)),bytes=p.stat().st_size,shared_ranges=b,file_sha=sha))
     if family=='corridor':
         for n in (1,2,3):
             for tag in ('','limit_'):
@@ -87,6 +87,11 @@ def compact(family):
         for scene in sorted(set(r['scene'] for r in meta)):
             paths=[DATA/f"maps/{scene}/{r['arm']}_{r['seed']}/map.npz" for r in meta if r['scene']==scene]
             assert len(paths)==32
+            for name in ('cold','contrast'):
+                more=read(PUB/f'{name}_tum.csv')
+                assert len(more)==42
+                paths.extend(BASE/f"{name}/maps/{scene}/{r['arm']}_{r['seed']}/map.npz" for r in more if r['scene']==scene)
+            assert len(paths)==44
             coalesce(scene,paths)
     else:raise ValueError(family)
     publish(PUB,'storage_'+family,rows)

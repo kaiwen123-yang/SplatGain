@@ -37,6 +37,7 @@ case "$1" in
     analytic*) wait_ok refs;python -Bu -m experiments.v3u_stream analytic "${1#analytic}" 3 ;;
     learn) wait_ok forks;bash experiments/v3u_fit.sh ;;
     ready) wait_ok forks;bash experiments/v3u_ready.sh ;;
+    contrast) wait_ok learn;bash experiments/v3u_contrast.sh ;;
     cold) wait_ok forks;bash experiments/v3u_cold.sh ;;
     calibration) wait_ok learn cold_joint cold_pool;python -Bu -m experiments.v3u_calibration ;;
     maps)

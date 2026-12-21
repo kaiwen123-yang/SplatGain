@@ -32,7 +32,7 @@ def make():
     count=read(PUB/'map_bytes.csv')
     result,=read(PUB/'verdict.csv')
     s=Sheet()
-    s.page=Image.new('RGB',(2512,10500),WHITE)
+    s.page=Image.new('RGB',(2512,11200),WHITE)
     s.d=ImageDraw.Draw(s.page)
     s.rect(0,0,2512,288,INK)
     s.rect(54,46,10,100,'#6DE3C8')
@@ -155,6 +155,13 @@ def make():
     for j,(band,name) in enumerate([('edge','边缘'),('within4','非边缘  ≤ 4 px'),('four_to_sixteen','4 < 距离 ≤ 16 px'),('beyond16','距离 > 16 px')]):
         s.row([name,num(dist['dev','ddd',band],'share_pct',3)]+[sign(dist['dev',bandkey,band][col],5)
             for bandkey in ('snet','tnet','ddd','pool') for col in ('rate_pp','whole_pp')],j)
+    title('R','追加探索 · 同一状态只改变一项','已看过短期诊断。每个起点比较十二对相邻组合，结合两种后续策略监督。此处不更换主组。')
+    pairwise=table('contrast_macro','split','arm')
+    s.row(['条件','全图 %','边缘 %','纠正 %','误改 %','MAE cm','漏面 %','PSNR','LPIPS'])
+    for j,(split,arm) in enumerate([(q,z) for q in ('dev','training') for z in ('joint','pool')]):
+        row=pairwise[split,arm]
+        s.row([('开发' if split=='dev' else '训练来源')+(' · Transformer' if arm=='joint' else ' · MLP')]+
+            [num(row,f,5) for f in ('ok10_pct','edge10_pct','fix_pp','harm_pp','mae_cm','miss_pct','psnr','lpips')],j,arm=='joint')
     s.note('外部系统采用原生建图。只核对封存条件下的地图质量，本轮没有独立新场地、机器人运行或 Orin NX 耗时功耗结论。')
     s.note('来源     SplatGain  /  results/v3u      ·      10 cm 以内含边界，漏面计错。其余消融和逐种子复核见公开 CSV。')
     assert s.y+40<s.page.height
@@ -164,7 +171,7 @@ if __name__=='__main__':
     import os,time
     from pathlib import Path
     from experiments.v3u_thresholds import run
-    for key in ('cold','follow','distance'):
+    for key in ('cold','follow','distance','contrast'):
         path=Path(os.environ['BASE'])/f'log/{key}.exit'
         while not path.is_file():time.sleep(5)
         if path.read_text().strip()!='0':raise ValueError(key)
