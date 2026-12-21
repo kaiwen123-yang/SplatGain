@@ -71,6 +71,7 @@ rc=0
 for p in "${pids[@]}";do wait "$p" || rc=1;done
 ((rc==0))
 stage gate python -Bu -m experiments.v3t_gate
+stage schedule python -Bu -m experiments.v3t_schedule
 stage distance bash -c 'cd "$DATA"; python -Bu -m experiments.v3t_distance'
 stage inventory python -Bu -m experiments.v3t_inventory
 # Paired post-hoc safety check. Kept out of the pre-registered main comparison.

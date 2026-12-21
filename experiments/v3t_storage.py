@@ -106,6 +106,14 @@ def previews(commit):
     receipt('comparison.png',commit)
     tmp=BASE/'tmp'
     files=[tmp/f'head_{i}.png' for i in range(7)]+[tmp/'board.png']
+    first=tmp/'first_edges.csv'
+    if first.exists():
+        old=read(first)
+        new=read(receipt('edge_summary.csv',commit))
+        assert len(old)==len(new)==44
+        for a,b in zip(old,new,strict=True):
+            assert all(a[k]==b[k] for k in a if a['region']=='interior' or k!='harm_delta_pp')
+        files.append(first)
     count=discard(files)
     publish(PUB,'temporary',[dict(kind='checked_previews',files=len(files),logical_bytes=count,verified=commit)])
     print('temporary',count)
