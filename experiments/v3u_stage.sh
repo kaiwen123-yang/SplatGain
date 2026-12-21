@@ -31,9 +31,12 @@ case "$1" in
     revisit) wait_ok replay1 replay2 replay3;python -Bu -m experiments.v3u_revisit collect ;;
     direct*) python -Bu -m experiments.v3u_direct "${1#direct}" 2 ;;
     anchors) wait_ok direct0 direct1;python -Bu "$RENDER" experiments.v3u_anchor ;;
+    analyscore) wait_ok analytic0 analytic1 analytic2;python -Bu "$RENDER" experiments.v3u_analytic ;;
+    panels) wait_ok refs;python -Bu "$RENDER" experiments.v3u_film_check ;;
     forks) wait_ok refs;bash experiments/v3u_collect.sh ;;
     analytic*) wait_ok refs;python -Bu -m experiments.v3u_stream analytic "${1#analytic}" 3 ;;
     learn) wait_ok forks;bash experiments/v3u_fit.sh ;;
+    ready) wait_ok forks;bash experiments/v3u_ready.sh ;;
     maps)
         wait_ok learn anchors
         pool write "${NMAP:-17}" python -Bu -m experiments.v3u_stream map

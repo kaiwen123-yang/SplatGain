@@ -37,8 +37,8 @@ batch(){
     ((rc==0))
 }
 batch refs ledger1 ledger2 ledger3 direct0 direct1 replay1 replay2 replay3
-batch anchors revisit forks analytic0 analytic1 analytic2
-run learn
+batch anchors revisit forks analytic0 analytic1 analytic2 analyscore panels
+batch learn ready
 batch maps scores board1 board2 board3 held1 held2 held3 views diagnostics regions follow distance
 batch table film
 run verify

@@ -40,7 +40,7 @@ def load(arm,k,device='cuda'):
 def predict(net,x,index):
     return torch.cat([scores(net(subset(x,index[i:i+BS])),net.arm) for i in range(0,len(index),BS)])
 
-def train(arm,k,pack):
+def train(arm,k,pack,initializer=init):
     dest=DATA/f'fit/{arm}_{k}'
     dest.mkdir(exist_ok=True)
     if (dest/'receipt.csv').exists():load(arm,k,'cpu');return
@@ -55,7 +55,7 @@ def train(arm,k,pack):
     log=[]
     start=time.monotonic()
     for fold in (0,1,2,-1):
-        net,parent=init(arm,k)
+        net,parent=initializer(arm,k)
         net.train()
         ids=torch.where(roles!=fold)[0]
         opt=torch.optim.AdamW([dict(params=[v for n,v in net.named_parameters() if n.startswith(('regret.','compress.','across.','refine.','support.','spread.'))],lr=8.e-5),
