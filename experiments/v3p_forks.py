@@ -30,6 +30,11 @@ def support(state,x,later):
 
 def rollout(state,p,plan,par,later,views,others,frozen=False,force=None):
     out=realize(p,plan,par,frozen,force)
+    return replay(state,p,out,later,views,others)
+
+
+def replay(state,p,out,later,views,others):
+    """Replay the actual edit, including nonlinear parent and child shifts."""
     current=apply(state,p.x,out)
     results=[]
     ids=p.x['ids'].numpy()
