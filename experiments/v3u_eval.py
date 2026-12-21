@@ -8,7 +8,11 @@ from experiments.v3u_stream import DATA,JOBS,SCENES,read
 def run(slot,slots):
     os.chdir(DATA)
     ref=Path(os.environ['VR'])/'run/scores'
-    done=Path(os.environ['BASE'])/'log/maps.exit'
+    log=Path(os.environ['BASE'])/'log'
+    done=log/'maps.exit'
+    if DATA.name=='contrast' and (log/'reuse.active').is_file():
+        while not (log/'reuse.exit').is_file():time.sleep(4)
+        if (log/'reuse.exit').read_text().strip()!='0':raise ValueError('additional writer failed')
     net=metric()
     pending=[(s,a,k) for a,k in JOBS for s in SCENES][slot::slots]
     while pending:
