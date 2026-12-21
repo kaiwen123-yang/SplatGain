@@ -12,7 +12,7 @@ B=DATA.parent
 def audit():
     thresholds()
     def rows(k):return read(PUB/(k+'.csv'))
-    sizes=dict(anchors=7,references=98,revisit=36,branches=12800,edits=2752,diagnostic=12096,models=18,
+    sizes=dict(cold_tum=42,cold_models=6,cold_macro=4,analytic=7,panel_check=28,anchors=7,references=98,revisit=36,branches=12800,edits=2752,diagnostic=12096,models=18,
         permutation=1512,timing=1344,allocation=144,foregone=16,combinations=16,film_frames=287,film_focus=3,
         tum=329,seals=224,cost=224,corridor=100,corridor_receipts=75,decisions=24,
         distance=64,distance_scenes=672,pair_scenes=714,region_scenes=756,pair_summary=68,region_summary=72,map_bytes=15)
@@ -65,6 +65,17 @@ def audit():
             assert sum(int(k[old]) for k in slow)==sum(int(k[key]) for k in v)
     fields=len({r['field'] for r in rows('seals')})
     summary=[dict(protocol='TUM',new=224,unique_new=fields,conditions=47,queries=287,readouts=47*287)]
+    for r in rows('cold_models'):
+        p=B/f"cold/fit/{r['arm']}_{r['seed']}"
+        assert digest(p/'model.pt')==r['model'] and digest(p/'steps.csv')==r['trace']
+        recs=[v['parent'] for v in rows('cold_models') if v['seed']==r['seed']]
+        assert len(recs)==2 and len(set(recs))==1
+    cold=rows('cold_tum')
+    for r in cold:
+        p=B/f"cold/maps/{r['scene']}/{r['arm']}_{r['seed']}"
+        assert json.loads((p/'done.json').read_text())['output_sha']==r['field']
+    assert sum(int(v['views']) for v in cold)==6*287
+    summary.append(dict(protocol='TUM_cold',new=42,unique_new=len({r['field'] for r in cold}),conditions=6,queries=287,readouts=6*287))
     for n,views in zip('123',(398,372,388)):
         runs=[r for r in rows('corridor_receipts') if r['fold']==n]
         assert len(runs)==25 and len({r['cameras'] for r in runs})==len({r['inputs'] for r in runs})==1
@@ -77,7 +88,7 @@ def audit():
             assert int(r['views'])==views
         assert sum((B/'boards'/n/r['arm']/'field.npz').exists() for r in runs)==14
         summary.append(dict(protocol='held_'+n,new=14,unique_new=len(unique),conditions=25,queries=views,readouts=views*25))
-    assert sum(r['new'] for r in summary)==266 and sum(r['readouts'] for r in summary)==42439
+    assert sum(r['new'] for r in summary)==308 and sum(r['readouts'] for r in summary)==44161
     publish(PUB,'receipt',summary)
     sheet=PUB/'comparison.png'
     with Image.open(sheet) as img:

@@ -37,6 +37,7 @@ case "$1" in
     analytic*) wait_ok refs;python -Bu -m experiments.v3u_stream analytic "${1#analytic}" 3 ;;
     learn) wait_ok forks;bash experiments/v3u_fit.sh ;;
     ready) wait_ok forks;bash experiments/v3u_ready.sh ;;
+    cold) wait_ok forks;bash experiments/v3u_cold.sh ;;
     maps)
         wait_ok learn anchors
         pool write "${NMAP:-17}" python -Bu -m experiments.v3u_stream map

@@ -128,9 +128,45 @@ def make():
         assert len(rows)==3
         s.row([('限点  ' if v.startswith('limit_') else '')+lab[v.removeprefix('limit_')]]+
            [f"{mean(float(r[key]) for r in rows)/1.e6:.3f}" for key in ('geometry_bytes','background_bytes','delivered_map_bytes','update_weight_bytes')]+[rows[0]['format']],j,v=='joint')
+    title('N','相同随机初始张量 · 七段补充对照','取消 v3t 初始化。每个种子两种网络的初始参数和数据次序匹配，三种子分开拟合。')
+    cold=table('cold_macro','split','arm')
+    s.row(['条件','全图 %','边缘 %','纠正 %','误改 %','MAE cm','漏面 %','PSNR','LPIPS'])
+    for j,(split,arm) in enumerate([(q,z) for q in ('dev','training') for z in ('joint','pool')]):
+        row=cold[split,arm]
+        s.row([('开发' if split=='dev' else '训练来源')+(' · Transformer' if arm=='joint' else ' · MLP')]+
+            [num(row,f,5) for f in ('ok10_pct','edge10_pct','fix_pp','harm_pp','mae_cm','miss_pct','psnr','lpips')],j,arm=='joint')
+    title('O','换用 v3u 处理首步之后的交易','种子 11 开发起点。后续都由 v3u 决策。第 11 与 15 步只计算仍有足够帧的起点。')
+    v=table('endogenous_summary','split','arm','h')
+    s.row(['后续读出','起点数','首步 v3u','首步 MLP','首步无追加撤回','v3u 正例','v3u 负例','改用 v3t 后续'])
+    for j,h in enumerate(('5','7','11','15')):
+        row=v['dev','joint',h]
+        s.row(['第 '+h+' 步',row['n']]+[sign(v['dev',arm,h]['gain_pp'],6) for arm in ('joint','pool','no_undo')]+
+            [row['wins'],row['losses'],sign(row['prior_gain_pp'],6) if row['prior_gain_pp'] else '未测'],j,j==1)
+    title('P','场景敏感性与深度阈值','主组减对照，单位为百分点。对四场景枚举有放回重采样，区间仅为描述统计。')
+    tol=table('tolerance','split','metric','control')
+    s.row(['阈值','对直接法','2.5% 分位','97.5% 分位','对 MLP','2.5% 分位','97.5% 分位','对 v3t'])
+    for j,d in enumerate((2,5,10,20,50,100)):
+        name='ok'+str(d)+'_pct'
+        s.row([str(d)+' cm']+[sign(tol['dev',name,v][k]) for v in ('ddd','pool') for k in ('shift_pp','lo_scene_pp','hi_scene_pp')]+
+              [sign(tol['dev',name,'tnet']['shift_pp'])],j,d==10)
+    title('Q','离边缘多远仍在受影响？','四段开发。贡献按整幅图有效像素折算，其他各列在本区域内计算，单位为百分点。')
+    dist=table('distance','split','control','band')
+    s.row(['像素范围','占比 %','对 v3s','贡献','对 v3t','贡献','对直接法','贡献','对 MLP','贡献'])
+    for j,(band,name) in enumerate([('edge','边缘'),('within4','非边缘  ≤ 4 px'),('four_to_sixteen','4 < 距离 ≤ 16 px'),('beyond16','距离 > 16 px')]):
+        s.row([name,num(dist['dev','ddd',band],'share_pct',3)]+[sign(dist['dev',bandkey,band][col],5)
+            for bandkey in ('snet','tnet','ddd','pool') for col in ('rate_pp','whole_pp')],j)
     s.note('外部系统采用原生建图。只核对封存条件下的地图质量，本轮没有独立新场地、机器人运行或 Orin NX 耗时功耗结论。')
     s.note('来源     SplatGain  /  results/v3u      ·      10 cm 以内含边界，漏面计错。其余消融和逐种子复核见公开 CSV。')
     assert s.y+40<s.page.height
     s.page.crop((0,0,2512,s.y+40)).save(PUB/'comparison.png',optimize=True)
     print('table',2512,s.y+40)
-if __name__=='__main__':make()
+if __name__=='__main__':
+    import os,time
+    from pathlib import Path
+    from experiments.v3u_thresholds import run
+    for key in ('cold','follow','distance'):
+        path=Path(os.environ['BASE'])/f'log/{key}.exit'
+        while not path.is_file():time.sleep(5)
+        if path.read_text().strip()!='0':raise ValueError(key)
+    run()
+    make()

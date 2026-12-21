@@ -38,7 +38,10 @@ batch(){
 }
 batch refs ledger1 ledger2 ledger3 direct0 direct1 replay1 replay2 replay3
 batch anchors revisit forks analytic0 analytic1 analytic2 analyscore panels
+run cold &
+cold_job=$!
 batch learn ready
 batch maps scores board1 board2 board3 held1 held2 held3 views diagnostics regions follow distance
+wait "$cold_job"
 batch table film
 run verify
