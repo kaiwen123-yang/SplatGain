@@ -22,6 +22,12 @@ if EXTRA:
     from experiments.v3q_sight import GRID,ARMS
     JOBS=JOBS+GRID
     NAMES=NAMES+ARMS
+    if '--veto' in sys.argv:
+        from experiments import v3q_veto as veto
+        JOBS=JOBS+veto.GRID
+        NAMES=NAMES+veto.ARMS
+        SKIP=SKIP+veto.ARMS
+        COMPARE['veto']=['vetomlp','vetodirect','skip','joint','plain']
     COMPARE['sight']=['joint','sightmlp','sightdirect','coupled','adaptive','go','freeze']
 
 
@@ -184,7 +190,7 @@ def corridor():
     small=collect(COR/'limit',limited,control='limit_joint')
     for n in (1,2,3):
         base=COR/f'maps/{n}'
-        logs=read(base/'decisions.csv')+(read(base/'sight_decisions.csv') if EXTRA else [])
+        logs=read(base/'decisions.csv')+(read(base/'sight_decisions.csv') if EXTRA else [])+(read(base/'veto_decisions.csv') if '--veto' in sys.argv else [])
         assert len(logs)==len(NAMES)
         reference=base/'vis/coupled'
         meta=json.loads((reference/'rendered.json').read_text())
