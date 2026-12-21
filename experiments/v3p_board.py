@@ -78,7 +78,7 @@ def observed(block,trial,live,fr):
 
 
 @torch.no_grad()
-def build(n,methods=ARMS,bounded=LIMITED,filename='decisions',loader=model,lookup=key):
+def build(n,methods=ARMS,bounded=LIMITED,filename='decisions',loader=model,lookup=key,adaptive=None):
     torch.set_num_threads(1);cv2.setNumThreads(1)
     root=ROOT/f'sg-v3k/center/splits/{n}'
     base=ROOT/f'maps/{n}'
@@ -92,13 +92,16 @@ def build(n,methods=ARMS,bounded=LIMITED,filename='decisions',loader=model,looku
     models={k:loader(k,11 if k!='direct' else 0) for k in dict.fromkeys(lookup(a) for a in methods)}
     count=len(sites)
     offsets={a:data.offsets+np.arange(count+1)*(0 if a in NOSPLIT else 6) for a in methods}
+    if adaptive is not None:
+        assert not bounded
+        offsets={a:np.zeros(count+1,dtype='i8') for a in methods}
     # File-backed arrays keep the full variants evictable, including on worker interruption.
     files=[]
     def slab(count):
         h=tempfile.TemporaryFile(dir=os.environ['TMPDIR'])
         files.append(h)
         return np.memmap(h,mode='w+',dtype='f',shape=(int(count),15))
-    final={a:slab(offsets[a][-1]) for a in methods}
+    final={a:slab(offsets[a][-1] if adaptive is None else data.offsets[-1]+16*count) for a in methods}
     small={a:slab(LIMIT) for a in bounded}
     log={a:[] for a in methods}
     trace={a:[] for a in methods}
@@ -126,19 +129,29 @@ def build(n,methods=ARMS,bounded=LIMITED,filename='decisions',loader=model,looku
                 admitted.append(hi)
                 id_hash.update(common.astype('<i8').tobytes())
                 donor=None
+                if adaptive is not None:test=adaptive.held(block[-1],p,w1)
                 for a in methods:
                     net=models[lookup(a)][0]
-                    plan,par=policy(p,net,a)
-                    x,y=donor if a in CROSS else (None,None)
-                    trial=realize(p,plan,par,a in FREEZE,x)
+                    if adaptive is None:
+                        plan,par=policy(p,net,a)
+                        x,y=donor if a in CROSS else (None,None)
+                        trial=realize(p,plan,par,a in FREEZE,x)
+                    else:
+                        plan,par=adaptive.action(p,a,net)
+                        trial=adaptive.fit(p,a,plan,par,test)
                     live=values(block,trial)
                     obs=(observed(block,trial,live,camera(w1,trial['delta']))+observed(block,trial,live,w2))*.5
-                    keep,_=settle(p,net,a,plan,obs)
-                    edit=realize(p,keep,par,a in FREEZE,y)
+                    if adaptive is None:
+                        keep,_=settle(p,net,a,plan,obs)
+                        edit=realize(p,keep,par,a in FREEZE,y)
+                    else:
+                        keep=adaptive.accepted(p,a,net,plan,obs)
+                        edit=adaptive.fit(p,a,keep,par,test)
                     if a=='direct':donor=(trial['pose'],edit['pose'])
                     state=values(block,edit)
                     rec=stats(plan,keep,trial,edit,obs,False)
                     assert len(state)==len(block[0])+rec['new']
+                    if adaptive is not None:offsets[a][j+1]=offsets[a][j]+len(state)
                     low,high=offsets[a][j:j+2]
                     final[a][low:high]=state
                     if a in bounded:
@@ -146,7 +159,9 @@ def build(n,methods=ARMS,bounded=LIMITED,filename='decisions',loader=model,looku
                         small[a][hi-6:hi]=state[-6:]
                         small[a][lo:hi,7:9]+=.5*np.log(len(state)/(hi-lo))
                     log[a].append(rec)
-                    trace[a].append((plan.numpy().astype('i1'),keep.numpy().astype('i1'),edit['parents'].numpy(),
+                    parents=edit['parents'].numpy()
+                    if adaptive is not None:parents=np.pad(parents,(0,16-len(parents)),constant_values=-1)
+                    trace[a].append((plan.numpy().astype('i1'),keep.numpy().astype('i1'),parents,
                                       edit['pose'].numpy(),trial['pose'].numpy(),np.where(edit['revoke'].numpy(),block[2],-1)))
             if first%40==0:print(n,first,count,flush=True)
     rows=[]
@@ -159,7 +174,7 @@ def build(n,methods=ARMS,bounded=LIMITED,filename='decisions',loader=model,looku
         np.savez_compressed(d/'edit.npz',actions=plan,kept=keep,parents=parent,pose=pose,stage=pre,undo=undo)
         info=dict(fold=n,inputs=data.meta['inputs'],poses=data.meta['poses'],sites=source_hash,
                   model=models[lookup(a)][1],blocks=count,**{k:sum(r[k] for r in log[a]) for k in log[a][0]})
-        package(d,final[a],offsets[a],data.cams,info,a)
+        package(d,final[a][:offsets[a][-1]],offsets[a],data.cams,info,a)
         if a in bounded:
             tag='limit_'+a
             package(limit/tag,small[a][:admitted[-1]],admitted,data.cams,

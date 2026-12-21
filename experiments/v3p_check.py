@@ -27,7 +27,11 @@ def check(d,a):
         assert int(t['rolled'])==int(t['old_rolled'])+int(t['new_rolled'])==int(t['writes'])-old-children
         if a!='motion':
             assert int(t['writes'])==64 and old+children==(64 if int(t['tail']) else 48)
-            assert children==(0 if a in ('old','directold','mlpold') else 8 if int(t['tail']) else 6)
+            if a in ('adaptive','flexmlp','flexdirect','freebirth'):
+                assert children%2==0 and children<=(20 if int(t['tail']) else 16)
+                assert int(t['initial_new'])>=children and int(t['initial_new'])<=20
+                assert int(t['initial_new'])%2==0
+            else:assert children==(0 if a in ('old','directold','mlpold') else 8 if int(t['tail']) else 6)
         else:assert not int(t['writes'])
     return receipt,ev,int((data.counts[records[:,1]]>1).sum()) if len(records) else 0
 
