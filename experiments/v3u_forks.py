@@ -15,7 +15,7 @@ from splatgain.v3u_local import proposals,review,encode,NAMES
 
 PUB=Path(__file__).resolve().parents[1]/'results/v3u'
 T=Path(os.environ['VT'])
-BANK=DATA/'work'
+BANK=DATA/'causal'
 FOLLOW=('policy','isolated')
 H=(5,7)
 def signature():
@@ -71,8 +71,9 @@ def future(state,p,edit,l,b,later,net,mode,forced=None):
     commit_sources(ledger,book,p.x,edit)
     next_frame=camera(later[0][1],edit['delta'])
     for h,(i,raw) in enumerate(later,1):
-        if h in H:results.append(render_dense(now,raw))
-        if h==H[-1]:break
+        if h==H[-1]:
+            results.append(render_dense(now,raw))
+            break
         fr=next_frame if h%2 else raw
         old=now
         now=append(old,ledger,book,i,fr)
@@ -81,6 +82,8 @@ def future(state,p,edit,l,b,later,net,mode,forced=None):
             continue
         if h==6:continue
         mid,end=later[h][1],later[h+1][1]
+        # Score the t+5 observation on the t+4 ingest, before preparing its t+5/t+6 transaction.
+        if h==4:results.append(render_dense(now,mid))
         next_frame=mid
         if mode=='isolated':
             trace.append((0,0,0))

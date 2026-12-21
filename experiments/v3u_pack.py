@@ -62,4 +62,10 @@ def build():
     publish(PUB,'branches',raw)
     publish(PUB,'edits',edits)
     print('prefixes',len(rows),'training',sum(t>=0 for t in parts),'outcomes',len(raw),'distinct retained per prefix',sum(r['unique'] for r in edits[::8]))
-if __name__=='__main__':build()
+if __name__=='__main__':
+    import time
+    gate=DATA.parent/'log/causal.exit'
+    if (DATA.parent/'log/recheck_clock').exists():
+        while not gate.is_file():time.sleep(5)
+        assert gate.read_text().strip()=='0'
+    build()

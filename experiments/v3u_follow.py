@@ -26,10 +26,10 @@ def forward(state,p,out,l,b,later,net):
         now=append(now,ledger,book,i,frame)
         if h==end-1:continue
         mid,next_=later[h][1],later[h+1][1]
-        u,w,g=packet(before,now,ledger,book,frame,witness,mid)
         # Evaluate h+1 first, when it is a readout. Only then consume it for the next proposal.
         if h+1 in H:
             evidence[h+1]=(render_dense(now,mid),tuple(decisions))
+        u,w,g=packet(before,now,ledger,book,frame,witness,mid)
         plan,par,j,_,_,_,d,_=decide(u,net,frame,mid,w,g,'joint')
         _,edit,*_=settle(now,u,g,plan,par,d,mid,next_,True)
         now=apply(now,u.x,edit)
