@@ -151,9 +151,13 @@ def story():
          ('评价范围','四段开发与三段训练来源分开。所有方法使用相同查询和有效参考深度。')]),7*RATE
     records=[]
     replay={}
+    historical={}
+    prior={('1_desk2',279):'桌面边界与远处稳定面',('2_desk',1439):'训练来源的整体失准'}
     factors={'找回旧修复最多':'restored','全图净增最多':'net','全图净增最少':'net'}
     def save(img,meta):
         records.append(meta)
+        key=(meta['scene'],meta['index'])
+        if key in prior:historical[prior[key]]=(img.copy(),meta)
         if meta['scene'] not in SCENES[:4]:return
         for kind,key in factors.items():
             direction=-1 if kind.endswith('最少') else 1
@@ -164,13 +168,16 @@ def story():
     assert len(records)==287
     publish(PUB,'film_frames',records)
     selected=[]
-    for z,(kind,(img,r)) in enumerate(replay.items(),1):
+    assert len(historical)==2
+    for z,(kind,(img,r)) in enumerate([*historical.items(),*replay.items()],1):
         d=ImageDraw.Draw(img)
         d.rectangle((0,0,W,104),fill=BG)
-        label(d,(27,44),'开发帧复查    /    '+kind,34,WHITE,True)
-        label(d,(28,85),f"{TITLES[SCENES.index(r['scene'])]}    第 {r['index']} 帧      ·      按种子 11 的实际像素数回看极值，不能代替场景均值",21,TEXT)
-        label(d,(1569,47),f'{z:02d}   /   03',23,MINT,True,'rm')
-        selected.append(dict(rank=z,**r))
+        old=kind in historical
+        label(d,(27,44),('上轮案例复查' if old else '开发帧复查')+'    /    '+kind,34,WHITE,True)
+        note='v3t 报告中的同帧回放，种子 11，右下为相对 v3t 的逐像素变化' if old else '按种子 11 的实际像素数回看极值，不能代替场景均值'
+        label(d,(28,85),f"{TITLES[SCENES.index(r['scene'])]}    第 {r['index']} 帧      ·      {note}",21,TEXT)
+        label(d,(1569,47),f'{z:02d}   /   05',23,MINT,True,'rm')
+        selected.append(dict(rank=z,example=('historical' if old else 'extreme'),**r))
         yield img,5*RATE
     publish(PUB,'film_focus',selected)
     yield card('SPLATGAIN   /   v3u      02','用另外两圈建图，读出目标整圈',
@@ -208,7 +215,7 @@ def encode():
             if total%160==0:print(total,flush=True)
         enc.stdin.close()
         assert enc.wait()==0
-    assert total==2517 and tmp.stat().st_size<100*1024**2
+    assert total==2637 and tmp.stat().st_size<100*1024**2
     subprocess.run(['ffmpeg','-v','error','-xerror','-nostdin','-i',tmp,'-f','null','-'],check=True)
     tmp.replace(PUB/'comparison.mp4')
     print('checked',total,flush=True)
