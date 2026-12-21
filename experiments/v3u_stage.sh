@@ -59,6 +59,8 @@ PY
         python -Bu -m experiments.v3u_report
         python -Bu -m experiments.v3u_thresholds
         ;;
+    blocks) wait_ok board1 board2 board3;python -Bu -m experiments.v3u_survival blocks ;;
+    trajectories) wait_ok maps;python -Bu -m experiments.v3u_survival streams ;;
     distance) wait_ok scores;python -Bu -m experiments.v3u_distance ;;
     regions)
         wait_ok scores

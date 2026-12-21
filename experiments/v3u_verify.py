@@ -12,7 +12,7 @@ B=DATA.parent
 def audit():
     thresholds()
     def rows(k):return read(PUB/(k+'.csv'))
-    sizes=dict(contrast_models=6,contrast_tum=42,contrast_macro=4,within_train=24,cold_tum=42,cold_models=6,cold_macro=4,analytic=7,panel_check=28,anchors=7,references=98,revisit=36,branches=12800,edits=2752,diagnostic=12096,models=18,
+    sizes=dict(block_effects=21,trajectory_effects=210,matched_horizon=24,contrast_models=6,contrast_tum=42,contrast_macro=4,within_train=24,cold_tum=42,cold_models=6,cold_macro=4,analytic=7,panel_check=28,anchors=7,references=98,revisit=36,branches=12800,edits=2752,diagnostic=12096,models=18,
         permutation=1512,timing=1344,allocation=144,foregone=16,combinations=16,film_frames=287,film_focus=5,
         tum=329,seals=224,cost=224,corridor=100,corridor_receipts=75,decisions=24,
         distance=64,distance_scenes=672,pair_scenes=714,region_scenes=756,pair_summary=68,region_summary=72,map_bytes=15)
