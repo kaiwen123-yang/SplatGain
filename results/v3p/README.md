@@ -1,6 +1,6 @@
 # SplatGain v3p 实验目录
 
-[下载完整对比视频](https://raw.githubusercontent.com/kaiwen123-yang/SplatGain/main/results/v3p/comparison.mp4) · [研究规划](../../docs/IROS_SYSTEM.md) · [北京时间工作日志](../../logs/2026-12-21.md)
+[下载完整对比视频](https://raw.githubusercontent.com/kaiwen123-yang/SplatGain/5ada4089ea113f7f04d701cbb7ed8ab2bbaa6140/results/v3p/comparison.mp4) · [研究规划](../../docs/IROS_SYSTEM.md) · [北京时间工作日志](../../logs/2026-12-21.md)
 
 ## 看片指南
 
