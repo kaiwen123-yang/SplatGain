@@ -119,11 +119,10 @@ def coalesce():
     publish(OUT,'storage',rows)
 
 
-def finish():
-    assert len(read(OUT/'coverage.csv'))==7 and len(read(OUT/'decisions.csv'))==60
-    assert len(read(OUT/'storage.csv'))==379
-    out=[references(True),inputs(),exported(['all'])]
-    blocks=[]
+def ledger():
+    # Retain compact map packets used by the next solver. Ledger NPZ files fed only association.
+    assert len(read(OUT/'inventory.csv'))==78
+    files=[]
     for n in [1,2,3,'all']:
         d=C/f'maps/{n}'
         seal=verify(C/f'paths/{n}')[0]
@@ -132,9 +131,20 @@ def finish():
         assert q['trajectory']==r['track']==seal['poses'] and q['points']==r['points']
         assert len(read(d/'decisions.csv'))==(6 if n=='all' else 18)
         assert (d/'selection.npz').exists() and (d/'pairs.npz').exists()
-        blocks.extend(d/f'ledger/{i}.npz' for i in keep(n)[1::3])
-        blocks.extend(d/f'pack/{j}.npz' for j in range(seal['anchors']))
-    out.append(release('rebuildable_packets',blocks))
+        assert all((d/f'pack/{j}.npz').is_file() for j in range(seal['anchors']))
+        assert all((d/f"maps/{v['arm']}/field.npz").is_file() for v in read(d/'decisions.csv'))
+        if n!='all':assert len(read(d/'reviews.csv'))==3
+        assert len(read(d/'ledger/ledger.csv'))==seal['anchors']
+        files.extend(d/f'ledger/{i}.npz' for i in keep(n)[1::3])
+    return release('ledger_only',files)
+
+
+def finish():
+    assert len(read(OUT/'coverage.csv'))==7 and len(read(OUT/'decisions.csv'))==60
+    assert len(read(OUT/'storage.csv'))==379
+    out=[references(True),inputs()]
+    if not (OUT/'release_ledger.csv').exists():out.append(ledger())
+    if not (OUT/'release_continuous.csv').exists():out.append(exported(['all']))
     out.append(release('media_previews',list(C.glob('preview_*.jpg'))))
     return out
 
@@ -147,6 +157,8 @@ if __name__=='__main__':
         assert not (OUT/(name+'.csv')).exists()
         if mode=='base':rows=[references()]
         elif mode=='render':rows=[references(generated=True)]
+        elif mode=='ledger':rows=[ledger()]
+        elif mode=='continuous':rows=[exported(['all'])]
         elif mode=='go':rows=[exported([1,2,3])]
         elif mode=='final':rows=finish()
         else:raise ValueError(mode)
