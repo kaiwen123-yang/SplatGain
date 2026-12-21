@@ -43,5 +43,6 @@ cold_job=$!
 batch learn ready
 batch maps scores board1 board2 board3 held1 held2 held3 blocks trajectories views calibration contrast reuse diagnostics regions follow distance
 wait "$cold_job"
+run repeat
 batch table film
 run verify

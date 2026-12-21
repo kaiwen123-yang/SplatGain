@@ -92,6 +92,11 @@ def compact(family):
                 assert len(more)==42
                 paths.extend(BASE/f"{name}/maps/{scene}/{r['arm']}_{r['seed']}/map.npz" for r in more if r['scene']==scene)
             assert len(paths)==44
+            for r in read(PUB/'repeat_tum.csv'):
+                if r['scene']!=scene or r['arm'] not in ('base_m','shuffle_m','shuffle_t'):continue
+                root='reshuffle' if r['arm']=='shuffle_t' else 'matchpool'
+                paths.append(BASE/root/'maps'/scene/('noregret_'+r['order'])/'map.npz')
+            assert len(paths)==53
             coalesce(scene,paths)
     else:raise ValueError(family)
     publish(PUB,'storage_'+family,rows)

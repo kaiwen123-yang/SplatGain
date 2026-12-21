@@ -38,6 +38,7 @@ case "$1" in
     learn) wait_ok forks;bash experiments/v3u_fit.sh ;;
     ready) wait_ok forks;bash experiments/v3u_ready.sh ;;
     contrast) wait_ok learn;bash experiments/v3u_contrast.sh ;;
+    repeat) wait_ok learn;bash experiments/v3u_repeat.sh ;;
     reuse) wait_ok learn;bash experiments/v3u_reuse.sh ;;
     cold) wait_ok forks;bash experiments/v3u_cold.sh ;;
     calibration) wait_ok learn cold_joint cold_pool;python -Bu -m experiments.v3u_calibration ;;

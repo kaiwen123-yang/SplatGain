@@ -93,6 +93,12 @@ def audit():
         assert json.loads((p/'done.json').read_text())['output_sha']==r['field']
     assert sum(int(r['views']) for r in contrast)==287*6
     summary.append(dict(protocol='TUM_contrast',new=42,unique_new=len({r['field'] for r in contrast}),conditions=6,queries=287,readouts=6*287))
+    repeat=[r for r in rows('repeat_tum') if r['arm'] in ('base_m','shuffle_m','shuffle_t')]
+    assert len(repeat)==63 and sum(int(r['views']) for r in repeat)==9*287
+    for r in repeat:
+        path=B/('reshuffle' if r['arm']=='shuffle_t' else 'matchpool')/'maps'/r['scene']/('noregret_'+r['order'])
+        assert json.loads((path/'done.json').read_text())['output_sha']==r['field']
+    summary.append(dict(protocol='TUM_repeat',new=63,unique_new=len({r['field'] for r in repeat}),conditions=9,queries=287,readouts=9*287))
     for n,views in zip('123',(398,372,388)):
         runs=[r for r in rows('corridor_receipts') if r['fold']==n]
         assert len(runs)==25 and len({r['cameras'] for r in runs})==len({r['inputs'] for r in runs})==1
@@ -105,11 +111,11 @@ def audit():
             assert int(r['views'])==views
         assert sum((B/'boards'/n/r['arm']/'field.npz').exists() for r in runs)==14
         summary.append(dict(protocol='held_'+n,new=14,unique_new=len(unique),conditions=25,queries=views,readouts=views*25))
-    assert sum(r['new'] for r in summary)==350 and sum(r['readouts'] for r in summary)==45883
+    assert sum(r['new'] for r in summary)==413 and sum(r['readouts'] for r in summary)==48466
     publish(PUB,'receipt',summary)
     sheet=PUB/'comparison.png'
     with Image.open(sheet) as img:
-        assert img.width==2512 and 5000<img.height<11200
+        assert img.width==2512 and 5000<img.height<12000
         print('image',img.size)
         img.verify()
     movie=PUB/'comparison.mp4'

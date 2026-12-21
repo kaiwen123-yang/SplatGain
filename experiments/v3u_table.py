@@ -32,7 +32,7 @@ def make():
     count=read(PUB/'map_bytes.csv')
     result,=read(PUB/'verdict.csv')
     s=Sheet()
-    s.page=Image.new('RGB',(2512,11200),WHITE)
+    s.page=Image.new('RGB',(2512,12000),WHITE)
     s.d=ImageDraw.Draw(s.page)
     s.rect(0,0,2512,288,INK)
     s.rect(54,46,10,100,'#6DE3C8')
@@ -168,6 +168,21 @@ def make():
         key=('直接几何' if r['control']=='ddd' else '同参 MLP')+'    /    '+('合计' if r['seed']=='0' else r['seed'])
         s.row([key,r['activated']+'/'+r['windows']]+[f"{int(r[k]):,}" for k in ('target','both','only_joint','only_control','neither')]+
             [f"{int(r['net']):+,}",num(r,'recovery_micro',3)],j,r['seed']=='0')
+    title('T','事后复测 · 去机会损失后的等条件对照','原序比较使用相同目标的 MLP。重排只换批次次序，保留原初值。开发场地已知，不能反选主组。')
+    rep=table('repeat_macro','split','arm')
+    rpt=table('repeat_paired','split','arm','control','metric')
+    s.row(['架构  /  批次顺序','全图 %','边缘 %','非边缘误改 %','介入次数','对直接差','相对直接胜','训练来源 %'])
+    for j,(key,name) in enumerate([('base_t','Transformer  原序'),('base_m','同损失 MLP  原序'),
+                                    ('shuffle_t','Transformer  重排'),('shuffle_m','同损失 MLP  重排')]):
+        r=rep['dev',key]
+        v=rpt['dev',key,'ddd','ok10_pct']
+        s.row([name,num(r,'ok10_pct',5),num(r,'edge10_pct',5),num(r,'interior_harm',5),r['activated']+'/582',
+               sign(v['improvement']),v['wins']+'/12',num(rep['training',key],'ok10_pct',5)],j,j%2==0)
+    s.row(['同损失 T 减 MLP','均值差','配对胜','场景胜','种子胜','去一场景最小','去一帧最小','稳定领先'])
+    for j,(prefix,name) in enumerate([('base','原序'),('shuffle','重排')]):
+        r=rpt['dev',prefix+'_t',prefix+'_m','ok10_pct']
+        s.row([name,sign(r['improvement']),r['wins']+'/12',r['scenes_won']+'/4',r['seeds_won']+'/3',
+               sign(r['loo_min']),sign(r['loo_frame_min']),'是' if int(r['stable']) else '否'],j)
     s.note('外部系统采用原生建图。只核对封存条件下的地图质量，本轮没有独立新场地、机器人运行或 Orin NX 耗时功耗结论。')
     s.note('来源     SplatGain  /  results/v3u      ·      10 cm 以内含边界，漏面计错。其余消融和逐种子复核见公开 CSV。')
     assert s.y+40<s.page.height
@@ -177,7 +192,7 @@ if __name__=='__main__':
     import os,time
     from pathlib import Path
     from experiments.v3u_thresholds import run
-    for key in ('cold','follow','distance','contrast'):
+    for key in ('cold','follow','distance','contrast','repeat'):
         path=Path(os.environ['BASE'])/f'log/{key}.exit'
         while not path.is_file():time.sleep(5)
         if path.read_text().strip()!='0':raise ValueError(key)
