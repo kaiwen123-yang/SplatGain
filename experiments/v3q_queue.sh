@@ -131,4 +131,5 @@ py v3q_report corridor --extra --veto
 py v3q_table
 score v3q_frames --verify
 py v3q_close
+py v3q_identical
 echo complete >"$BASE/log/complete"
