@@ -1,5 +1,13 @@
 # SplatGain
 
+**2026-12-21 · v3u 连续决策、局部组合与选择性回滚**
+
+[唯一规划](docs/IROS_SYSTEM.md) · [完整报告](docs/V3U.md) · [方法与公式](docs/V3U_METHOD.md) · [高清总表](results/v3u/comparison.png) · [观看影片](https://raw.githubusercontent.com/kaiwen123-yang/SplatGain/475ecef433c1261f48f1b822cda8f062481d1ab1/results/v3u/comparison.mp4) · [逐项复核](results/v3u/README.md)
+
+四段 fr1 共同查询，v3u 主组 66.05214%，v3t 66.01274%，v3s 66.05608%，直接法 66.06310%，同参 MLP 66.06933%。主组多纠正、少误改，未同时保住边缘和超过两个强对照。取消机会损失的正差经同损失和重新排列训练复测后仍未形成稳定双优。保持既有研究主线，不升级模型，不作同硬件实时结论。
+
+---
+
 **2026-12-21 · v3t 学习何时介入**
 
 [唯一规划](docs/IROS_SYSTEM.md) · [实验报告](docs/V3T.md) · [方法与公式](docs/V3T_METHOD.md) · [高清总表](results/v3t/comparison.png) · [观看对比影片](https://raw.githubusercontent.com/kaiwen123-yang/SplatGain/708df3db89802d22cd706e07678129a9cfbcad2c/results/v3t/comparison.mp4) · [全部结果](results/v3t/README.md)
