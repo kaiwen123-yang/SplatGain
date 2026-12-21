@@ -73,6 +73,9 @@ for a in coupled mlp static local short noexchange;do job "fit_$a" data v3p_trai
 for s in "${all[@]}";do job "pilot_$s" run_direct "$s";done
 barrier
 data v3p_eval verify
+for a in coupled mlp;do for k in 11 29 47;do job "probe_${a}_$k" data v3p_probe "${a}_$k";done;done
+barrier
+py v3p_probe collect
 py v3p_visibility
 for n in 1 2 3;do job "plane_$n" data v3p_board "$n";done
 for j in {0..17};do job "map_$j" data v3p_stream;done
@@ -121,6 +124,9 @@ for j in 0 1 2;do job "bscore_$j" score v3p_corner score "$j";done
 barrier
 py v3p_corner collect
 py v3p_allocation
+for n in 1 2 3;do job "other_$n" py v3p_other_storage "$n";done
+barrier
+py v3p_other_storage collect
 py v3p_table
 py v3p_film
 score v3p_frames --verify
