@@ -95,7 +95,7 @@ def run(n,kind):
         template['inputs']=verify(C/'paths/all')[0]['inputs']
     else:
         ids=queries(n)
-        queue=tasks()[kind]
+        queue=[('P1',a,'X1') for a in ('reviewd','reviewm')] if kind=='review' else tasks()[kind]
     current=None
     for b,a,m in queue:
         dest=destination(n,b,a,m)
