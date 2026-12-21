@@ -26,10 +26,13 @@ def verify():
     sizes=dict(models=18,references=56,diagnostic=2688,matched=336,assignment=32,
                gate_cases=336,loop_errors=536,local_replay=12,forks=5504,
                guard_details=42,guard_receipts=39,guard_decisions=6,guard_corridor=52,guard_macro=4,extended=128,seals=196,cost=196,tum=322,corridor=88,corridor_receipts=66,
-               decisions=18,edge_scenes=462,edge_summary=44,distance_scenes=336,distance=16)
+               decisions=18,edge_scenes=462,edge_summary=44,distance_scenes=336,distance=32)
     for k,v in sizes.items():
         n=len(rows(k))
         assert n==v,(k,n,v)
+    strata={(s,c,b) for s in ('dev','training') for c in ('snet','ddd','pool','force')
+            for b in ('edge','within4','four_to_sixteen','beyond16')}
+    assert strata=={(r['split'],r['control'],r['band']) for r in rows('distance')}
     stats=verdict(rows('macro'),rows('edge_summary'),rows('paired'))
     publish(PUB,'verdict',[stats])
     print(stats)
