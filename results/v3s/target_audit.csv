@@ -1,0 +1,5 @@
+scene,comparisons,tie,strong,mismatch_before,mismatch_after,both_nonzero,reversed,log_reorders,log_reorders_strong,mismatch_strong
+all,1152,741,826,38,40,152,60,41,29,37
+2_xyz,384,281,278,5,5,30,5,5,1,5
+2_desk,384,248,265,17,17,52,27,17,13,17
+3_long_office_household,384,212,283,16,18,70,28,19,15,15
