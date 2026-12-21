@@ -1,5 +1,15 @@
 # SplatGain
 
+**2026-12-21 · v3s 条件更新与整圈复核**
+
+[唯一研究规划](docs/IROS_SYSTEM.md) · [实验报告](docs/V3S.md) · [方法与论文证据](docs/V3S_EVIDENCE.md) · [对照影片](https://raw.githubusercontent.com/kaiwen123-yang/SplatGain/45bc569a6996141e6cc8bf621819f19a5475d61a/results/v3s/comparison.mp4) · [高清总表](results/v3s/comparison.png) · [完整数据](results/v3s/README.md)
+
+四段 fr1 的全分母 10 cm 正确率为条件模型 66.05608%、直接几何 66.06310%、同参 MLP 66.03987%。相对直接法，边缘改善仍抵不过非边缘损失。走廊修订轨迹上的三折合并结果为 35.94835%，比直接法少 234 个正确像素。当前保持强几何对照，尚无同设备、跨场地或整体学习优势结论。
+
+[此前 v3r 轨迹与交叉实验](docs/V3R.md) · [项目历史索引](results/v3s/inventory.csv) · [工作日志](logs/2026-12-21.md)
+
+---
+
 **2026-12-20 · v3k 抑制共同漂移与多步反事实学习**
 
 [当前 IROS 规划](docs/IROS_SYSTEM.md) · [走廊方法与失败记录](docs/V3K_CORRIDOR.md) · [位置和动作分离](docs/V3K_LEARN.md) · [汇总数据](results/v3k/report.csv) · [日志](logs/2026-12-20.md)
