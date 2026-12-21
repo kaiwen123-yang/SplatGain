@@ -117,6 +117,7 @@ py v3p_storage collect
 py v3p_report tum --all --variable
 py v3p_report corridor --all --variable
 py v3p_sensitivity
+py v3p_ranges
 for j in {0..6};do job "both_$j" data v3p_corner map;done
 for n in 1 2 3;do job "square_$n" score v3p_corner "$n";done
 barrier
@@ -130,4 +131,5 @@ py v3p_other_storage collect
 py v3p_table
 py v3p_film
 score v3p_frames --verify
+py v3p_close
 echo complete >"$BASE/log/complete"

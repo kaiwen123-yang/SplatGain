@@ -50,7 +50,12 @@ def run(slot,n):
             if not (d/'correct.bin').exists():mask(s,source,d)
             print(s,a,k,'scored',flush=True)
         if missing:
-            if len(list(LOG.glob('sgp_map_*.exit')))==18 and len(list(LOG.glob('sgp_pilot_*.exit')))==7:
+            done=len(list(LOG.glob('sgp_map_*.exit')))==18 and len(list(LOG.glob('sgp_pilot_*.exit')))==7
+            # Additional workers can take a locked refit job while the first pool drains.
+            if any(a in ('revisit','revisitmlp') for _,a,k in missing):
+                done=len(list(LOG.glob('sgp_newmaps_*.exit')))==6
+                if (LOG/'sgp_boost.sh').exists():done=done and len(list(LOG.glob('sgp_boost_*.exit')))==8
+            if done:
                 for s,a,k in missing:
                     if not (DATA/f'maps/{s}/{a}_{k}/done.json').exists():raise ValueError((s,a,k))
             time.sleep(5)
