@@ -76,6 +76,10 @@ def sample(s,i,seq):
         plan=select(score+noise,p.inputs['legal'])
     trial,observed=evaluate_first(state,p,plan,par,*later[:2])
     keep,merit=review(p,None,plan,observed)
+    return intervene(state,p,r,later,plan,par,score,trial,observed,keep,merit,rng)
+
+
+def intervene(state,p,r,later,plan,par,score,trial,observed,keep,merit,rng):
     visible=exposed(plan,observed)
     assert count(plan)==64 and count(keep)==48
     assert (visible[:,:,0].sum(1)<=1).all() and int(visible[:,:,0].sum())==28
