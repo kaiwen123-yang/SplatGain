@@ -1,0 +1,17 @@
+fold,left,right,layer,valid,net
+1,limit_full,limit_optical,same,26301824,118699
+1,limit_full,limit_optical,changed,36001003,-1523612
+1,limit_dense,limit_attention,same,36336753,-405394
+1,limit_dense,limit_attention,changed,25966074,-2200692
+2,limit_full,limit_optical,same,23582230,-92791
+2,limit_full,limit_optical,changed,34880329,-1895130
+2,limit_dense,limit_attention,same,33307492,-476581
+2,limit_dense,limit_attention,changed,25155067,-2241834
+3,limit_full,limit_optical,same,26864806,93591
+3,limit_full,limit_optical,changed,34595706,-1885979
+3,limit_dense,limit_attention,same,36080249,-553053
+3,limit_dense,limit_attention,changed,25380263,-2230939
+0,limit_full,limit_optical,same,76748860,119499
+0,limit_full,limit_optical,changed,105477038,-5304721
+0,limit_dense,limit_attention,same,105724494,-1435028
+0,limit_dense,limit_attention,changed,76501404,-6673465
