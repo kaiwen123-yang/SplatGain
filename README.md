@@ -17,7 +17,7 @@
 | 从已有估计轨迹建一张图，再单独读回 | [命令与所需输入](docs/V3X_REPLAY.md) · [建图](src/splatgain/v3x_map.py) · [读图](src/splatgain/v3x_view.py) |
 | 理解持续摄像机和地图的计算 | [有限改图的推导](docs/V3Z_ACTIONS.md) · [条件交互](docs/V3AA.md) · [重访相机控制](docs/V3AA_REVISIT.md) |
 | 复核新增场景 | [柜体和机器人大厅](docs/V3W_TRANSFER.md) · [ETH3D](docs/ETH_TRANSFER.md) |
-| 复查历史和相邻论文 | [从初始版本到发布附件](docs/V3V_HISTORY.md) · [近期工作与创新边界](docs/V3X_RELATED.md) · [GitHub Releases](https://github.com/kaiwen123-yang/SplatGain/releases) |
+| 复查历史和相邻论文 | [逐阶段证据与反例](docs/IROS_EVIDENCE.md) · [从初始版本到发布附件](docs/V3V_HISTORY.md) · [近期工作与创新边界](docs/V3X_RELATED.md) · [GitHub Releases](https://github.com/kaiwen123-yang/SplatGain/releases) |
 | 继续协作 | [项目约定](AGENTS.md) · [运行日志](logs/) · [系统里程碑](docs/IROS_SYSTEM.md#system-milestones) |
 
 <details>
