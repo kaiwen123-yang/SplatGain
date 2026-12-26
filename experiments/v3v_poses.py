@@ -95,16 +95,16 @@ def get_links(X, desc, proposed):
     return out
 
 
-def build(s):
+def build(s, *, source=SOURCE, alt=ALT, gauge=None):
     cv2.setNumThreads(1)
     torch.set_num_threads(1)
     torch.cuda.set_per_process_memory_fraction(.04)
     start = time.perf_counter()
-    target = ALT / "tracks"
-    if not (ALT/"data").samefile(SOURCE/"data"):
+    target = alt / "tracks"
+    if not (alt/"data").samefile(source/"data"):
         raise ValueError("input mismatch")
-    folder = ALT/"data"/("rgbd_dataset_freiburg"+s)
-    original = SOURCE/"tracks"/(s+".csv")
+    folder = alt/"data"/("rgbd_dataset_freiburg"+s)
+    original = source/"tracks"/(s+".csv")
     rows = read(original)
     seq,_ = pairs(folder)
     track = verify_track(seq,rows)
@@ -120,7 +120,7 @@ def build(s):
     print(s, len(keys), "candidates", len(cand), "verified", len(links),flush=True)
     path, info = solve(T,links)
     # Fix the existing sensor gauge including the delayed origin of the third family.
-    k = keys.index(8 if s.startswith("3_") else 0)
+    k = keys.index((8 if s.startswith("3_") else 0) if gauge is None else gauge)
     path = (T[k]@np.linalg.inv(path[k]))@path
     path[k] = T[k]
     optimized = time.perf_counter()
@@ -140,7 +140,7 @@ def build(s):
                   rejected=sum(1 for u in rows if int(u["index"])%8==0 and not u["T_wc"]),
                   candidates=len(cand), nonlocal_pairs=sum(j-i>10 for i,j,*_ in links),
                   **info, feature_s=feat-start, match_s=matched-feat, solve_s=optimized-matched)
-    publish(ALT/"reports",s,[report])
+    publish(alt/"reports",s,[report])
     print(report,flush=True)
 
 
