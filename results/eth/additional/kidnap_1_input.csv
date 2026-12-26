@@ -1,0 +1,3 @@
+sequence,part,source,frames,width,height,bytes,sha256,zip_members,zip_crc
+kidnap_1,rgbd,https://www.eth3d.net/data/slam/datasets/kidnap_1_rgbd.zip,884,739,458,115222090,5f53298f7f54f4626076b692c390d8d508c9beb7e606a3981f9f16220948be34,888,verified
+kidnap_1,mono,https://www.eth3d.net/data/slam/datasets/kidnap_1_mono.zip,884,739,458,320119367,f82005f5d7995b02386b896426b9ef397990b6ba806683180ccb0c3aaa46ead8,889,verified

@@ -1,0 +1,3 @@
+sequence,part,source,frames,width,height,bytes,sha256,zip_members,zip_crc
+desk_changing_1,rgbd,https://www.eth3d.net/data/slam/datasets/desk_changing_1_rgbd.zip,3931,739,458,560742153,8cc881d04107c2fcfb6d91b45848ad795e48d099e83a52a619be38f4c19ccbc2,3935,verified
+desk_changing_1,mono,https://www.eth3d.net/data/slam/datasets/desk_changing_1_mono.zip,3931,739,458,1407393406,f657b52d1185a745e6e97edbbd53c90be4f1f14601909c5608a218a732fa21f4,3936,verified

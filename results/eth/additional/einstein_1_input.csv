@@ -1,0 +1,3 @@
+sequence,part,source,frames,width,height,bytes,sha256,zip_members,zip_crc
+einstein_1,rgbd,https://www.eth3d.net/data/slam/datasets/einstein_1_rgbd.zip,487,739,458,73551450,539964343604c137b6a2f39ebdf278980807163383d82ff695e1ec0793b64e79,491,verified
+einstein_1,mono,https://www.eth3d.net/data/slam/datasets/einstein_1_mono.zip,487,739,458,178381436,8e8f1fc9f7c04c8e0d74ac568b757b21dbf16dc8120f7a25d76ce8c55336c192,492,verified

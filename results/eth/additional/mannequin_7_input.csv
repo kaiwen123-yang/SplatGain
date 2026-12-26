@@ -1,0 +1,3 @@
+sequence,part,source,frames,width,height,bytes,sha256,zip_members,zip_crc
+mannequin_7,rgbd,https://www.eth3d.net/data/slam/datasets/mannequin_7_rgbd.zip,634,739,458,92527924,80a11a55699f043a9e78b11c703ff60c207fbd9135a2674436b0f9c80ee3b818,638,verified
+mannequin_7,mono,https://www.eth3d.net/data/slam/datasets/mannequin_7_mono.zip,634,739,458,221813779,43b53ab5608f54bdfeac57b2922da62989b0d14fee572b8722e9bf265569a0fe,639,verified

@@ -1,0 +1,2 @@
+scene,source,bytes,sha256,frames,matched,shared,restored,new_bytes,selected
+1_room,https://cvg.cit.tum.de/rgbd/dataset/freiburg1/rgbd_dataset_freiburg1_room.tgz,782381450,5ace47a1d2e53696bc939a84999293a04a7226958e848a609666691fd3cc38da,1352,1421,407,1014,311641516,54309e85a2f976d80569edeec7cefd453f0c0bb5545b275ee3542bc920a327d8
