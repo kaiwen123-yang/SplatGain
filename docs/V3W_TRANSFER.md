@@ -26,3 +26,7 @@
 学习组为三种子均值。external 是内部屏蔽消元反馈的网络。GOFusion 为外部系统。原 DDD 命中 MAE 较小伴随大量漏面，恢复后大幅降低了漏面和含漏面的截断误差，也增大了命中 MAE。不能把两组变化全归因于某个地图编辑动作。旧流程出现失跟后才设计恢复方法，恢复分支不具备盲测意义。
 
 [首轮相机](../results/v3w/transfer_3_cabinet_trajectory.csv) · [首轮全表](../results/v3w/transfer_3_cabinet_quality.csv) · [恢复相机](../results/v3w/recovered_3_cabinet_trajectory.csv) · [恢复全表](../results/v3w/recovered_3_cabinet_quality.csv)。
+
+## 输入完整性
+
+[两包回执](../results/v3w/input_receipts.csv)给出 TUM 原站 URL、包长度、本次接收计算的 SHA-256、展开文件数和聚合指纹。对柜体的 2,272 个文件和 Pioneer 的 5,079 个文件，在部署工作区逐个与归档成员比对。先验证全部数据，再清理可重复下载的传输中间件。此处记录的哈希来自本次接收，不能称为数据集发布者签发的签名。Pioneer 共 2,266 对测量，56 个保留查询。详见[复查程序](../experiments/v3x_inputs.py)。
