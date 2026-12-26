@@ -1,6 +1,6 @@
 # SplatGain 到底解决了哪一部分建图问题
 
-本页解释可复核的研究证据。当前决定只看[唯一规划](IROS_SYSTEM.md)。[实验影片和逐帧读法](../results/v3y/README.md) · [早期清单与四次发布](V3V_HISTORY.md) · [本轮日志](../logs/2026-12-26.md)
+本页解释可复核的研究证据。当前决定只看[唯一规划](IROS_SYSTEM.md)。[实验影片和逐帧读法](../results/v3y/README.md) · [历史清单与发布](V3V_HISTORY.md) · [本轮审查](ROUND_REVIEW.md) · [本轮日志](../logs/2026-12-26.md)
 
 ## 先看机器人会犯什么错
 
