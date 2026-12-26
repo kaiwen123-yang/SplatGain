@@ -1,0 +1,9 @@
+sequence,part,source,frames,width,height,bytes,sha256,zip_members,zip_crc
+cables_3,rgbd,https://www.eth3d.net/data/slam/datasets/cables_3_rgbd.zip,313,739,458,45681023,ada2c41fbad48bd558788130a0fe72ea49d21c54ac559408956fdb582310955b,317,verified
+cables_3,mono,https://www.eth3d.net/data/slam/datasets/cables_3_mono.zip,313,739,458,114471353,02a343bf07aee4d3125cf114a28072601a2a0cd8ca41a252d2854f4a285c2c7c,318,verified
+camera_shake_1,rgbd,https://www.eth3d.net/data/slam/datasets/camera_shake_1_rgbd.zip,318,739,458,38082444,8aa248e112d5ab6f0625ad81f61919c512318b3c2494801cfa5db620ae106e4e,322,verified
+camera_shake_1,mono,https://www.eth3d.net/data/slam/datasets/camera_shake_1_mono.zip,318,739,458,106906542,e065e9ada5af5ec7adfe2a2c106e4a63206aaaa623dcb058078249d1876f7903,323,verified
+planar_2,rgbd,https://www.eth3d.net/data/slam/datasets/planar_2_rgbd.zip,630,739,458,44892139,6e5ea0872408fa407f9899e18522c634e693d3c67b07625a402966a1b6a49fdd,634,verified
+planar_2,mono,https://www.eth3d.net/data/slam/datasets/planar_2_mono.zip,630,739,458,313343035,66c73768a089078f084677355e94b25f82e55f65f85b699045a6104ad66082a2,635,verified
+large_loop_1,rgbd,https://www.eth3d.net/data/slam/datasets/large_loop_1_rgbd.zip,1511,739,458,173435167,a21b0b6f02cb5b59fa03e5c85b51247b7c9a7779ad1c3be170172618abf70ce2,1515,verified
+large_loop_1,mono,https://www.eth3d.net/data/slam/datasets/large_loop_1_mono.zip,1511,739,458,489542109,8adaeb039f04ed9265fdafd619f3e1dfe608326127b445935b3409ac708ddab4,1516,verified
