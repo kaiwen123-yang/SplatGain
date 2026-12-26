@@ -1,5 +1,29 @@
 # SplatGain
 
+面向机器人重访的自研 RGB-D 三维高斯建图。目标是让交付的地图更准确，细结构保留得更好，并在同一台 Jetson Orin NX 上控制计算和存储开销。GOFusion 只作为独立外部系统。
+
+**[唯一研究规划](docs/IROS_SYSTEM.md)　·　[169 秒重建视频](results/v3y/comparison.mp4)　·　[25 行对照表](results/v3y/comparison.png)　·　[今日工作与失败记录](logs/2026-12-26.md)**
+
+## 当前证据 · 2026-12-26
+
+- **相机和地图分开看。** 四段 TUM 开发数据上，直接几何更新的 10 cm 全分母正确率从原轨迹 66.06% 提至平滑修订轨迹 79.56%。相机修订用到整段非查询数据。后者在完全相同的写入时刻改用紧凑解析版达到 81.71%。[相机实验](docs/V3V_GRAPH.md) · [外观与交付](docs/V3X_COLOR.md)
+- **学习反馈还没有通过。** 真实预演在部分受控窗口有帮助。整段持续写图的首轮注意力为 79.41%，一次顺序解析为 80.67%。保留帧间证据约束后，重投影方案相对同一实现全关可从 73.43% 恢复到 80.95%，传感器单独定相机再选编辑仍有 81.01%。[受控干预](docs/V3Z_ACTIONS.md) · [持续写图](docs/V3Z_STREAM.md) · [相机约束](docs/V3Z_GUARD.md)
+- **同资源和细结构尚未通过。** 399 帧配对中，间隔 4 一步调色的四段平均几何和外观优于对应 GOFusion，进程总计约 4.61 倍加速，仍有分场景、显存与启动开销反例。走廊同图改读出有增益，窄前景与两侧背景常有取舍。[计时记录](docs/V3X_CLOCK.md) · [三次留出](docs/V3X_PRIVATE.md) · [窄前景](docs/V3Z_RIDGES.md)
+
+## 打开项目
+
+| 要做的事 | 直接入口 |
+|---|---|
+| 从已有估计轨迹建一张图，再单独读回 | [命令与所需输入](docs/V3X_REPLAY.md) · [建图](src/splatgain/v3x_map.py) · [读图](src/splatgain/v3x_view.py) |
+| 理解持续摄像机和地图的计算 | [有限改图的推导](docs/V3Z_ACTIONS.md) · [条件交互](docs/V3AA.md) · [重访相机控制](docs/V3AA_REVISIT.md) |
+| 复核新增场景 | [柜体和机器人大厅](docs/V3W_TRANSFER.md) · [ETH3D](docs/ETH_TRANSFER.md) |
+| 复查历史和相邻论文 | [从初始版本到发布附件](docs/V3V_HISTORY.md) · [近期工作与创新边界](docs/V3X_RELATED.md) · [GitHub Releases](https://github.com/kaiwen123-yang/SplatGain/releases) |
+| 继续协作 | [项目约定](AGENTS.md) · [运行日志](logs/) · [系统里程碑](docs/IROS_SYSTEM.md#system-milestones) |
+
+<details>
+<summary>历史快照、早期工具与合成回放，以下旧行动项已退出当前排期</summary>
+
+
 **2026-12-26 · 从写入动作回到整图质量**
 
 [唯一研究规划](docs/IROS_SYSTEM.md) · [历史证据与发布记录](docs/V3V_HISTORY.md) · [相机修订](docs/V3V_GRAPH.md) · [多步干预](docs/V3V_VALUE.md) · [整图联合解](docs/V3W_METHOD.md) · [真实重访反例](docs/V3V_REVISIT.md) · [额外公开序列](docs/V3W_TRANSFER.md) · [当日日志](logs/2026-12-26.md)
@@ -222,3 +246,5 @@ python experiments/paired_scene.py --learned
 按照[六项并行验证](docs/IROS_SYSTEM.md)继续。优先解决监督冲突、覆盖与细节的权衡。四段开发输入及新增的大厅、会议室均已看过，新系统另留盲测场景。
 
 本仓库只发布可公开的实现、合成结果、历史汇总和来源链接。原始采集、论文全文、设备配置、密钥及本地绝对路径不随仓库发布。每完成一项工作同步记录并推送，不设定时任务。
+
+</details>
