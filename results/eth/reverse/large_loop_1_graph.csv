@@ -1,0 +1,2 @@
+scene,previous,current,forward,backward,proposed,long_edges,steps,pairs,matched,initial_rmse,residual_rmse
+large_loop_1,53,161,20,1051,2800,13,12,427,9940,0.020108105537746033,0.016604767571904412
