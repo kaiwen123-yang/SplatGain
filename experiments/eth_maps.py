@@ -173,6 +173,16 @@ def score(video,mode):
     publish(PUB,scene+"_"+mode+"_quality",results)
 
 
+def measure_mean(records,key):
+    """A scene with no measured edge support has an undefined edge accuracy."""
+    part = [x[key] for x in records]
+    if key=="edge10_pct" and all(v=="" for v in part):
+        return ""
+    if not part or any(v=="" or not np.isfinite(float(v)) for v in part):
+        raise ValueError(("inconsistent or missing metric",key))
+    return mean(float(v) for v in part)
+
+
 def collect():
     output = []
     for mode in VIEWS:
@@ -188,7 +198,7 @@ def collect():
                 r = q[0]
                 output.append(dict(scene=s,mode=mode,arm=a,config=r["condition"],seeds=len(q),
                            **{k:r[k] for k in ("written","planned","missing_writes","views","missing_ref","valid")},
-                           **{k:mean(float(x[k]) for x in q) for k in (*SUMMARY,"bytes")}))
+                           **{k:measure_mean(q,k) for k in (*SUMMARY,"bytes")}))
     publish(PUB,"summary",output)
     print("verified",len(output),flush=True)
 
