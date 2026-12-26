@@ -1,0 +1,3 @@
+sequence,part,source,frames,width,height,bytes,sha256,zip_members,zip_crc
+plant_3,rgbd,https://www.eth3d.net/data/slam/datasets/plant_3_rgbd.zip,187,739,458,19225707,fc8ea5d01f141569c7091d22f65d89256491c83b8c9e8494171ac5a1781b908e,191,verified
+plant_3,mono,https://www.eth3d.net/data/slam/datasets/plant_3_mono.zip,187,739,458,68247723,cd626b80237c3994d84f1c272fb685b47a28d6fb0dc901a40157f5cc9cb82214,192,verified
