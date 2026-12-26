@@ -35,10 +35,17 @@ def build(n):
     out.mkdir(exist_ok=True, parents=True)
     meta, rows = verify(root)
     hashes = {int(r["id"]):r["sha"] for r in rows}
-    anchors, offsets, info = ledger_input(store)
+    anchors, offsets, info = ledger_input(first/"ledger")
     assert anchors == keep(n)[1::3] and meta["poses"] == info["trajectory"]
-    if all((out / a / "done.json").is_file() for a in NAMES):
+    if all((out/a/"done.json").is_file() and (out/a/"field.npz").is_file() for a in NAMES):
+        for name in NAMES:
+            seal = json.loads((out/name/"done.json").read_text())
+            assert seal["poses"]==meta["poses"] and seal["inputs"]==meta["inputs"]
+            assert seal["fold"]==n and seal["version"]==name
         return
+    from experiments.v3v_resume import require_ledger
+    if require_ledger(n)!=store:
+        raise ValueError("wrong ledger root")
 
     def cameras(name):
         with np.load(root / name) as z:

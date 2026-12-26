@@ -31,6 +31,8 @@ def build(n):
     if (d/"decisions.csv").exists():
         assert [r["arm"] for r in read(d/"decisions.csv")] == list(ARMS)
         return
+    from experiments.v3v_resume import require_ledger
+    require_ledger(n)
     models = {}
     def network(a,seed):
         assert seed==11 and a in ARMS[1:]

@@ -17,6 +17,8 @@ def run(n):
     root = Path(os.environ["COR"])/f"paths/{n}"
     meta, rows = verify(root)
     keys = keep(n)
+    from experiments.v3v_resume import require_ledger
+    require_ledger(n)
     hashes = {int(r["id"]): r["sha"] for r in rows}
 
     def poses(name):
