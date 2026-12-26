@@ -2,6 +2,8 @@
 
 [现行证据入口](../IROS_SYSTEM.md) · [稿件源文件](manuscript.typ) · [样例索引](examples.csv) · [论文插图的原始影片](../../results/v3y/README.md)
 
+[PDF](https://github.com/kaiwen123-yang/SplatGain/releases/download/iros-review-20261226/SplatGain-IROS-study-20261226.pdf) · [本轮数值 ZIP](https://github.com/kaiwen123-yang/SplatGain/releases/download/iros-review-20261226/SplatGain-v3z-v3ae-numerical-views.zip) · [独立复算与模拟审稿](../ROUND_REVIEW.md) · [附件检查记录](../V3V_HISTORY.md)
+
 ## 稿件范围
 
 英文技术研究稿，题为 *When Does Joint Camera and Surface Editing Improve RGB-D Gaussian Maps?*，13 页。按 IROS 科学问题组织，用于研究内部审阅和复查。保留了未通过的模型对照、外部参数敏感性、轨迹缺口和未达到的目标，尚未按正式投稿模板制作，也没有投稿。在[会议信息页](https://2027.ieee-iros.org/)公布相应规则后，页数、模板和匿名方式须按目标届次核准。

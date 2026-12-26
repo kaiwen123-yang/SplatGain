@@ -29,3 +29,16 @@
 ## 本轮新增的第四份 Release
 
 [2026-12-26 · D57 v3v–v3y 数值增量](https://github.com/kaiwen123-yang/SplatGain/releases/tag/d57-evidence-20261226) 绑定 90c20f8。公开 TUM 部分涵盖 895 个逻辑条件、32,556 行。排除与上一份归档重复的 7 个路径，85 个批内复用，新收录 803 份唯一表、30,428 行。总长度 4,794,582 字节，SHA-256 为 a8f86437fc9d576efd5bc42d4740826711b52a37f4228df7cf309ed8a1ad79ec。索引给出每个路径、内容散列、行数和引用位置。仅含[通过固定列及数值校验](../experiments/v3y_archive.py)的逐视点计数和质量。下载成包重新检查了字节、CRC、内部完整性及历史引用。附加的 v3z 人工干预另列于版本控制，不与原场景结果合并。
+
+## 本轮收口的第五份 Release
+
+[2026-12-26 · 工作稿及公开逐视角复核](https://github.com/kaiwen123-yang/SplatGain/releases/tag/iros-review-20261226) 固定到 [fe27838](https://github.com/kaiwen123-yang/SplatGain/tree/fe27838ffe76b51ad3c5e3c57a978ba697acd8d1)。科学数据的截止提交为 [aa9ad79](https://github.com/kaiwen123-yang/SplatGain/tree/aa9ad79d00dac6d7644cfbf79991e709913e15b2)。发布后又单独复核了所有下载附件。下列 SHA-256 对应公布的原字节。
+
+| 文件 | 字节 | SHA-256 |
+|---|---:|---|
+| [技术稿 PDF](https://github.com/kaiwen123-yang/SplatGain/releases/download/iros-review-20261226/SplatGain-IROS-study-20261226.pdf) |1,094,645| `efd873ba1d58edc058cb64f1ac9dde2755f726aa3420394b6befecfc25fb247a` |
+| [v3z 至 v3ae 数值增量](https://github.com/kaiwen123-yang/SplatGain/releases/download/iros-review-20261226/SplatGain-v3z-v3ae-numerical-views.zip) |6,673,166| `f0e1f7718c547a0494b485439c0d397d1ea1755b4d727191cc90230a209f0196` |
+
+[归档脚本](../experiments/round_evidence.py)按公开场景白名单、视角时钟、固定字段和整数分区审查输入。索引包含 1,460 个逻辑路径，49,901 行。TUM 为 1,124 条路径，ETH3D 为 336 条。引用此前内容 16 次，批内复用 160 次，新增 1,284 份唯一数值表、46,392 行。索引将每个逻辑路径指向真实内容。没有额外上传私人录像、原始数据、地图或训练权重。
+
+发布前后都用实际下载验证两个文件。另在便携工作区仅用公开代码与三份先后发布的 D57 逐视角 ZIP 完成全索引复算。排除仅在 D57 使用的中间制品与文件字节检查字段后，两份输出一致。见[复算方法](study/README.md)、[审查](ROUND_REVIEW.md)与[机器输出](../results/review/recomputed.json)。

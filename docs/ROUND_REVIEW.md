@@ -2,6 +2,8 @@
 
 2026-12-26 北京时间 · 审查对象为[冻结的实验与结果](https://github.com/kaiwen123-yang/SplatGain/tree/aa9ad79d00dac6d7644cfbf79991e709913e15b2)和 [13 页技术工作稿](study/README.md)。[三项预定主张](IROS_SYSTEM.md#research-tests)不变。
 
+[技术稿 PDF](https://github.com/kaiwen123-yang/SplatGain/releases/download/iros-review-20261226/SplatGain-IROS-study-20261226.pdf) · [公开数据与校验](https://github.com/kaiwen123-yang/SplatGain/releases/tag/iros-review-20261226) · [逐步运行记录](../logs/2026-12-26.md)
+
 **审查方式。** A 部分由单独编写的程序从明细复算。B 部分是同一会话的模拟审稿。没有另一位研究者、子智能体或机构背书。程序作者与项目开发者处于同一会话，算术有独立实现，问题选择、原始测量和证据解释仍可能共享偏差。
 
 **结论。** 以三项贡献均已成立的系统论文为标准，当前不宜投稿。可以交付并值得保存的是可从真实 RGB-D 构图的工作站实现、受控干预与连续写入反转的证据，以及可复核的速度边界。最有力的改进来自相机质量、聚合与交付，尚未建立大型 Transformer 对联合消元的必要性。

@@ -6,7 +6,7 @@
 
 ## 当前证据 · 2026-12-26
 
-**[本轮数值复算与模拟审稿](docs/ROUND_REVIEW.md) · [13 页技术稿与复核入口](docs/study/README.md) · [机器可读回执](results/review/recomputed.json)**
+**[下载 13 页技术稿](https://github.com/kaiwen123-yang/SplatGain/releases/download/iros-review-20261226/SplatGain-IROS-study-20261226.pdf) · [数值复算与模拟审稿](docs/ROUND_REVIEW.md) · [逐视角数据](https://github.com/kaiwen123-yang/SplatGain/releases/download/iros-review-20261226/SplatGain-v3z-v3ae-numerical-views.zip) · [稿件和程序说明](docs/study/README.md) · [机器可读回执](results/review/recomputed.json)**
 
 本轮已收口，等待研究者自行复核。现有任务和已结束的历史路线以[唯一规划页首](docs/IROS_SYSTEM.md)为准。首要指标是实际地图质量。下列时间、输入与输出属于三组不同实验。
 
