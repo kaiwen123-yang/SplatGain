@@ -1,5 +1,17 @@
 # SplatGain
 
+**2026-12-26 · 从写入动作回到整图质量**
+
+[唯一研究规划](docs/IROS_SYSTEM.md) · [历史证据与发布记录](docs/V3V_HISTORY.md) · [相机修订](docs/V3V_GRAPH.md) · [多步干预](docs/V3V_VALUE.md) · [整图联合解](docs/V3W_METHOD.md) · [真实重访反例](docs/V3V_REVISIT.md) · [额外公开序列](docs/V3W_TRANSFER.md) · [当日日志](logs/2026-12-26.md)
+
+目标是自研 RGB-D 三维高斯建图，让机器人在重访中获得更准确的地图。三项科研目标按唯一规划第 4 节执行。GOFusion 独立运行，不向自研估计器提供模型或位姿。
+
+- 在四段 fr1 上，原始与平滑修订相机给 DDD 的 10 cm 全分母正确率分别为 66.06% 和 79.56%。后者使用了离线估计的相机。独立的覆盖和透明度实验达到 82.33%，它是看到过近问题后的解析开发对照。
+- 同输入的 attention 在原相机和平滑相机均胜过同流程解析更新与等参 MLP。与屏蔽中间求解反馈的对照没有稳定差距。边缘、命中 MAE 与感知质量仍有反例。[原相机判据](results/v3w/solver_original_verdict.csv)和[平滑相机判据](results/v3w/solver_smooth_verdict.csv)均未全过。
+- 三折实采中，缩小重算偏差不能保证留出图更准。未验证同资源全面优势、十倍端到端加速、Orin NX 在线部署或独立新场地泛化。
+
+---
+
 **2026-12-26 · v3v 开始复核整体地图质量**
 
 [当前任务与三项科研目标](docs/IROS_SYSTEM.md) · [历史证据和 Release](docs/V3V_HISTORY.md) · [按日实验日志](logs/2026-12-26.md)

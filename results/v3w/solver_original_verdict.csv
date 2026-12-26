@@ -1,0 +1,2 @@
+domain,stable_direct,stable_pool,stable_external,keep_ok10_pct,keep_edge10_pct,keep_mae_cm,keep_lpips,passed
+original,1,1,0,1,0,0,0,0
