@@ -1,5 +1,13 @@
 # SplatGain
 
+**2026-12-26 · v3v 开始复核整体地图质量**
+
+[当前任务与三项科研目标](docs/IROS_SYSTEM.md) · [历史证据和 Release](docs/V3V_HISTORY.md) · [按日实验日志](logs/2026-12-26.md)
+
+最新已完成学习实验为 v3u。12 月 24 日新增指标归档。v3v 先将整帧误差与局部学习贡献分开检验，仍保留直接几何和独立外部系统。新模型、十倍加速和板端收益均待验证。
+
+---
+
 **2026-12-21 · v3u 连续决策、局部组合与选择性回滚**
 
 [唯一规划](docs/IROS_SYSTEM.md) · [完整报告](docs/V3U.md) · [方法与公式](docs/V3U_METHOD.md) · [高清总表](results/v3u/comparison.png) · [观看影片](https://raw.githubusercontent.com/kaiwen123-yang/SplatGain/475ecef433c1261f48f1b822cda8f062481d1ab1/results/v3u/comparison.mp4) · [逐项复核](results/v3u/README.md)
