@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+cd "$BASE/repo"
+exec 8>"$BASE/log/spatial-detail.lock"
+flock -n 8
+test -s results/v3z/detail_inputs.csv
+one(){
+    while (( $(nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits|head -n1)<21000 ));do sleep 12;done
+    python -Bu "$RENDER" experiments.v3z_detail "$1" >>"$BASE/log/spatial_$1.log" 2>&1
+}
+export -f one
+printf '%s\n' 1_room 1_desk2 1_xyz 1_desk | xargs -r -n1 -P "${DETAIL_JOBS:-3}" bash -ec 'one "$1"' _
+python -Bu "$RENDER" experiments.v3z_detail collect
