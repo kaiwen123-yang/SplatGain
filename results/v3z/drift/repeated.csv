@@ -1,0 +1,17 @@
+scene,color,arm,base,delta_pp,delta_points
+1_desk,native,initial_at1,first_sequential,0.0,0
+1_desk,polished,initial_at1,first_sequential,0.0,0
+1_desk,native,recast_at2,sequential,0.0,0
+1_desk,polished,recast_at2,sequential,0.0,0
+1_desk2,native,initial_at1,first_sequential,0.0,0
+1_desk2,polished,initial_at1,first_sequential,0.0,0
+1_desk2,native,recast_at2,sequential,0.0,0
+1_desk2,polished,recast_at2,sequential,0.0,0
+1_xyz,native,initial_at1,first_sequential,0.0,0
+1_xyz,polished,initial_at1,first_sequential,0.0,0
+1_xyz,native,recast_at2,sequential,0.0,0
+1_xyz,polished,recast_at2,sequential,0.0,0
+1_room,native,initial_at1,first_sequential,0.0,0
+1_room,polished,initial_at1,first_sequential,0.0,0
+1_room,native,recast_at2,sequential,0.0,0
+1_room,polished,recast_at2,sequential,0.0,0
