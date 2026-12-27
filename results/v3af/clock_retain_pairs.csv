@@ -1,0 +1,5 @@
+arm,reference,process_ratio,prepared_ratio,geometry,color,mean_bytes_not_more,clean,quality_and_10x
+native4once,go,52.88636743261305,60.80108000400586,1,0,1,1,0
+native4,go,47.43258937684816,53.08998041456716,1,0,1,1,0
+native3,go,44.05194903065143,48.88593267081617,1,0,1,1,0
+native5,go,49.13469892601364,55.57736766396607,1,0,1,1,0
