@@ -1,5 +1,6 @@
 // RGB-D-only mapping-frame registration. Input pairing and connected components are part of the run.
 #include "rgbd_optimize.hpp"
+#include "rgbd_reprojection.hpp"
 #include <chrono>
 #include <cstdlib>
 #include <iostream>
@@ -10,6 +11,7 @@ struct Options {
     fs::path input,output;
     int stride=8,features=512,threads=12;
     bool sift=false;
+    std::string refit="same";
 };
 inline int positive(const std::string& s){
     require(!s.empty()&&s.find_first_not_of("0123456789")==std::string::npos,"invalid integer");
@@ -25,6 +27,7 @@ Options arguments(int argc,char**argv){
         else if(k=="--stride")o.stride=positive(v);
         else if(k=="--features")o.features=positive(v);
         else if(k=="--threads")o.threads=positive(v);
+        else if(k=="--refit"){rays::read_recipe(v);o.refit=v;}
         else if(k=="--method"){
             require(v=="orb"||v=="sift","invalid method");
             o.sift=v=="sift";
@@ -114,7 +117,7 @@ int run(const Options& o){
     }
     for(const auto& e:connections)far+=int(e.b-e.a>8);
     auto placed=Clock::now();
-    int iterations=refine(poses,connections,10);
+    int iterations=rays::solve(poses,connections,rays::read_recipe(o.refit));
     auto fitted=Clock::now();
     require(fs::create_directories(o.output),"output already exists");
     for(auto tag:{"rgb0","depth0"})fs::create_directories(o.output/"mav0"/tag/"data");
@@ -132,7 +135,7 @@ int run(const Options& o){
     write_csv(o,entries,frames,poses,ok);
     auto stop=Clock::now();
     std::cout<<std::setprecision(12)
-         <<"{\"pairs\":"<<entries.size()<<",\"sampled\":"<<n<<",\"located\":"<<located
+         <<"{\"refit\":\""<<o.refit<<"\",\"pairs\":"<<entries.size()<<",\"sampled\":"<<n<<",\"located\":"<<located
          <<",\"scheduled\":"<<(entries.size()+7)/8<<",\"writes\":"<<writes
          <<",\"tested\":"<<pairs.size()<<",\"connected\":"<<connections.size()<<",\"long_edges\":"<<far
          <<",\"steps\":"<<iterations<<",\"read_clock_s\":"<<duration(start,clocked)
@@ -144,7 +147,7 @@ int run(const Options& o){
 } // namespace sgr
 int main(int argc,char**argv){
     if(argc==2&&std::string(argv[1])=="--help"){
-        std::cout<<"sgtrack --input registered_tum --out new_folder [--stride 8|4|2] [--method orb|sift] [--features 512] [--threads 12]\n";
+        std::cout<<"sgtrack --input registered_tum --out new_folder [--stride 8|4|2] [--method orb|sift] [--features 512] [--threads 12] [--refit same|ray4|ray1|ray8|direct|short|all|crisp]\n";
         return 0;
     }
     try{return sgr::run(sgr::arguments(argc,argv));}
