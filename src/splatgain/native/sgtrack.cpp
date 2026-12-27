@@ -1,6 +1,7 @@
 // RGB-D-only mapping-frame registration. Input pairing and connected components are part of the run.
 #include "rgbd_optimize.hpp"
 #include "rgbd_reprojection.hpp"
+#include "rgbd_subpixel.hpp"
 #include <chrono>
 #include <cstdlib>
 #include <iostream>
@@ -11,7 +12,7 @@ struct Options {
     fs::path input,output;
     int stride=8,features=512,threads=12;
     bool sift=false;
-    std::string refit="same";
+    std::string refit="same",alignment="off";
 };
 inline int positive(const std::string& s){
     require(!s.empty()&&s.find_first_not_of("0123456789")==std::string::npos,"invalid integer");
@@ -28,6 +29,7 @@ Options arguments(int argc,char**argv){
         else if(k=="--features")o.features=positive(v);
         else if(k=="--threads")o.threads=positive(v);
         else if(k=="--refit"){rays::read_recipe(v);o.refit=v;}
+        else if(k=="--alignment"){patches::config(v);o.alignment=v;}
         else if(k=="--method"){
             require(v=="orb"||v=="sift","invalid method");
             o.sift=v=="sift";
@@ -92,7 +94,7 @@ int run(const Options& o){
     std::vector<std::string> error(n);
     #pragma omp parallel for schedule(dynamic,2)
     for(int i=0;i<n;++i){
-        try{frames[i]=read(entries[i*o.stride],i*o.stride,o.features,o.sift);}
+        try{frames[i]=read(entries[i*o.stride],i*o.stride,o.features,o.sift,o.alignment!="off");}
         catch(const std::exception& e){error[i]=e.what();}
     }
     for(auto &msg:error)require(msg.empty(),msg);
@@ -117,6 +119,17 @@ int run(const Options& o){
     }
     for(const auto& e:connections)far+=int(e.b-e.a>8);
     auto placed=Clock::now();
+    int refined=0,total=0;
+    auto options=patches::config(o.alignment);
+    #pragma omp parallel for schedule(dynamic,8) reduction(+:refined,total)
+    for(int j=0;j<int(connections.size());j++){
+        auto& edge=connections[j];
+        total+=int(edge.pairs.size());
+        if(o.alignment!="off")
+            for(auto& c:edge.pairs)
+                refined+=int(patches::refine(frames[edge.a].gray,frames[edge.b].gray,c,options));
+    }
+    auto aligned=Clock::now();
     int iterations=rays::solve(poses,connections,rays::read_recipe(o.refit));
     auto fitted=Clock::now();
     require(fs::create_directories(o.output),"output already exists");
@@ -138,16 +151,18 @@ int run(const Options& o){
          <<"{\"refit\":\""<<o.refit<<"\",\"pairs\":"<<entries.size()<<",\"sampled\":"<<n<<",\"located\":"<<located
          <<",\"scheduled\":"<<(entries.size()+7)/8<<",\"writes\":"<<writes
          <<",\"tested\":"<<pairs.size()<<",\"connected\":"<<connections.size()<<",\"long_edges\":"<<far
+         <<",\"alignment\":\""<<o.alignment<<"\",\"matches\":"<<total<<",\"adjusted\":"<<refined
+         <<",\"alignment_s\":"<<duration(placed,aligned)
          <<",\"steps\":"<<iterations<<",\"read_clock_s\":"<<duration(start,clocked)
          <<",\"read_features_s\":"<<duration(clocked,captured)<<",\"links_s\":"<<duration(captured,placed)
-         <<",\"optimize_s\":"<<duration(placed,fitted)<<",\"publish_s\":"<<duration(fitted,stop)
+         <<",\"optimize_s\":"<<duration(aligned,fitted)<<",\"publish_s\":"<<duration(fitted,stop)
          <<",\"prepared_s\":"<<duration(start,stop)<<"}\n";
     return 0;
 }
 } // namespace sgr
 int main(int argc,char**argv){
     if(argc==2&&std::string(argv[1])=="--help"){
-        std::cout<<"sgtrack --input registered_tum --out new_folder [--stride 8|4|2] [--method orb|sift] [--features 512] [--threads 12] [--refit same|ray4|ray1|ray8|direct|short|all|crisp]\n";
+        std::cout<<"sgtrack --input registered_tum --out new_folder [--stride 8|4|2] [--method orb|sift] [--features 512] [--threads 12] [--refit same|ray4|ray1|ray8|direct|short|all|crisp] [--alignment off|symmetric|forward|absolute|partial|reverse|wide]\n";
         return 0;
     }
     try{return sgr::run(sgr::arguments(argc,argv));}

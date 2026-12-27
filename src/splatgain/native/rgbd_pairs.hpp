@@ -87,10 +87,10 @@ inline std::vector<Entry> associate(fs::path root){
 }
 struct Capture {
     int frame=0;
-    cv::Mat descriptors,thumbnail,rgb,depth;
+    cv::Mat descriptors,thumbnail,rgb,depth,gray;
     std::vector<Vec> points;
 };
-inline Capture read(const Entry& input,int frame,int cap,bool sift){
+inline Capture read(const Entry& input,int frame,int cap,bool sift,bool keep_gray=false){
     require(frame>=0&&frame%40!=39,"held frame");
     auto rgb=cv::imread(input.colour.string(),cv::IMREAD_COLOR);
     auto z=cv::imread(input.range.string(),cv::IMREAD_UNCHANGED);
@@ -108,6 +108,7 @@ inline Capture read(const Entry& input,int frame,int cap,bool sift){
     }
     cv::Mat gray,lo,hi,valid;
     cv::cvtColor(rgb,gray,cv::COLOR_BGR2GRAY);
+    if(keep_gray)out.gray=gray;
     cv::resize(gray,out.thumbnail,cv::Size(24,18),0,0,cv::INTER_AREA);
     out.thumbnail.convertTo(out.thumbnail,CV_32F);
     out.thumbnail-=cv::mean(out.thumbnail)[0];

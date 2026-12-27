@@ -32,7 +32,7 @@ def where(s,m):
     return ROOT/m/"external"/s
 
 
-def fit(s,m):
+def fit(s,m,*,method=None,alignment=None):
     source=PRIOR/"external"/s
     ref,=read(source/"chain.csv")
     origin=source/"mav0"
@@ -41,15 +41,19 @@ def fit(s,m):
     if (receipt/(s+".csv")).exists():
         return
     assert digest(BIN)==EXPECTED
-    name=m if m!="raw" else "same"
+    name=method if method is not None else (m if m!="raw" else "same")
     with TemporaryDirectory(dir=ROOT) as tmp:
         q=Path(tmp)/"chain"
         args=[BIN,"--input",source_folder(s,4),"--out",q,"--stride","4","--features","512",
               "--method","orb","--threads","6","--refit",name]
+        if alignment is not None:
+            args+=["--alignment",alignment]
         t=time.monotonic()
         p=json.loads(subprocess.check_output(args,env=dict(os.environ,OMP_NUM_THREADS="6",OMP_WAIT_POLICY="PASSIVE")))
         elapsed=time.monotonic()-t
         assert p["refit"]==name
+        if alignment is not None:
+            assert p["alignment"]==alignment and 0<=p["adjusted"]<=p["matches"]
         for key in ("pairs","sampled","located","writes","scheduled","tested","connected","long_edges"):
             assert int(p[key])==int(ref[key]),(s,m,key,p[key],ref[key])
         assert p["sampled"]==p["located"] and p["writes"]==p["scheduled"]
