@@ -59,7 +59,7 @@ def evidence(src, n):
     order = torch.arange(n, device=owner.device)
     dist = torch.cdist(poses[:, :3, 3], poses[:, :3, 3]) + 1.5*(1.-poses[:, :3, 2]@poses[:, :3, 2].T)
     dist[order, order] = torch.inf
-    nearest = dist.argsort(1, stable=True)[:, :min(12, n-1)]
+    nearest = dist.argsort(dim=1, stable=True)[:, :min(12, n-1)]
     assert not torch.any(nearest == order[:, None])
     batch = []
     for start in range(0, len(field), 8192):
@@ -93,8 +93,9 @@ def evidence(src, n):
 
 
 @torch.no_grad()
-def example(data):
-    src = construct(data)
+def example(data, *, source=None):
+    src = construct(data) if source is None else source
+    assert src.data is data
     n = len(data.T)
     stats, active = evidence(src, n)
     b = prepare(src.factors, active)
