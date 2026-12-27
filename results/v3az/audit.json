@@ -1,0 +1,75 @@
+{
+  "paths": 168,
+  "selected": {
+    "outside/t000": 3,
+    "joint/t100": 2,
+    "outside/t100": 3,
+    "outside/t075": 1,
+    "joint/t000": 3
+  },
+  "query_delta_vs_sequential": -0.03678846953555611,
+  "witness_wins": 1,
+  "witness_losses": 8,
+  "step_declines": 93,
+  "curves_with_all_declines": 21,
+  "summary": {
+    "ok10_pct": {
+      "delta": -0.052601208178032266,
+      "choice": -0.014967960146890391,
+      "response": -0.037633248031141875,
+      "interaction": -0.0002993110625316338
+    },
+    "ok2_pct": {
+      "delta": -0.09454977909141633,
+      "choice": -0.03863083747710642,
+      "response": -0.055918941614309915,
+      "interaction": 0.0013533030642308337
+    },
+    "edge10_pct": {
+      "delta": -0.02274655592098007,
+      "choice": 0.0039165115204419605,
+      "response": -0.026663067441422033,
+      "interaction": 0.0025564428634338534
+    },
+    "close_pct": {
+      "delta": 0.02464122901215619,
+      "choice": -0.014706307412691707,
+      "response": 0.039347536424847895,
+      "interaction": -0.0003803977638764759
+    },
+    "miss_pct": {
+      "delta": 0.0007238553438911136,
+      "choice": 0.0017521877220060995,
+      "response": -0.001028332378114986,
+      "interaction": -0.0001261129336822056
+    },
+    "r3_ok10_pct": {
+      "delta": -0.11619168936372819,
+      "choice": -0.05669952419605018,
+      "response": -0.059492165167678,
+      "interaction": -0.014796641568047164
+    },
+    "r3_side_false_pct": {
+      "delta": 0.03644925051882512,
+      "choice": -0.03887516351632107,
+      "response": 0.07532441403514618,
+      "interaction": 0.006183746684862139
+    },
+    "r7_three_shape_pct": {
+      "delta": 0.0049561880687030765,
+      "choice": 0.0008636736923459658,
+      "response": 0.0040925143763571115,
+      "interaction": -0.0016034513838197606
+    }
+  },
+  "positive_response": {
+    "ok10_pct": 0,
+    "ok2_pct": 5,
+    "edge10_pct": 2,
+    "close_pct": 12,
+    "miss_pct": 5,
+    "r3_ok10_pct": 4,
+    "r3_side_false_pct": 9,
+    "r7_three_shape_pct": 5
+  }
+}
