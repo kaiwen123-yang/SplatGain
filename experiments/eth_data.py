@@ -47,6 +47,23 @@ def references(poses,times,*,max_gap=.030001):
     return {int(i):p for i,p in zip(pos,output,strict=True)}
 
 
+def sfm_references(poses, times, *, tolerance=.0001):
+    """Associate per-image SfM records by a unique near-identical stamp; never bridge a gap."""
+    if (poses.ndim != 2 or poses.shape[1] != 8 or not len(poses) or
+            not np.isfinite(poses).all() or not (np.diff(poses[:, 0]) > 0.).all()
+            or times.ndim != 1 or not len(times) or not np.isfinite(times).all()
+            or not (np.diff(times) > 0.).all() or not 0 < tolerance <= .0001):
+        raise ValueError("bad per-image clock")
+    lo = np.searchsorted(times, poses[:, 0]-tolerance, side="left")
+    hi = np.searchsorted(times, poses[:, 0]+tolerance, side="right")
+    if not np.all(hi-lo == 1) or len(np.unique(lo)) != len(poses):
+        raise ValueError("missing or ambiguous image for a provided SfM pose")
+    values = np.tile(np.eye(4), (len(poses), 1, 1))
+    values[:, :3, :3] = Rotation.from_quat(poses[:, 4:]).as_matrix()
+    values[:, :3, 3] = poses[:, 1:4]
+    return dict(zip(lo.tolist(), values, strict=True))
+
+
 class Video:
     def __init__(self,name):
         self.name = name
@@ -80,6 +97,8 @@ class Video:
 
     def truth(self):
         raw = np.loadtxt(io.BytesIO(self.mono.read(self.name+"/groundtruth.txt")))
+        if self.name.startswith("sfm_"):
+            return sfm_references(raw, self.times)
         return references(raw,self.times)
 
     def read(self,i,*,held=False):

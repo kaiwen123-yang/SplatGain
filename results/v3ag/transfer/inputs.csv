@@ -1,0 +1,13 @@
+sequence,part,source,frames,width,height,bytes,sha256,zip_members,zip_crc
+sfm_lab_room_1,mono,https://www.eth3d.net/data/slam/datasets/sfm_lab_room_1_mono.zip,263,743,465,92923521,7ba5520cceae2238f0aa1cac616f8c6e1b904353361dab4aea243b5bba234e16,268,verified
+sfm_lab_room_1,rgbd,https://www.eth3d.net/data/slam/datasets/sfm_lab_room_1_rgbd.zip,263,743,465,35734616,ca293c3c8aace65b09b2beafbd22df91aead92e63b82319e980a5155012b9b87,267,verified
+sfm_bench,mono,https://www.eth3d.net/data/slam/datasets/sfm_bench_mono.zip,660,743,465,264795517,5cb05ad9923ae48842713af9e44667736cf5a8e4ec7a7804f9300b6956e26f44,665,verified
+sfm_bench,rgbd,https://www.eth3d.net/data/slam/datasets/sfm_bench_rgbd.zip,660,743,465,88025883,c5e8ded59e1b6daf09231acaa5036a31773331e79937af8c7d7621dca0b3a8fd,664,verified
+plant_scene_2,mono,https://www.eth3d.net/data/slam/datasets/plant_scene_2_mono.zip,722,739,458,241373841,e177e75a04384b1325379cd77b0b325a1dad8c0c36802e8cd205cadf964c0938,727,verified
+plant_scene_2,rgbd,https://www.eth3d.net/data/slam/datasets/plant_scene_2_rgbd.zip,722,739,458,114249517,9593e01e75741ad4b3acc96787feb09b5bff36209df9660667390e0f1f9dbf8c,726,verified
+sofa_shake,mono,https://www.eth3d.net/data/slam/datasets/sofa_shake_mono.zip,500,739,458,175972654,5fe008c9b89e4da866384268f8604e3b3f9a0426b9d5373f0f648467fa77e389,505,verified
+sofa_shake,rgbd,https://www.eth3d.net/data/slam/datasets/sofa_shake_rgbd.zip,500,739,458,73026444,8e97f55c7af9b51489e500615cb6f9fc0dbf43af7e4156bdb5d67c0858b5bec8,504,verified
+table_4,mono,https://www.eth3d.net/data/slam/datasets/table_4_mono.zip,1016,739,458,373166621,46daa928167114c28b8dbb26b4fdb169816cc075641d3153b3253da9cc4dde31,1021,verified
+table_4,rgbd,https://www.eth3d.net/data/slam/datasets/table_4_rgbd.zip,1016,739,458,156612294,5ebe996eebe405601b93832e4d644a5b8e90ace2d51179037717c0cfd82afc7e,1020,verified
+mannequin_face_1,mono,https://www.eth3d.net/data/slam/datasets/mannequin_face_1_mono.zip,421,739,458,146063037,2dfdc507255dd7aa049fe69457f1e181dd0f9594f3e4c784eb5c7937171a67f7,426,verified
+mannequin_face_1,rgbd,https://www.eth3d.net/data/slam/datasets/mannequin_face_1_rgbd.zip,421,739,458,49632077,f6b39a45c50d51e6beca4334dcc8c54f46178e591a5c14b11bea273383172129,425,verified

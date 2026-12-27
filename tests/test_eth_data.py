@@ -5,7 +5,7 @@ from unittest.mock import patch
 from pathlib import Path
 
 with patch.dict(os.environ,BASE=os.environ.get("BASE",str(Path.cwd()))):
-    from experiments.eth_data import sampled,references,Video
+    from experiments.eth_data import sampled,references,sfm_references,Video
 
 
 class TestCalibration(unittest.TestCase):
@@ -30,6 +30,26 @@ class TestCalibration(unittest.TestCase):
         np.testing.assert_allclose(z[6][:3,:3],np.eye(3))
         with self.assertRaises(ValueError):
             references(q[::-1],t)
+
+    def test_sfm_rounded_per_image_records(self):
+        t = 1540000000.+np.arange(5)*.0737
+        data = np.zeros((4, 8))
+        data[:, 7] = 1.
+        data[:, 1] = [1., 2., 3., 4.]
+        data[:, 0] = t[[0, 1, 3, 4]]+np.array([.00004, -.00004, .000049, -.000021])
+        seen = sfm_references(data, t)
+        self.assertEqual(set(seen), {0, 1, 3, 4})
+        self.assertEqual(seen[3][0, 3], 3.)
+        self.assertEqual(len(references(data, t)), 0)
+        broken = data.copy()
+        broken[1, 0] += .001
+        with self.assertRaises(ValueError):
+            sfm_references(broken, t)
+        with self.assertRaises(ValueError):
+            sfm_references(data, np.sort(np.r_[t, data[1, 0]]))
+        broken[1, 0] = data[0, 0]+.000001
+        with self.assertRaises(ValueError):
+            sfm_references(broken, t)
 
     def test_write_reader_rejects_held(self):
         x = object.__new__(Video)
