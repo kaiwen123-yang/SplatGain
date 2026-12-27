@@ -1,0 +1,144 @@
+{
+  "source_rows": 864,
+  "held_rows": 216,
+  "nominal": {
+    "3": {
+      "n": 2330,
+      "held_sensor": 2,
+      "ref_subsample": 667,
+      "ref_half": 1241,
+      "sensor_n": 2291,
+      "by_scene": {
+        "vista": {
+          "n": 250,
+          "center_any": 23,
+          "all_mixed": 16,
+          "joint_depth": 25,
+          "strict_shape": 1,
+          "loose_shape": 21,
+          "strict_2cm": 1,
+          "two_frames": 1,
+          "depth_shape": 23,
+          "both_sides": 117
+        },
+        "vista_new": {
+          "n": 1660,
+          "center_any": 985,
+          "all_mixed": 258,
+          "joint_depth": 1169,
+          "strict_shape": 67,
+          "loose_shape": 593,
+          "strict_2cm": 56,
+          "two_frames": 9,
+          "depth_shape": 1164,
+          "both_sides": 399
+        },
+        "vista_b3": {
+          "n": 381,
+          "center_any": 178,
+          "all_mixed": 133,
+          "joint_depth": 205,
+          "strict_shape": 50,
+          "loose_shape": 132,
+          "strict_2cm": 45,
+          "two_frames": 11,
+          "depth_shape": 173,
+          "both_sides": 271
+        },
+        "meeting": {
+          "n": 0,
+          "center_any": 0,
+          "all_mixed": 0,
+          "joint_depth": 0,
+          "strict_shape": 0,
+          "loose_shape": 0,
+          "strict_2cm": 0,
+          "two_frames": 0,
+          "depth_shape": 0,
+          "both_sides": 0
+        },
+        "office": {
+          "n": 39,
+          "center_any": 3,
+          "all_mixed": 0,
+          "joint_depth": 36,
+          "strict_shape": 0,
+          "loose_shape": 5,
+          "strict_2cm": 0,
+          "two_frames": 0,
+          "depth_shape": 8,
+          "both_sides": 14
+        }
+      }
+    },
+    "7": {
+      "n": 11599,
+      "held_sensor": 23,
+      "ref_subsample": 7243,
+      "ref_half": 9024,
+      "sensor_n": 11453,
+      "by_scene": {
+        "vista": {
+          "n": 799,
+          "center_any": 346,
+          "all_mixed": 184,
+          "joint_depth": 308,
+          "strict_shape": 45,
+          "loose_shape": 236,
+          "strict_2cm": 45,
+          "two_frames": 9,
+          "depth_shape": 251,
+          "both_sides": 302
+        },
+        "vista_new": {
+          "n": 7192,
+          "center_any": 4379,
+          "all_mixed": 1588,
+          "joint_depth": 4223,
+          "strict_shape": 380,
+          "loose_shape": 2412,
+          "strict_2cm": 205,
+          "two_frames": 121,
+          "depth_shape": 4180,
+          "both_sides": 1995
+        },
+        "vista_b3": {
+          "n": 3462,
+          "center_any": 2878,
+          "all_mixed": 1948,
+          "joint_depth": 2733,
+          "strict_shape": 658,
+          "loose_shape": 1970,
+          "strict_2cm": 602,
+          "two_frames": 232,
+          "depth_shape": 2174,
+          "both_sides": 1573
+        },
+        "meeting": {
+          "n": 0,
+          "center_any": 0,
+          "all_mixed": 0,
+          "joint_depth": 0,
+          "strict_shape": 0,
+          "loose_shape": 0,
+          "strict_2cm": 0,
+          "two_frames": 0,
+          "depth_shape": 0,
+          "both_sides": 0
+        },
+        "office": {
+          "n": 146,
+          "center_any": 81,
+          "all_mixed": 26,
+          "joint_depth": 138,
+          "strict_shape": 3,
+          "loose_shape": 88,
+          "strict_2cm": 3,
+          "two_frames": 1,
+          "depth_shape": 99,
+          "both_sides": 27
+        }
+      }
+    }
+  }
+}
