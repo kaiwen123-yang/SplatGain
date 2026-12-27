@@ -6,6 +6,8 @@
 
 ## 当前研究 · 2026-12-27
 
+[新双轨测量](docs/V3AP_CLOCK.md)在四段开发序列、公共 ORB 前端、418 次写图和 81 个留出视角上，原生解析 compact 的 10 cm 正确率为 79.31%，全留帧 GOFusion 为 62.23%。八项质量均值向好，进程时间比为 12.80 倍。主设置 shared 只测得 9.77 倍。每次都观测到其他 GPU 工作。过近错误、单场景外观和去一段后的反例仍在。这些时间不能外推至 Transformer 或 NX。
+
 现阶段重点是让一次写图经得住重访。[强基线交替计时](docs/V3AF_CLOCK.md)、[解析更新与双轨复验](docs/V3AG_RESULT.md)、[学习条件替换](docs/V3AH_CHOICES.md)和[新旧前景对照](docs/V3AL_CHANGE.md)分别检验三项科研目标。[六段真实外推](docs/V3AV_ANCHORS.md)上，同一自估的 449 个时刻，完整射线模型 10 cm 命中 86.694%，普通注意力 86.722%。外部系统的 LPIPS 和交付字节仍优。[重访相机联合选择](docs/V3BA_CAMERA.md)将相机与新旧面放在同一组干预中继续检验。详见[唯一规划页首](docs/IROS_SYSTEM.md)。
 
 [本轮首批公开数据](https://github.com/kaiwen123-yang/SplatGain/releases/tag/iros-evidence-20261227-a)覆盖 33,101 行逐视角数值，新增 28,739 行，复算方式和去重说明见[验证记录](docs/study/EVIDENCE_A.md)。
