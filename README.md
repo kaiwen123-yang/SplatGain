@@ -2,15 +2,15 @@
 
 面向机器人重访的自研 RGB-D 三维高斯建图。目标是让交付的地图更准确，细结构保留得更好，并在同一台 Jetson Orin NX 上控制计算和存储开销。GOFusion 只作为独立外部系统。
 
-**[唯一研究规划](docs/IROS_SYSTEM.md)　·　[历史和科学复核](docs/V3AF_REVIEW.md)　·　[本轮日志](logs/2026-12-27.md)　·　[本轮 4 分 10 秒实测影片](results/reel/README.md)　·　[169 秒早期对照](results/v3y/README.md)**
+**[唯一研究规划](docs/IROS_SYSTEM.md)　·　[历史和科学复核](docs/V3AF_REVIEW.md)　·　[27 日日志](logs/2026-12-27.md) · [28 日日志](logs/2026-12-28.md)　·　[本轮 4 分 10 秒实测影片](results/reel/README.md)　·　[169 秒早期对照](results/v3y/README.md)**
 
-## 当前研究 · 2026-12-27
+## 当前研究 · 2026-12-28
 
 [直接复跑](docs/NATIVE_EXAMPLE.md)　·　[十个原生推理文件](https://github.com/kaiwen123-yang/SplatGain/releases/tag/iros-native-20261227)　·　[下载主模型](https://github.com/kaiwen123-yang/SplatGain/releases/download/iros-native-20261227/au_joint_11.sgnet)
 
-在四段 TUM 开发序列、418 次写入和 81 个查询上，[设备内稀疏消元](docs/V3BM_SPARSE.md)的首次冷启动比较包含同一前端、完整六层注意力、原有光学更新和实际地图保存。主组 7.756 秒，独立全留 GOFusion 86.394 秒。实测时间比 11.14，采样峰值均为 1,004 MiB。八项质量均值向好，10 cm 为 80.244% 对 62.132%。SSIM 只高 0.00029，过近错误多 0.986 个百分点。三次整轮有一次 SSIM 低于对照，四段组合的优势不稳定。这批工作站读数无法外推至 NX。
+在四段 TUM 开发数据、418 次写入和 81 个查询上，[完整学习程序](docs/V3BM_SPARSE.md)从原始 RGB-D、估姿到保存地图，两批相对独立全留 GOFusion 的时间比分别为 11.14、13.45 倍。四段均值的八项质量在两批均向好，逐整轮只过 4/6。两批合并的 10 cm 为 80.244% 对 62.106%，过近假面却多 0.981 个百分点。时间与同资源质量必须同时成立。没有 NX 与真实机器人闭环验证。
 
-[同一系统增加多视角配准](docs/V3BK_LANDMARK.md)后，主组 10 cm 到 85.168%，2 cm 到 46.106%。低测深权重副组 10 cm 到 86.482%，但需要更多离线处理。不能把它与前一段时间拼在一起。真实[细杆](docs/V3BO_ANCHOR.md)仍未恢复完好。[两行几何观测的实际消元](docs/V3BL_CONTACT.md)中，相同硬动作下的相机重新求解在 28/36 个配对里改善 10 cm，外置求解和普通网络仍然很强。当前按[相机增量](docs/V3BR_RELATIVE.md)、[整程比较](docs/V3BT_SYSTEM.md)和[跨场地重访](docs/V3BI_TRANSFER.md)分别验证。
+[六段带扫描或注册物体的回放](docs/V3BX_SCANS.md)控制给定位姿，10 cm 为 88.553% 对 69.653%，对紧凑解析也有改善。普通注意力的 10 cm 仍在六段都略好于完整学习程序。物体内改善伴随外环损伤，3 像素三点 0/2,330。新实验分别检查[学习特征的跨帧交互](docs/V3BY_MIXED.md)、[原生透射积分](docs/V3BZ_CDF.md)、[改进相机时的全程代价](docs/V3BT_SYSTEM.md)和[新序列](docs/V3BI_TRANSFER.md)。查看[统一入口](docs/IROS_SYSTEM.md)以区分已有、给定和自主估计的相机。
 
 [本轮首批公开数据](https://github.com/kaiwen123-yang/SplatGain/releases/tag/iros-evidence-20261227-a)覆盖 33,101 行逐视角数值，新增 28,739 行，复算方式和去重说明见[验证记录](docs/study/EVIDENCE_A.md)。
 
