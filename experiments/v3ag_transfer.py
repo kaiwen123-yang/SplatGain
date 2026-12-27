@@ -22,7 +22,9 @@ from experiments.v3af_clock import PARAMS, CONFIG
 LOCAL = ROOT/"replay"
 LOG = ROOT/"receipts"
 VIEWS = ("known", "sensor")
-NATIVE = {"native4once": (4, 1, "0,1,12,1,1,1,3"), **RULES}
+NATIVE = {"native4once": (4, 1, "0,1,12,1,1,1,3"), **RULES, "shared_color": RULES["extra_color"]}
+COLOR_BIN = BIN.parents[1]/"consensus/native/sgmap"
+COLOR_CFG = "3,2,0.40"
 LEARNED = ("joint", "plain", "pool", "external")
 OPTICAL = ("continuous", "discrete", *LEARNED)
 SEED = 11
@@ -100,18 +102,24 @@ def native(video, mode, meta, s, label):
     target = d/"field.sg16"
     given = primary(s, mode)/"mav0"
     h, steps, config = NATIVE[label]
+    binary = COLOR_BIN if label == "shared_color" else BIN
     if not (d/"run.json").exists():
-        cmd = [BIN, "--input", given, "--out", target, "--stride", str(h),
+        cmd = [binary, "--input", given, "--out", target, "--stride", str(h),
                "--steps", str(steps), "--visibility", config, "--intrinsics", calibration]
+        if label == "shared_color":
+            cmd.extend(["--consensus", COLOR_CFG])
         result = json.loads(subprocess.check_output(cmd))
-        (d/"run.json").write_text(json.dumps(dict(**result, binary=digest(BIN), config=config)))
+        (d/"run.json").write_text(json.dumps(dict(**result, binary=digest(binary), config=config)))
     result = json.loads((d/"run.json").read_text())
     assert result["sensor"] == meta["sensor"] and result["writes"] == int(meta["written"])
     assert result["camera_csv"] == digest(given/"gt_trajectory.csv")
-    assert digest(target) == result["map_id"] and result["binary"] == digest(BIN)
+    assert digest(target) == result["map_id"] and result["binary"] == digest(binary)
+    if label == "shared_color":
+        assert result["consensus_steps"] == 3 and result["consensus_mode"] == 2
+        assert abs(result["consensus_weight"]-.40) < 1.e-6
     assert result["config"] == config and (result["stride"], result["steps"]) == (h, steps)
     return dict(arm=label, model=result["map_id"], points=result["points"], bytes=target.stat().st_size,
-                origin=digest(BIN), slot="", variant="analytic")
+                origin=digest(binary), slot="", variant="analytic")
 
 
 def neural(video, mode, meta, s):
@@ -288,6 +296,7 @@ def collect():
                 out[k+"_n"] = len(numbers)
             means.append(out)
         for arm, comp in (("extra_color","go"),("coarse_color","go"),("extra_color","native4once"),
+                          ("shared_color","extra_color"),("shared_color","go"),
                           ("joint","plain"),("joint","pool"),("joint","external"),
                           ("joint","discrete"),("joint","continuous"),("joint","extra_color")):
             left = {r["scene"]: r for r in all_rows if r["mode"] == mode and r["arm"] == arm}

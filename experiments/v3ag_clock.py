@@ -89,9 +89,12 @@ def trial(mode, s, a, rep, rank, nv, gpu):
             cmd, cwd, env = clock.command(s, "go", folder)
         cmd[-2] = incoming
     else:
-        h, steps, params = RULES[a]
+        h, steps, params, *extra = RULES[a]
         cmd = [BIN, "--input", incoming, "--out", folder/"field.sg16", "--stride", str(h),
                "--steps", str(steps), "--visibility", params]
+        if extra:
+            assert len(extra) == 1
+            cmd.extend(["--consensus", extra[0]])
         cwd, env = folder, os.environ.copy()
     if raw:
         old, = read(src/"chain.csv")
@@ -128,6 +131,10 @@ def trial(mode, s, a, rep, rank, nv, gpu):
     else:
         built = json.loads((folder/"stdout.log").read_text())
         assert built["visibility_steps"] == 6 and built["steps"] == steps and built["stride"] == h
+        if extra:
+            count, gate, strength = map(float, extra[0].split(","))
+            assert (built["consensus_steps"], built["consensus_mode"]) == (count, gate)
+            assert abs(built["consensus_weight"] - strength) < 1.e-6
         assert built["camera_csv"] == digest(incoming/"gt_trajectory.csv")
         assert built["map_id"] == digest(folder/"field.sg16")
     assert int(ref["writes"]) == built["writes"] and ref["sensor"] == built["sensor"]
@@ -158,10 +165,10 @@ def run(mode):
             for j in range(4):
                 s = DEV[(j+rep) % 4]
                 order = ORDER if rep % 2 == 0 else ORDER[::-1]
-                k = (j+rep) % 3
+                k = (j+rep) % len(ORDER)
                 for a in order[k:] + order[:k]:
                     rows.append(trial(mode, s, a, rep, len(rows), nv, gpu))
-        assert len(rows) == 36
+        assert len(rows) == len(DEV)*3*len(ORDER)
         publish(OUT, mode+"_times", rows)
     finally:
         nv.nvmlShutdown()
@@ -181,7 +188,7 @@ def check(mode):
     query_list.cache_clear()
     model, results, poses = metric(), [], []
     rows = read(OUT/(mode+"_times.csv"))
-    assert len(rows) == 36
+    assert len(rows) == len(DEV)*3*len(ORDER)
     for r in rows:
         a, s = r["arm"], r["scene"]
         folder = STORE/mode/("r"+r["rep"])/s/a
@@ -215,7 +222,7 @@ def summarize(mode, results):
     by_scene, macro = [], []
     for s in DEV:
         g = [r for r in results if r["scene"] == s]
-        assert len(g) == 9 and len({(x["arm"], x["rep"]) for x in g}) == 9
+        assert len(g) == 3*len(ORDER) == len({(x["arm"], x["rep"]) for x in g})
         assert all(len({r[k] for r in g}) == 1 for k in ("valid", "views", "sensor", "camera", "track", "writes"))
         for a in ORDER:
             z = [r for r in g if r["arm"] == a]

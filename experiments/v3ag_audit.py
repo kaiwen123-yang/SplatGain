@@ -18,7 +18,7 @@ def check(mode):
         with (ROOT/f"{mode}_{key}.csv").open(encoding="utf8") as f:
             return list(csv.DictReader(f))
     logs, scored, poses, reports = map(read, ("times", "scores", "poses", "summary"))
-    assert len(logs) == len(scored) == 36 and len(poses) == 12
+    assert len(logs) == len(scored) == 12*len(ARMS) and len(poses) == 12
     assert all(int(v["clock_exact"]) for v in poses)
     assert all(float(r["max_m"]) < 1.e-6 and float(r["max_rad"]) < 1.e-6 for r in poses)
     assert sum(int(r["rows"]) for r in poses) == (399 if mode == "fixed" else 418)*3
@@ -28,7 +28,7 @@ def check(mode):
         assert (float(x["track_s"]) > 0) == (mode == "raw")
         assert all(math.isfinite(float(y[k])) for k in QUALITY+SAFETY)
     table = {(q["scene"], q["arm"], int(q["rep"])): q for q in scored}
-    assert len(table) == 36
+    assert len(table) == 12*len(ARMS)
     stats = {}
     for s in SCENES:
         group = [q for q in scored if q["scene"] == s]
