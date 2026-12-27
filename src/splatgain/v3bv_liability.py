@@ -76,7 +76,7 @@ def losses(g,h,sites,reserve,guards,T,K):
             for begin in range(0,len(row),65536):
                 sl=slice(begin,begin+65536)
                 group=cloud[row[sl]]
-                xy,_,M=covariance(group,sites.source[index[sl]],T,K)
+                xy,_,M=covariance(group,sites.source[index[sl]],T,K,guards.shape)
                 opacity=group[:,10].astype("d")*np.exp(-.5*thickness(M,pixel[sl]-xy,1.))
                 opacity=np.where(opacity>=1./255.,np.minimum(opacity,.999),0.)
                 values.append(-np.log1p(-opacity))

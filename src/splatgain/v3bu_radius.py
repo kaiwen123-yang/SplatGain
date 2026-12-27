@@ -48,7 +48,7 @@ def threshold(M,v,peak,cap):
     return np.clip(bound,-1.,1.)
 
 
-def covariance(points,indices,poses,K):
+def covariance(points,indices,poses,K,shape=(480,640)):
     """Full-resolution 2-D footprint before the pixel variance floor."""
     R=poses[indices,:3,:3]
     center=np.einsum("ni,nij->nj",points[:,:3]-poses[indices,:3,3],R)
@@ -61,8 +61,9 @@ def covariance(points,indices,poses,K):
     px,py=K[0,2],K[1,2]
     xy=np.column_stack((u*fx+px,v*fy+py))
     # All clipped samples are evaluated in the central field of view.
-    u=u.clip((-96.-px-.5)/fx,(736.-px-.5)/fx)
-    v=v.clip((-72.-py-.5)/fy,(552.-py-.5)/fy)
+    height,width=shape
+    u=u.clip((-.15*width-px-.5)/fx,(width+.15*width-px-.5)/fx)
+    v=v.clip((-.15*height-py-.5)/fy,(height+.15*height-py-.5)/fy)
     nx,ny,nz=normal.T
     X=nx-u*nz
     Y=ny-v*nz

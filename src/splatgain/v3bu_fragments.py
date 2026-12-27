@@ -53,8 +53,9 @@ def foreground(z):
 
 
 def observe(z,K,T,views=8):
-    if z.ndim!=3 or z.shape[1:]!=(480,640) or len(T)!=len(z) or len(z)<2 or not np.isfinite(z).all():
+    if z.ndim!=3 or min(z.shape[1:])<18 or len(T)!=len(z) or len(z)<2 or not np.isfinite(z).all():
         raise ValueError("invalid witness depth field")
+    height,width=z.shape[1:]
     p=T[:,:3,3]
     axis=T[:,:3,2]
     dis=np.linalg.norm(p[:,None]-p[None,:],axis=-1)+1.5*(1.-axis@axis.T)
@@ -74,8 +75,8 @@ def observe(z,K,T,views=8):
             c=(xyz-p[j])@T[j,:3,:3]
             xx=np.rint(c[:,:2]/np.maximum(.1,c[:,2:])*K.diagonal()[:2]+K[:2,2]).astype(int)
             col,row=xx.T
-            inside=(c[:,2]>.3)&(col>=2)&(col<638)&(row>=2)&(row<478)
-            col,row=col.clip(2,637),row.clip(2,477)
+            inside=(c[:,2]>.3)&(col>=2)&(col<width-2)&(row>=2)&(row<height-2)
+            col,row=col.clip(2,width-3),row.clip(2,height-3)
             values0=np.stack([z[j,row+y,col+x] for x,y in ((0,0),(1,0),(-1,0),(0,1),(0,-1))])
             ok=(values0>=.30)&(values0<=8.)&inside
             spread=np.minimum(.09,.02+.007*c[:,2]**2)

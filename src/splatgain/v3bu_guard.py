@@ -14,9 +14,10 @@ class Guards:
     scope:np.ndarray
     limit:np.ndarray
     group_size:np.ndarray
+    shape:tuple=(480,640)
 
 
-def incidence(g,sites,T,K,*,neighbors=96,total=.16):
+def incidence(g,sites,T,K,*,neighbors=96,total=.16,shape=(480,640)):
     """Only valid occupied surfaces near a proposed thin foreground enter this bound."""
     if not 0.<total<1. or neighbors<=0:
         raise ValueError("invalid ray budget")
@@ -44,7 +45,7 @@ def incidence(g,sites,T,K,*,neighbors=96,total=.16):
         group,rows,source=group[valid],rows[valid],source[valid]
         if not len(group):
             continue
-        p,z,M=covariance(g[rows],source,T,K)
+        p,z,M=covariance(g[rows],source,T,K,shape)
         for a,k in enumerate((-1,1)):
             point=s.xy[group]+k*s.shift[group]
             abs0=g[rows,10]*np.exp(-.5*thickness(M,point-p,1.))
@@ -63,10 +64,10 @@ def incidence(g,sites,T,K,*,neighbors=96,total=.16):
         for i in range(0,len(loc),65536):
             w=slice(i,i+65536)
             idx=loc[w]
-            p,_,M=covariance(g[idx],camera[w],T,K)
+            p,_,M=covariance(g[idx],camera[w],T,K,shape)
             cap=threshold(M,px[w]-p,g[idx,10],sep[w])
             np.minimum.at(limits,idx,cap)
-    return Guards(loc,px,camera,scopes,limits,count)
+    return Guards(loc,px,camera,scopes,limits,count,shape)
 
 
 def measure(g,evidence,T,K,total=.16):
@@ -78,7 +79,7 @@ def measure(g,evidence,T,K,total=.16):
         live=g[evidence.row[w],10]>0.
         idx=evidence.row[w][live]
         if len(idx):
-            position,_,M=covariance(g[idx],evidence.view[w][live],T,K)
+            position,_,M=covariance(g[idx],evidence.view[w][live],T,K,evidence.shape)
             hits=g[idx,10]*np.exp(-.5*thickness(M,evidence.pixel[w][live]-position,1.))
             hits=np.where(hits>=1./255.,np.minimum(hits,.999),0.)
             np.add.at(tau,evidence.scope[w][live],-np.log1p(-hits))
