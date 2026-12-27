@@ -28,3 +28,13 @@ done
 CUDA_VISIBLE_DEVICES="" python -Bu -m experiments.v3aw_equations rawdesk2 matched
 python -Bu "$RENDER" experiments.v3aw_parity
 test -s "$SG_RUN/results/v3aw/preflight_scores.csv"
+
+if [[ ! -f "$p/extended.json" ]]; then
+    "$d/native/sgrev_au" --input "$BASE/faster/orb4/external/1_desk2/mav0" \
+      --model "$d/weights/au_joint_11.sgnet" --policy learned --profile full --trace yes \
+      --out "$p/extended" > "$p/extended.part"
+    mv "$p/extended.part" "$p/extended.json"
+fi
+CUDA_VISIBLE_DEVICES="" python -Bu -m experiments.v3aw_raycheck extended
+python -Bu -m experiments.v3aw_clock pilot
+test -s "$SG_RUN/results/v3aw/probe/details.csv"

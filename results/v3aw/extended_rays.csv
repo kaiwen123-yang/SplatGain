@@ -1,0 +1,2 @@
+probe,frames,cpu_hits,gpu_hits,relative_hits,max_message,mean_message,changed_weight,max_price,mean_price,price_over_1e4,price_over_1e3
+extended,78,406321,406321,0.0,0.011404708224211801,2.0911073854084128e-07,0,0.0018429904987713464,1.0078438446712235e-07,2,1

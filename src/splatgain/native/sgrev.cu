@@ -1,5 +1,5 @@
 // Standalone source-addressed 3DGS with a large learned revision and one closed output.
-#include "revision_schur.cuh"
+#include "revision_rays.cuh"
 #include "revision_apply.hpp"
 #include "visibility.cuh"
 #include "consensus.cuh"
@@ -94,14 +94,15 @@ void build(const Options& cfg){
     fs::path out=cfg.dir;
     Catalogue cat;
     std::vector<float> x(6*frames),u(2*tiles),margin(tiles);
-    double init_s=0.,eliminate_s=0.,decision_s=0.;
+    double init_s=0.,eliminate_s=0.,decision_s=0.,ray_s=0.;
+    int64_t hits=0;
     Hash network{},params{};
     Metadata meta{};
     {
         auto init=Clock::now();
         Model model(cfg.model);
         meta=model.meta;network=model.file;params=meta.training;
-        ensure(meta.message==29,"weight family needs a ray incidence table");
+        ensure(meta.message==29||frames>=7,"too few frames for ray messages");
         Engine engine(frames);
         init_s=interval(init);
         cat.generate(data,cfg.stride,cfg.K,cfg.reference_pixel);
@@ -117,11 +118,19 @@ void build(const Options& cfg){
         CUDA(cudaDeviceSynchronize());
         eliminate_s=interval(begin);
         Buffer<float> state(size_t(tiles)*D),first(tiles*9),last(tiles*9),message(tiles*meta.message);
+        Buffer<float> price(meta.message==66?tiles*9:0);
         auto infer=Clock::now();
         engine.run(model,0,cat.features.ptr,state.ptr,first.ptr,frames);
         board.middle(meta,first.ptr,message.ptr,cfg.policy=="mute");
+        if(meta.message==66){
+            CUDA(cudaDeviceSynchronize());
+            auto rays=Clock::now();
+            hits=optical_message(cat,data,board,meta,message.ptr,price.ptr,cfg.policy=="mute");
+            CUDA(cudaDeviceSynchronize());
+            ray_s=interval(rays);
+        }
         engine.run(model,1,message.ptr,state.ptr,last.ptr,frames);
-        board.finish(first.ptr,last.ptr);
+        board.finish(first.ptr,last.ptr,price.ptr);
         board.twist.get(x.data());board.action.get(u.data());board.margin.get(margin.data());
         decision_s=interval(infer);
         if(cfg.trace){
@@ -132,6 +141,7 @@ void build(const Options& cfg){
             dump(out/"messages.bin",message);dump(out/"posterior.bin",board.prob);
             dump(out/"drive.bin",board.drive);dump(out/"margin.bin",margin);
             dump(out/"action.bin",u);dump(out/"twist.bin",x);
+            if(price.count)dump(out/"price.bin",price);
         }
         cat.features.clear();cat.counts.clear();
     }
@@ -171,7 +181,7 @@ void build(const Options& cfg){
        <<",\"base_s\":"<<cat.geometric_s<<",\"proposal_s\":"<<cat.selection_s<<",\"factor_s\":"<<cat.factors_s
        <<",\"schur_s\":"<<eliminate_s<<",\"inference_s\":"<<decision_s<<",\"move_s\":"<<move_s
        <<",\"optical_s\":"<<optical_s<<",\"save_s\":"<<persist_s<<",\"prepared_s\":"<<interval(start)
-       <<",\"peak_allocated\":"<<peak<<"}\n";
+       <<",\"ray_s\":"<<ray_s<<",\"ray_hits\":"<<hits<<",\"peak_allocated\":"<<peak<<"}\n";
 }
 } // namespace sg::revision
 
