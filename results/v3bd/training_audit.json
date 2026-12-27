@@ -1,0 +1,40 @@
+{
+  "models": 18,
+  "steps": 7776,
+  "frozen_inputs": 144,
+  "probe_rows": 1152,
+  "training": {
+    "adaptive": {
+      "fraction": 1.0,
+      "full": 144,
+      "losses": {
+        "off": 0.20869345093766847,
+        "half": 0.20869891029886073,
+        "on": 0.2087048471180929,
+        "forecast": 0.2087048471180929
+      },
+      "wins_vs_off": {
+        "off": 0,
+        "half": 50,
+        "on": 49,
+        "forecast": 49
+      }
+    },
+    "joint": {
+      "fraction": 0.6132189927415715,
+      "full": 0,
+      "losses": {
+        "off": 0.1953218322661188,
+        "half": 0.19531052394045723,
+        "on": 0.19531803376351795,
+        "forecast": 0.1953085765449537
+      },
+      "wins_vs_off": {
+        "off": 0,
+        "half": 74,
+        "on": 68,
+        "forecast": 71
+      }
+    }
+  }
+}
