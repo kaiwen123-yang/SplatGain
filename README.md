@@ -2,13 +2,17 @@
 
 面向机器人重访的自研 RGB-D 三维高斯建图。目标是让交付的地图更准确，细结构保留得更好，并在同一台 Jetson Orin NX 上控制计算和存储开销。GOFusion 只作为独立外部系统。
 
-**[唯一研究规划](docs/IROS_SYSTEM.md)　·　[169 秒重建视频](results/v3y/comparison.mp4)　·　[25 行对照表](results/v3y/comparison.png)　·　[今日工作与失败记录](logs/2026-12-26.md)**
+**[唯一研究规划](docs/IROS_SYSTEM.md)　·　[历史和科学复核](docs/V3AF_REVIEW.md)　·　[本轮日志](logs/2026-12-27.md)　·　[169 秒早期对照](results/v3y/README.md)**
 
-## 当前证据 · 2026-12-26
+## 当前研究 · 2026-12-27
+
+在 D57 恢复实验。重点检查相机、旧高斯和真正缺面能否从同一条射线区分，比较真实交付的轮廓、遮挡、颜色和耗时。当前三项科研主张仍待验证。下列资料为上一轮的独立快照。
+
+### 2026-12-26 封存基线
 
 **[下载 13 页技术稿](https://github.com/kaiwen123-yang/SplatGain/releases/download/iros-review-20261226/SplatGain-IROS-study-20261226.pdf) · [数值复算与模拟审稿](docs/ROUND_REVIEW.md) · [逐视角数据](https://github.com/kaiwen123-yang/SplatGain/releases/download/iros-review-20261226/SplatGain-v3z-v3ae-numerical-views.zip) · [稿件和程序说明](docs/study/README.md) · [机器可读回执](results/review/recomputed.json)**
 
-本轮已收口，等待研究者自行复核。现有任务和已结束的历史路线以[唯一规划页首](docs/IROS_SYSTEM.md)为准。首要指标是实际地图质量。下列时间、输入与输出属于三组不同实验。
+下列时间、输入与输出属于三组不同实验。新工作按[规划页首](docs/IROS_SYSTEM.md)执行。
 
 - **给定已有相机。** [原生解析版](docs/V3AB_NATIVE.md)在同一批 TUM 的 399 个写入和 81 个留出视角上，复测进程 1.566 秒对独立 GOFusion 的 61.243 秒，10 cm 正确率 81.10% 对 56.00%。39.11 倍只属于这一输入和配置，不含估姿或板端能耗。[外部保留全部帧](docs/GO_STRESS.md)后，几何提高到 64.52%，SSIM 和 LPIPS 反超原生一步。不能声称全面同质加速。
 - **从原始观测开始。** [五组原始 RGB-D 管线](docs/V3AD_SENSOR.md)均写入 418 帧。每 4 对估姿、每 8 对写入的 ORB 方案四段共 8.62 秒、10 cm 正确率 78.40%。这项测量包含离线估姿和文件交付。没有板端在线结果。
