@@ -34,3 +34,5 @@ $$
 ## 实施验证
 
 在 D57 以 `bash experiments/v3bz_build.sh` 构建实验版。[独立差分](../tests/test_v3bz_range.py)逐项复算 8×8 小图块的四个重叠表面，分纯色、纯深度与合成三个目标，核对 24 个对数峰值与宽度导数、正定尺度和下降方向。另做 256 个随机序列的差分和高斯牛顿矩阵上界检查。三项测试均通过。[面板](../experiments/v3bz_maps.py)按固定前序状态复用一次决定。[`v3bz_run.sh`](../experiments/v3bz_run.sh) 分四槽建图、封存、评分再归并。公开材料只提供[可独立复算的统计](../experiments/v3bz_audit.py)。
+
+已在读取批次评分汇总前封存[588 个输出及其决策](../results/v3bz/maps.csv)。在 G 上只读清单运行 `experiments.v3bz_audit.identities()`，逐份核对 28 组的旧版候选来源、相机与传感器指纹，验证输出的点数、字节及同一组内模型、动作和位姿完全对应。
