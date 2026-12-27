@@ -24,3 +24,7 @@ python -B -m experiments.field_evidence --zip SplatGain-views-20261227-A.zip --p
 逐项检查路由、表头、列宽、非有限值、读图相位、有效测量分区、边缘、分辨率、图像通道、三点正确数与成对计数。按原始误差、分子和分母重新计算几何率和 PSNR，从每帧标量再求 SSIM 和 LPIPS 均值。没有借此独立验证传感器真值、重新计算特征距离或恢复任何地图。受控实采只在仓库发布全部帧合并后的无图像统计，不能从本附件重放私人场地。
 
 数值来源包括 Sturm 等的 [TUM RGB-D Benchmark](https://cvg.cit.tum.de/data/datasets/rgbd-dataset)（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）和 Schöps 等的 [ETH3D SLAM](https://eth3d.ethz.ch/slam_datasets)（[站点许可](https://eth3d.ethz.ch/)，[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)）。本包提供项目计算的分数与索引，没有原始采集、图像、相机轨迹、地图、权重或模型训练输入。合成条件由本仓库的标定几何生成。
+
+## GitHub 回读状态
+
+[公开发布](https://github.com/kaiwen123-yang/SplatGain/releases/tag/iros-evidence-20261227-a)对应 [f1a7a5a](https://github.com/kaiwen123-yang/SplatGain/tree/f1a7a5a08d7a70447979374076d0f08dc25c4c35)。上传前、草稿回读和公开回读的三次核验均复现上表和摘要。发布后的原文件再次通过 ZIP CRC、内部清单、上一包引用与 56,056 个汇总单元复算。服务器临时的上传 ZIP 已删除。
