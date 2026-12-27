@@ -3,6 +3,9 @@
 #include "revision_apply.hpp"
 #include "visibility.cuh"
 #include "consensus.cuh"
+#ifdef SG_RANGE_PROFILE
+#include "range.cuh"
+#endif
 #include <iostream>
 #include <map>
 
@@ -27,6 +30,9 @@ struct Options {
     bool trace=false,reference_pixel=true,deferred=false,paged=false,packed=false,warm=false;
     std::string policy="learned",profile="full";
     KMat K{};
+#ifdef SG_RANGE_PROFILE
+    bool bank=false;
+#endif
 };
 Options parse(int argc,char**argv){
     ensure(argc>=7&&argc%2==1,"provide --input --model --out");
@@ -41,6 +47,9 @@ Options parse(int argc,char**argv){
         else if(a=="--policy")p.policy=v;
         else if(a=="--profile")p.profile=v;
         else if(a=="--source-ready"){ensure(v=="now"||v=="pipe","bad producer option");p.deferred=v=="pipe";}
+#ifdef SG_RANGE_PROFILE
+        else if(a=="--bank"){ensure(v=="range","unknown field comparison");p.bank=true;}
+#endif
         else if(a=="--storage"){
             ensure(v=="resident"||v=="paged"||v=="packed","bad board storage");
             p.packed=v=="packed";p.paged=p.packed||v=="paged";
@@ -58,7 +67,11 @@ Options parse(int argc,char**argv){
            &&!p.dir.empty()&&!fs::exists(p.dir),
            "inputs missing or output exists");
     ensure(p.policy=="learned"||p.policy=="mute"||p.policy=="zero","unsupported policy");
-    ensure(p.profile=="full"||p.profile=="short"||p.profile=="none"||p.profile=="tint"||
+    ensure(
+#ifdef SG_RANGE_PROFILE
+           supported_profile(p.profile)||
+#endif
+           p.profile=="full"||p.profile=="short"||p.profile=="none"||p.profile=="tint"||
            p.profile=="replace"||p.profile=="four"||p.profile=="five"||p.profile=="three","bad profile");
     ensure(!p.warm||p.deferred,"backend preparation requires the input barrier");
     ensure(!p.packed||!p.trace,"packed storage does not export dense debug matrices");
@@ -86,8 +99,17 @@ void polish(Changed& value,const RGBD& input,const Options& options){
     Buffer<RGB> rgb(input.colors.size());rgb.put(input.colors.data());
     Buffer<uint16_t> depth(input.depth.size());depth.put(input.depth.data());
     Buffer<Gaussian> field(value.g.size());field.put(value.g.data());
-    visibility_fit(field,cams.ptr,rgb.ptr,depth.ptr,n,options.K,visibility);
-    if(!direct&&options.profile!="replace")tint(field,cams.ptr,rgb.ptr,n,options.K,colour);
+#ifdef SG_RANGE_PROFILE
+    if(supported_profile(options.profile)){
+        auto cfg=range_profile(options.profile);
+        range_fit(field,cams.ptr,rgb.ptr,depth.ptr,n,options.K,cfg,visibility);
+        tint(field,cams.ptr,rgb.ptr,n,options.K,cfg.ordinary);
+    }else
+#endif
+    {
+        visibility_fit(field,cams.ptr,rgb.ptr,depth.ptr,n,options.K,visibility);
+        if(!direct&&options.profile!="replace")tint(field,cams.ptr,rgb.ptr,n,options.K,colour);
+    }
     consensus(field,cams.ptr,rgb.ptr,depth.ptr,n,options.K,detail);
     field.get(value.g.data());
     for(size_t j=0;j<value.g.size();j++)if(silent[j]){
@@ -224,6 +246,23 @@ void build(const Options& cfg){
     auto delivered=commit(data,cat.field,cat.owner,x,u);
     if(cfg.trace)dump(out/"moved.bin",delivered.g);
     double move_s=interval(moved);
+#ifdef SG_RANGE_PROFILE
+    // Research sweep only. Reuse the exact pre-optical field and decisions.
+    if(cfg.bank){
+        ensure(cfg.profile=="full"&&!cfg.deferred&&!cfg.trace,"bank is not a timed mode");
+        fs::create_directories(out/"bank");
+        auto measure=[&](const std::string& name){
+            auto alternate=cfg;
+            alternate.profile=name;
+            auto trial=delivered;
+            polish(trial,data,alternate);
+            ensure(trial.camera==delivered.camera,"range edit changed camera");
+            save(out/"bank"/(name+".sg16"),encode(trial.g));
+        };
+        for(const auto& name:range_profiles)measure(name);
+        measure("replace");measure("five");
+    }
+#endif
     auto polish_begin=Clock::now();
     polish(delivered,data,cfg);
     double optical_s=interval(polish_begin);
@@ -252,6 +291,9 @@ void build(const Options& cfg){
        <<",\"optical_s\":"<<optical_s<<",\"save_s\":"<<persist_s<<",\"prepared_s\":"<<interval(start)
        <<",\"paged\":"<<int(cfg.paged)<<",\"deferred\":"<<int(cfg.deferred)<<",\"wait_s\":"<<barrier_s
        <<",\"packed\":"<<int(cfg.packed)<<",\"links\":"<<cat.incidence.count<<",\"warm_s\":"<<warm_s
+#ifdef SG_RANGE_PROFILE
+       <<",\"range_bank\":"<<int(cfg.bank)
+#endif
        <<",\"ray_s\":"<<ray_s<<",\"ray_hits\":"<<hits<<",\"peak_allocated\":"<<peak<<"}\n";
 }
 } // namespace sg::revision

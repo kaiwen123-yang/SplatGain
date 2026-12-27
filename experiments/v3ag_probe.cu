@@ -1,6 +1,8 @@
 // One actual CUDA tile. Independent CPU finite differences use only the inputs printed here.
 #include "visibility.cuh"
-#ifdef SG_ORDERED_PROBE
+#ifdef SG_RANGE_PROBE
+#include "range.cuh"
+#elif defined(SG_ORDERED_PROBE)
 #include "ordered.cuh"
 #endif
 #include <iostream>
@@ -38,7 +40,13 @@ int main(){
     Buffer<Optical> results(n);
     for(int a=0;a<3;a++){
         results.zero();
-#ifdef SG_ORDERED_PROBE
+#ifdef SG_RANGE_PROBE
+        RangeProfile cfg;
+        if(!a)cfg.weight=0.f;
+        if(a==1)cfg.colour=0.f;
+        survival_evidence<<<1,TILE*TILE>>>(field.ptr,model.ptr,indices.ptr,ranges.ptr,
+                                           colors.ptr,measurements.ptr,results.ptr,n,cfg);
+#elif defined(SG_ORDERED_PROBE)
         RayCost cost;
         if(!a)cost.front=cost.support=cost.margin=0.f;
         if(a==1)cost.colour=0.f;
