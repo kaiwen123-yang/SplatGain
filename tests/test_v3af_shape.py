@@ -42,6 +42,31 @@ class Silhouette(unittest.TestCase):
         r = paired(triples(z, 3), np.full_like(z, 1.07))
         self.assertEqual((r["three_depth"], r["three_shape"]), (1, 0))
 
+    def test_positive_but_out_of_range_is_only_a_legacy_hit(self):
+        from splatgain.v3z_edges import support, evaluate
+        z = np.full((17,17),1.)
+        z[8,8] = .3148
+        grid = triples(z,3)
+        for depth, head, outside in ((.29982921,0,1),(.300,1,0),(.199,0,0),(.0,0,0)):
+            pred = z.copy()
+            pred[8,8] = depth
+            counts = paired(grid,pred,relaxed=False)
+            old = evaluate(z,pred,support(z))
+            self.assertEqual((counts["center"],counts["center_outside"]),(head,outside))
+            self.assertEqual(counts["three_shape"],head)
+            self.assertEqual(old["r3_ok10"],head+outside)
+
+    def test_upper_bound_is_checked_on_both_flanks(self):
+        z = np.full((17,17),7.98)
+        z[8,8] = 7.5
+        grid = triples(z,3)
+        for depth, hit in ((8.,1),(8.04,0)):
+            pred = np.full_like(z,depth)
+            pred[8,8] = 7.5
+            counts = paired(grid,pred,relaxed=False)
+            self.assertEqual(counts["center_outside"],0)
+            self.assertEqual(counts["three_shape"],hit)
+
     def test_empty_mask_and_calibration(self):
         z = np.full((17, 17), 2.)
         self.assertEqual(paired(triples(z, 3), z)["centers"], 0)

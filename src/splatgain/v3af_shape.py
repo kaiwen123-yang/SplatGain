@@ -69,10 +69,16 @@ def paired(ctx, depth, *, relaxed=True):
 
     _, correct, good = match(0, 0)
     head = collapse(correct[:, 1])
+    # The historical centre test accepts every positive reading within
+    # tolerance of a valid reference. A triple also needs the reading in range.
+    middle = z[index[:,1]].astype("d",copy=False)
+    outside = collapse((middle>0.) & ~valid(middle) & (np.abs(middle-ctx.reference[:,1])<=.10))
+    assert not (outside&head).any()
     all_depth = collapse(correct.all(1))
     joint = collapse(correct.all(1) & good)
     behind = collapse(correct[:, (0, 2)].all(1))
-    values = dict(centers=n, center=int(head.sum()), both_background=int(behind.sum()),
+    values = dict(centers=n, center=int(head.sum()), center_outside=int(outside.sum()),
+                  both_background=int(behind.sum()),
                   three_depth=int(all_depth.sum()), three_shape=int(joint.sum()),
                   center_only=int((head & ~behind).sum()))
     assert values["three_shape"] <= values["three_depth"] <= values["center"] <= n

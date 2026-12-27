@@ -31,7 +31,7 @@ def counts(gt, z, ctx, *, relaxed=True):
     for r, triples_r in indices.items():
         values = paired(triples_r, z, relaxed=relaxed)
         assert values["centers"] == record[f"r{r}_ridge"]
-        assert values["center"] == record[f"r{r}_ok10"]
+        assert values["center"] + values["center_outside"] == record[f"r{r}_ok10"]
         record.update({f"r{r}_{k}": v for k, v in values.items()})
     return record
 

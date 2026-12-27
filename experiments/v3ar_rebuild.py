@@ -177,7 +177,10 @@ def stats(group):
     for r in group:
         tally.update(r)
     tally["front"],tally["missing"] = tally["close"],tally["miss"]
-    return dict(**summary(group), **{k:v for k,v in report(tally).items() if k.startswith("r")})
+    for r in (3,7):
+        assert tally[f"r{r}_center"]+tally[f"r{r}_center_outside"]==tally[f"r{r}_ok10"]
+    return dict(**summary(group), **{k:v for k,v in report(tally).items() if k.startswith("r")},
+                **{f"r{r}_center_outside":tally[f"r{r}_center_outside"] for r in (3,7)})
 
 
 def collect():
