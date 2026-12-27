@@ -13,8 +13,10 @@ struct Projected {
 
 // For two equal tangent scales the covariance is s^2 (I - .96 nn^T).
 // Evaluate its 2 x 2 projection directly. Integer coordinates refer to pixel centres.
+template<int Divisor=16>
 __global__ void footprint(const Gaussian *field,const Cam *poses,Projected *projected,
                           int *count,KMat K,int n,int total) {
+    static_assert(Divisor==16||Divisor==1,"unknown pixel variance");
     int k=blockIdx.x*BLOCK+threadIdx.x;
     if(k>=total)return;
     const Gaussian &g=field[k%n];
@@ -32,8 +34,8 @@ __global__ void footprint(const Gaussian *field,const Cam *poses,Projected *proj
     v=clamp(v,(-ey-K.cy-.5f)/K.fy,(H+ey-K.cy-.5f)/K.fy);
     float3 a=inverse_rotate(cam,g.n);
     float q=a.x-u*a.z,r=a.y-v*a.z;
-    float xx=sx*sx*(1.f+u*u-.96f*q*q)+.09f/16.f;
-    float yy=sy*sy*(1.f+v*v-.96f*r*r)+.09f/16.f;
+    float xx=sx*sx*(1.f+u*u-.96f*q*q)+.09f/Divisor;
+    float yy=sy*sy*(1.f+v*v-.96f*r*r)+.09f/Divisor;
     float xy=sx*sy*(u*v-.96f*q*r);
     float det=xx*yy-xy*xy;
     if(!(det>1.e-12f&&xx>0.f&&yy>0.f))return;
@@ -130,7 +132,7 @@ __global__ void get_prior(const Gaussian *g,float3 *p,int n){
 }
 
 // Reuse the exact projection, clipping, radix ordering and binning for all ray objectives.
-template<class Begin,class Consumer,class End>
+template<int Divisor=16,class Begin,class Consumer,class End>
 inline void visit_views(Buffer<Gaussian> &field,const Cam *poses,int frames,KMat K,int steps,
                         Begin begin,Consumer consume,End finish){
     int n=static_cast<int>(field.count);
@@ -151,7 +153,7 @@ inline void visit_views(Buffer<Gaussian> &field,const Cam *poses,int frames,KMat
         for(int start=0;start<frames;start+=batch){
             int m=std::min(batch,frames-start);
             int points=n*m;
-            footprint<<<blocks(points),BLOCK>>>(field.ptr,poses+start,proj.ptr,counts.ptr,K,n,points);
+            footprint<Divisor><<<blocks(points),BLOCK>>>(field.ptr,poses+start,proj.ptr,counts.ptr,K,n,points);
             CUDA(cudaMemset(counts.ptr+points,0,sizeof(int)));
             CUDA(cub::DeviceScan::ExclusiveSum(scan.ptr,scan_bytes,counts.ptr,offsets.ptr,points+1));
             int sz=0;
