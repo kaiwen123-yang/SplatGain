@@ -1,5 +1,8 @@
 // One actual CUDA tile. Independent CPU finite differences use only the inputs printed here.
 #include "visibility.cuh"
+#ifdef SG_ORDERED_PROBE
+#include "ordered.cuh"
+#endif
 #include <iostream>
 #include <iomanip>
 
@@ -34,11 +37,19 @@ int main(){
     Buffer<uint16_t> measurements(W*TILE);measurements.put(zref);
     Buffer<Optical> results(n);
     for(int a=0;a<3;a++){
+        results.zero();
+#ifdef SG_ORDERED_PROBE
+        RayCost cost;
+        if(!a)cost.front=cost.support=cost.margin=0.f;
+        if(a==1)cost.colour=0.f;
+        removal_evidence<<<1,TILE*TILE>>>(field.ptr,model.ptr,indices.ptr,ranges.ptr,
+                                           colors.ptr,measurements.ptr,results.ptr,n,cost);
+#else
         Visibility opt;
         opt.weight=a==0?0.f:1.f;opt.photo=a==1?0.f:12.f;
-        results.zero();
         visibility_evidence<<<1,TILE*TILE>>>(field.ptr,model.ptr,indices.ptr,ranges.ptr,
                                              colors.ptr,measurements.ptr,results.ptr,n,opt);
+#endif
         CUDA(cudaGetLastError());
         Optical host[n];
         results.get(host);

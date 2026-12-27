@@ -35,7 +35,7 @@ def color_bytes(original, colors):
     return result
 
 
-def fit(lib_path, g, T, K, rgb, depth, *, optical=(0,1,12,1,1,1,3), tint=0, consensus=(0,0,0)):
+def fit(lib_path, g, T, K, rgb, depth, *, optical=(0,1,12,1,1,1,3), tint=0, consensus=(0,0,0), ordered=None):
     n, m = len(g), len(T)
     actions = np.array((*optical, tint, *consensus), dtype="f")
     if (g.shape != (n,14) or T.shape != (m,4,4) or K.shape != (3,3) or
@@ -59,7 +59,17 @@ def fit(lib_path, g, T, K, rgb, depth, *, optical=(0,1,12,1,1,1,3), tint=0, cons
     color = np.ascontiguousarray(rgb)
     z = np.ascontiguousarray(depth, dtype="<u2")
     error = C.create_string_buffer(1024)
-    fn = C.CDLL(str(Path(lib_path).resolve(strict=True))).surface_refit
+    library = C.CDLL(str(Path(lib_path).resolve(strict=True)))
+    if ordered is None:
+        fn = library.surface_refit
+    else:
+        option = np.asarray(ordered, dtype="<f4")
+        if (option.shape != (11,) or not np.isfinite(option).all() or np.any(option < 0.)
+                or np.any(option > 500.) or not all(v.is_integer() for v in option[:3])
+                or option[2] not in (0., 1.)):
+            raise ValueError("invalid ordered surface settings")
+        actions = np.concatenate([actions, option])
+        fn = library.surface_refit_ordered
     fn.argtypes = [C.c_void_p]*5+[C.c_int,C.c_int,C.c_void_p,C.c_void_p,C.c_size_t]
     fn.restype = C.c_int
     status = fn(a.ctypes.data, poses.ctypes.data, k.ctypes.data, color.ctypes.data, z.ctypes.data,
@@ -67,7 +77,7 @@ def fit(lib_path, g, T, K, rgb, depth, *, optical=(0,1,12,1,1,1,3), tint=0, cons
     if status:
         raise RuntimeError(error.value.decode())
     result = g.copy()
-    if optical[0] or optical[4] != 1.:
+    if optical[0] or optical[4] != 1. or ordered is not None:
         result[:,7:10] = a[:,6:7]*np.array([[1.,1.,.2]], dtype="f")
         result[:,10] = np.where(g[:,10] == 0., 0., a[:,7])
     else:
