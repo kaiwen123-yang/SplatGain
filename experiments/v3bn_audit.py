@@ -22,6 +22,10 @@ def verify():
         records={tuple(q[k] for k in keys):q for q in group}
         assert len(records)==len(group)
         return records
+    return verify_paths(here,index,REGIMES)
+
+
+def verify_paths(here,index,REGIMES):
     first=ROOT/"v3bk"
     fields=("scene","mode","arm")
     tables={}
