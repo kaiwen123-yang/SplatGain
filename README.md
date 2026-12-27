@@ -6,9 +6,11 @@
 
 ## 当前研究 · 2026-12-27
 
-四段 TUM 开发序列，同一套原始 RGB-D 跟踪、418 次写图与 81 个留出视角。[独立原生执行](docs/V3AW_NATIVE.md)的 4,265 万参数模型在已有 399 相机时达到 14.58 倍，计入前端为 9.67 倍。[再测含估姿的完整进程](docs/V3BH_PIPELINE.md)，联合图 10 cm 命中 80.24%，全留帧 GOFusion 62.17%。重叠初始化为 9.34 倍，分片重叠为 8.06 倍。过近错误较多，外观存在逐场景退化。[紧凑解析](docs/V3AP_CLOCK.md)两次为 12.80 和 13.52 倍，不能外推至网络或 NX。
+[直接复跑](docs/NATIVE_EXAMPLE.md)　·　[十个原生推理文件](https://github.com/kaiwen123-yang/SplatGain/releases/tag/iros-native-20261227)　·　[下载主模型](https://github.com/kaiwen123-yang/SplatGain/releases/download/iros-native-20261227/au_joint_11.sgnet)
 
-真实地图仍有两个关键反例。[同权重相机干预](docs/V3BD_PREDICT.md)在 24 个配对里都支持取消末次光学响应。[真实细杆](docs/V3BJ_REGISTRATION.md)留出投影严重错位，完整重排在全部自估轨迹上输给只清除局部。定向高斯在[可识别的模拟薄板](docs/V3BG_SWEEP.md)上显著保住中心和两侧，弱化纵向的简单版本仍然更强。当前按[信息矩阵的有限替换](docs/V3BL_CONTACT.md)、[相同相机重建](docs/V3BK_LANDMARK.md)和[第二批公开序列](docs/V3BI_TRANSFER.md)分别继续验证。
+在四段 TUM 开发序列、418 次写入和 81 个查询上，[设备内稀疏消元](docs/V3BM_SPARSE.md)的首次冷启动比较包含同一前端、完整六层注意力、原有光学更新和实际地图保存。主组 7.756 秒，独立全留 GOFusion 86.394 秒。实测时间比 11.14，采样峰值均为 1,004 MiB。八项质量均值向好，10 cm 为 80.244% 对 62.132%。SSIM 只高 0.00029，过近错误多 0.986 个百分点。三次整轮有一次 SSIM 低于对照，四段组合的优势不稳定。这批工作站读数无法外推至 NX。
+
+[同一系统增加多视角配准](docs/V3BK_LANDMARK.md)后，主组 10 cm 到 85.168%，2 cm 到 46.106%。低测深权重副组 10 cm 到 86.482%，但需要更多离线处理。不能把它与前一段时间拼在一起。真实[细杆](docs/V3BO_ANCHOR.md)仍未恢复完好。[两行几何观测的实际消元](docs/V3BL_CONTACT.md)中，相同硬动作下的相机重新求解在 28/36 个配对里改善 10 cm，外置求解和普通网络仍然很强。当前按[相机增量](docs/V3BR_RELATIVE.md)、[整程比较](docs/V3BT_SYSTEM.md)和[跨场地重访](docs/V3BI_TRANSFER.md)分别验证。
 
 [本轮首批公开数据](https://github.com/kaiwen123-yang/SplatGain/releases/tag/iros-evidence-20261227-a)覆盖 33,101 行逐视角数值，新增 28,739 行，复算方式和去重说明见[验证记录](docs/study/EVIDENCE_A.md)。
 

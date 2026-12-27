@@ -28,3 +28,11 @@ bash experiments/native_example.sh "$SEQUENCE" "$WEIGHTS/au_joint_11.sgnet" "$OU
 | au_pose_11、au_ray_11 | 同一光学组的保留相机或射线反馈的消融 |85,441,704|
 
 每个名字均加 `.sgnet` 后缀。文件独立使用。所有摘要分别见[相机版本](../results/v3aw/ah_weights_11.csv)和[射线版本](../results/v3aw/au_weights_11.csv)。无参数执行 `python3 -B experiments/sgnet_check.py` 可列出十个文件的预期摘要。不要把它们交给通用 Python 反序列化程序。原生读取器按固定顺序和固定字节数加载。不含执行代码。较新的交替预测与接触精度试验使用其他输入层及求解过程，不能与这些文件直接互换。
+
+## 下载重放的核对
+
+[原生权重发布](https://github.com/kaiwen123-yang/SplatGain/releases/tag/iros-native-20261227)固定在 [8c9512c](https://github.com/kaiwen123-yang/SplatGain/tree/8c9512c5d698b46a518b026ef8ef239dc99955d4)。十个文件共 854,189,712 字节，上传前、草稿和正式公开状态分别完整核对。只需要主组时可直接取 [au_joint_11.sgnet](https://github.com/kaiwen123-yang/SplatGain/releases/download/iros-native-20261227/au_joint_11.sgnet)，核对 SHA-256 为 `b01dde4fe43b7e2749e96d7d13a4502d4008499f9cf507679f6ea9d4d1cba75b`。
+
+D57 以原权重和公开下载版本各自在新目录编译，再从同一个 fr1/desk 开始。两次都是 72/72 次有效写入、71,999 个高斯。输入和硬动作摘要一致。输出相机矩阵元素的最大差为 0.0000000298。一处中心量化后相差 0.0711 mm，19 处峰值和 31 处颜色有差别。两份地图均通过各自的文件完整性与输入核对，地图摘要并不相同。
+
+[两份实际终图的留出复核](../results/v3aw/release/replay.csv)覆盖每份 14 个视角、3,208,480 个有效测量。10 cm 命中分别 86.419956% 和 86.420081%，第二次相对第一次恢复六个、损失两个。独立建图的浮点累加与量化不应按文件逐位相同验收。两份已保存终图各自复读两次，数值表逐字节重现。[重放验证程序](../experiments/native_example_check.py)依赖研究环境的评测渲染器，单独建图例子不需要安装该渲染器。
