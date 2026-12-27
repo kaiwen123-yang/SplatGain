@@ -3,6 +3,7 @@
 #include "io.hpp"
 #include "geometry.cuh"
 #include "source_factors.cu"
+#include "revision_incidence.cuh"
 #include <chrono>
 
 namespace sg::revision {
@@ -172,11 +173,13 @@ struct Catalogue {
     Buffer<float> pairs,edit,features;
     // Optional host backing. Only one batch of target-camera rows is live on the GPU.
     std::vector<float> backing;
-    bool paged=false;
+    bool paged=false,packed=false;
+    Incidence incidence;
     Buffer<int> counts;
     double geometric_s=0.,selection_s=0.,factors_s=0.;
-    void generate(const RGBD& data,int spacing,KMat calibration,bool reference_pixel=true,bool limited=false){
-        paged=limited;
+    void generate(const RGBD& data,int spacing,KMat calibration,bool reference_pixel=true,bool limited=false,bool compressed=false){
+        packed=compressed;
+        paged=limited||compressed;
         frames=int(data.cam.size());K=calibration;stride=spacing;
         ensure(frames>=2&&frames<=256&&stride>=3&&stride<=5&&field.empty(),"bad native field size");
         auto begin=Clock::now();
@@ -186,9 +189,9 @@ struct Catalogue {
         Buffer<Cam> poses(n);poses.put(data.cam.data());
         Buffer<RGB> colors(npx);colors.put(data.colors.data());
         Buffer<Surface> surf(npx);
-        Buffer<float> nearest(npx),edge(npx),input(4*npx);
+        Buffer<float> nearest(npx),edge(packed?0:npx),input(packed?0:4*npx);
         geometry<<<blocks(npx),BLOCK>>>(depth.ptr,surf.ptr,nearest.ptr,npx,K);
-        sample_features<<<blocks(npx),BLOCK>>>(colors.ptr,surf.ptr,input.ptr,edge.ptr,npx);
+        if(!packed)sample_features<<<blocks(npx),BLOCK>>>(colors.ptr,surf.ptr,input.ptr,edge.ptr,npx);
         CUDA(cudaGetLastError());
         depth.clear();
         {
@@ -213,6 +216,11 @@ struct Catalogue {
             }
         }
         nearest.clear();
+        if(packed){
+            edge.reset(npx);input.reset(4*npx);
+            sample_features<<<blocks(npx),BLOCK>>>(colors.ptr,surf.ptr,input.ptr,edge.ptr,npx);
+            CUDA(cudaGetLastError());
+        }
         old=int(field.size());
         ensure(old>0,"no previous surface");
         geometric_s=interval(begin);
@@ -247,27 +255,40 @@ struct Catalogue {
         Buffer<int> tags(points);tags.put(owner.data());
         pairs.reset(size_t(n)*n*27);pairs.zero();
         if(paged){
-            backing.resize(size_t(n)*n*SLOTS*8);
+            if(packed)incidence.start(n,SLOTS,std::min(n,VIEWS));
+            else backing.resize(size_t(n)*n*SLOTS*8);
             edit.reset(size_t(std::min(n,VIEWS))*n*SLOTS*8);
         }else{
             edit.reset(size_t(n)*n*SLOTS*8);
             edit.zero();
         }
-        Buffer<float> predicted(size_t(npx)*5);predicted.zero();
+        int area=packed?std::min(n,VIEWS)*PIXELS:npx;
+        Buffer<float> predicted(size_t(area)*5);predicted.zero();
+        if(packed){features.reset(n*GROUPS*70);features.zero();}
         visit_views(scene,poses.ptr,n,K,1,[](int){},
             [&](Projected *p,int *ids,int2 *ranges,int start,int m){
                 size_t off=size_t(start)*n*SLOTS*8;
                 if(paged)edit.zero();
+                if(packed)predicted.zero();
                 linearize<<<m*AREA,TILE*TILE>>>(scene.ptr,poses.ptr+start,tags.ptr,p,ids,ranges,
                        input.ptr+size_t(start)*4*PIXELS,pairs.ptr+size_t(start)*n*27,
-                       edit.ptr+(paged?0:off),predicted.ptr+size_t(start)*5*PIXELS,K,points,n,start);
-                if(paged)CUDA(cudaMemcpy(backing.data()+off,edit.ptr,sizeof(float)*m*n*SLOTS*8,
+                       edit.ptr+(paged?0:off),predicted.ptr+(packed?0:size_t(start)*5*PIXELS),K,points,n,start);
+                if(packed){
+                    int off_px=start*PIXELS;
+                    summaries<<<m*GROUPS,128>>>(input.ptr+4*off_px,edge.ptr+off_px,surf.ptr+off_px,
+                                             predicted.ptr,features.ptr+(start*GROUPS)*70);
+                    CUDA(cudaGetLastError());
+                    incidence.record(edit.ptr,start,m);
+                }else if(paged)CUDA(cudaMemcpy(backing.data()+off,edit.ptr,sizeof(float)*m*n*SLOTS*8,
                                           cudaMemcpyDeviceToHost));
             },[](int){});
         if(paged)edit.clear();
-        features.reset(n*GROUPS*70);features.zero();
+        if(packed)incidence.seal();
+        else{
+            features.reset(n*GROUPS*70);features.zero();
+            summaries<<<n*GROUPS,128>>>(input.ptr,edge.ptr,surf.ptr,predicted.ptr,features.ptr);
+        }
         counts.reset(n*SLOTS);counts.zero();
-        summaries<<<n*GROUPS,128>>>(input.ptr,edge.ptr,surf.ptr,predicted.ptr,features.ptr);
         votes<<<blocks(points),BLOCK>>>(scene.ptr,tags.ptr,poses.ptr,input.ptr,edge.ptr,K,points,n,counts.ptr,features.ptr);
         means<<<blocks(n*SLOTS),BLOCK>>>(features.ptr,counts.ptr,n*SLOTS);
         CUDA(cudaGetLastError());

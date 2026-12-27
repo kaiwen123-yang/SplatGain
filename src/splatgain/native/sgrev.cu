@@ -24,7 +24,7 @@ template<class T>std::string tag(const std::vector<T>& x){
 struct Options {
     fs::path input,model,dir;
     int stride=4;
-    bool trace=false,reference_pixel=true,deferred=false,paged=false;
+    bool trace=false,reference_pixel=true,deferred=false,paged=false,packed=false,warm=false;
     std::string policy="learned",profile="full";
     KMat K{};
 };
@@ -41,7 +41,11 @@ Options parse(int argc,char**argv){
         else if(a=="--policy")p.policy=v;
         else if(a=="--profile")p.profile=v;
         else if(a=="--source-ready"){ensure(v=="now"||v=="pipe","bad producer option");p.deferred=v=="pipe";}
-        else if(a=="--storage"){ensure(v=="resident"||v=="paged","bad board storage");p.paged=v=="paged";}
+        else if(a=="--storage"){
+            ensure(v=="resident"||v=="paged"||v=="packed","bad board storage");
+            p.packed=v=="packed";p.paged=p.packed||v=="paged";
+        }
+        else if(a=="--backend"){ensure(v=="cold"||v=="warm","bad backend");p.warm=v=="warm";}
         else if(a=="--nomination"){ensure(v=="reference"||v=="scaled","bad nomination");p.reference_pixel=v=="reference";}
         else if(a=="--trace"){ensure(v=="yes"||v=="no","bad capture request");p.trace=v=="yes";}
         else if(a=="--stride"){ensure(v=="3"||v=="4"||v=="5","unexpected stride");p.stride=v[0]-'0';}
@@ -55,7 +59,9 @@ Options parse(int argc,char**argv){
            "inputs missing or output exists");
     ensure(p.policy=="learned"||p.policy=="mute"||p.policy=="zero","unsupported policy");
     ensure(p.profile=="full"||p.profile=="short"||p.profile=="none"||p.profile=="tint"||
-           p.profile=="replace","bad profile");
+           p.profile=="replace"||p.profile=="four"||p.profile=="five"||p.profile=="three","bad profile");
+    ensure(!p.warm||p.deferred,"backend preparation requires the input barrier");
+    ensure(!p.packed||!p.trace,"packed storage does not export dense debug matrices");
     ensure(p.K.fx>1&&p.K.fy>1&&p.K.fx<1.e4&&p.K.fy<1.e4&&fabsf(p.K.cx)<1.e3&&fabsf(p.K.cy)<1.e3,
            "bad intrinsics");
     return p;
@@ -65,6 +71,8 @@ void polish(Changed& value,const RGBD& input,const Options& options){
     int n=int(input.cam.size());
     int passes=options.profile=="tint"?0:(options.profile=="short"?3:6);
     int colour=passes==0?1:(passes==3?2:3);
+    bool direct=options.profile=="four"||options.profile=="five"||options.profile=="three";
+    if(direct)passes=options.profile=="five"?5:(options.profile=="four"?4:3);
     Visibility visibility;
     visibility.steps=passes;visibility.weight=1.f;visibility.photo=12.f;visibility.rate=1.f;
     visibility.band=2.f;visibility.mask=3;
@@ -79,7 +87,7 @@ void polish(Changed& value,const RGBD& input,const Options& options){
     Buffer<uint16_t> depth(input.depth.size());depth.put(input.depth.data());
     Buffer<Gaussian> field(value.g.size());field.put(value.g.data());
     visibility_fit(field,cams.ptr,rgb.ptr,depth.ptr,n,options.K,visibility);
-    if(options.profile!="replace")tint(field,cams.ptr,rgb.ptr,n,options.K,colour);
+    if(!direct&&options.profile!="replace")tint(field,cams.ptr,rgb.ptr,n,options.K,colour);
     consensus(field,cams.ptr,rgb.ptr,depth.ptr,n,options.K,detail);
     field.get(value.g.data());
     for(size_t j=0;j<value.g.size();j++)if(silent[j]){
@@ -88,17 +96,50 @@ void polish(Changed& value,const RGBD& input,const Options& options){
     }
 }
 
+// Prepare the actual device libraries on an all-zero dummy frame. This work is
+// inside the measured process. It never observes a real camera or its pixels.
+void prepare_backend(Engine &engine,const Model &model){
+    int n=TOK;
+    Buffer<float> zeros(size_t(n)*std::max(70,int(model.meta.message)));
+    Buffer<float> state(size_t(n)*D),logits(n*9);
+    zeros.zero();
+    engine.run(model,0,zeros.ptr,state.ptr,logits.ptr,1);
+    engine.run(model,1,zeros.ptr,state.ptr,logits.ptr,1);
+    SolverHandle solver;
+    constexpr int d=96;
+    std::vector<float> values(d*d);
+    for(int j=0;j<d;j++)values[j*d+j]=1.f;
+    Buffer<float> L(d*d);L.put(values.data());
+    Buffer<int> code(1);
+    int count=0;
+    solve_ok(cusolverDnSpotrf_bufferSize(solver.handle,CUBLAS_FILL_MODE_LOWER,d,L.ptr,d,&count));
+    Buffer<float> scratch(count);
+    solve_ok(cusolverDnSpotrf(solver.handle,CUBLAS_FILL_MODE_LOWER,d,L.ptr,d,scratch.ptr,count,code.ptr));
+    int info=-1;code.get(&info);
+    ensure(info==0,"backend initialization failed");
+    const float one=1.f;
+    blas(cublasStrsv(engine.h,CUBLAS_FILL_MODE_LOWER,CUBLAS_OP_N,CUBLAS_DIAG_NON_UNIT,d,L.ptr,d,zeros.ptr,1));
+    blas(cublasStrsm(engine.h,CUBLAS_SIDE_LEFT,CUBLAS_FILL_MODE_LOWER,CUBLAS_OP_N,CUBLAS_DIAG_NON_UNIT,
+                     d,24,&one,L.ptr,d,zeros.ptr,d));
+    CUDA(cudaDeviceSynchronize());
+}
+
 void build(const Options& cfg){
     auto start=Clock::now();
     // Defer all sensor and pose access until the producer has exited successfully.
     // The parent measures both processes from the first launch to the last exit.
     std::unique_ptr<Model> model_store;
     std::unique_ptr<Engine> engine_store;
-    double init_s=0.,barrier_s=0.;
+    double init_s=0.,barrier_s=0.,warm_s=0.;
     auto initialize=[&](int frames){
         auto clock=Clock::now();
         model_store=std::make_unique<Model>(cfg.model);
         engine_store=std::make_unique<Engine>(cfg.paged?std::min(frames,4):frames);
+        if(cfg.warm){
+            auto start_warm=Clock::now();
+            prepare_backend(*engine_store,*model_store);
+            warm_s=interval(start_warm);
+        }
         init_s=interval(clock);
     };
     if(cfg.deferred){
@@ -128,7 +169,7 @@ void build(const Options& cfg){
         Engine& engine=*engine_store;
         meta=model.meta;network=model.file;params=meta.training;
         ensure(meta.message==29||frames>=7,"too few frames for ray messages");
-        cat.generate(data,cfg.stride,cfg.K,cfg.reference_pixel,cfg.paged);
+        cat.generate(data,cfg.stride,cfg.K,cfg.reference_pixel,cfg.paged,cfg.packed);
         if(cfg.trace){
             dump(out/"initial.bin",cat.field);
             dump(out/"owner.bin",cat.owner);
@@ -210,6 +251,7 @@ void build(const Options& cfg){
        <<",\"schur_s\":"<<eliminate_s<<",\"inference_s\":"<<decision_s<<",\"move_s\":"<<move_s
        <<",\"optical_s\":"<<optical_s<<",\"save_s\":"<<persist_s<<",\"prepared_s\":"<<interval(start)
        <<",\"paged\":"<<int(cfg.paged)<<",\"deferred\":"<<int(cfg.deferred)<<",\"wait_s\":"<<barrier_s
+       <<",\"packed\":"<<int(cfg.packed)<<",\"links\":"<<cat.incidence.count<<",\"warm_s\":"<<warm_s
        <<",\"ray_s\":"<<ray_s<<",\"ray_hits\":"<<hits<<",\"peak_allocated\":"<<peak<<"}\n";
 }
 } // namespace sg::revision

@@ -180,11 +180,13 @@ struct Board {
     Buffer<Local> local;
     const int *counts;
     cublasHandle_t blas_handle;
+    Incidence *matrix=nullptr;
     explicit Board(Catalogue &catalogue,cublasHandle_t h)
        :frames(catalogue.frames),tiles(frames*GROUPS),m((frames-1)*6),n(2*tiles),lower(m*m),
         window(catalogue.paged?std::min(n,6144):n),
         right(m),columns(size_t(window)*m),drive(n),action(n),prob(tiles*9),work(m),margin(tiles),
         twist(m+6),local(tiles),counts(catalogue.counts.ptr),blas_handle(h){
+        if(catalogue.packed)matrix=&catalogue.incidence;
         const float one=1.f,negative=-1.f;
         SolverHandle solver;
         camera_blocks<<<blocks(m*m),BLOCK>>>(catalogue.pairs.ptr,lower.ptr,right.ptr,frames);
@@ -203,14 +205,17 @@ struct Board {
         blas(cublasStrsv(h,CUBLAS_FILL_MODE_LOWER,CUBLAS_OP_N,CUBLAS_DIAG_NON_UNIT,
                           m,lower.ptr,m,right.ptr,1));
         if(catalogue.paged){
-            ensure(catalogue.backing.size()==size_t(n)*frames*8,"missing host action rows");
-            if(window<n)saved.resize(size_t(n)*m);
+            if(!matrix){
+                ensure(catalogue.backing.size()==size_t(n)*frames*8,"missing host action rows");
+                if(window<n)saved.resize(size_t(n)*m);
+            }
             catalogue.edit.reset(size_t(window)*frames*8);
         }
         for(int begin=0;begin<n;begin+=window){
             int count=std::min(window,n-begin);
             ensure((begin%2)==0&&(count%2)==0,"split action pair");
-            if(catalogue.paged){
+            if(matrix)matrix->unfold(begin,count,catalogue.edit.ptr);
+            else if(catalogue.paged){
                 size_t width=sizeof(float)*8*count;
                 CUDA(cudaMemcpy2D(catalogue.edit.ptr,width,catalogue.backing.data()+8*begin,
                                   sizeof(float)*8*n,width,frames,cudaMemcpyHostToDevice));
@@ -224,10 +229,11 @@ struct Board {
             local_blocks<<<count/2,128>>>(columns.ptr,terms.ptr,raw.ptr,diag.ptr,
                                             catalogue.features.ptr+(begin/2)*70,local.ptr+begin/2,m);
             CUDA(cudaGetLastError());
-            if(window<n)CUDA(cudaMemcpy(saved.data()+size_t(m)*begin,columns.ptr,
+            if(!matrix&&window<n)CUDA(cudaMemcpy(saved.data()+size_t(m)*begin,columns.ptr,
                                         size_t(count)*m*sizeof(float),cudaMemcpyDeviceToHost));
         }
         catalogue.edit.clear();
+        if(matrix)columns.clear();
         std::vector<float>().swap(catalogue.backing);
     }
 
@@ -244,6 +250,14 @@ struct Board {
         const float one=1.f,zero=0.f;
         bool initial=meta.message!=29||meta.kind!=1;
         preference<<<blocks(tiles),BLOCK>>>(local.ptr,counts,first,action.ptr,prob.ptr,tiles,initial);
+        if(matrix){
+            matrix->product<true>(action.ptr,work.ptr);
+            blas(cublasStrsv(blas_handle,CUBLAS_FILL_MODE_LOWER,CUBLAS_OP_N,CUBLAS_DIAG_NON_UNIT,
+                             m,lower.ptr,m,work.ptr,1));
+            blas(cublasStrsv(blas_handle,CUBLAS_FILL_MODE_LOWER,CUBLAS_OP_T,CUBLAS_DIAG_NON_UNIT,
+                             m,lower.ptr,m,work.ptr,1));
+            matrix->product<false>(work.ptr,drive.ptr);
+        }else{
         traverse([&](int start,int count){
             blas(cublasSgemv(blas_handle,CUBLAS_OP_N,m,count,&one,columns.ptr,m,
                               action.ptr+start,1,start?&one:&zero,work.ptr,1));
@@ -252,6 +266,7 @@ struct Board {
             blas(cublasSgemv(blas_handle,CUBLAS_OP_T,m,count,&one,columns.ptr,m,
                               work.ptr,1,&zero,drive.ptr+start,1));
         });
+        }
         bool send=meta.kind!=1&&meta.kind!=5;
         camera_message<<<blocks(tiles),BLOCK>>>(local.ptr,action.ptr,prob.ptr,drive.ptr,messages,tiles,
                  meta.message,initial,send,mute||meta.kind==3);
@@ -263,7 +278,13 @@ struct Board {
         const float one=1.f,negative=-1.f;
         CUDA(cudaMemset(twist.ptr,0,6*sizeof(float)));
         CUDA(cudaMemcpy(twist.ptr+6,right.ptr,m*sizeof(float),cudaMemcpyDeviceToDevice));
-        traverse([&](int start,int count){
+        if(matrix){
+            matrix->product<true>(action.ptr,work.ptr);
+            blas(cublasStrsv(blas_handle,CUBLAS_FILL_MODE_LOWER,CUBLAS_OP_N,CUBLAS_DIAG_NON_UNIT,
+                             m,lower.ptr,m,work.ptr,1));
+            blas(cublasSaxpy(blas_handle,m,&negative,work.ptr,1,twist.ptr+6,1));
+            matrix->release();
+        }else traverse([&](int start,int count){
             blas(cublasSgemv(blas_handle,CUBLAS_OP_N,m,count,&negative,columns.ptr,m,action.ptr+start,1,
                               &one,twist.ptr+6,1));
         });
