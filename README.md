@@ -6,7 +6,9 @@
 
 ## 当前研究 · 2026-12-27
 
-现阶段重点是让一次写图经得住重访。[强基线交替计时](docs/V3AF_CLOCK.md)、[解析更新与双轨复验](docs/V3AG_RESULT.md)、[学习条件替换](docs/V3AH_CHOICES.md)和[新旧前景对照](docs/V3AL_CHANGE.md)分别检验三项科研目标。请先看[唯一规划页首](docs/IROS_SYSTEM.md)的实际结论。下列资料为上一轮快照。
+现阶段重点是让一次写图经得住重访。[强基线交替计时](docs/V3AF_CLOCK.md)、[解析更新与双轨复验](docs/V3AG_RESULT.md)、[学习条件替换](docs/V3AH_CHOICES.md)和[新旧前景对照](docs/V3AL_CHANGE.md)分别检验三项科研目标。[六段真实外推](docs/V3AV_ANCHORS.md)上，同一自估的 449 个时刻，完整射线模型 10 cm 命中 86.694%，普通注意力 86.722%。外部系统的 LPIPS 和交付字节仍优。[重访相机联合选择](docs/V3BA_CAMERA.md)将相机与新旧面放在同一组干预中继续检验。详见[唯一规划页首](docs/IROS_SYSTEM.md)。
+
+[本轮首批公开数据](https://github.com/kaiwen123-yang/SplatGain/releases/tag/iros-evidence-20261227-a)覆盖 33,101 行逐视角数值，新增 28,739 行，复算方式和去重说明见[验证记录](docs/study/EVIDENCE_A.md)。
 
 ### 2026-12-26 封存基线
 
