@@ -27,18 +27,22 @@ def equal(a,b):
     assert abs(float(a)-float(b))<=1.e-8, (a,b)
 
 
-def domains(folder,which=None):
+def domains(folder,which=None,*,rays=False):
     integrated = which is not None
     def load(name):
         return [r for r in table(folder/(name+".csv")) if r.get("mode")==which]
     fields,scores,means = [load(f) for f in ("maps","scores","summary")]
-    pairs = load("paired" if integrated else "pairs")
+    pairs = load("paired" if integrated or rays else "pairs")
     training = table(folder.parent/"v3ah/models.csv")
     models = {(r["kind"],r["seed"]):r["final"] for r in training}
     assert len(models)==12
+    if rays:
+        second={(r["kind"],r["seed"]):r["final"] for r in load("models")}
+        assert not integrated and len(second)==18
     lookup = {(r["scene"],r["arm"]):r for r in fields}
     metric = {(r["scene"],r["method"],r["seed"]):r for r in scores}
-    assert len(lookup)==len(fields)==len(metric)==len(scores)==(116 if integrated else 140)
+    total=264 if rays else 116 if integrated else 140
+    assert len(lookup)==len(fields)==len(metric)==len(scores)==total
     for s in SCENES:
         g = [r for r in fields if r["scene"]==s]
         names = ("candidates","field","camera") if integrated else ("slots_sha","base_sha","old","slots")
@@ -53,8 +57,11 @@ def domains(folder,which=None):
         assert value.get("key",value.get("map_id"))==r["map_id"]
         assert int(r["points"])*16+72==int(r["bytes"])
         if r["seed"]!="0":
-            model = r["method"] if r["method"] in TYPES else "joint"
-            assert r["model" if integrated else "checkpoint"]==models[model,r["seed"]]
+            previous=r["method"].startswith("prev_")
+            name=r["method"].removeprefix("prev_")
+            bank=second if rays and not previous else models
+            model=name if (name,r["seed"]) in bank else "joint"
+            assert r["model" if integrated else "checkpoint"]==bank[model,r["seed"]]
         if integrated:
             assert r["applied"]==r["optical_cameras"] and int(r["born"])<=int(r["proposed"])
         else:
@@ -92,7 +99,7 @@ def domains(folder,which=None):
                 d[scene,k] = {key:float(a[key])-float(b[key]) for key in KEYS}
         delta = {key:mean(u[key] for u in d.values()) for key in KEYS}
         for key,v in delta.items():
-            equal(q[key],-v if key in FLIP and not integrated else v)
+            equal(q[key],-v if key in FLIP and not (integrated or rays) else v)
         scene_means = {s:mean(d[s,k]["ok10_pct"] for k in SEEDS) for s in SCENES}
         seed_means = {k:mean(d[s,k]["ok10_pct"] for s in SCENES) for k in SEEDS}
         for s,v in scene_means.items():
@@ -107,17 +114,27 @@ def domains(folder,which=None):
             equal(q["max_leave"],max(omitted.values()))
         tests = dict(mean=delta["ok10_pct"]>0., scenes=sum(v>0. for v in scene_means.values())>=3,
                      seeds=min(seed_means.values())>0., edge=delta["edge10_pct"]>=0., miss=delta["miss_pct"]<=0.)
-        assert all(tests.values())==bool(int(q["passed" if integrated else "passes"]))
+        assert all(tests.values())==bool(int(q["passed" if integrated or rays else "passes"]))
         contrasts[name] = dict(raw_delta=delta,wins=wins,by_scene=scene_means,by_seed=seed_means,
                                leave_one_scene_out=omitted,checks=tests,passed=all(tests.values()))
-    return dict(fields=len(fields),readings=sum(int(r["views"]) for r in scores),
+    report=dict(fields=len(fields),readings=sum(int(r["views"]) for r in scores),
                 counts_per_seed=stats,comparisons=contrasts)
+    if rays:
+        interactions=load("interaction")
+        assert len(interactions)==12
+        for q in interactions:
+            for k in KEYS:
+                def value(a):
+                    return float(metric[q["scene"],a,q["seed"]][k])
+                equal(q[k],(value("joint")-value("pose"))-(value("ray")-value("plain")))
+        report["interaction"]={k:mean(float(q[k]) for q in interactions) for k in KEYS}
+    return report
 
 
 if __name__=="__main__":
     assert __debug__
     choice = sys.argv[1] if len(sys.argv)>1 else "v3ah"
-    assert choice in ("v3ah","v3aq")
+    assert choice in ("v3ah","v3aq","v3au")
     root = Path(sys.argv[2]) if len(sys.argv)>2 else HOME/choice
-    data = (domains(root) if choice=="v3ah" else {m:domains(root,m) for m in ("raw","fixed")})
+    data = ({m:domains(root,m) for m in ("raw","fixed")} if choice=="v3aq" else domains(root,rays=choice=="v3au"))
     print(json.dumps(data,indent=2,allow_nan=False))
