@@ -6,9 +6,9 @@
 
 ## 当前研究 · 2026-12-27
 
-[新双轨测量](docs/V3AP_CLOCK.md)在四段开发序列、公共 ORB 前端、418 次写图和 81 个留出视角上，原生解析 compact 的 10 cm 正确率为 79.31%，全留帧 GOFusion 为 62.23%。八项质量均值向好，进程时间比为 12.80 倍。主设置 shared 只测得 9.77 倍。每次都观测到其他 GPU 工作。过近错误、单场景外观和去一段后的反例仍在。这些时间不能外推至 Transformer 或 NX。
+四段 TUM 开发序列，同一套原始 RGB-D 跟踪、418 次写图与 81 个留出视角。[独立原生执行](docs/V3AW_NATIVE.md)的 4,265 万参数模型在已有 399 相机时达到 14.58 倍，计入前端为 9.67 倍。[再测含估姿的完整进程](docs/V3BH_PIPELINE.md)，联合图 10 cm 命中 80.24%，全留帧 GOFusion 62.17%。重叠初始化为 9.34 倍，分片重叠为 8.06 倍。过近错误较多，外观存在逐场景退化。[紧凑解析](docs/V3AP_CLOCK.md)两次为 12.80 和 13.52 倍，不能外推至网络或 NX。
 
-现阶段重点是让一次写图经得住重访。[强基线交替计时](docs/V3AF_CLOCK.md)、[解析更新与双轨复验](docs/V3AG_RESULT.md)、[学习条件替换](docs/V3AH_CHOICES.md)和[新旧前景对照](docs/V3AL_CHANGE.md)分别检验三项科研目标。[六段真实外推](docs/V3AV_ANCHORS.md)上，同一自估的 449 个时刻，完整射线模型 10 cm 命中 86.694%，普通注意力 86.722%。外部系统的 LPIPS 和交付字节仍优。[重访相机联合选择](docs/V3BA_CAMERA.md)将相机与新旧面放在同一组干预中继续检验。详见[唯一规划页首](docs/IROS_SYSTEM.md)。
+真实地图仍有两个关键反例。[同权重相机干预](docs/V3BD_PREDICT.md)在 24 个配对里都支持取消末次光学响应。[真实细杆](docs/V3BJ_REGISTRATION.md)留出投影严重错位，完整重排在全部自估轨迹上输给只清除局部。定向高斯在[可识别的模拟薄板](docs/V3BG_SWEEP.md)上显著保住中心和两侧，弱化纵向的简单版本仍然更强。当前按[信息矩阵的有限替换](docs/V3BL_CONTACT.md)、[相同相机重建](docs/V3BK_LANDMARK.md)和[第二批公开序列](docs/V3BI_TRANSFER.md)分别继续验证。
 
 [本轮首批公开数据](https://github.com/kaiwen123-yang/SplatGain/releases/tag/iros-evidence-20261227-a)覆盖 33,101 行逐视角数值，新增 28,739 行，复算方式和去重说明见[验证记录](docs/study/EVIDENCE_A.md)。
 
