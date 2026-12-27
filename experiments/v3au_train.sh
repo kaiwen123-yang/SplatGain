@@ -16,8 +16,8 @@ fi
 python -Bu - <<'PY'
 import os
 from pathlib import Path
-from experiments.v3ah_run import launch,worker,checked
-from experiments.v3au_revision import KINDS
+from experiments.v3ah_run import launch,worker
+from splatgain.v3au_revision import KINDS
 from experiments.v3ah_fit import SEEDS,read
 root = Path(os.environ["SG_RUN"])
 pilots = read(root/"results/v3au/pilot.csv")
