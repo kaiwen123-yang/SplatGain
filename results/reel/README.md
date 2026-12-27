@@ -28,3 +28,5 @@
 [逐视角提取](../../experiments/review_frames.py)核对地图摘要、原始表摘要、深度命中、过近、过远、漏面、边缘和 RGB 平方误差。[排版和编码](../../experiments/review_reel.py)保留每个画板的摘要、持续帧数和裁切位置。D57 对成片逐帧解码，再生成 264 个画板，核对对应位置的编码质量。最低编码 PSNR 为 31.08 dB，仅用于检查影片传输质量。[数据复算](../../experiments/review_reel_audit.py)可以仅从已提交表格校验片长、时刻、整图正确数差和各场景分数。
 
 实拍图像来自 J. Sturm 等人的 [TUM RGB-D Benchmark](https://cvg.cit.tum.de/data/datasets/rgbd-dataset)，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 标注，进行了缩放、并列、裁切与颜色标记。合成几何及图像由本项目程序创建。影片 SHA-256 为 `106c6dd656d1a78ce344956b39fc60864b6b8be2fcadaa9164d5f5b8b37ea179`。
+
+发布对象 952641516 在草稿和公开状态各读回一次，均与上列字节和摘要一致。[标签所指版本](https://github.com/kaiwen123-yang/SplatGain/tree/2715631ca43f405b780b854ba17f02fcda91c229)保留源表和制作程序。已移除服务器导出目录中的同一份 MP4，保留用于工作稿和数值追溯的输入。

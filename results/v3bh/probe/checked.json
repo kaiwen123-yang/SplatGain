@@ -1,0 +1,26 @@
+{
+  "processes": 14,
+  "groups": [
+    {
+      "scene": "1_desk2",
+      "rep": "0",
+      "owners": 1,
+      "proposals": 1,
+      "unique_actions": 1,
+      "min_activated": 4199,
+      "max_activated": 4199
+    },
+    {
+      "scene": "1_room",
+      "rep": "0",
+      "owners": 1,
+      "proposals": 1,
+      "unique_actions": 4,
+      "min_activated": 7989,
+      "max_activated": 7989
+    }
+  ],
+  "max_activation": 0,
+  "max_pose": 1.2174248695373535e-05,
+  "max_mean_center_um": 2.4937362670898438
+}
