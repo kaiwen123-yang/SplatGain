@@ -1,0 +1,13 @@
+sequence,part,source,frames,width,height,bytes,sha256,zip_members,zip_crc
+cables_1,mono,https://www.eth3d.net/data/slam/datasets/cables_1_mono.zip,1180,739,458,448816030,682857a3e5f826f16bad3c18a24721a441ad079fe58c2210ec07378c47fcc651,1185,verified
+cables_1,rgbd,https://www.eth3d.net/data/slam/datasets/cables_1_rgbd.zip,1180,739,458,123165209,7770bab42fdac4ef3214e7f0070bbbc330469b70aa9955494490c1610cf74a31,1184,verified
+cables_2,mono,https://www.eth3d.net/data/slam/datasets/cables_2_mono.zip,98,739,458,36859907,cf6e2d74a606b021bb90d0426ad3fd651bf9efbc60220d7c462cf1c8836375ee,103,verified
+cables_2,rgbd,https://www.eth3d.net/data/slam/datasets/cables_2_rgbd.zip,98,739,458,12550270,b8c77ea1003ffbc8f622fe6bc83cc43ed2430d7b441a69f4b59cca8d296a59f8,102,verified
+plant_1,mono,https://www.eth3d.net/data/slam/datasets/plant_1_mono.zip,70,739,458,24623715,8cb06e238313b170f2ba67ec15d94624e796415293524fec0b95dd0ade1ba051,75,verified
+plant_1,rgbd,https://www.eth3d.net/data/slam/datasets/plant_1_rgbd.zip,70,739,458,8131103,77d824ffe3415fdb640d2659f55ef05c6d1fc5eb529079d420dcc22bf0f0aa60,74,verified
+plant_scene_1,mono,https://www.eth3d.net/data/slam/datasets/plant_scene_1_mono.zip,740,739,458,253054000,2bb2f5c878303c9e325f319c006dd272b16c13a0eac9041a32005491700ae3eb,745,verified
+plant_scene_1,rgbd,https://www.eth3d.net/data/slam/datasets/plant_scene_1_rgbd.zip,740,739,458,134000634,f543fc1be70b3df3ec55c1a3c37193921404e426391ac107288b9bc2de2524f1,744,verified
+sfm_garden,mono,https://www.eth3d.net/data/slam/datasets/sfm_garden_mono.zip,674,743,465,358322384,9309b8d5d096366a7eb1915b2891fc2b976d68b6c19d06901272699a3e13e7b2,679,verified
+sfm_garden,rgbd,https://www.eth3d.net/data/slam/datasets/sfm_garden_rgbd.zip,674,743,465,158081606,8d1ae6daed58bcae8fdf2e7d351a9d120423001fd7ad63e0f145530c9fc56f13,678,verified
+sfm_lab_room_2,mono,https://www.eth3d.net/data/slam/datasets/sfm_lab_room_2_mono.zip,125,743,465,39727737,680f3956aa0e66a9f7445bdb4bd2d95c4cef411dcc25c2e63588cf8e01eaa153,130,verified
+sfm_lab_room_2,rgbd,https://www.eth3d.net/data/slam/datasets/sfm_lab_room_2_rgbd.zip,125,743,465,17818791,c41f722636706b0271174c51dfcb2995a89f97e7a0c056668bad47524bbec84a,129,verified
