@@ -2,7 +2,7 @@
 import numpy as np
 
 
-def temporal_limit(center, alpha, T, K, depths, *, robust=True, votes=3, ordered=True):
+def temporal_limit(center, alpha, T, K, depths, *, robust=True, votes=3, ordered=True, radius=1):
     """An old foreground may block a recently measured surface.
 
     Every independent time contributes at most one bound. A renewed observation
@@ -17,11 +17,13 @@ def temporal_limit(center, alpha, T, K, depths, *, robust=True, votes=3, ordered
         raise ValueError("invalid observations or optical parameters")
     n = len(center)
     h, w = depths.shape[1:]
-    if min(h, w) < 3:
-        raise ValueError("empty depth image")
+    if not isinstance(radius, int) or radius < 1 or min(h, w) < 2*radius+1:
+        raise ValueError("invalid witness window")
     closest = depths
     if robust:
-        closest = np.minimum.reduce([depths[:, y:y+h-2, x:x+w-2] for y in range(3) for x in range(3)])
+        padded = np.pad(depths, ((0, 0), (radius, radius), (radius, radius)))
+        half = radius*2+1
+        closest = np.minimum.reduce([padded[:, y:y+h, x:x+w] for y in range(half) for x in range(half)])
     strongest = np.ones((votes, n), dtype="f")
     count = np.zeros(n, np.int32)
     restored = np.zeros(n, bool)
@@ -38,7 +40,7 @@ def temporal_limit(center, alpha, T, K, depths, *, robust=True, votes=3, ordered
             restored[idx] |= count[idx] >= votes
             strongest[:, idx] = 1.
             count[idx] = 0
-        near = closest[j, y-1, x-1] if robust else seen
+        near = closest[j, y, x] if robust else seen
         gap = seen-z[use]
         clear = ((near >= .30) & (seen <= 8.) & (near-z[use] > np.maximum(.10, 1.6*threshold)))
         idx = use[clear]
