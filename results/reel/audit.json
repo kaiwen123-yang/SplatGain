@@ -1,0 +1,98 @@
+{
+  "start_frames": {
+    "lead": 0,
+    "raw": 105,
+    "raw_summary": 915,
+    "fixed": 1059,
+    "fixed_summary": 1869,
+    "message": 2013,
+    "synthetic": 2843,
+    "sheets": 3107,
+    "sheets_summary": 3419,
+    "credits": 3593
+  },
+  "sections": {
+    "raw": {
+      "views": 81,
+      "wins": 70,
+      "losses": 11,
+      "net": 2648519,
+      "highest": {
+        "scene": "1_desk",
+        "index": "279",
+        "net": "125861",
+        "gained": "128247",
+        "harmed": "2386"
+      },
+      "lowest": {
+        "scene": "1_room",
+        "index": "839",
+        "net": "-47639",
+        "gained": "6786",
+        "harmed": "54425"
+      }
+    },
+    "fixed": {
+      "views": 81,
+      "wins": 72,
+      "losses": 9,
+      "net": 2786363,
+      "highest": {
+        "scene": "1_desk",
+        "index": "279",
+        "net": "125962",
+        "gained": "129706",
+        "harmed": "3744"
+      },
+      "lowest": {
+        "scene": "1_room",
+        "index": "599",
+        "net": "-16555",
+        "gained": "19559",
+        "harmed": "36114"
+      }
+    },
+    "message": {
+      "views": 81,
+      "wins": 25,
+      "losses": 56,
+      "net": -30829,
+      "highest": {
+        "scene": "1_room",
+        "index": "319",
+        "net": "7954",
+        "gained": "8719",
+        "harmed": "765"
+      },
+      "lowest": {
+        "scene": "1_desk2",
+        "index": "199",
+        "net": "-6998",
+        "gained": "957",
+        "harmed": "7955"
+      }
+    },
+    "synthetic": {
+      "views": 8,
+      "wins": 8,
+      "losses": 0,
+      "net": 233635,
+      "highest": {
+        "scene": "move_1",
+        "index": "5",
+        "net": "30264",
+        "gained": "35819",
+        "harmed": "5555"
+      },
+      "lowest": {
+        "scene": "move_1",
+        "index": "0",
+        "net": "28772",
+        "gained": "33620",
+        "harmed": "4848"
+      }
+    }
+  },
+  "frames": 3758,
+  "duration_s": 250.53333333333333
+}

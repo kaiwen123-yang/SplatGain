@@ -2,7 +2,7 @@
 
 面向机器人重访的自研 RGB-D 三维高斯建图。目标是让交付的地图更准确，细结构保留得更好，并在同一台 Jetson Orin NX 上控制计算和存储开销。GOFusion 只作为独立外部系统。
 
-**[唯一研究规划](docs/IROS_SYSTEM.md)　·　[历史和科学复核](docs/V3AF_REVIEW.md)　·　[本轮日志](logs/2026-12-27.md)　·　[169 秒早期对照](results/v3y/README.md)**
+**[唯一研究规划](docs/IROS_SYSTEM.md)　·　[历史和科学复核](docs/V3AF_REVIEW.md)　·　[本轮日志](logs/2026-12-27.md)　·　[本轮 4 分 10 秒实测影片](results/reel/README.md)　·　[169 秒早期对照](results/v3y/README.md)**
 
 ## 当前研究 · 2026-12-27
 
