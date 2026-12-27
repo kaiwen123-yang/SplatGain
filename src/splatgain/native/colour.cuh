@@ -129,26 +129,25 @@ __global__ void get_prior(const Gaussian *g,float3 *p,int n){
     if(j<n)p[j]=g[j].rgb;
 }
 
-inline void tint(Buffer<Gaussian> &field,const Cam *poses,const RGB *pixels,
-                 int frames,KMat K,int steps){
-    if(steps==0)return;
+// Reuse the exact projection, clipping, radix ordering and binning for all ray objectives.
+template<class Begin,class Consumer,class End>
+inline void visit_views(Buffer<Gaussian> &field,const Cam *poses,int frames,KMat K,int steps,
+                        Begin begin,Consumer consume,End finish){
     int n=static_cast<int>(field.count);
     // At most n * batch * AREA intersections, including worst-case huge projected splats.
     int batch=std::min({VIEWS,frames,INT_MAX/(n*AREA)});
     ensure(batch>=1,"field too large for the tile index");
-    Buffer<float3> prior(n);
-    Buffer<float4> update(n);
     Buffer<Projected> proj(n*batch);
     Buffer<int> counts(n*batch+1),offsets(n*batch+1);
     Buffer<int2> ranges(AREA*batch);
     Buffer<uint64_t> key,ordered;
     Buffer<int> index,sorted;
-    get_prior<<<blocks(n),BLOCK>>>(field.ptr,prior.ptr,n);
     size_t scan_bytes=0;
     CUDA(cub::DeviceScan::ExclusiveSum(nullptr,scan_bytes,counts.ptr,offsets.ptr,n*batch+1));
     Buffer<unsigned char> scan(scan_bytes),workspace;
+
     for(int it=0;it<steps;it++){
-        update.zero();
+        begin(it);
         for(int start=0;start<frames;start+=batch){
             int m=std::min(batch,frames-start);
             int points=n*m;
@@ -170,10 +169,26 @@ inline void tint(Buffer<Gaussian> &field,const Cam *poses,const RGB *pixels,
             CUDA(cub::DeviceRadixSort::SortPairs(workspace.ptr,bytes,key.ptr,ordered.ptr,index.ptr,sorted.ptr,sz,0,44));
             ranges.zero();
             segments<<<blocks(sz),BLOCK>>>(ordered.ptr,sz,ranges.ptr);
-            accumulate<<<m*AREA,TILE*TILE>>>(field.ptr,proj.ptr,sorted.ptr,ranges.ptr,pixels+start*PIXELS,update.ptr,n);
+            consume(proj.ptr,sorted.ptr,ranges.ptr,start,m);
+            CUDA(cudaGetLastError());
         }
-        apply_colour<<<blocks(n),BLOCK>>>(field.ptr,prior.ptr,update.ptr,n);
+        finish(it);
         CUDA(cudaGetLastError());
     }
+}
+
+inline void tint(Buffer<Gaussian> &field,const Cam *poses,const RGB *pixels,
+                 int frames,KMat K,int steps){
+    if(steps==0)return;
+    int n=static_cast<int>(field.count);
+    Buffer<float3> prior(n);
+    Buffer<float4> update(n);
+    get_prior<<<blocks(n),BLOCK>>>(field.ptr,prior.ptr,n);
+    visit_views(field,poses,frames,K,steps,[&](int){update.zero();},
+        [&](Projected *p,int *ids,int2 *ranges,int start,int m){
+            accumulate<<<m*AREA,TILE*TILE>>>(field.ptr,p,ids,ranges,pixels+start*PIXELS,update.ptr,n);
+        },[&](int){
+            apply_colour<<<blocks(n),BLOCK>>>(field.ptr,prior.ptr,update.ptr,n);
+        });
 }
 } // namespace sg

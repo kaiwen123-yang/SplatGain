@@ -2,7 +2,7 @@
 #include "types.cuh"
 #include "io.hpp"
 #include "geometry.cuh"
-#include "colour.cuh"
+#include "visibility.cuh"
 #include <chrono>
 #include <iostream>
 #include <iomanip>
@@ -16,6 +16,7 @@ struct Options {
     fs::path input,output;
     int stride=4,steps=1;
     KMat K;
+    Visibility vis;
 };
 Options parse(int argc,char** argv) {
     Options opt;
@@ -28,6 +29,19 @@ Options parse(int argc,char** argv) {
         else if(flag=="--stride"||flag=="--steps"){
             ensure(v.size()==1&&v[0]>='0'&&v[0]<='8',"invalid number");
             (flag=="--stride"?opt.stride:opt.steps)=v[0]-'0';
+        } else if(flag=="--visibility"){
+            // passes, free/occupied weight, RGB weight, rate, initial width, noise band, actions
+            auto f=split(v,7);
+            auto &r=opt.vis;
+            double it=number(f[0]),mask=number(f[6]);
+            ensure(it==std::floor(it)&&it>=0&&it<=32&&mask==std::floor(mask)&&mask>=0&&mask<=3,
+                   "invalid iterations or visibility action");
+            r.steps=int(it);r.mask=int(mask);
+            r.weight=float(number(f[1]));r.photo=float(number(f[2]));r.rate=float(number(f[3]));
+            r.expand=float(number(f[4]));r.band=float(number(f[5]));
+            ensure(r.weight>=0.f&&r.weight<=100.f&&r.photo>=0.f&&r.photo<=500.f&&
+                   r.rate>0.f&&r.rate<=8.f&&r.expand>=.25f&&r.expand<=3.f&&r.band>=.2f&&r.band<=5.f,
+                   "invalid visibility parameters");
         } else if(flag=="--intrinsics"){
             auto f=split(v,4);
             opt.K={float(number(f[0])),float(number(f[1])),float(number(f[2])),float(number(f[3]))};
@@ -77,14 +91,17 @@ int build(const Options &o){
     CUDA(cudaGetLastError());
     std::vector<Gaussian> finite(raw.count);
     raw.get(finite.data());
-    raw.clear();surf.clear();nearest.clear();depth_buffer.clear();
+    raw.clear();surf.clear();nearest.clear();
+    if(!o.vis.steps)depth_buffer.clear();
     book.clear();step.clear();system.clear();moments.clear();
     finite.erase(std::remove_if(finite.begin(),finite.end(),[](const auto& g){return g.width==0.f;}),finite.end());
     ensure(finite.size()>0,"no valid RGB-D support");
     auto mapped=Clock::now();
-    if(o.steps){
+    if(o.vis.expand!=1.f)for(auto &g:finite)g.width*=o.vis.expand;
+    if(o.steps||o.vis.steps){
         Buffer<Gaussian> device(finite.size());
         device.put(finite.data());
+        visibility_fit(device,poses.ptr,color.ptr,depth_buffer.ptr,n,K,o.vis);
         tint(device,poses.ptr,color.ptr,n,K,o.steps);
         device.get(finite.data());
     }
@@ -95,6 +112,7 @@ int build(const Options &o){
     std::cout<<std::setprecision(12)
              <<"{\"sensor\":\""<<input.hash<<"\",\"camera_csv\":\""<<input.pose_hash
              <<"\",\"writes\":"<<n<<",\"stride\":"<<s<<",\"steps\":"<<o.steps
+             <<",\"visibility_steps\":"<<o.vis.steps<<",\"action_mask\":"<<o.vis.mask
              <<",\"points\":"<<finite.size()<<",\"output_bytes\":"<<data.size()
              <<",\"map_id\":\""<<hex(checksum(data.data(),data.size()))<<"\""
              <<",\"load_s\":"<<seconds(start,loaded)<<",\"geometry_s\":"<<seconds(loaded,mapped)
@@ -107,7 +125,8 @@ int build(const Options &o){
 
 int main(int argc,char**argv){
     if(argc==2&&std::string(argv[1])=="--help"){
-        std::cout<<"sgmap --input mav0 --out new.sg16 [--stride 4] [--steps 1] [--intrinsics fx,fy,cx,cy]\n";
+        std::cout<<"sgmap --input mav0 --out new.sg16 [--stride 4] [--steps 1] [--intrinsics fx,fy,cx,cy]"
+                   " [--visibility passes,depth_weight,rgb_weight,rate,scale,band,mask]\n";
         return 0;
     }
     try{return sg::build(sg::parse(argc,argv));}
