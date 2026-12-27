@@ -1,0 +1,165 @@
+{
+  "activation": 144,
+  "unchanged": 14,
+  "projection_rows": 248,
+  "trajectories": 7,
+  "fields": 112,
+  "reads": 3564,
+  "figure": "7119708c99fe8494429d08ee9b4b1e50e772a6dc3d53ad782399baf7598f09d7",
+  "comparisons": [
+    {
+      "system": "compact",
+      "clock": "raw",
+      "source_motion": 0,
+      "patch_on_original": -834,
+      "patch_on_corrected": -834,
+      "interaction": 0,
+      "moved_minus_detached": 0,
+      "physical_minus_weak": -635,
+      "physical_minus_clear": -2433
+    },
+    {
+      "system": "compact",
+      "clock": "orb2",
+      "source_motion": -341821,
+      "patch_on_original": -1010,
+      "patch_on_corrected": -928,
+      "interaction": 82,
+      "moved_minus_detached": -150,
+      "physical_minus_weak": -549,
+      "physical_minus_clear": -2398
+    },
+    {
+      "system": "compact",
+      "clock": "orb_dense",
+      "source_motion": -116439,
+      "patch_on_original": -1167,
+      "patch_on_corrected": -692,
+      "interaction": 475,
+      "moved_minus_detached": -209,
+      "physical_minus_weak": -418,
+      "physical_minus_clear": -2373
+    },
+    {
+      "system": "compact",
+      "clock": "sift8",
+      "source_motion": -74369,
+      "patch_on_original": -1246,
+      "patch_on_corrected": -1017,
+      "interaction": 229,
+      "moved_minus_detached": -385,
+      "physical_minus_weak": -667,
+      "physical_minus_clear": -2335
+    },
+    {
+      "system": "compact",
+      "clock": "sift8_tether",
+      "source_motion": 376967,
+      "patch_on_original": -1166,
+      "patch_on_corrected": -1266,
+      "interaction": -100,
+      "moved_minus_detached": -235,
+      "physical_minus_weak": -703,
+      "physical_minus_clear": -2510
+    },
+    {
+      "system": "compact",
+      "clock": "smooth",
+      "source_motion": 777789,
+      "patch_on_original": -818,
+      "patch_on_corrected": -1017,
+      "interaction": -199,
+      "moved_minus_detached": 152,
+      "physical_minus_weak": -662,
+      "physical_minus_clear": -2145
+    },
+    {
+      "system": "compact",
+      "clock": "reference",
+      "source_motion": 1862227,
+      "patch_on_original": 3394,
+      "patch_on_corrected": 3300,
+      "interaction": -94,
+      "moved_minus_detached": 5684,
+      "physical_minus_weak": -631,
+      "physical_minus_clear": 1142
+    },
+    {
+      "system": "au4",
+      "clock": "raw",
+      "source_motion": 0,
+      "patch_on_original": -486,
+      "patch_on_corrected": -486,
+      "interaction": 0,
+      "moved_minus_detached": 0,
+      "physical_minus_weak": -360,
+      "physical_minus_clear": -1133
+    },
+    {
+      "system": "au4",
+      "clock": "orb2",
+      "source_motion": -318064,
+      "patch_on_original": -908,
+      "patch_on_corrected": -674,
+      "interaction": 234,
+      "moved_minus_detached": -308,
+      "physical_minus_weak": -339,
+      "physical_minus_clear": -1030
+    },
+    {
+      "system": "au4",
+      "clock": "orb_dense",
+      "source_motion": -105396,
+      "patch_on_original": -1049,
+      "patch_on_corrected": -616,
+      "interaction": 433,
+      "moved_minus_detached": -478,
+      "physical_minus_weak": -256,
+      "physical_minus_clear": -1199
+    },
+    {
+      "system": "au4",
+      "clock": "sift8",
+      "source_motion": -50788,
+      "patch_on_original": -1222,
+      "patch_on_corrected": -807,
+      "interaction": 415,
+      "moved_minus_detached": -543,
+      "physical_minus_weak": -436,
+      "physical_minus_clear": -1241
+    },
+    {
+      "system": "au4",
+      "clock": "sift8_tether",
+      "source_motion": 366720,
+      "patch_on_original": -1192,
+      "patch_on_corrected": -825,
+      "interaction": 367,
+      "moved_minus_detached": 0,
+      "physical_minus_weak": -446,
+      "physical_minus_clear": -937
+    },
+    {
+      "system": "au4",
+      "clock": "smooth",
+      "source_motion": 753257,
+      "patch_on_original": -1901,
+      "patch_on_corrected": -900,
+      "interaction": 1001,
+      "moved_minus_detached": -162,
+      "physical_minus_weak": -392,
+      "physical_minus_clear": -1099
+    },
+    {
+      "system": "au4",
+      "clock": "reference",
+      "source_motion": 1939781,
+      "patch_on_original": 370,
+      "patch_on_corrected": -41,
+      "interaction": -411,
+      "moved_minus_detached": 3763,
+      "physical_minus_weak": -767,
+      "physical_minus_clear": -769
+    }
+  ]
+}
