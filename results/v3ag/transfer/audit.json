@@ -1,0 +1,131 @@
+{
+  "fields": 132,
+  "reads": 8822,
+  "paired_differences": 286,
+  "modes": {
+    "known": {
+      "writes": 401,
+      "query_count": 401,
+      "missing": 46,
+      "sizes": {
+        "native4once": {
+          "total_points": 243412,
+          "mean_bytes": 649170.6666666666,
+          "within_external": 2
+        },
+        "extra_color": {
+          "total_points": 432448,
+          "mean_bytes": 1153266.6666666667,
+          "within_external": 1
+        },
+        "coarse_color": {
+          "total_points": 243412,
+          "mean_bytes": 649170.6666666666,
+          "within_external": 2
+        },
+        "shared_color": {
+          "total_points": 432448,
+          "mean_bytes": 1153266.6666666667,
+          "within_external": 1
+        },
+        "continuous": {
+          "total_points": 277406,
+          "mean_bytes": 739821.3333333334,
+          "within_external": 1
+        },
+        "discrete": {
+          "total_points": 277406,
+          "mean_bytes": 739821.3333333334,
+          "within_external": 1
+        },
+        "joint": {
+          "total_points": 277406,
+          "mean_bytes": 739821.3333333334,
+          "within_external": 1
+        },
+        "plain": {
+          "total_points": 277406,
+          "mean_bytes": 739821.3333333334,
+          "within_external": 1
+        },
+        "pool": {
+          "total_points": 277406,
+          "mean_bytes": 739821.3333333334,
+          "within_external": 1
+        },
+        "external": {
+          "total_points": 277406,
+          "mean_bytes": 739821.3333333334,
+          "within_external": 1
+        },
+        "go": {
+          "total_points": 12727,
+          "mean_bytes": 527578,
+          "within_external": 6
+        }
+      }
+    },
+    "sensor": {
+      "writes": 316,
+      "query_count": 401,
+      "missing": 46,
+      "sizes": {
+        "native4once": {
+          "total_points": 210826,
+          "mean_bytes": 562274.6666666666,
+          "within_external": 3
+        },
+        "extra_color": {
+          "total_points": 374607,
+          "mean_bytes": 999024,
+          "within_external": 2
+        },
+        "coarse_color": {
+          "total_points": 210826,
+          "mean_bytes": 562274.6666666666,
+          "within_external": 3
+        },
+        "shared_color": {
+          "total_points": 374607,
+          "mean_bytes": 999024,
+          "within_external": 2
+        },
+        "continuous": {
+          "total_points": 234990,
+          "mean_bytes": 626712,
+          "within_external": 3
+        },
+        "discrete": {
+          "total_points": 234990,
+          "mean_bytes": 626712,
+          "within_external": 3
+        },
+        "joint": {
+          "total_points": 234990,
+          "mean_bytes": 626712,
+          "within_external": 3
+        },
+        "plain": {
+          "total_points": 234990,
+          "mean_bytes": 626712,
+          "within_external": 3
+        },
+        "pool": {
+          "total_points": 234990,
+          "mean_bytes": 626712,
+          "within_external": 3
+        },
+        "external": {
+          "total_points": 234990,
+          "mean_bytes": 626712,
+          "within_external": 3
+        },
+        "go": {
+          "total_points": 10415,
+          "mean_bytes": 432015.1666666667,
+          "within_external": 6
+        }
+      }
+    }
+  }
+}
