@@ -6,7 +6,7 @@
 
 ## 当前研究 · 2026-12-27
 
-现阶段重点是让一次写图经得住重访。[强基线交替计时](docs/V3AF_CLOCK.md)、[原生光学写回](docs/V3AG_OPTICS.md)、[学习条件替换](docs/V3AH_CHOICES.md)和[新旧前景对照](docs/V3AL_CHANGE.md)分别检验三项科研目标。请先看[唯一规划页首](docs/IROS_SYSTEM.md)的实际结论。下列资料为上一轮快照。
+现阶段重点是让一次写图经得住重访。[强基线交替计时](docs/V3AF_CLOCK.md)、[解析更新与双轨复验](docs/V3AG_RESULT.md)、[学习条件替换](docs/V3AH_CHOICES.md)和[新旧前景对照](docs/V3AL_CHANGE.md)分别检验三项科研目标。请先看[唯一规划页首](docs/IROS_SYSTEM.md)的实际结论。下列资料为上一轮快照。
 
 ### 2026-12-26 封存基线
 
