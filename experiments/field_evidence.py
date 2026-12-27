@@ -163,6 +163,12 @@ def validate(data,dataset,scene,dims):
 
 
 def inspect(base=None,*,archive=None,history=None,include=False):
+    return inspect_registry(base=base,archive=archive,history=history,include=include,
+                            registry=cases(),expected=1649,dimensions=sizes(),validator=validate)
+
+
+def inspect_registry(*,registry,expected,dimensions,validator,base=None,archive=None,history=None,include=False):
+    """Verify only explicitly registered public numerical tables. Aliases use the same content hash."""
     assert (base is None)!=(archive is None)
     supplied=archive is not None
     external=history or {}
@@ -190,8 +196,8 @@ def inspect(base=None,*,archive=None,history=None,include=False):
     rows=[]
     counts=Counter()
     known=set()
-    dims=sizes()
-    for logical,ds,scene,q in cases():
+    dims=dimensions
+    for logical,ds,scene,q in registry:
         assert re.fullmatch(r"[a-zA-Z0-9_]+(?:/[a-zA-Z0-9_]+)+\.csv",logical)
         assert logical not in known and not set(Path(logical).parts)&{"private","aperture","protected","COR"}
         known.add(logical)
@@ -206,13 +212,17 @@ def inspect(base=None,*,archive=None,history=None,include=False):
                 assert h in external and external[h][0]==uri,"need the indicated previous public evidence"
                 data=external[h][1]
         else:
-            p=base/logical
+            physical=q.get("_source_path",logical)
+            assert re.fullmatch(r"[a-zA-Z0-9_]+(?:/[a-zA-Z0-9_]+)+\.csv",physical)
+            assert not set(Path(physical).parts)&{"private","aperture","protected","COR"}
+            assert physical.split("/")[0]==logical.split("/")[0]
+            p=base/physical
             assert p.resolve()==p and p.is_file() and p.stat().st_size<3_000_000
             data=p.read_bytes()
             h=sha256(data).hexdigest()
             uri=external[h][0] if h in external else "tables/"+h+".csv"
         assert sha256(data).hexdigest()==h and h==q.get("table",h),(logical,"hash")
-        summary=validate(data,ds,scene,dims)
+        summary=validator(data,ds,scene,dims)
         for key,value in summary.items():
             if key in q:
                 if value is None:
@@ -240,7 +250,7 @@ def inspect(base=None,*,archive=None,history=None,include=False):
         counts["logical"]+=1
         counts["rows"]+=summary["views"]
         rows.append(row)
-    assert len(rows)==1649 and counts["logical"]==counts["unique"]+counts["previous"]+counts["shared"]
+    assert len(rows)==expected and counts["logical"]==counts["unique"]+counts["previous"]+counts["shared"]
     if supplied:
         assert known==set(index) and touched==set(stored)
         return dict(counts)

@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="340" viewBox="0 0 1140 340">
+<rect width="1140" height="340" fill="white"/>
+<text x="2" y="23" font-family="DejaVu Sans" font-size="21" font-weight="bold" fill="#122e42" text-anchor="start">A   Camera response</text>
+<text x="540" y="23" font-family="DejaVu Sans" font-size="21" font-weight="bold" fill="#122e42" text-anchor="start">B   Later views of a changing room</text>
+<text x="2" y="53" font-family="DejaVu Sans" font-size="17" font-weight="normal" fill="#526b7a" text-anchor="start">10 cm correct (%)</text>
+<text x="540" y="53" font-family="DejaVu Sans" font-size="17" font-weight="normal" fill="#526b7a" text-anchor="start">10 cm correct (%)</text>
+<path d="M516 12 L516 325" fill="none" stroke="#c3cfd3" stroke-width="2.0"/>
+<path d="M76 265.0 L478 265.0" fill="none" stroke="#d2dbde" stroke-width="1.3"/>
+<text x="66" y="271.0" font-family="DejaVu Sans" font-size="16" font-weight="normal" fill="#526b7a" text-anchor="end">83.13</text>
+<path d="M76 210.99999999997237 L478 210.99999999997237" fill="none" stroke="#d2dbde" stroke-width="1.3"/>
+<text x="66" y="216.99999999997237" font-family="DejaVu Sans" font-size="16" font-weight="normal" fill="#526b7a" text-anchor="end">83.15</text>
+<path d="M76 156.99999999998312 L478 156.99999999998312" fill="none" stroke="#d2dbde" stroke-width="1.3"/>
+<text x="66" y="162.99999999998312" font-family="DejaVu Sans" font-size="16" font-weight="normal" fill="#526b7a" text-anchor="end">83.17</text>
+<path d="M76 102.99999999999386 L478 102.99999999999386" fill="none" stroke="#d2dbde" stroke-width="1.3"/>
+<text x="66" y="108.99999999999386" font-family="DejaVu Sans" font-size="16" font-weight="normal" fill="#526b7a" text-anchor="end">83.19</text>
+<text x="87" y="290" font-family="DejaVu Sans" font-size="17" font-weight="normal" fill="#122e42" text-anchor="middle">0</text>
+<text x="181" y="290" font-family="DejaVu Sans" font-size="17" font-weight="normal" fill="#122e42" text-anchor="middle">0.25</text>
+<text x="275" y="290" font-family="DejaVu Sans" font-size="17" font-weight="normal" fill="#122e42" text-anchor="middle">0.50</text>
+<text x="369" y="290" font-family="DejaVu Sans" font-size="17" font-weight="normal" fill="#122e42" text-anchor="middle">0.75</text>
+<text x="463" y="290" font-family="DejaVu Sans" font-size="17" font-weight="normal" fill="#122e42" text-anchor="middle">1</text>
+<text x="275" y="325" font-family="DejaVu Sans" font-size="17" font-weight="normal" fill="#526b7a" text-anchor="middle">Fraction of action-induced motion</text>
+<circle cx="87" cy="137.57995978097966" r="5" fill="#a34728" stroke="white" stroke-width="1"/>
+<path d="M87 137.57995978097966 L181 160.97273117404086" fill="none" stroke="#a34728" stroke-width="3.0"/>
+<circle cx="181" cy="160.97273117404086" r="5" fill="#a34728" stroke="white" stroke-width="1"/>
+<path d="M181 160.97273117404086 L275 186.0466898560938" fill="none" stroke="#a34728" stroke-width="3.0"/>
+<circle cx="275" cy="186.0466898560938" r="5" fill="#a34728" stroke="white" stroke-width="1"/>
+<path d="M275 186.0466898560938 L369 212.98278911639358" fill="none" stroke="#a34728" stroke-width="3.0"/>
+<circle cx="369" cy="212.98278911639358" r="5" fill="#a34728" stroke="white" stroke-width="1"/>
+<path d="M369 212.98278911639358 L463 239.59379939946444" fill="none" stroke="#a34728" stroke-width="3.0"/>
+<circle cx="463" cy="239.59379939946444" r="5" fill="#a34728" stroke="white" stroke-width="1"/>
+<circle cx="220" cy="48" r="5" fill="#a34728" stroke="white" stroke-width="1"/>
+<text x="236" y="54" font-family="DejaVu Sans" font-size="17" font-weight="bold" fill="#a34728" text-anchor="start">Joint</text>
+<rect x="82" y="92.57053731877733" width="10" height="10" fill="#006e67"/>
+<path d="M87 97.57053731877733 L181 120.53788229083523" fill="none" stroke="#006e67" stroke-width="3.0"/>
+<rect x="176" y="115.53788229083523" width="10" height="10" fill="#006e67"/>
+<path d="M181 120.53788229083523 L275 145.6659059497548" fill="none" stroke="#006e67" stroke-width="3.0"/>
+<rect x="270" y="140.6659059497548" width="10" height="10" fill="#006e67"/>
+<path d="M275 145.6659059497548 L369 172.66024965577543" fill="none" stroke="#006e67" stroke-width="3.0"/>
+<rect x="364" y="167.66024965577543" width="10" height="10" fill="#006e67"/>
+<path d="M369 172.66024965577543 L463 198.77623706845867" fill="none" stroke="#006e67" stroke-width="3.0"/>
+<rect x="458" y="193.77623706845867" width="10" height="10" fill="#006e67"/>
+<rect x="320" y="43" width="10" height="10" fill="#006e67"/>
+<text x="342" y="54" font-family="DejaVu Sans" font-size="17" font-weight="bold" fill="#006e67" text-anchor="start">Sequential</text>
+<path d="M597 265.0 L1123 265.0" fill="none" stroke="#d2dbde" stroke-width="1.3"/>
+<text x="587" y="270.0" font-family="DejaVu Sans" font-size="16" font-weight="normal" fill="#526b7a" text-anchor="end">0</text>
+<path d="M597 220.0 L1123 220.0" fill="none" stroke="#d2dbde" stroke-width="1.3"/>
+<text x="587" y="225.0" font-family="DejaVu Sans" font-size="16" font-weight="normal" fill="#526b7a" text-anchor="end">25</text>
+<path d="M597 175.0 L1123 175.0" fill="none" stroke="#d2dbde" stroke-width="1.3"/>
+<text x="587" y="180.0" font-family="DejaVu Sans" font-size="16" font-weight="normal" fill="#526b7a" text-anchor="end">50</text>
+<path d="M597 130.0 L1123 130.0" fill="none" stroke="#d2dbde" stroke-width="1.3"/>
+<text x="587" y="135.0" font-family="DejaVu Sans" font-size="16" font-weight="normal" fill="#526b7a" text-anchor="end">75</text>
+<path d="M597 85.0 L1123 85.0" fill="none" stroke="#d2dbde" stroke-width="1.3"/>
+<text x="587" y="90.0" font-family="DejaVu Sans" font-size="16" font-weight="normal" fill="#526b7a" text-anchor="end">100</text>
+<text x="613" y="290" font-family="DejaVu Sans" font-size="16" font-weight="normal" fill="#122e42" text-anchor="middle">56</text>
+<text x="683" y="290" font-family="DejaVu Sans" font-size="16" font-weight="normal" fill="#122e42" text-anchor="middle">108</text>
+<text x="753" y="290" font-family="DejaVu Sans" font-size="16" font-weight="normal" fill="#122e42" text-anchor="middle">161</text>
+<text x="823" y="290" font-family="DejaVu Sans" font-size="16" font-weight="normal" fill="#122e42" text-anchor="middle">213</text>
+<text x="893" y="290" font-family="DejaVu Sans" font-size="16" font-weight="normal" fill="#122e42" text-anchor="middle">265</text>
+<text x="963" y="290" font-family="DejaVu Sans" font-size="16" font-weight="normal" fill="#122e42" text-anchor="middle">317</text>
+<text x="1033" y="290" font-family="DejaVu Sans" font-size="16" font-weight="normal" fill="#122e42" text-anchor="middle">370</text>
+<text x="1103" y="290" font-family="DejaVu Sans" font-size="16" font-weight="normal" fill="#122e42" text-anchor="middle">422</text>
+<text x="858" y="325" font-family="DejaVu Sans" font-size="17" font-weight="normal" fill="#526b7a" text-anchor="middle">Common writes at the cut</text>
+<circle cx="748" cy="48" r="5" fill="#8fa0a7" stroke="white" stroke-width="1"/>
+<text x="760" y="54" font-family="DejaVu Sans" font-size="17" font-weight="bold" fill="#8fa0a7" text-anchor="start">Original</text>
+<rect x="593.4" y="227.38425143629604" width="11.2" height="37.61574856370396" fill="#8fa0a7" opacity=".82"/>
+<circle cx="599" cy="227.38425143629604" r="5" fill="#8fa0a7" stroke="white" stroke-width="1"/>
+<rect x="663.4" y="174.8032512024075" width="11.2" height="90.1967487975925" fill="#8fa0a7" opacity=".82"/>
+<circle cx="669" cy="174.8032512024075" r="5" fill="#8fa0a7" stroke="white" stroke-width="1"/>
+<rect x="733.4" y="122.10345335158425" width="11.2" height="142.89654664841575" fill="#8fa0a7" opacity=".82"/>
+<circle cx="739" cy="122.10345335158425" r="5" fill="#8fa0a7" stroke="white" stroke-width="1"/>
+<rect x="803.4" y="142.8156461569588" width="11.2" height="122.18435384304121" fill="#8fa0a7" opacity=".82"/>
+<circle cx="809" cy="142.8156461569588" r="5" fill="#8fa0a7" stroke="white" stroke-width="1"/>
+<rect x="873.4" y="255.81197770796524" width="11.2" height="9.18802229203476" fill="#8fa0a7" opacity=".82"/>
+<circle cx="879" cy="255.81197770796524" r="5" fill="#8fa0a7" stroke="white" stroke-width="1"/>
+<rect x="943.4" y="253.78275422488295" width="11.2" height="11.21724577511705" fill="#8fa0a7" opacity=".82"/>
+<circle cx="949" cy="253.78275422488295" r="5" fill="#8fa0a7" stroke="white" stroke-width="1"/>
+<rect x="1013.4" y="151.16418015175105" width="11.2" height="113.83581984824895" fill="#8fa0a7" opacity=".82"/>
+<circle cx="1019" cy="151.16418015175105" r="5" fill="#8fa0a7" stroke="white" stroke-width="1"/>
+<rect x="1083.4" y="222.53785882382704" width="11.2" height="42.46214117617296" fill="#8fa0a7" opacity=".82"/>
+<circle cx="1089" cy="222.53785882382704" r="5" fill="#8fa0a7" stroke="white" stroke-width="1"/>
+<rect x="876" y="43" width="10" height="10" fill="#006e67"/>
+<text x="893" y="54" font-family="DejaVu Sans" font-size="17" font-weight="bold" fill="#006e67" text-anchor="start">Isotropic</text>
+<rect x="607.4" y="242.23217303142954" width="11.2" height="22.76782696857046" fill="#006e67" opacity=".82"/>
+<rect x="608" y="237.23217303142954" width="10" height="10" fill="#006e67"/>
+<rect x="677.4" y="155.70884810704786" width="11.2" height="109.29115189295214" fill="#006e67" opacity=".82"/>
+<rect x="678" y="150.70884810704786" width="10" height="10" fill="#006e67"/>
+<rect x="747.4" y="127.35128933798626" width="11.2" height="137.64871066201374" fill="#006e67" opacity=".82"/>
+<rect x="748" y="122.35128933798626" width="10" height="10" fill="#006e67"/>
+<rect x="817.4" y="124.0379797397699" width="11.2" height="140.9620202602301" fill="#006e67" opacity=".82"/>
+<rect x="818" y="119.0379797397699" width="10" height="10" fill="#006e67"/>
+<rect x="887.4" y="176.33451118294352" width="11.2" height="88.66548881705648" fill="#006e67" opacity=".82"/>
+<rect x="888" y="171.33451118294352" width="10" height="10" fill="#006e67"/>
+<rect x="957.4" y="139.03093368126713" width="11.2" height="125.96906631873287" fill="#006e67" opacity=".82"/>
+<rect x="958" y="134.03093368126713" width="10" height="10" fill="#006e67"/>
+<rect x="1027.4" y="216.8926781349147" width="11.2" height="48.10732186508531" fill="#006e67" opacity=".82"/>
+<rect x="1028" y="211.8926781349147" width="10" height="10" fill="#006e67"/>
+<rect x="1097.4" y="115.86847759370815" width="11.2" height="149.13152240629185" fill="#006e67" opacity=".82"/>
+<rect x="1098" y="110.86847759370815" width="10" height="10" fill="#006e67"/>
+<path d="M1010 42 l6 12 h-12 Z" fill="#a34728"/>
+<text x="1022" y="54" font-family="DejaVu Sans" font-size="17" font-weight="bold" fill="#a34728" text-anchor="start">Bearing</text>
+<rect x="621.4" y="167.37059254252563" width="11.2" height="97.62940745747437" fill="#a34728" opacity=".82"/>
+<path d="M627 161.37059254252563 l6 12 h-12 Z" fill="#a34728"/>
+<rect x="691.4" y="131.90175994841067" width="11.2" height="133.09824005158933" fill="#a34728" opacity=".82"/>
+<path d="M697 125.90175994841067 l6 12 h-12 Z" fill="#a34728"/>
+<rect x="761.4" y="108.60831159515311" width="11.2" height="156.3916884048469" fill="#a34728" opacity=".82"/>
+<path d="M767 102.60831159515311 l6 12 h-12 Z" fill="#a34728"/>
+<rect x="831.4" y="115.79546654336673" width="11.2" height="149.20453345663327" fill="#a34728" opacity=".82"/>
+<path d="M837 109.79546654336673 l6 12 h-12 Z" fill="#a34728"/>
+<rect x="901.4" y="227.81343203031352" width="11.2" height="37.18656796968648" fill="#a34728" opacity=".82"/>
+<path d="M907 221.81343203031352 l6 12 h-12 Z" fill="#a34728"/>
+<rect x="971.4" y="256.34458585658336" width="11.2" height="8.655414143416635" fill="#a34728" opacity=".82"/>
+<path d="M977 250.34458585658336 l6 12 h-12 Z" fill="#a34728"/>
+<rect x="1041.4" y="137.7166321203237" width="11.2" height="127.28336787967629" fill="#a34728" opacity=".82"/>
+<path d="M1047 131.7166321203237 l6 12 h-12 Z" fill="#a34728"/>
+<rect x="1111.4" y="217.7399723283184" width="11.2" height="47.2600276716816" fill="#a34728" opacity=".82"/>
+<path d="M1117 211.7399723283184 l6 12 h-12 Z" fill="#a34728"/>
+</svg>
