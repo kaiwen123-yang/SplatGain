@@ -24,7 +24,7 @@ template<class T>std::string tag(const std::vector<T>& x){
 struct Options {
     fs::path input,model,dir;
     int stride=4;
-    bool trace=false,reference_pixel=true;
+    bool trace=false,reference_pixel=true,deferred=false,paged=false;
     std::string policy="learned",profile="full";
     KMat K{};
 };
@@ -40,6 +40,8 @@ Options parse(int argc,char**argv){
         else if(a=="--out")p.dir=v;
         else if(a=="--policy")p.policy=v;
         else if(a=="--profile")p.profile=v;
+        else if(a=="--source-ready"){ensure(v=="now"||v=="pipe","bad producer option");p.deferred=v=="pipe";}
+        else if(a=="--storage"){ensure(v=="resident"||v=="paged","bad board storage");p.paged=v=="paged";}
         else if(a=="--nomination"){ensure(v=="reference"||v=="scaled","bad nomination");p.reference_pixel=v=="reference";}
         else if(a=="--trace"){ensure(v=="yes"||v=="no","bad capture request");p.trace=v=="yes";}
         else if(a=="--stride"){ensure(v=="3"||v=="4"||v=="5","unexpected stride");p.stride=v[0]-'0';}
@@ -48,10 +50,12 @@ Options parse(int argc,char**argv){
             p.K={float(number(k[0])),float(number(k[1])),float(number(k[2])),float(number(k[3]))};
         }else throw std::runtime_error("unknown option");
     }
-    ensure(fs::is_directory(p.input)&&fs::is_regular_file(p.model)&&!p.dir.empty()&&!fs::exists(p.dir),
+    ensure(!p.input.empty()&&(p.deferred||fs::is_directory(p.input))&&fs::is_regular_file(p.model)
+           &&!p.dir.empty()&&!fs::exists(p.dir),
            "inputs missing or output exists");
     ensure(p.policy=="learned"||p.policy=="mute"||p.policy=="zero","unsupported policy");
-    ensure(p.profile=="full"||p.profile=="short"||p.profile=="none"||p.profile=="tint","bad profile");
+    ensure(p.profile=="full"||p.profile=="short"||p.profile=="none"||p.profile=="tint"||
+           p.profile=="replace","bad profile");
     ensure(p.K.fx>1&&p.K.fy>1&&p.K.fx<1.e4&&p.K.fy<1.e4&&fabsf(p.K.cx)<1.e3&&fabsf(p.K.cy)<1.e3,
            "bad intrinsics");
     return p;
@@ -75,7 +79,7 @@ void polish(Changed& value,const RGBD& input,const Options& options){
     Buffer<uint16_t> depth(input.depth.size());depth.put(input.depth.data());
     Buffer<Gaussian> field(value.g.size());field.put(value.g.data());
     visibility_fit(field,cams.ptr,rgb.ptr,depth.ptr,n,options.K,visibility);
-    tint(field,cams.ptr,rgb.ptr,n,options.K,colour);
+    if(options.profile!="replace")tint(field,cams.ptr,rgb.ptr,n,options.K,colour);
     consensus(field,cams.ptr,rgb.ptr,depth.ptr,n,options.K,detail);
     field.get(value.g.data());
     for(size_t j=0;j<value.g.size();j++)if(silent[j]){
@@ -86,32 +90,52 @@ void polish(Changed& value,const RGBD& input,const Options& options){
 
 void build(const Options& cfg){
     auto start=Clock::now();
+    // Defer all sensor and pose access until the producer has exited successfully.
+    // The parent measures both processes from the first launch to the last exit.
+    std::unique_ptr<Model> model_store;
+    std::unique_ptr<Engine> engine_store;
+    double init_s=0.,barrier_s=0.;
+    auto initialize=[&](int frames){
+        auto clock=Clock::now();
+        model_store=std::make_unique<Model>(cfg.model);
+        engine_store=std::make_unique<Engine>(cfg.paged?std::min(frames,4):frames);
+        init_s=interval(clock);
+    };
+    if(cfg.deferred){
+        initialize(CHUNK);
+        auto barrier=Clock::now();
+        std::string token;
+        ensure(bool(std::getline(std::cin,token))&&token=="RGBD_COMPLETE","no successful RGB-D producer");
+        barrier_s=interval(barrier);
+        ensure(fs::is_directory(cfg.input),"producer omitted the registered input");
+    }
+    auto reading=Clock::now();
     RGBD data=load(cfg.input);
     ensure(data.cam.size()>=2&&data.cam.size()<=256,"expected 2 to 256 source frames");
     int frames=int(data.cam.size()),tiles=frames*GROUPS;
-    double input_s=interval(start);
+    double input_s=interval(reading);
     ensure(fs::create_directories(cfg.dir),"cannot create new destination");
     fs::path out=cfg.dir;
     Catalogue cat;
     std::vector<float> x(6*frames),u(2*tiles),margin(tiles);
-    double init_s=0.,eliminate_s=0.,decision_s=0.,ray_s=0.;
+    double eliminate_s=0.,decision_s=0.,ray_s=0.;
     int64_t hits=0;
     Hash network{},params{};
     Metadata meta{};
     {
-        auto init=Clock::now();
-        Model model(cfg.model);
+        if(!cfg.deferred)initialize(frames);
+        Model& model=*model_store;
+        Engine& engine=*engine_store;
         meta=model.meta;network=model.file;params=meta.training;
         ensure(meta.message==29||frames>=7,"too few frames for ray messages");
-        Engine engine(frames);
-        init_s=interval(init);
-        cat.generate(data,cfg.stride,cfg.K,cfg.reference_pixel);
+        cat.generate(data,cfg.stride,cfg.K,cfg.reference_pixel,cfg.paged);
         if(cfg.trace){
             dump(out/"initial.bin",cat.field);
             dump(out/"owner.bin",cat.owner);
             dump(out/"pixels.bin",cat.observed);
             dump(out/"pairs.bin",cat.pairs);
-            dump(out/"edits.bin",cat.edit);
+            if(cat.paged)dump(out/"edits.bin",cat.backing);
+            else dump(out/"edits.bin",cat.edit);
         }
         auto begin=Clock::now();
         Board board(cat,engine.h);
@@ -135,7 +159,9 @@ void build(const Options& cfg){
         decision_s=interval(infer);
         if(cfg.trace){
             dump(out/"features.bin",cat.features);
-            dump(out/"chol.bin",board.lower);dump(out/"white.bin",board.columns);
+            dump(out/"chol.bin",board.lower);
+            if(board.window<board.n)dump(out/"white.bin",board.saved);
+            else dump(out/"white.bin",board.columns);
             dump(out/"right.bin",board.right);dump(out/"local.bin",board.local);
             dump(out/"counts.bin",cat.counts);dump(out/"first.bin",first);dump(out/"last.bin",last);
             dump(out/"messages.bin",message);dump(out/"posterior.bin",board.prob);
@@ -145,6 +171,8 @@ void build(const Options& cfg){
         }
         cat.features.clear();cat.counts.clear();
     }
+    engine_store.reset();
+    model_store.reset();
     if(cfg.policy=="zero"){
         std::fill(x.begin(),x.end(),0.f);
         for(int i=0;i<2*tiles;i++)u[i]=i%2?-.25f:0.f;
@@ -181,6 +209,7 @@ void build(const Options& cfg){
        <<",\"base_s\":"<<cat.geometric_s<<",\"proposal_s\":"<<cat.selection_s<<",\"factor_s\":"<<cat.factors_s
        <<",\"schur_s\":"<<eliminate_s<<",\"inference_s\":"<<decision_s<<",\"move_s\":"<<move_s
        <<",\"optical_s\":"<<optical_s<<",\"save_s\":"<<persist_s<<",\"prepared_s\":"<<interval(start)
+       <<",\"paged\":"<<int(cfg.paged)<<",\"deferred\":"<<int(cfg.deferred)<<",\"wait_s\":"<<barrier_s
        <<",\"ray_s\":"<<ray_s<<",\"ray_hits\":"<<hits<<",\"peak_allocated\":"<<peak<<"}\n";
 }
 } // namespace sg::revision

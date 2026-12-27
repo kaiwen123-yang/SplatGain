@@ -32,20 +32,19 @@ __global__ void camera_blocks(const float *pairs,float *H,float *rhs,int frames)
     }else H[k]=-pairs[27*(s*frames+t)+off]-pairs[27*(t*frames+s)+off];
 }
 
-__global__ void source_matrix(const float *edits,float *columns,int n,int m){
+__global__ void source_matrix(const float *edits,float *columns,int n,int m,int begin=0){
     int k=blockIdx.x*blockDim.x+threadIdx.x;
     if(k>=n*m)return;
     int action=k/m,t=1+(k%m)/6,j=k%m%6;
     float x=0.f;
-    if(t==action/SLOTS){
+    if(t==(begin+action)/SLOTS){
         for(int v=0;v<=m/6;v++)if(v!=t)x+=edits[(v*n+action)*8+2+j];
     }else x=-edits[(t*n+action)*8+2+j];
     columns[k]=x;
 }
 
-__global__ void source_cost(const float *edits,float *terms,float *raw,float *diag,int frames){
+__global__ void source_cost(const float *edits,float *terms,float *raw,float *diag,int frames,int n){
     int j=blockIdx.x*blockDim.x+threadIdx.x;
-    int n=frames*SLOTS;
     if(j>=n)return;
     double d=0.,g=0.;
     for(int t=0;t<frames;t++){
@@ -175,23 +174,23 @@ struct SolverHandle {
 };
 
 struct Board {
-    int frames,tiles,m,n;
+    int frames,tiles,m,n,window;
+    std::vector<float> saved;
     Buffer<float> lower,right,columns,drive,action,prob,work,margin,twist;
     Buffer<Local> local;
     const int *counts;
     cublasHandle_t blas_handle;
     explicit Board(Catalogue &catalogue,cublasHandle_t h)
        :frames(catalogue.frames),tiles(frames*GROUPS),m((frames-1)*6),n(2*tiles),lower(m*m),
-        right(m),columns(size_t(n)*m),drive(n),action(n),prob(tiles*9),work(m),margin(tiles),
+        window(catalogue.paged?std::min(n,6144):n),
+        right(m),columns(size_t(window)*m),drive(n),action(n),prob(tiles*9),work(m),margin(tiles),
         twist(m+6),local(tiles),counts(catalogue.counts.ptr),blas_handle(h){
         const float one=1.f,negative=-1.f;
         SolverHandle solver;
         camera_blocks<<<blocks(m*m),BLOCK>>>(catalogue.pairs.ptr,lower.ptr,right.ptr,frames);
-        source_matrix<<<blocks(n*m),BLOCK>>>(catalogue.edit.ptr,columns.ptr,n,m);
-        Buffer<float> terms(n),raw(n),diag(n);
-        source_cost<<<blocks(n),BLOCK>>>(catalogue.edit.ptr,terms.ptr,raw.ptr,diag.ptr,frames);
+        Buffer<float> terms(window),raw(window),diag(window);
         CUDA(cudaGetLastError());
-        catalogue.pairs.clear();catalogue.edit.clear();
+        catalogue.pairs.clear();
         Buffer<int> status(1);
         int size=0;
         solve_ok(cusolverDnSpotrf_bufferSize(solver.handle,CUBLAS_FILL_MODE_LOWER,m,lower.ptr,m,&size));
@@ -203,19 +202,56 @@ struct Board {
         ensure(info==0,"camera precision is not positive definite");
         blas(cublasStrsv(h,CUBLAS_FILL_MODE_LOWER,CUBLAS_OP_N,CUBLAS_DIAG_NON_UNIT,
                           m,lower.ptr,m,right.ptr,1));
-        blas(cublasStrsm(h,CUBLAS_SIDE_LEFT,CUBLAS_FILL_MODE_LOWER,CUBLAS_OP_N,CUBLAS_DIAG_NON_UNIT,
-                          m,n,&one,lower.ptr,m,columns.ptr,m));
-        blas(cublasSgemv(h,CUBLAS_OP_T,m,n,&negative,columns.ptr,m,right.ptr,1,&one,terms.ptr,1));
-        local_blocks<<<tiles,128>>>(columns.ptr,terms.ptr,raw.ptr,diag.ptr,catalogue.features.ptr,local.ptr,m);
-        CUDA(cudaGetLastError());
+        if(catalogue.paged){
+            ensure(catalogue.backing.size()==size_t(n)*frames*8,"missing host action rows");
+            if(window<n)saved.resize(size_t(n)*m);
+            catalogue.edit.reset(size_t(window)*frames*8);
+        }
+        for(int begin=0;begin<n;begin+=window){
+            int count=std::min(window,n-begin);
+            ensure((begin%2)==0&&(count%2)==0,"split action pair");
+            if(catalogue.paged){
+                size_t width=sizeof(float)*8*count;
+                CUDA(cudaMemcpy2D(catalogue.edit.ptr,width,catalogue.backing.data()+8*begin,
+                                  sizeof(float)*8*n,width,frames,cudaMemcpyHostToDevice));
+            }
+            source_matrix<<<blocks(count*m),BLOCK>>>(catalogue.edit.ptr,columns.ptr,count,m,begin);
+            source_cost<<<blocks(count),BLOCK>>>(catalogue.edit.ptr,terms.ptr,raw.ptr,diag.ptr,frames,count);
+            CUDA(cudaGetLastError());
+            blas(cublasStrsm(h,CUBLAS_SIDE_LEFT,CUBLAS_FILL_MODE_LOWER,CUBLAS_OP_N,CUBLAS_DIAG_NON_UNIT,
+                              m,count,&one,lower.ptr,m,columns.ptr,m));
+            blas(cublasSgemv(h,CUBLAS_OP_T,m,count,&negative,columns.ptr,m,right.ptr,1,&one,terms.ptr,1));
+            local_blocks<<<count/2,128>>>(columns.ptr,terms.ptr,raw.ptr,diag.ptr,
+                                            catalogue.features.ptr+(begin/2)*70,local.ptr+begin/2,m);
+            CUDA(cudaGetLastError());
+            if(window<n)CUDA(cudaMemcpy(saved.data()+size_t(m)*begin,columns.ptr,
+                                        size_t(count)*m*sizeof(float),cudaMemcpyDeviceToHost));
+        }
+        catalogue.edit.clear();
+        std::vector<float>().swap(catalogue.backing);
+    }
+
+    template<class Operation> void traverse(Operation op){
+        for(int begin=0;begin<n;begin+=window){
+            int count=std::min(window,n-begin);
+            if(window<n)CUDA(cudaMemcpy(columns.ptr,saved.data()+size_t(m)*begin,
+                                        size_t(count)*m*sizeof(float),cudaMemcpyHostToDevice));
+            op(begin,count);
+        }
     }
 
     void middle(const Metadata &meta,const float *first,float *messages,bool mute){
         const float one=1.f,zero=0.f;
         bool initial=meta.message!=29||meta.kind!=1;
         preference<<<blocks(tiles),BLOCK>>>(local.ptr,counts,first,action.ptr,prob.ptr,tiles,initial);
-        blas(cublasSgemv(blas_handle,CUBLAS_OP_N,m,n,&one,columns.ptr,m,action.ptr,1,&zero,work.ptr,1));
-        blas(cublasSgemv(blas_handle,CUBLAS_OP_T,m,n,&one,columns.ptr,m,work.ptr,1,&zero,drive.ptr,1));
+        traverse([&](int start,int count){
+            blas(cublasSgemv(blas_handle,CUBLAS_OP_N,m,count,&one,columns.ptr,m,
+                              action.ptr+start,1,start?&one:&zero,work.ptr,1));
+        });
+        traverse([&](int start,int count){
+            blas(cublasSgemv(blas_handle,CUBLAS_OP_T,m,count,&one,columns.ptr,m,
+                              work.ptr,1,&zero,drive.ptr+start,1));
+        });
         bool send=meta.kind!=1&&meta.kind!=5;
         camera_message<<<blocks(tiles),BLOCK>>>(local.ptr,action.ptr,prob.ptr,drive.ptr,messages,tiles,
                  meta.message,initial,send,mute||meta.kind==3);
@@ -227,7 +263,10 @@ struct Board {
         const float one=1.f,negative=-1.f;
         CUDA(cudaMemset(twist.ptr,0,6*sizeof(float)));
         CUDA(cudaMemcpy(twist.ptr+6,right.ptr,m*sizeof(float),cudaMemcpyDeviceToDevice));
-        blas(cublasSgemv(blas_handle,CUBLAS_OP_N,m,n,&negative,columns.ptr,m,action.ptr,1,&one,twist.ptr+6,1));
+        traverse([&](int start,int count){
+            blas(cublasSgemv(blas_handle,CUBLAS_OP_N,m,count,&negative,columns.ptr,m,action.ptr+start,1,
+                              &one,twist.ptr+6,1));
+        });
         blas(cublasStrsv(blas_handle,CUBLAS_FILL_MODE_LOWER,CUBLAS_OP_T,CUBLAS_DIAG_NON_UNIT,
                           m,lower.ptr,m,twist.ptr+6,1));
     }

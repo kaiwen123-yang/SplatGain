@@ -170,9 +170,13 @@ struct Catalogue {
     std::vector<Gaussian> field;
     std::vector<int> owner,observed;
     Buffer<float> pairs,edit,features;
+    // Optional host backing. Only one batch of target-camera rows is live on the GPU.
+    std::vector<float> backing;
+    bool paged=false;
     Buffer<int> counts;
     double geometric_s=0.,selection_s=0.,factors_s=0.;
-    void generate(const RGBD& data,int spacing,KMat calibration,bool reference_pixel=true){
+    void generate(const RGBD& data,int spacing,KMat calibration,bool reference_pixel=true,bool limited=false){
+        paged=limited;
         frames=int(data.cam.size());K=calibration;stride=spacing;
         ensure(frames>=2&&frames<=256&&stride>=3&&stride<=5&&field.empty(),"bad native field size");
         auto begin=Clock::now();
@@ -242,14 +246,25 @@ struct Catalogue {
         Buffer<Gaussian> scene(points);scene.put(field.data());
         Buffer<int> tags(points);tags.put(owner.data());
         pairs.reset(size_t(n)*n*27);pairs.zero();
-        edit.reset(size_t(n)*n*SLOTS*8);edit.zero();
+        if(paged){
+            backing.resize(size_t(n)*n*SLOTS*8);
+            edit.reset(size_t(std::min(n,VIEWS))*n*SLOTS*8);
+        }else{
+            edit.reset(size_t(n)*n*SLOTS*8);
+            edit.zero();
+        }
         Buffer<float> predicted(size_t(npx)*5);predicted.zero();
         visit_views(scene,poses.ptr,n,K,1,[](int){},
             [&](Projected *p,int *ids,int2 *ranges,int start,int m){
+                size_t off=size_t(start)*n*SLOTS*8;
+                if(paged)edit.zero();
                 linearize<<<m*AREA,TILE*TILE>>>(scene.ptr,poses.ptr+start,tags.ptr,p,ids,ranges,
                        input.ptr+size_t(start)*4*PIXELS,pairs.ptr+size_t(start)*n*27,
-                       edit.ptr+size_t(start)*n*SLOTS*8,predicted.ptr+size_t(start)*5*PIXELS,K,points,n,start);
+                       edit.ptr+(paged?0:off),predicted.ptr+size_t(start)*5*PIXELS,K,points,n,start);
+                if(paged)CUDA(cudaMemcpy(backing.data()+off,edit.ptr,sizeof(float)*m*n*SLOTS*8,
+                                          cudaMemcpyDeviceToHost));
             },[](int){});
+        if(paged)edit.clear();
         features.reset(n*GROUPS*70);features.zero();
         counts.reset(n*SLOTS);counts.zero();
         summaries<<<n*GROUPS,128>>>(input.ptr,edge.ptr,surf.ptr,predicted.ptr,features.ptr);

@@ -10,7 +10,7 @@
 | 同一张图能否兼顾质量和开销 | [同相机全留基线](V3AF_CLOCK.md) · [解析修订](V3AG_OPTICS.md) · [有序删点](V3BC_ORDERED.md) · [双轨实测](V3AG_RESULT.md) · [颜色控制](V3AM_COLOR.md) · [原生复验](V3AP_CLOCK.md) · [学习执行核对](V3AW_NATIVE.md) · [六段外推](V3AG_TRANSFER.md) · [另六段登记](V3BI_TRANSFER.md) · [同文件字节](V3AX_BYTES.md) · [因果恢复](V3AV_ANCHORS.md) |
 | 旧误面和细结构能否同时处理 | [三点标尺](V3AF_SHAPE.md) · [核宽与偏移](V3AJ_INTERVAL.md) · [走廊真实写回](V3AI_CORRIDOR.md) · [投影核心](V3AS_CORE.md) · [时变物体](V3AL_CHANGE.md) · [毫米尺度的截面反例](V3BE_WIDTH.md) · [多视角薄面重建](V3BE_SURFACE.md) · [累计遮挡约束](V3AN_BUDGET.md) · [近期相机](V3AO_REVISIT.md) · [各相机修订](V3AR_GRAPH.md) · [恢复反例与共用误差](V3AY_DRIFT.md) · [单侧测距](V3BB_BEARING.md) |
 
-[含 4,265 万参数的原生进程](V3AW_NATIVE.md)已完成 216 次交替冷启动。主组已有 399 相机时为 14.58 倍，原始 418 含共同估姿时为 9.67 倍。两组八项质量均值向好，但原始轨未保持全部去一段方向，显存和过近率仍较高。池化在原始轨为 10.38 倍。相机已知与包含估姿的结果分开。
+[含 4,265 万参数的原生进程](V3AW_NATIVE.md)已完成 216 次交替冷启动。主组已有 399 相机时为 14.58 倍，原始 418 含共同估姿时为 9.67 倍。两组八项质量均值向好，但原始轨未保持全部去一段方向，显存和过近率仍较高。池化在原始轨为 10.38 倍。按[重叠准备与相机分片](V3BH_PIPELINE.md)验证权重准备是否能和前端并行，并单列 CPU 与 GPU 代价。相机已知与包含估姿的结果分开。
 
 [同文件预算](V3AX_BYTES.md)下，恢复轨学习图加宽再调色的 10 cm 为 86.286%，LPIPS 六段都输给外部。[有序吸收](V3BC_ORDERED.md)的区间项在 20 个输入上改善 10 cm，整套调整相对原图没有一段漏面更低。
 
