@@ -3,6 +3,7 @@
 #include "io.hpp"
 #include "geometry.cuh"
 #include "visibility.cuh"
+#include "consensus.cuh"
 #include <chrono>
 #include <iostream>
 #include <iomanip>
@@ -17,6 +18,7 @@ struct Options {
     int stride=4,steps=1;
     KMat K;
     Visibility vis;
+    Consensus consensus_options;
 };
 Options parse(int argc,char** argv) {
     Options opt;
@@ -42,6 +44,12 @@ Options parse(int argc,char** argv) {
             ensure(r.weight>=0.f&&r.weight<=100.f&&r.photo>=0.f&&r.photo<=500.f&&
                    r.rate>0.f&&r.rate<=8.f&&r.expand>=.25f&&r.expand<=3.f&&r.band>=.2f&&r.band<=5.f,
                    "invalid visibility parameters");
+        } else if(flag=="--consensus"){
+            auto f=split(v,3);
+            double it=number(f[0]),mode=number(f[1]),weight=number(f[2]);
+            ensure(std::floor(it)==it&&it>=0.&&it<=32.&&std::floor(mode)==mode&&mode>=0.&&mode<=2.
+                   &&weight>=0.&&weight<=10.,"invalid consensus parameters");
+            opt.consensus_options={int(it),int(mode),float(weight)};
         } else if(flag=="--intrinsics"){
             auto f=split(v,4);
             opt.K={float(number(f[0])),float(number(f[1])),float(number(f[2])),float(number(f[3]))};
@@ -92,17 +100,18 @@ int build(const Options &o){
     std::vector<Gaussian> finite(raw.count);
     raw.get(finite.data());
     raw.clear();surf.clear();nearest.clear();
-    if(!o.vis.steps)depth_buffer.clear();
+    if(!o.vis.steps&&!o.consensus_options.steps)depth_buffer.clear();
     book.clear();step.clear();system.clear();moments.clear();
     finite.erase(std::remove_if(finite.begin(),finite.end(),[](const auto& g){return g.width==0.f;}),finite.end());
     ensure(finite.size()>0,"no valid RGB-D support");
     auto mapped=Clock::now();
     if(o.vis.expand!=1.f)for(auto &g:finite)g.width*=o.vis.expand;
-    if(o.steps||o.vis.steps){
+    if(o.steps||o.vis.steps||o.consensus_options.steps){
         Buffer<Gaussian> device(finite.size());
         device.put(finite.data());
         visibility_fit(device,poses.ptr,color.ptr,depth_buffer.ptr,n,K,o.vis);
         tint(device,poses.ptr,color.ptr,n,K,o.steps);
+        consensus(device,poses.ptr,color.ptr,depth_buffer.ptr,n,K,o.consensus_options);
         device.get(finite.data());
     }
     auto polished=Clock::now();
@@ -113,6 +122,8 @@ int build(const Options &o){
              <<"{\"sensor\":\""<<input.hash<<"\",\"camera_csv\":\""<<input.pose_hash
              <<"\",\"writes\":"<<n<<",\"stride\":"<<s<<",\"steps\":"<<o.steps
              <<",\"visibility_steps\":"<<o.vis.steps<<",\"action_mask\":"<<o.vis.mask
+             <<",\"consensus_steps\":"<<o.consensus_options.steps<<",\"consensus_mode\":"<<o.consensus_options.mode
+             <<",\"consensus_weight\":"<<o.consensus_options.strength
              <<",\"points\":"<<finite.size()<<",\"output_bytes\":"<<data.size()
              <<",\"map_id\":\""<<hex(checksum(data.data(),data.size()))<<"\""
              <<",\"load_s\":"<<seconds(start,loaded)<<",\"geometry_s\":"<<seconds(loaded,mapped)
@@ -126,7 +137,8 @@ int build(const Options &o){
 int main(int argc,char**argv){
     if(argc==2&&std::string(argv[1])=="--help"){
         std::cout<<"sgmap --input mav0 --out new.sg16 [--stride 4] [--steps 1] [--intrinsics fx,fy,cx,cy]"
-                   " [--visibility passes,depth_weight,rgb_weight,rate,scale,band,mask]\n";
+                   " [--visibility passes,depth_weight,rgb_weight,rate,scale,band,mask]"
+                   " [--consensus passes,mode,weight]\n";
         return 0;
     }
     try{return sg::build(sg::parse(argc,argv));}
