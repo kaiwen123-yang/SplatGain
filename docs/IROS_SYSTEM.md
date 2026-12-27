@@ -2,7 +2,7 @@
 
 2026-12-16 北京时间 · **唯一现行规划 v3** · 延续 12 月 15 日的研究目标，重排验证顺序
 
-[复核版再分析](V3AF_REVIEW.md) · [逐阶段证据与反例](IROS_EVIDENCE.md) · [文献与创新边界](V3X_RELATED.md) · [历史发布](V3V_HISTORY.md) · [本轮日志](../logs/2026-12-27.md) · [窄轮廓标尺](V3AF_SHAPE.md) · [强基线新计时](V3AF_CLOCK.md) · [新增六段封存](V3AG_TRANSFER.md) · [九种条件替换](V3AH_CHOICES.md) · [走廊定向写回](V3AI_CORRIDOR.md)
+[复核版再分析](V3AF_REVIEW.md) · [逐阶段证据与反例](IROS_EVIDENCE.md) · [文献与创新边界](V3X_RELATED.md) · [历史发布](V3V_HISTORY.md) · [本轮日志](../logs/2026-12-27.md) · [窄轮廓标尺](V3AF_SHAPE.md) · [强基线新计时](V3AF_CLOCK.md) · [新增六段封存](V3AG_TRANSFER.md) · [九种条件替换](V3AH_CHOICES.md) · [走廊定向写回](V3AI_CORRIDOR.md) · [核宽与位姿误差](V3AJ_INTERVAL.md)
 
 [三点读图复验](V3AF_SHAPE.md)和[保留全部帧的进程对照](V3AF_CLOCK.md)已完成。四个原生方案均未过同质十倍，窄中心与两侧同时命中甚至低于外部。后续两种交付候选已在[开发纠错与计时登记](V3AG_OPTICS.md)锁定。
 
