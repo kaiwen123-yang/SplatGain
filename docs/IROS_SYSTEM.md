@@ -2,7 +2,7 @@
 
 2026-12-16 北京时间 · **唯一现行规划 v3** · 延续 12 月 15 日的研究目标，重排验证顺序
 
-[全过程复核](V3AF_REVIEW.md) · [历代证据](IROS_EVIDENCE.md) · [邻近工作](V3X_RELATED.md) · [发布记录](V3V_HISTORY.md) · [本轮日志](../logs/2026-12-27.md)
+[全过程复核](V3AF_REVIEW.md) · [逐视角复算](study/EVIDENCE_A.md) · [历代证据](IROS_EVIDENCE.md) · [邻近工作](V3X_RELATED.md) · [发布记录](V3V_HISTORY.md) · [本轮日志](../logs/2026-12-27.md)
 
 | 研究问题 | 本轮证据与进行中的复验 |
 |---|---|
