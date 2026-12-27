@@ -8,7 +8,7 @@
 |---|---|
 | 学习消元能否影响真实动作 | [九种条件替换](V3AH_CHOICES.md) · [同图联合交付](V3AQ_INTEGRATED.md) · [旧面损伤分解](V3AT_CREDIT.md) · [同射线替代](V3AU_RAYS.md) · [相机深度共享](V3AK_CAMERA.md) · [共享相机候选](V3BA_CAMERA.md) |
 | 同一张图能否兼顾质量和开销 | [同相机全留基线](V3AF_CLOCK.md) · [解析修订](V3AG_OPTICS.md) · [有序删点](V3BC_ORDERED.md) · [双轨实测](V3AG_RESULT.md) · [颜色控制](V3AM_COLOR.md) · [原生复验](V3AP_CLOCK.md) · [学习执行核对](V3AW_NATIVE.md) · [六段外推](V3AG_TRANSFER.md) · [同文件字节](V3AX_BYTES.md) · [因果恢复](V3AV_ANCHORS.md) |
-| 旧误面和细结构能否同时处理 | [三点标尺](V3AF_SHAPE.md) · [核宽与偏移](V3AJ_INTERVAL.md) · [走廊真实写回](V3AI_CORRIDOR.md) · [投影核心](V3AS_CORE.md) · [时变物体](V3AL_CHANGE.md) · [累计遮挡约束](V3AN_BUDGET.md) · [近期相机](V3AO_REVISIT.md) · [各相机修订](V3AR_GRAPH.md) · [恢复反例与共用误差](V3AY_DRIFT.md) · [单侧测距](V3BB_BEARING.md) |
+| 旧误面和细结构能否同时处理 | [三点标尺](V3AF_SHAPE.md) · [核宽与偏移](V3AJ_INTERVAL.md) · [走廊真实写回](V3AI_CORRIDOR.md) · [投影核心](V3AS_CORE.md) · [时变物体](V3AL_CHANGE.md) · [毫米尺度的截面反例](V3BE_WIDTH.md) · [累计遮挡约束](V3AN_BUDGET.md) · [近期相机](V3AO_REVISIT.md) · [各相机修订](V3AR_GRAPH.md) · [恢复反例与共用误差](V3AY_DRIFT.md) · [单侧测距](V3BB_BEARING.md) |
 
 [三点读图复验](V3AF_SHAPE.md)和[保留全部帧的进程对照](V3AF_CLOCK.md)已完成。四个原生方案均未过同质十倍，窄中心与两侧同时命中甚至低于外部。[两种后续配置](V3AG_RESULT.md)在 399 时刻通过八项均值和进程十倍，418 时刻未通过。71/72 次观测到其他 GPU 作业。[首次一体化调色实测](V3AP_CLOCK.md)中，418 原始轨的预定主组为 9.77 倍，两个副组 compact 和 replace 达到八项均值及 12.80、13.58 倍。399 轨五组通过。144 次均观测到外部负载，去一段后没有一组稳定满足八项，过近错误逐段更多。这些解析结果不能用于证明网络或板端。另有[新增六段](V3AG_TRANSFER.md)的两套解析设置逐段胜外部 10 cm，但 LPIPS 和平均交付字节未过，学习层仍未稳定胜池化。
 
