@@ -12,9 +12,9 @@ python -Bu - <<'PY'
 from experiments.v3ah_run import launch,worker,checked,SCENES
 import subprocess,sys,os
 from pathlib import Path
-shelf=Path(os.environ["SG_RUN"])/"surface_response/delivery"
+shelf=Path(os.environ["SG_RUN"])/"surface_response/bound"
 for step,cap,budget,finish,receipt in (("build",3,20100,"seal","sealed"),("score",5,8200,"collect","scores")):
-    tasks=[worker(f"surface_{step}_{mode}_{s}",budget,"v3bl_eval",step,mode,s)
+    tasks=[worker(f"bound_{step}_{mode}_{s}",budget,"v3bl_eval",step,mode,s)
            for mode in ("raw","fixed","pinhole") for s in reversed(SCENES)
            if not (shelf/mode/s/(receipt+".csv")).exists()]
     launch(tasks,cap)

@@ -1,0 +1,18 @@
+{
+  "ordinary": {
+    "comparisons": 132,
+    "regions": 2648448,
+    "affected": 61,
+    "changed": 79,
+    "gap": 0.008493006229400635,
+    "motion": 0.009528398513793945
+  },
+  "deterministic": {
+    "comparisons": 132,
+    "regions": 2648448,
+    "affected": 0,
+    "changed": 0,
+    "gap": 0.0,
+    "motion": 0.0
+  }
+}

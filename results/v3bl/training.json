@@ -1,0 +1,139 @@
+{
+  "inputs": 144,
+  "trained": 21,
+  "steps": 9072,
+  "contacts": {
+    "old_contact": 280999,
+    "prior_active": 305159,
+    "new_contact": 86650,
+    "new_active": 227001
+  },
+  "training": [
+    {
+      "kind": "joint",
+      "seed": "11",
+      "final_epoch_loss": 0.23215590769218075,
+      "final_feedback": 0.0007702413019311886
+    },
+    {
+      "kind": "plain",
+      "seed": "11",
+      "final_epoch_loss": 0.2322140551275677,
+      "final_feedback": 0.0007690209020236378
+    },
+    {
+      "kind": "pool",
+      "seed": "11",
+      "final_epoch_loss": 0.23267889214265677,
+      "final_feedback": 0.0007625969157945494
+    },
+    {
+      "kind": "external",
+      "seed": "11",
+      "final_epoch_loss": 0.23218911782734925,
+      "final_feedback": 0.0007560027875620613
+    },
+    {
+      "kind": "fixed",
+      "seed": "11",
+      "final_epoch_loss": 0.23240144623236525,
+      "final_feedback": 0.0
+    },
+    {
+      "kind": "profile",
+      "seed": "11",
+      "final_epoch_loss": 0.2321679804267155,
+      "final_feedback": 0.000585242914439732
+    },
+    {
+      "kind": "optical",
+      "seed": "11",
+      "final_epoch_loss": 0.2308939804529978,
+      "final_feedback": 0.0
+    },
+    {
+      "kind": "joint",
+      "seed": "29",
+      "final_epoch_loss": 0.231965154564629,
+      "final_feedback": 0.0007871333114558689
+    },
+    {
+      "kind": "plain",
+      "seed": "29",
+      "final_epoch_loss": 0.2320287905426489,
+      "final_feedback": 0.0007829074757965929
+    },
+    {
+      "kind": "pool",
+      "seed": "29",
+      "final_epoch_loss": 0.23230622025827566,
+      "final_feedback": 0.0007699581340906055
+    },
+    {
+      "kind": "external",
+      "seed": "29",
+      "final_epoch_loss": 0.23223082328008282,
+      "final_feedback": 0.0007675611825309008
+    },
+    {
+      "kind": "fixed",
+      "seed": "29",
+      "final_epoch_loss": 0.2320784140481717,
+      "final_feedback": 0.0
+    },
+    {
+      "kind": "profile",
+      "seed": "29",
+      "final_epoch_loss": 0.23195773616640103,
+      "final_feedback": 0.0005990849297935105
+    },
+    {
+      "kind": "optical",
+      "seed": "29",
+      "final_epoch_loss": 0.230892739776108,
+      "final_feedback": 0.0
+    },
+    {
+      "kind": "joint",
+      "seed": "47",
+      "final_epoch_loss": 0.23272717542325458,
+      "final_feedback": 0.000767512789631534
+    },
+    {
+      "kind": "plain",
+      "seed": "47",
+      "final_epoch_loss": 0.2327622976154089,
+      "final_feedback": 0.0007667372136792336
+    },
+    {
+      "kind": "pool",
+      "seed": "47",
+      "final_epoch_loss": 0.2331224158923659,
+      "final_feedback": 0.0007622175665649896
+    },
+    {
+      "kind": "external",
+      "seed": "47",
+      "final_epoch_loss": 0.23312235261417097,
+      "final_feedback": 0.0007565318464912707
+    },
+    {
+      "kind": "fixed",
+      "seed": "47",
+      "final_epoch_loss": 0.23276677986399996,
+      "final_feedback": 0.0
+    },
+    {
+      "kind": "profile",
+      "seed": "47",
+      "final_epoch_loss": 0.23273368422976798,
+      "final_feedback": 0.000583973590336326
+    },
+    {
+      "kind": "optical",
+      "seed": "47",
+      "final_epoch_loss": 0.23111635115411547,
+      "final_feedback": 0.0
+    }
+  ]
+}

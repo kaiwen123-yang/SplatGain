@@ -19,7 +19,7 @@ from splatgain.v3bl_contact import form,commit
 from splatgain.v3bl_revision import SWITCH,analytic
 from splatgain.v3ah_choices import options
 
-ROOT=BASE/"delivery"
+ROOT=BASE/"bound"
 TRACKS=dict(**old.TRACKS,pinhole=CAMERA/"pinhole")
 PHYSICS=("base","sequential","finite","untrained","untrained_fixed","untrained_profile","untrained_optical")
 PREVIOUS=("ray_joint","ray_outside","prior_outside")
@@ -56,6 +56,21 @@ def choose(label,seed,net,src,b,f,rays,c):
         if label.startswith("ray_"):
             return net(b,f,rays,temperature=.4,hard=True,switch="outside" if label=="ray_outside" else "none")[:2]
         return net(b,f,rays,c,temperature=.4,hard=True,switch=label if label in SWITCH else "none")[:2]
+
+
+def bound(which,anchor,selected,assignment):
+    """Apply one specified change to the actual finite result. Never re-evaluate its logits."""
+    if which=="anchor_pose":
+        return anchor.anchor.clone(),assignment.clone()
+    if which=="zero_pose":
+        return torch.zeros_like(selected),assignment.clone()
+    empty=torch.zeros_like(assignment)
+    empty[:,1]=-.25
+    if which=="no_return":
+        return selected.clone(),empty
+    if which=="fixed_pose":
+        return commit(anchor,empty),assignment.clone()
+    raise ValueError("unknown fixed-result contrast")
 
 
 def source(path):
@@ -107,7 +122,10 @@ def build(mode,s):
             assert weight==registry[architecture(task),task if task in KINDS else "joint",seed]
         torch.cuda.synchronize()
         start=time.monotonic()
-        x,u=choose(task,seed,net,src,b,f,rays,c)
+        if task in ("fixed_pose","anchor_pose","zero_pose","no_return"):
+            x,u=bound(task,c,selected,assignment)
+        else:
+            x,u=choose(task,seed,net,src,b,f,rays,c)
         torch.cuda.synchronize()
         mid=time.monotonic()
         committed=old.finish(src,x,u,raw,dest/a)
@@ -119,7 +137,7 @@ def build(mode,s):
         elif task in ("anchor_pose","fixed_pose","zero_pose"):
             assert torch.equal(u,assignment)
         elif task=="no_return":
-            assert torch.allclose(x,selected,atol=1.e-6)
+            assert torch.equal(x,selected)
         rows=dict(**meta,**committed,method=task,seed=seed,arm=a,model=weight,decide_s=mid-start,
              refine_s=cost,posterior_norm=float((x-c.anchor).norm()),peak=torch.cuda.max_memory_allocated())
         records.append(rows)
