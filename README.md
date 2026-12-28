@@ -6,7 +6,7 @@
 
 ## 当前研究 · 2026-12-28
 
-**[v4 质量优先重构](docs/V4.md)**　优化版 v4 在 D57 四段均值达到 11.11 倍，逐段逐轮仅 2/12 同过八项与十倍。私人走廊损伤主要来自限宽，另按剩余旧面覆盖测试保护。基线仍为 eb513a7。 [上一轮审查](docs/IROS_AUDIT_20261228.md) · [测试索引](docs/EVIDENCE_INDEX_20261228.md)
+**[v4 质量优先重构](docs/V4.md)**　优化版四段平均 11.11 倍，逐段逐轮 2/12 同过八项和十倍。私人走廊保护版净增 21,457，未胜普通注意力且首折失败。保护版计时独立核验，保留 eb513a7 为默认基准。 [上一轮审查](docs/IROS_AUDIT_20261228.md) · [测试索引](docs/EVIDENCE_INDEX_20261228.md)
 
 [直接复跑](docs/NATIVE_EXAMPLE.md)　·　[十个原生推理文件](https://github.com/kaiwen123-yang/SplatGain/releases/tag/iros-native-20261227)　·　[下载主模型](https://github.com/kaiwen123-yang/SplatGain/releases/download/iros-native-20261227/au_joint_11.sgnet)
 

@@ -56,5 +56,6 @@ stage privatecheck python -B -m experiments.v4_release_check --local-corridor
 stage repeat python -B -m experiments.v4_repeat
 stage factorial python -B -m experiments.v4_factorial
 stage protect python -B -m experiments.v4_guard
+stage guardclock python -B -m experiments.v4_repeat --guard
 stage figure python -B -m experiments.v4_figure
 printf '%s %s\n' "$rev" "$(date -Is)" >"$SG_RUN/receipts/chain.complete"

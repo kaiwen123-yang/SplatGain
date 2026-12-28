@@ -15,6 +15,7 @@ ORIGINAL=V3/"symmetric/native/sgtrack"
 TRACK=V3/"shared_front/sources/symmetric"
 OLD=V3/"compressed/native/sgrev"
 ORDER=("v4","go","v3")
+DETAIL_MODE=3
 
 
 def verify_fine(s,path,record):
@@ -37,9 +38,10 @@ def verify_fine(s,path,record):
             assert b.read(len(z))==depth.tobytes()
             effective.update(c);effective.update(depth.tobytes())
         assert not a.read(1) and not b.read(1)
-    assert raw.hexdigest()==record["fine_data"] and record["detail"]==3
+    assert raw.hexdigest()==record["fine_data"] and record["detail"]==DETAIL_MODE
     assert effective.hexdigest()==info["fine_data"]
     print("raw out-of-band measurements",s,rejected)
+    return effective.hexdigest()
 
 
 def location(s,a,j):
@@ -87,7 +89,7 @@ def cold(s,a,j,order,nv,gpu):
         register=[track,"--input",bench.source_folder(s,4),"--out",d/"tracker",
                   "--stride","4","--method","orb","--features","512","--threads","20",
                   "--refit","direct","--alignment","symmetric"]
-        args=command(dst,d/"return","joint",3 if a=="v4" else 0)
+        args=command(dst,d/"return","joint",DETAIL_MODE if a=="v4" else 0)
         args[0]=exe
         if a=="v3":
             t=args.index("--detail")
@@ -102,7 +104,12 @@ def cold(s,a,j,order,nv,gpu):
         assert row["parameters"]==42653202 and row["model"]==sha(weights("joint"))
         assert row["ray_hits"]>0 and row["messages"]==66 and row["packed"]==row["deferred"]==1
         if a=="v4":
-            verify_fine(s,dst/"fine.bin",row)
+            effective=verify_fine(s,dst/"fine.bin",row)
+            if DETAIL_MODE==5:
+                ref=json.loads((ROOT.parent/"guarded"/s/"guard.json").read_text())
+                assert ref["fine_data"]==effective
+                assert all(row[k]==ref[k] for k in ("sensor","camera","fine_birth","restricted","source","owner"))
+                assert sha(exe)==ref["exe"]
         q=dict(mode="raw",scene=s,arm=a,rep=j,order=order,mapper=sha(exe),tracker=sha(track),params=row["model"],
                **{k:row[k] for k in ("map_id","sensor","camera","writes","points","output_bytes")},
                track=header["track"],log=sha(d/"stdout.log"),process_s=elapsed,track_s=front,map_s=worker-overlap,

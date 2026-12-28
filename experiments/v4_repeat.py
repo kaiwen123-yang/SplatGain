@@ -7,10 +7,15 @@ from experiments.v4_audit import close_stage
 from experiments.v4_sources import ROOT,TUM
 
 def main():
-    repeat=ROOT/"repeat"
+    guard="--guard" in sys.argv[1:]
+    if guard:
+        sys.argv.remove("--guard")
+    flag=["--guard"] if guard else []
+    repeat=ROOT/("guard_clock" if guard else "repeat")
     for n in ("log","receipts","results","run"):
         (repeat/n).mkdir(parents=True,exist_ok=True)
-    clock.BIN=ROOT/"native/lean"
+    clock.BIN=ROOT/("guarded/lean" if guard else "native/lean")
+    clock.DETAIL_MODE=5 if guard else 3
     clock.STORE=repeat/"time"
     import experiments.v4_controls as controls
     controls.ROOT=repeat
@@ -28,9 +33,9 @@ def main():
         return
     import experiments.v4_queue as schedule
     schedule.ROOT=repeat
-    tasks={"measure":(set(),"v4_repeat",["measure"],["results/clock.csv"])}
+    tasks={"measure":(set(),"v4_repeat",["measure",*flag],["results/clock.csv"])}
     for s in TUM:
-        tasks[s]=({"measure"},"v4_repeat",[s],["results/timed_"+s+".csv"])
+        tasks[s]=({"measure"},"v4_repeat",[s,*flag],["results/timed_"+s+".csv"])
     run("paired",tasks,4)
     os.environ["SG_RUN"]=str(repeat)
     close_stage("paired")

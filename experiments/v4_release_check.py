@@ -123,6 +123,37 @@ def factorial(root):
               [round(st.mean(float(q[k])for q in g),6)for k in KEYS])
 
 
+def protection(root):
+    rows=read(root/"guard.csv")
+    a={(r["scene"],r["arm"]):r for r in rows}
+    ref={(r["scene"],r["arm"]):r for r in read(root/"native1.csv")}
+    assert len(a)==len(rows)==32
+    for s in SITES:
+        for arm,prior in (("guard","joint"),("simple","plain")):
+            v,b=a[s,arm],ref[s,prior]
+            assert all(v[k]==b[k]for k in ("source","model","size","queries","valid","points","views"))
+            assert v["previous"]==b["restricted"] and 0<=int(v["restricted"])<=int(v["previous"])
+            assert all(v[k]==a[s,"guard"][k] for k in ("source","points","restricted","size"))
+            assert abs(sum(float(v[k])for k in ("ok10_pct","miss_pct","distant_pct","close_pct"))-100)<1.e-8
+    for group in (SITES[:4],SITES[4:10],SITES[10:]):
+        for arm in ("guard","simple"):
+            part=[a[s,arm] for s in group]
+            print(group[0],arm,[round(st.mean(float(r[k]) for r in part),6) for k in KEYS],
+                  [sum(int(r[k])for r in part) for k in ("r3_three_shape","r7_three_shape","hit3","hit7")])
+    holds=read(root/"protected.csv")
+    assert len(holds)==9 and len({(r["fold"],r["arm"]) for r in holds})==9
+    baseline=read(root/"holdout.csv")
+    for i in "123":
+        frozen,=[r for r in baseline if r["fold"]==i and r["arm"]=="base"]
+        b={r["arm"]:r for r in holds if r["fold"]==i}
+        assert b["base"]==frozen and set(b)=={"base","guard","simple"}
+        for v in b.values():
+            assert all(v[k]==frozen[k] for k in ("valid","writes","views","absent","r3_count","r7_count"))
+            assert int(v["net"])==int(v["gained"])-int(v["harmed"])
+            assert abs(int(v["net"])-(float(v["ok10_pct"])-float(frozen["ok10_pct"]))*int(v["valid"])/100)<1.e-5
+    print("corridor",[sum(int(q["net"])for q in holds if q["arm"]==a)for a in ("guard","simple")])
+
+
 if __name__=="__main__":
     if not __debug__:
         raise RuntimeError("assertions required")
@@ -130,6 +161,7 @@ if __name__=="__main__":
     parser.add_argument("--local-corridor",action="store_true")
     parser.add_argument("--repeat",action="store_true")
     parser.add_argument("--extra",action="store_true")
+    parser.add_argument("--guard",action="store_true")
     opt=parser.parse_args()
     if opt.local_corridor:
         local_check()
@@ -139,7 +171,10 @@ if __name__=="__main__":
         if opt.extra:
             mechanism(d)
             factorial(d)
-        if opt.repeat:
+            protection(d)
+        if opt.guard:
+            d=d/"guard_clock"
+        elif opt.repeat:
             d=d/"repeat"
         timing(d)
         contrasts(d)
