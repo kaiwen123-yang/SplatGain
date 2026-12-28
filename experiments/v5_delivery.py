@@ -101,7 +101,10 @@ def build(s):
         row=store_field(d,a,g,x,head,weight,b)
         print(s,a,row["births"],row["modified"],round(row["translation_mm"],3),round(time.perf_counter()-start,2))
         items.append(dict(scene=s,bank=sha(ROOT/"packets"/s/"seal.json"),writes=n,**row))
-    assert len({r["points"] for r in items[1:]})==1
+    if "witness" in b:
+        assert all(len(field)<=r["points"]<=len(field)+int(b["eligible"].sum()) for r in items)
+    else:
+        assert len({r["points"] for r in items[1:]})==1
     assert len({r["model"]for r in items if r["model"]})==9
     assert all(sha(d/(r["arm"]+".sgx"))==r["field"] for r in items)
     atomic(d/"sealed.json",items)

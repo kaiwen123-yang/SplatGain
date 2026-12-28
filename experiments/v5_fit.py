@@ -43,11 +43,11 @@ def network(kind,seed):
     prior=torch.load(path,weights_only=True,map_location="cpu",mmap=True)
     trunk={k[7:]:v for k,v in prior["model"].items()if k.startswith("layers.")}
     net.layers.load_state_dict(trunk,strict=True)
-    assert sum(p.numel()for p in net.parameters())==42673240
+    assert sum(p.numel()for p in net.parameters())==(42687064 if hasattr(net,"observation") else 42673240)
     return net.cuda(),sha(path)
 
 
-def teacher(field,target,ids):
+def teacher(field,target,ids,reference=None):
     import gsplat
     rgb,z,T=target
     c=rgb[ids].float()/255.
@@ -90,6 +90,20 @@ def teacher(field,target,ids):
             violation.append(avg(F.relu(.11-gap).clamp_max(.5),valid_pair))
     separation=torch.stack(violation).mean()
     loss=core+.045*thin+.15*separation+2*color.mean()
+    if reference is not None:
+        # Same target, frozen seed. Penalize damage to previously supported
+        # surfaces separately from recovery on previously incorrect pixels.
+        with torch.no_grad():
+            old,op,_=gsplat.rasterization(*(reference[:,s].contiguous() for s in
+                    (slice(0,3),slice(3,7),slice(7,10),10,slice(11,14))),
+                    torch.linalg.inv(T[ids]).contiguous(),K,640,480,packed=False,eps2d=.09,
+                    near_plane=.05,render_mode="RGB+ED")
+            good0=((old[...,3]-d).abs()<=.10)&(op[...,0]>=.5)&valid
+            diff0=(old[...,:3]+.05*(1-op)-c).abs().mean(-1)
+        success=torch.sigmoid((.10-err)/.014)*torch.sigmoid((alpha-.5)/.055)
+        harm=avg(1-success,good0)
+        repair=avg(1-success,valid&~good0)
+        loss=loss+.45*harm+.18*repair+3*F.relu(color-diff0).mean()
     hit=avg(((err<=.1)&(alpha>=.5)).float(),valid)
     return loss,torch.stack([core,thin,separation,color.mean(),hit])
 
@@ -97,7 +111,7 @@ def teacher(field,target,ids):
 def step(net,b,epoch):
     with torch.autocast("cuda",dtype=torch.bfloat16):
         g,x,u,head=net(b)
-    loss,stats=teacher(g,b["target"],[epoch,epoch+3])
+    loss,stats=teacher(g,b["target"],[epoch,epoch+3],b["field"] if "witness" in b else None)
     loss=loss+.001*head.square().mean()+.002*x.square().mean()+.001*u.square().mean()
     return loss,stats
 
@@ -177,7 +191,7 @@ def train(kind,seed):
         writer.writerows(history)
     final=folder/"net.pt"
     torch.save({k:v.detach().cpu()for k,v in net.state_dict().items()},final)
-    atomic(folder/"receipt.json",dict(kind=kind,seed=seed,prior=prior,parameters=42673240,
+    atomic(folder/"receipt.json",dict(kind=kind,seed=seed,prior=prior,parameters=sum(p.numel() for p in net.parameters()),
                trunk_change=changes[0],head_change=changes[1],
                updates=len(history),weights=sha(final),curve=sha(folder/"curve.csv"),peak=torch.cuda.max_memory_allocated()))
 
