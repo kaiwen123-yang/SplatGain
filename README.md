@@ -6,7 +6,7 @@
 
 ## 当前研究 · 2026-12-28
 
-**[交接后科学审查](docs/IROS_AUDIT_20261228.md)　·　[按版本查说明和测试](docs/EVIDENCE_INDEX_20261228.md)**　北京时间 12 月 28 日 01:07:27 最后合并完成。交接后 BY、BI、BW 共 2,226 次地图交付、78,607 次读回。当前已完成复核，下一批仍在规划阶段。
+**[v4 质量优先重构](docs/V4.md)**　已恢复 D57 科研。冻结 eb513a7 为基线，先验观测、位姿、可执行动作与外部密度，再按证据改造。 [上一轮审查](docs/IROS_AUDIT_20261228.md) · [测试索引](docs/EVIDENCE_INDEX_20261228.md)
 
 [直接复跑](docs/NATIVE_EXAMPLE.md)　·　[十个原生推理文件](https://github.com/kaiwen123-yang/SplatGain/releases/tag/iros-native-20261227)　·　[下载主模型](https://github.com/kaiwen123-yang/SplatGain/releases/download/iros-native-20261227/au_joint_11.sgnet)
 
