@@ -42,3 +42,10 @@ class Narrow(unittest.TestCase):
         self.assertEqual(len(a),1)
         self.assertEqual(np.count_nonzero(d),14)
         self.assertAlmostEqual(float(a[0,2]),1.)
+        # Repeating the same camera is insufficient for the stricter path.
+        a,d=sample(c,z,[10.,10.,9.,9.],T,confirm=2)
+        self.assertEqual(len(a)+np.count_nonzero(d),0)
+        T[:,0,3]=np.arange(7)*.021
+        a,d=sample(c,z,[10.,10.,9.,9.],T,confirm=2)
+        self.assertGreater(len(a),0)
+        self.assertGreater(np.count_nonzero(d),0)
