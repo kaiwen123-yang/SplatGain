@@ -14,7 +14,9 @@ V4=Path(os.environ["SG_V4"])
 STORE=HERE/"process"
 FRONT=V4/"native/sgtrack"
 SEED=V3/"consensus/native/sgmap"
-WEIGHTS=HERE/"competitive/trained/joint_11/net.pt"
+VERSION=os.environ.get("SG_CLOCK_SYSTEM","v5")
+assert VERSION in ("v5","v6")
+WEIGHTS=HERE/("model/aligned_11/net.pt" if VERSION=="v6" else "competitive/trained/joint_11/net.pt")
 
 
 def execute(d,stage):
@@ -35,7 +37,12 @@ def execute(d,stage):
         from splatgain.v3aq_input import ingest
         torch.set_num_threads(1)
         preload()
-        net=WitnessUpdate("joint")
+        if VERSION=="v6":
+            from splatgain.v6_relation import RelationUpdate
+            from experiments.v6_data import prepare
+            net=RelationUpdate("aligned")
+        else:
+            net=WitnessUpdate("joint")
         net.load_state_dict(torch.load(WEIGHTS,map_location="cpu",weights_only=True,mmap=True))
         net=net.eval().cuda()
         import_start=time.monotonic()
@@ -57,9 +64,13 @@ def execute(d,stage):
     intr=[525.,525.,319.5,239.5]
     g=unpack(out.read_bytes())
     with torch.inference_mode():
-        b={k:v.cuda() for k,v in build(c,z,intr,poses,g).items()}
-        fields=time.monotonic()
-        b["witness"]=observe(b,c,z,intr,poses).cuda()
+        if VERSION=="v6":
+            b=prepare(c,z,intr,poses,g)
+            fields=time.monotonic()  # Includes all view measurements.
+        else:
+            b={k:v.cuda() for k,v in build(c,z,intr,poses,g).items()}
+            fields=time.monotonic()
+            b["witness"]=observe(b,c,z,intr,poses).cuda()
         measured=time.monotonic()
         predicted,_,_,_=predict(b,net,"on")
         n=len(g)
@@ -91,7 +102,7 @@ def measure():
     for j in range(3):
         for l in range(4):
             s=TUM[(j+l)%4]
-            for a in (("v5","go") if (j+l)%2==0 else ("go","v5")):
+            for a in ((VERSION,"go") if (j+l)%2==0 else ("go",VERSION)):
                 d=prior.location(s,a,j)
                 if a=="go":
                     r=prior.cold(s,a,j,len(output),nv,gpu)
@@ -170,7 +181,7 @@ def readout(s):
     fields=[]
     for r in table:
         j=int(r["rep"])
-        path=prior.artifact(s,"go",j) if r["arm"]=="go" else prior.location(s,"v5",j)/"field.sgx"
+        path=prior.artifact(s,"go",j) if r["arm"]=="go" else prior.location(s,VERSION,j)/"field.sgx"
         fields.append((r["arm"]+"_"+r["rep"],path,r["map_id"]))
     with patch.object(view,"unpack",decode):
         rows=view.evaluate(s,fields,STORE/"views"/s,"symmetric")

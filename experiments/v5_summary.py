@@ -16,7 +16,7 @@ def verify_group(root,name,total):
         assert all(sha(root/p)==v for p,v in item["outputs"].items())
 
 
-def clock_check(d,root=None):
+def clock_check(d,root=None,version="v5"):
     if root:
         if (root/"receipts/reread.json").exists():
             verify_group(root,"reread",4)
@@ -42,7 +42,7 @@ def clock_check(d,root=None):
         if root:
             s,a,j=k
             path=root/"process/raw"/("r"+str(j))/s/a
-            f=path/"field.sgx" if a=="v5" else next((path/"goRun/gs/merged").glob("*/point_cloud.ply"))
+            f=path/"field.sgx" if a==version else next((path/"goRun/gs/merged").glob("*/point_cloud.ply"))
             assert sha(f)==q["field"]
             p=root/"process/views"/s/(a+"_"+str(j)+".csv")
             assert sha(p)==q["table"]
@@ -50,7 +50,7 @@ def clock_check(d,root=None):
             assert sum(int(x["valid"])for x in v)==int(q["valid"])
             for field in ("ok2","ok10","close","miss","distant"):
                 assert abs(100*sum(int(x[field])for x in v)/int(q["valid"])-float(q[field+"_pct"]))<1.e-7
-    for arm in ("go","v5"):
+    for arm in ("go",version):
         b=[r for r in logs if r["arm"]==arm]
         t=[r for r in rows if r["arm"]==arm]
         assert sum(int(q["writes"])for q in b)==1254 and sum(int(q["views"])for q in t)==243
