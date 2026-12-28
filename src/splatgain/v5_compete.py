@@ -90,7 +90,7 @@ class WitnessUpdate(LayerUpdate):
             if self.kind=="plain":
                 msg=first.flatten(-2)[...,:38]
             else:
-                _,_,m,a,gain=solve(b,first,False)
+                _,_,m,a,gain=solve(b,first,getattr(self,"fixed_inner",False))
                 msg=torch.cat([m,a,gain],-1)
             if switch=="shift":
                 msg=msg.roll(1,1)

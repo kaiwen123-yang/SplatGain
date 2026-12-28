@@ -162,7 +162,6 @@ def readout(s):
     from experiments import v4_clock as prior,v4_read as view
     from experiments.v4_sources import read,sha
     from experiments.v4_controls import save
-    from experiments import eth_maps
     from splatgain.v5_wire import decode
     from unittest.mock import patch
     prior.STORE=STORE
@@ -173,7 +172,7 @@ def readout(s):
         j=int(r["rep"])
         path=prior.artifact(s,"go",j) if r["arm"]=="go" else prior.location(s,"v5",j)/"field.sgx"
         fields.append((r["arm"]+"_"+r["rep"],path,r["map_id"]))
-    with patch.object(eth_maps,"unpack",decode):
+    with patch.object(view,"unpack",decode):
         rows=view.evaluate(s,fields,STORE/"views"/s,"symmetric")
     for r,q in zip(rows,table,strict=True):
         r.update(arm=q["arm"],rep=q["rep"])
@@ -182,7 +181,15 @@ def readout(s):
 
 if __name__=="__main__":
     os.umask(0o077)
-    if sys.argv[1:]:
+    if sys.argv[1:]==["--readback"]:
+        from experiments.v4_queue import run,sha
+        from experiments.v4_sources import TUM
+        from experiments.v5_audit import table,read
+        receipt=json.loads((HERE/"receipts/clock_measure.json").read_text())
+        assert receipt["exit"]==0 and receipt["outputs"]["results/process.csv"]==sha(HERE/"results/process.csv")
+        run("reread",{s:(set(),"v5_clock",[s],["results/actual_"+s+".csv"])for s in TUM},4)
+        table(HERE/"results","actual",[q for s in TUM for q in read(HERE/"results"/("actual_"+s+".csv"))])
+    elif sys.argv[1:]:
         if sys.argv[1]=="worker":
             execute(Path(sys.argv[2]),sys.argv[3:])
         elif sys.argv[1]=="measure":

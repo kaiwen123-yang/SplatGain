@@ -20,7 +20,7 @@ def build(name):
 
 
 @torch.no_grad()
-def observe(data,c,z,k,T):
+def observe(data,c,z,k,T,*,resident=False):
     import gsplat
     field=data["field"]
     h,w=z.shape[1:]
@@ -46,7 +46,9 @@ def observe(data,c,z,k,T):
         diff=(at[...,3]-local[...,2]).clamp(-.25,.25)
         color=(at[...,:3]-data["rgb"][ids,:,1:]).abs().mean(-1)
         evidence.append(torch.stack([coverage,diff,color],-1))
-    values=torch.cat(evidence).cpu()
+    values=torch.cat(evidence)
+    if not resident:
+        values=values.cpu()
     assert values.shape==(len(T),192,3,3) and torch.isfinite(values).all()
     return values
 

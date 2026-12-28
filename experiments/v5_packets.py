@@ -73,16 +73,27 @@ def picks(z,c):
     return p,offset,peak
 
 
-def build(c,z,k,T,g):
+def observe_input(c,z):
+    n,h,w=z.shape
+    depth=torch.empty((n,h,w),device="cuda")
+    rgb=torch.empty((n,h,w,3),device="cuda",dtype=torch.uint8)
+    records=[]
+    for i in range(0,n,8):
+        sl=slice(i,i+8)
+        v=torch.as_tensor(z[sl].astype(np.int32),device="cuda").float()/5000.
+        depth[sl]=torch.where((v>=.3)&(v<=8),v,0.)
+        rgb[sl].copy_(torch.from_numpy(c[sl].copy()))
+        records.append(picks(depth[sl],rgb[sl].float()/255))
+    p,_,score=[torch.cat(a)for a in zip(*records)]
+    return depth,rgb,p,score
+
+
+def build(c,z,k,T,g,*,resident=False,prepared=None):
     n,h,w=z.shape
     f=torch.tensor(k[:2],device="cuda")
     principal=torch.tensor(k[2:],device="cuda")
     t=torch.tensor(T,device="cuda",dtype=torch.float)
-    z=torch.as_tensor(np.ascontiguousarray(z,dtype=np.int32),device="cuda").float()/5000.
-    z=torch.where((z>=.3)&(z<=8),z,0.)
-    rgb=torch.as_tensor(np.ascontiguousarray(c).copy(),device="cuda")
-    records=[picks(z[i:i+8],rgb[i:i+8].float()/255)for i in range(0,n,8)]
-    p,off,score=[torch.cat(a)for a in zip(*records)]
+    z,rgb,p,score=observe_input(c,z) if prepared is None else prepared
     view=torch.arange(n,device=z.device)[:,None,None]
     d=z.flatten(1)[view,p]
     color=rgb.flatten(1,2)[view,p].float()/255
@@ -147,6 +158,8 @@ def build(c,z,k,T,g):
     items=dict(features=base_features,xyz=xyz,rays=rays,rgb=colors,active=active,eligible=eligible,
                weight=weight,error=residual,J=J,derivative=tangent,old=addr,angle=a,scale=d/f.prod().sqrt(),
                rot=torch.as_tensor(q,dtype=torch.float),origin=origin,field=torch.tensor(g),score=score)
+    if resident:
+        return {key:value.cuda().contiguous()for key,value in items.items()}
     return {key:value.cpu().contiguous()for key,value in items.items()}
 
 
