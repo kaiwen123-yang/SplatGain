@@ -4,6 +4,9 @@
 #include "geometry.cuh"
 #include "source_factors.cu"
 #include "revision_incidence.cuh"
+#ifdef SG_DETAIL
+#include "v4_detail.cuh"
+#endif
 #include <chrono>
 
 namespace sg::revision {
@@ -166,6 +169,9 @@ __global__ void means(float *features,const int *counts,int slots){
 }
 
 struct Catalogue {
+#ifdef SG_DETAIL
+    Detail detail;
+#endif
     int frames=0,old=0,stride=4;
     KMat K{};
     std::vector<Gaussian> field;
@@ -238,6 +244,11 @@ struct Catalogue {
             Buffer<Gaussian> extra(n*GROUPS);
             Buffer<int> index(n*GROUPS);
             reserve<<<n*GROUPS,128>>>(projection.ptr,surf.ptr,poses.ptr,colors.ptr,edge.ptr,K,stride,extra.ptr,index.ptr);
+#ifdef SG_DETAIL
+            if(detail.active()){
+                detail.propose(poses.ptr,K,n,projection.ptr,extra.ptr,index.ptr);
+            }
+#endif
             CUDA(cudaGetLastError());
             std::vector<int> positions(index.count);
             std::vector<Gaussian> additions(extra.count);
@@ -248,6 +259,9 @@ struct Catalogue {
             }
         }
         colors.clear();
+#ifdef SG_DETAIL
+        if(detail.active())detail.explain(field,owner,poses.ptr,n,old);
+#endif
         selection_s=interval(prepare);
         auto factor=Clock::now();
         int points=int(field.size());

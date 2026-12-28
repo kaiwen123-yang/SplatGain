@@ -86,6 +86,9 @@ inline std::vector<Entry> associate(fs::path root){
     return list;
 }
 struct Capture {
+#ifdef SG_DETAIL
+    cv::Mat full_rgb,full_z;
+#endif
     int frame=0;
     cv::Mat descriptors,thumbnail,rgb,depth,gray;
     std::vector<Vec> points;
@@ -99,6 +102,10 @@ inline Capture read(const Entry& input,int frame,int cap,bool sift,bool keep_gra
     Capture out;
     out.frame=frame;
     if(frame%8==0){
+#ifdef SG_DETAIL
+        cv::cvtColor(rgb,out.full_rgb,cv::COLOR_BGR2RGB);
+        out.full_z=z;
+#endif
         out.rgb.create(120,160,rgb.type());
         out.depth.create(120,160,z.type());
         for(int r=0;r<120;++r)for(int c=0;c<160;++c){

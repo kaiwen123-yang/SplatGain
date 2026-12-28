@@ -25,6 +25,10 @@ template<class T>std::string tag(const std::vector<T>& x){
 }
 
 struct Options {
+#ifdef SG_DETAIL
+    int detail=0;
+    fs::path fine;
+#endif
     fs::path input,model,dir;
     int stride=4;
     bool trace=false,reference_pixel=true,deferred=false,paged=false,packed=false,warm=false;
@@ -42,6 +46,13 @@ Options parse(int argc,char**argv){
         std::string a=argv[j],v=argv[j+1];
         ensure(++present[a]==1,"duplicate parameter");
         if(a=="--input")p.input=v;
+#ifdef SG_DETAIL
+        else if(a=="--fine")p.fine=v;
+        else if(a=="--detail"){
+            ensure(v.size()==1&&v[0]>='0'&&v[0]<='7',"bad detail mode");
+            p.detail=v[0]-'0';
+        }
+#endif
         else if(a=="--model")p.model=v;
         else if(a=="--out")p.dir=v;
         else if(a=="--policy")p.policy=v;
@@ -180,6 +191,9 @@ void build(const Options& cfg){
     ensure(fs::create_directories(cfg.dir),"cannot create new destination");
     fs::path out=cfg.dir;
     Catalogue cat;
+#ifdef SG_DETAIL
+    if(cfg.detail)cat.detail.load(cfg.fine.empty()?cfg.input/"fine.bin":cfg.fine,frames,cfg.detail);
+#endif
     std::vector<float> x(6*frames),u(2*tiles),margin(tiles);
     double eliminate_s=0.,decision_s=0.,ray_s=0.;
     int64_t hits=0;
@@ -265,6 +279,9 @@ void build(const Options& cfg){
 #endif
     auto polish_begin=Clock::now();
     polish(delivered,data,cfg);
+#ifdef SG_DETAIL
+    if(cfg.detail)cat.detail.restore(delivered.g);
+#endif
     double optical_s=interval(polish_begin);
     auto written=Clock::now();
     auto bytes=encode(delivered.g);
@@ -281,6 +298,10 @@ void build(const Options& cfg){
        <<",\"policy\":\""<<cfg.policy<<"\",\"profile\":\""<<cfg.profile<<"\",\"writes\":"<<frames
        <<",\"nomination\":\""<<(cfg.reference_pixel?"reference":"scaled")<<"\""
        <<",\"parameters\":"<<meta.parameters<<",\"old\":"<<cat.old<<",\"points\":"<<cat.field.size()
+#ifdef SG_DETAIL
+       <<",\"detail\":"<<cfg.detail<<",\"fine_birth\":"<<cat.detail.lifted
+       <<",\"restricted\":"<<cat.detail.restricted<<",\"fine_data\":\""<<cat.detail.signature<<"\""
+#endif
        <<",\"owner\":\""<<tag(cat.owner)<<"\",\"source\":\""<<tag(cat.observed)
        <<"\",\"action\":\""<<tag(u)<<"\",\"pose_sha\":\""<<tag(cameras)<<"\",\"map_id\":\""<<tag(bytes)
        <<"\",\"born\":"<<delivered.birth<<",\"active\":"<<active<<",\"changed\":"<<delivered.attenuated

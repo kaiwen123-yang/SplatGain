@@ -146,6 +146,22 @@ int run(const Options& o){
     }
     for(auto &msg:error)require(msg.empty(),msg);
     write_csv(o,entries,frames,poses,ok);
+#ifdef SG_DETAIL
+    // Publish only admitted writes. Registration-only frames and probes stay out.
+    std::ofstream fine(o.output/"mav0/fine.bin",std::ios::binary);
+    const uint32_t dims[2]={640,480};
+    const float cal[4]={525,525,319.5f,239.5f};
+    fine.write(reinterpret_cast<const char*>(dims),sizeof(dims));
+    fine.write(reinterpret_cast<const char*>(cal),sizeof(cal));
+    for(int i=0;i<n;++i)if(ok[i]&&frames[i].frame%8==0){
+        const auto &f=frames[i];
+        require(f.full_rgb.isContinuous()&&f.full_z.isContinuous(),"non-contiguous detail");
+        fine.write(reinterpret_cast<const char*>(f.full_rgb.data),640*480*3);
+        fine.write(reinterpret_cast<const char*>(f.full_z.data),640*480*2);
+    }
+    fine.close();
+    require(fine.good(),"incomplete detailed RGB-D");
+#endif
     auto stop=Clock::now();
     std::cout<<std::setprecision(12)
          <<"{\"refit\":\""<<o.refit<<"\",\"pairs\":"<<entries.size()<<",\"sampled\":"<<n<<",\"located\":"<<located

@@ -84,20 +84,109 @@ def maps(d,tag):
             assert set(block)=={"base","color","move","edge","uniform","both"}
             assert all(len({block[a][k]for a in ("base","color","edge","uniform")})==1
                        for k in KEYS[:6])
-        assert all(len({r[k]for r in block.values()})==1 for k in ("views","valid","queries","base","writes","size"))
+            assert len({r["size"] for r in block.values()})==1
+        else:
+            assert set(block)=={"base","insert","bound","joint","late","pool","plain","mute"}
+            sources=("insert","joint","plain","pool","mute")
+            for name in ("source","owner","points","size","fine_birth","fine_data"):
+                assert len({block[k][name] for k in sources})==1
+            assert block["base"]["field"]==block["base"]["base"]
+            assert block["joint"]["model"]==block["mute"]["model"]
+            assert len({r["sensor"]for r in block.values()})==len({r["camera"]for r in block.values()})==1
+        assert all(len({r[k]for r in block.values()})==1 for k in ("views","valid","queries","base","writes"))
         for r in block.values():
             assert int(r["size"])==72+16*int(r["points"])
             assert abs(sum(float(r[k])for k in ("ok10_pct","miss_pct","distant_pct","close_pct"))-100)<1e-8
     print(tag,len(rows),"maps",sum(int(r["views"])for r in rows),"views")
 
 
+def timing(d):
+    from statistics import median
+    def table(key):
+        rows=read(d/(key+".csv"))
+        items={(q["scene"],q["arm"],int(q["rep"])):q for q in rows}
+        assert len(rows)==len(items)==36
+        return items
+    t=table("clock")
+    q=table("timed")
+    assert sorted(int(v["order"]) for v in t.values())==list(range(36))
+    for s in SITES[:4]:
+        for k in ("camera","sensor","writes"):
+            assert len({r[k] for r in t.values() if r["scene"]==s})==1
+        for k in ("queries","valid","views"):
+            assert len({r[k]for r in q.values() if r["scene"]==s})==1
+    for k,r in q.items():
+        assert r["field"]==t[k]["map_id"] and r["size"]==t[k]["output_bytes"]
+        assert float(t[k]["process_s"])>0 and float(t[k]["peak_mib"])>0
+    def metric(a,k,rep):
+        return mean(float(r[k]) for (_,b,j),r in q.items() if b==a and (rep is None or rep==j))
+    def duration(a,rep):
+        return sum(median(float(t[s,a,j]["process_s"])for j in range(3) if rep is None or j==rep)
+                   for s in SITES[:4])
+    for a in ("go","v3","v4"):
+        assert sum(int(r["writes"])for r in t.values() if r["arm"]==a)==418*3
+        assert sum(int(r["views"])for r in q.values() if r["arm"]==a)==81*3
+        g=[r for r in t.values() if r["arm"]==a]
+        print(a,"peak",max(float(r["peak_mib"])for r in g),"co-tenants",sum(int(r["concurrent"])for r in g))
+        for rep in (None,0,1,2):
+            total=duration(a,rep)
+            ratio=duration("go",rep)/total
+            lose=[k for k in KEYS if (metric(a,k,rep)-metric("go",k,rep))*
+                  (-1 if k in ("mae_cm","miss_pct","lpips","close_pct") else 1)<=0]
+            print(a,rep,round(total,4),round(ratio,4),lose,*[round(metric(a,k,rep),5)for k in KEYS])
+
+
+def close_stage(group):
+    root=Path(os.environ["SG_RUN"])
+    out=root/"results"
+    rec=root/"receipts"
+    meta=json.loads((rec/(group+".json")).read_text())
+    assert not meta["failed"] and len(meta["done"])==(5 if group=="paired" else 32)
+    for key,h in meta["done"].items():
+        p=rec/(group+"_"+key+".json")
+        assert hashfile(p)==h
+        event=json.loads(p.read_text())
+        assert event["exit"]==0 and hashfile(root/"log"/event["log"])==event["log_sha"]
+        assert all(hashfile(root/name)==identifier for name,identifier in event["outputs"].items())
+    tag="timed" if group=="paired" else group
+    merge(out,tag)
+    for r in read(out/(tag+".csv")):
+        s,a=r["scene"],r["arm"]
+        if tag=="timed":
+            loc=root/"time/raw"/("r"+r["rep"])/s/a
+            if a=="go":
+                f,=(loc/"goRun/gs/merged").glob("*/point_cloud.ply")
+            else:
+                f=loc/"return/field.sg16"
+            v=root/"time/scores"/s/(a+r["rep"]+".csv")
+        else:
+            loc=root/"run"/tag/s
+            f=loc/(a+".sg16") if tag=="isolate" else loc/a/"field.sg16"
+            v=loc/"views"/(a+".csv")
+        assert hashfile(f)==r["field"] and hashfile(v)==r["table"]
+        raw=read(v)
+        assert len(raw)==int(r["views"]) and sum(int(t["valid"]) for t in raw)==int(r["valid"])
+        for k in ("ok2","ok10","close","miss","distant"):
+            assert abs(100*sum(int(t[k])for t in raw)/int(r["valid"])-float(r[k+"_pct"]))<1.e-8
+        assert abs(mean(float(t["lpips"])for t in raw)-float(r["lpips"]))<1.e-8
+    if tag=="timed":
+        timing(out)
+    else:
+        maps(out,tag)
+
+
 if __name__=="__main__":
     if not __debug__:
         raise RuntimeError("assertions required")
-    if sys.argv[1:]==["collect"]:
+    if sys.argv[1:2]==["seal"]:
+        close_stage(sys.argv[2])
+    elif sys.argv[1:]==["collect"]:
         collect()
         diagnostics(Path(os.environ["SG_RUN"])/"results")
     else:
         diagnostics(REF/"v4")
         for tag in sys.argv[1:]:
-            maps(REF/"v4",tag)
+            if tag=="paired":
+                timing(REF/"v4")
+            else:
+                maps(REF/"v4",tag)
