@@ -45,6 +45,18 @@ def agree(d,root):
 def pair(d,root):
     if root:
         verify_group(root,"pair",76)
+    curves=read(d/"profiles.csv")
+    assert len(curves)==360
+    for radius,n in ((3,1214),(7,5870)):
+        for arm in ("reference","compact","safe","twice","combined"):
+            c=[r for r in curves if int(r["radius"])==radius and r["arm"]==arm]
+            assert [int(r["cm"]) for r in c]==list(range(-5,31))
+            assert all(0<=int(r["correct"])<=int(r["band"])<=int(r["valid"])<=int(r["n"])==n for r in c)
+            for k in ("separated","correct"):
+                v=[int(r[k])for r in c]
+                assert v==sorted(v,reverse=True)
+            if arm=="reference":
+                assert int(c[15]["correct"])==n
     models={(r["kind"],r["seed"]):r["weights"]for r in read(d/"training.csv")}
     for m in ("direct","prior"):
         sub="pair/"+m

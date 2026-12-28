@@ -55,6 +55,7 @@ SG_STREAM_MODEL=route stage stream experiments.v5_resident --prefetch
 stage streaming experiments.v6_final --live --stream
 stage agree experiments.v6_agree
 stage agreement experiments.v6_check --live
+stage profiles experiments.v6_profiles
 stage pair experiments.v6_pair
 stage paired experiments.v6_check --live --part pair
 stage latency experiments.v6_latency

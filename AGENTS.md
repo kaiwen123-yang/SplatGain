@@ -2,9 +2,9 @@
 
 ## 新对话从这里开始
 
-- 当前唯一研究规划为 [docs/IROS_SYSTEM.md](docs/IROS_SYSTEM.md)，v3 已于 2026-12-16 确定。先读该页开头的当前任务和已验证边界，随后按当前任务读对应实现和实验记录。
-- 本轮从 [v6](docs/V6.md) 和规划页首进入。研究者已授权重新训练和整体重构。SG_V5 是 8e2fca6 对应的旧试验根，inputs、packets、witness 只读复用。新工作树及所有拟合、地图、失败回执留在独立根。旧版暂停结论只对当时生效。
-- 当前为 [v5 连续结构](docs/V5.md)，已获研究者授权重构、在 D57 并行训练与评分。旧工作树 b913ec7 只提供已冻结的输入和对照，SG_V4 指向该实验根。新试验根独立，SG_V3、BASE 含义不变。核对每阶段终点和失败回执，不能把 v4 的 11 倍写给 v5。
+- 本轮从 [v6 跨视角实验](docs/V6.md)和[唯一规划页首](docs/IROS_SYSTEM.md)进入。D57 的 SG_V5 是 8e2fca6 对应的旧试验根，inputs、packets、witness 只读复用。SG_RUN 为新根。SG_V4 和 SG_V3 分别指更早两代，BASE 含义不变。保留原始回执、训练终点、优化器和来源。不自动重复训练。
+- 先核对两批各 18 个终点和最后[两组配对](experiments/v6_check.py)。direct 与 prior 的 compact 各指本组起点。twice 使用源帧外两台写入相机同时验证中心和两侧。不要混用最初 aligned、空间分组 route、双确认终图和历史 v4 的时间与质量。SGX 文件的旧相机缩放说明见 v6。使用[复跑脚本](experiments/v6_run.sh)前检查对应数据与运行根，已验收任务优先只读复查。
+- [v5](docs/V5.md)的 27 个训练终点与更早的暂停记录均作历史对照。
 - v5 本轮已完成 27 个有效模型，首个无优化器更新的 fit 目录属失败记录。有效终点在 trained、competitive/trained、ablate/trained。先读[V5 报告](docs/V5.md)和规划页首。direct 与 prior 的 compact 代表各自初图。保持 v4 固定，核对上次作业后再决定新任务，不自动重训。
 - 12 月 28 日研究者已授权 v4 重构、D57 并行验证及按回执自动接续。[基线](https://github.com/kaiwen123-yang/SplatGain/tree/baseline-v3-eb513a7) 固定 eb513a7。读[最新实验记录](docs/V4.md)和规划页首。SG_V3 为上轮只读输入，SG_RUN 为独立新根。不要把原先的暂停、旧交接估时作为当前指令。保留第 4 节原文、负结果和原地图。
 - v4 首轮从 [V4 结果](docs/V4.md) 和 [复核程序](experiments/v4_release_check.py) 进入。原始、内存优化、剩余旧面保护的时钟依次存于 results/v4、其 repeat 和 guard_clock 子目录。保护版的私人折级结果不能并入未保护版。D57 保留冻结 v3 工作树和单独 v4 工作树。先查 receipts、退出码和末端表，禁止把历史脚本当成新的重跑指令。
