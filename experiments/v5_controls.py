@@ -86,16 +86,52 @@ def ablation(d,reference,root=None):
                     print(m,name,round(mean(by),6))
 
 
+def color(d,reference,root=None):
+    if root:
+        verify_group(root,"radiance",38)
+    rows=read(d/"color.csv")
+    assert len(rows)==len({(r["scene"],r["arm"])for r in rows})==95
+    source={r["scene"]:r for r in read(reference/"scores.csv")if r["arm"]=="joint_11"}
+    fields=("valid","hits","ok2","ok10","edge10","miss","close","distant",
+            "r3_hit","r7_hit","obj3_hit","obj7_hit","gained","harmed","lost","net")
+    for s in PANEL:
+        block={r["arm"]:r for r in rows if r["scene"]==s}
+        assert set(block)=={"baseline","sensor","anchor","blend","new_only"}
+        assert block["baseline"]["sse"]==source[s]["sse"]
+        for q in block.values():
+            assert all(q[k]==source[s][k] for k in fields)
+            assert abs(float(q["psnr"])-10*math.log10(65025*int(q["channels"])/int(q["sse"])))<1.e-8
+        if root:
+            import numpy as np
+            from splatgain.v5_wire import TYPE
+            path=root/"radiance/maps"/s
+            frozen=None
+            for row in json.loads((path/"sealed.json").read_text()):
+                f=path/(row["arm"]+".sgx")
+                assert sha(f)==row["field"]
+                values=np.frombuffer(f.read_bytes()[40:-32],"u1").reshape(-1,TYPE.itemsize)[:,:17]
+                if frozen is None:
+                    frozen=values.copy()
+                assert np.array_equal(values,frozen)
+    for g in (TUM,ETH,SCAN,COR):
+        for method in ("baseline","sensor","anchor","blend","new_only"):
+            data=[q for q in rows if q["arm"]==method and q["scene"] in g]
+            print(g[0],method,*[round(mean(float(t[k])for t in data),6)for k in ("psnr","ssim","lpips")])
+
+
 if __name__=="__main__":
     if not __debug__:
         raise RuntimeError("assertions required")
     p=argparse.ArgumentParser()
     p.add_argument("--resident",action="store_true")
     p.add_argument("--prefetch",action="store_true")
+    p.add_argument("--color",action="store_true")
     p.add_argument("--live",action="store_true")
     args=p.parse_args()
     rt=Path(os.environ["SG_RUN"]) if args.live else None
-    if args.resident or args.prefetch:
+    if args.color:
+        color(rt/"results" if rt else PUBLIC,rt/"competitive/results" if rt else PUBLIC/"second",rt)
+    elif args.resident or args.prefetch:
         warm(rt/"results" if rt else PUBLIC,rt,args.prefetch)
     elif rt:
         ablation(rt/"ablate/results",rt/"competitive/results",rt)
