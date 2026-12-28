@@ -43,7 +43,8 @@ def network(kind,seed):
     prior=torch.load(path,weights_only=True,map_location="cpu",mmap=True)
     trunk={k[7:]:v for k,v in prior["model"].items()if k.startswith("layers.")}
     net.layers.load_state_dict(trunk,strict=True)
-    assert sum(p.numel()for p in net.parameters())==(42687064 if hasattr(net,"observation") else 42673240)
+    expected=42687064 if hasattr(net,"observation") else 42673240
+    assert sum(p.numel()for p in net.parameters())==getattr(net,"parameter_count",expected)
     return net.cuda(),sha(path)
 
 

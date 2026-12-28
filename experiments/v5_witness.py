@@ -49,7 +49,7 @@ def observe(data,c,z,k,T,*,resident=False):
     values=torch.cat(evidence)
     if not resident:
         values=values.cpu()
-    assert values.shape==(len(T),192,3,3) and torch.isfinite(values).all()
+    assert values.shape==(len(T),data["xyz"].shape[1],3,3) and torch.isfinite(values).all()
     return values
 
 
