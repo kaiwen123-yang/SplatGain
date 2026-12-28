@@ -49,7 +49,7 @@ Options parse(int argc,char**argv){
 #ifdef SG_DETAIL
         else if(a=="--fine")p.fine=v;
         else if(a=="--detail"){
-            ensure(v.size()==1&&v[0]>='0'&&v[0]<='7',"bad detail mode");
+            ensure(v.size()==1&&v[0]>='0'&&v[0]<='5',"bad detail mode");
             p.detail=v[0]-'0';
         }
 #endif

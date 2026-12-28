@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 : "${SG_RUN:?}"
-out="$SG_RUN/native"
+out="$SG_RUN/${SG_BUILD_DIR:-native}"
+mkdir -p "$out"
 test ! -e "$out/lean"
 src=src/splatgain/native
 arch=$(nvidia-smi --query-gpu=compute_cap --format=csv,noheader --id=0 | tr -d '.')

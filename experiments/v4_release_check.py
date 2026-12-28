@@ -84,18 +84,61 @@ def contrasts(folder):
         print("paired",ref,n,"/ 12")
 
 
+def mechanism(root):
+    rows=read(root/"reach.csv")
+    source={(q["scene"],q["arm"]):q for q in read(root/"native1.csv")}
+    assert len(rows)==len({(r["scene"],r["arm"],r["radius"])for r in rows})==48
+    for q in rows:
+        v=source[q["scene"],q["arm"]]
+        assert v["hit"+q["radius"]]==q["three_shape"] and v["obj"+q["radius"]]==q["centers"]
+        assert 0<=int(q["three_shape"])<=int(q["three_depth"])<=int(q["center"])<=int(q["centers"])
+        for d in ("1","3"):
+            assert int(q["any"+d])==int(q["active"+d])+int(q["only_closed"+d])
+            assert int(q["candidate"+d])<=int(q["active"+d])<=int(q["centers"])
+    for k in ("base","insert","bound","joint","plain","mute"):
+        for d,expected in (("3",2330),("7",11599)):
+            group=[q for q in rows if q["arm"]==k and q["radius"]==d]
+            assert sum(int(q["centers"]) for q in group)==expected
+            print(k,d,*[sum(int(q[f])for q in group)for f in
+                       ("center","three_depth","three_shape","three_shift2","active1","active3")])
+
+
+def factorial(root):
+    main=read(root/"holdout.csv")
+    rows=read(root/"attribution.csv")
+    assert len(rows)==12
+    for i in "123":
+        m={r["arm"]:r for r in main if r["fold"]==i}
+        b={r["arm"]:r for r in rows if r["fold"]==i}
+        assert set(b)=={"base","insert","bound","late"}
+        assert m["base"]==b["base"]
+        for q in b.values():
+            assert int(q["net"])==int(q["gained"])-int(q["harmed"])
+            assert all(q[k]==m["base"][k] for k in ("valid","absent","views","writes"))
+        diff=int(m["joint"]["net"])-int(b["insert"]["net"])-int(b["bound"]["net"])
+        print("fold",i,"interaction",diff)
+    for name in ("insert","bound","late"):
+        g=[q for q in rows if q["arm"]==name]
+        print(name,"net",sum(int(r["net"])for r in g),
+              [round(st.mean(float(q[k])for q in g),6)for k in KEYS])
+
+
 if __name__=="__main__":
     if not __debug__:
         raise RuntimeError("assertions required")
     parser=argparse.ArgumentParser()
     parser.add_argument("--local-corridor",action="store_true")
     parser.add_argument("--repeat",action="store_true")
+    parser.add_argument("--extra",action="store_true")
     opt=parser.parse_args()
     if opt.local_corridor:
         local_check()
     else:
         d=REF/"v4"
         corridor(read(d/"holdout.csv"))
+        if opt.extra:
+            mechanism(d)
+            factorial(d)
         if opt.repeat:
             d=d/"repeat"
         timing(d)

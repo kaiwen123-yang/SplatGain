@@ -31,6 +31,61 @@ __global__ void observe(const Gaussian *g,const Projected *p,const int *ids,cons
     image[c/AREA*PIXELS+y*W+x]=make_float2(Z/fmaxf(1.f-T,1.e-10f),1.f-T);
 }
 
+#ifdef SG_DETAIL
+// Re-render the complement of the entire proposed edit set. An edit cannot be its
+// own witness, nor may two simultaneous edits claim each other as a backup.
+__global__ void check_reserve(const Gaussian* field,const int* owner,const Cam* cams,
+                              const Surface* sensor,const float2* remaining,KMat K,
+                              int n,int count,float* ratio){
+    int i=blockIdx.x*BLOCK+threadIdx.x;
+    if(i>=count||ratio[i]>=1.f)return;
+    int src=owner[i]/384,seen=0,safe=0;
+    for(int j=0;j<min(n,10);++j){
+        int a=cams[src].near[j];
+        float3 p=inverse_rotate(cams[a],field[i].p-cams[a].t);
+        int loc=pixel(K,p);
+        if(loc<0||loc%W==0||loc%W==W-1||loc<W||loc>=PIXELS-W)continue;
+        int k=a*PIXELS+loc;
+        float z=sensor[k].z;
+        if(z<=0||fabsf(z-p.z)>.06f)continue;
+        ++seen;
+        bool covered=true;
+        for(int j=0;j<5;j++){
+            int b=k+(j==0?0:j==1?1:j==2?-1:j==3?W:-W);
+            float target=sensor[b].z;
+            if(target<=0||fabsf(target-p.z)>.06f)continue;
+            auto q=remaining[b];
+            if(q.y<.5f||fabsf(q.x-target)>.06f)covered=false;
+        }
+        if(covered)++safe;
+    }
+    if(safe<2||safe*4<seen*3)ratio[i]=1.f;
+}
+
+inline void preserve(Detail& detail,std::vector<Gaussian>& field,const std::vector<int>& owner,
+                     const Cam* cams,const Surface* sensor,KMat K,int n,int old){
+    std::vector<Gaussian> keep(field.begin(),field.begin()+old);
+    for(int i=0;i<old;++i)if(detail.limits[i]<1.f)keep[i].alpha=0.f;
+    Buffer<Gaussian> retained(old);retained.put(keep.data());
+    Buffer<float2> backup(n*PIXELS);backup.zero();
+    auto render=[&](Projected* p,int* ids,int2* ranges,int first,int batch){
+        observe<<<batch*AREA,TILE*TILE>>>(retained.ptr,p,ids,ranges,old,backup.ptr+first*PIXELS);
+    };
+    visit_views<16>(retained,cams,n,K,1,[](int){},render,[](int){});
+    Buffer<int> origin(owner.size());origin.put(owner.data());
+    Buffer<float> ratios(field.size());ratios.put(detail.limits.data());
+    Buffer<Gaussian> original(field.size());original.put(field.data());
+    check_reserve<<<blocks(int(field.size())),BLOCK>>>(original.ptr,origin.ptr,cams,sensor,backup.ptr,K,
+                                                     n,int(field.size()),ratios.ptr);
+    CUDA(cudaGetLastError());ratios.get(detail.limits.data());
+    detail.restricted=0;
+    for(size_t i=0;i<field.size();++i)if(detail.limits[i]<1.f){
+        field[i].width*=detail.limits[i];
+        ++detail.restricted;
+    }
+}
+#endif
+
 __global__ void sample_features(const RGB* colors,const Surface *s,float *observation,float *edges,int n){
     int i=blockIdx.x*BLOCK+threadIdx.x;
     if(i>=n)return;
@@ -264,6 +319,7 @@ struct Catalogue {
         colors.clear();
 #ifdef SG_DETAIL
         if(detail.active())detail.explain(field,owner,poses.ptr,n,old);
+        if(detail.policy==5)preserve(detail,field,owner,poses.ptr,surf.ptr,K,n,old);
 #endif
         selection_s=interval(prepare);
         auto factor=Clock::now();

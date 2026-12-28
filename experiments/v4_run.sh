@@ -30,7 +30,8 @@ stage(){
 if [[ ! -f "$SG_RUN/native/manifest.sha256" ]];then
     stage build bash experiments/v4_build.sh
     stage lean bash experiments/v4_lean.sh
-    (cd "$SG_RUN/native";sha256sum sgrev sgtrack lean >manifest.sha256)
+    stage guardbuild env SG_BUILD_DIR=guarded bash experiments/v4_lean.sh
+    (cd "$SG_RUN/native";sha256sum sgrev sgtrack lean ../guarded/lean >manifest.sha256)
 fi
 (cd "$SG_RUN/native";sha256sum --check manifest.sha256)
 stage inputs python -B -m experiments.v4_probe
@@ -47,11 +48,13 @@ stage isolate python -B -m experiments.v4_trial
 stage isolatecheck python -B -m experiments.v4_audit seal isolate
 stage native python -B -m experiments.v4_native
 stage readback python -B -m experiments.v4_audit seal native1
+stage reach python -B -m experiments.v4_reach
 stage paired python -B -m experiments.v4_clock
 stage auditclock python -B -m experiments.v4_audit seal paired
 stage corridor python -B -m experiments.v4_corridor
 stage privatecheck python -B -m experiments.v4_release_check --local-corridor
 stage repeat python -B -m experiments.v4_repeat
 stage factorial python -B -m experiments.v4_factorial
+stage protect python -B -m experiments.v4_guard
 stage figure python -B -m experiments.v4_figure
 printf '%s %s\n' "$rev" "$(date -Is)" >"$SG_RUN/receipts/chain.complete"
