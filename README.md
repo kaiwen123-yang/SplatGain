@@ -6,13 +6,17 @@
 
 ## 当前研究 · 2026-12-28
 
+**[交接后科学审查](docs/IROS_AUDIT_20261228.md)　·　[按版本查说明和测试](docs/EVIDENCE_INDEX_20261228.md)**　北京时间 12 月 28 日 01:07:27 最后合并完成。交接后 BY、BI、BW 共 2,226 次地图交付、78,607 次读回。当前已完成复核，下一批仍在规划阶段。
+
 [直接复跑](docs/NATIVE_EXAMPLE.md)　·　[十个原生推理文件](https://github.com/kaiwen123-yang/SplatGain/releases/tag/iros-native-20261227)　·　[下载主模型](https://github.com/kaiwen123-yang/SplatGain/releases/download/iros-native-20261227/au_joint_11.sgnet)
 
 **[12 月 28 日交接](docs/HANDOFF_20261228.md) · [英文论文工作稿](https://github.com/kaiwen123-yang/SplatGain/releases/download/iros-study-20261228/SplatGain-IROS-study-20261228.pdf) · [增量数值 B](https://github.com/kaiwen123-yang/SplatGain/releases/download/iros-study-20261228/SplatGain-views-20261228-B.zip) · [数据验证](docs/study/revision/README.md)**
 
 四段 TUM 开发序列，418 次写入和 81 个查询。[两套共同前端](docs/V3BT_SYSTEM.md)从原始文件解码、估姿到终图，完整学习程序相对全留 GOFusion 为 12.10 倍与 13.01 倍。两者的三整轮均通过四段平均八项与十倍。对称前端 10 cm 为 83.928% 对 66.033%，过近仍多 0.452 个百分点。较早的[两批重复](docs/V3BM_SPARSE.md)只在六整轮中通过四轮。没有 NX、功耗或真实机器人闭环实测。
 
-[扫描和物体回放](docs/V3BX_SCANS.md)的给定相机六段均值为 88.553% 对 69.653%。普通注意力的 10 cm 六段都略高于联合模型。物体内改善伴随外环损伤，3 像素三点仍为 0/2,330。[回投诊断](docs/V3CA_OBSERVATION.md)把观测缺口与地图表现分开。新[透射积分](docs/V3BZ_CDF.md)降低过近也降低了命中率，保留原程序。新[跨帧推理](docs/V3BY_MIXED.md)与[第二批 ETH3D](docs/V3BI_TRANSFER.md)的实验状态见交接。
+[扫描和物体回放](docs/V3BX_SCANS.md)的给定相机六段均值为 88.553% 对 69.653%。普通注意力的 10 cm 六段都略高于联合模型。物体内改善伴随外环损伤，3 像素三点仍为 0/2,330。[回投诊断](docs/V3CA_OBSERVATION.md)把观测缺口与地图表现分开。新[透射积分](docs/V3BZ_CDF.md)降低过近也降低了命中率，保留原程序。
+
+[跨帧推理](docs/V3BY_MIXED.md)原始轨 24 个对照仅通过 1 个。普通注意力和外置解仍能复现部分收益。[第二批 ETH3D](docs/V3BI_TRANSFER.md)自估五段共同分母下，au4 与全留外部 10 cm 均值为 85.305% 与 46.739%，LPIPS 为 .44070 与 .42885，外部另有一段两轨返回不全。[次要检验](docs/V3BW_TRANSFER.md)复用同六段。该批未做同钟比较，不属于上述工作稿与数字包 B。
 
 [本轮首批公开数据](https://github.com/kaiwen123-yang/SplatGain/releases/tag/iros-evidence-20261227-a)覆盖 33,101 行逐视角数值，新增 28,739 行，复算方式和去重说明见[验证记录](docs/study/EVIDENCE_A.md)。
 

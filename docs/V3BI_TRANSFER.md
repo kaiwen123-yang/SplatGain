@@ -1,5 +1,7 @@
 # 第二批公开序列的预先比较
 
+> [交接后复算](IROS_AUDIT_20261228.md)已核对 [490 份交付](../results/v3bi/models.csv)、[28,504 次读回的汇总](../results/v3bi/scores.csv)与[两项缺失](../results/v3bi/missing.csv)。[配对表](../results/v3bi/paired.csv)对外部只比五段，对内部机制比六段。 下文保留原登记和当时的进度。
+
 [来源与分支](../experiments/v3bi_holdout.py) · [取得与校验](../experiments/v3bi_input.sh) · [第一批的真实失败](V3AG_TRANSFER.md) · [因果恢复](V3AV_ANCHORS.md) · [本次学习规则](V3BD_PREDICT.md)
 
 ## 选择理由和时间顺序

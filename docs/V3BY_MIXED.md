@@ -1,5 +1,7 @@
 # 让联合消元直接传递大模型的跨帧特征
 
+> [交接后复算](IROS_AUDIT_20261228.md)已核对 [1,340 份交付](../results/v3by/maps.csv)、[分图评分](../results/v3by/scores.csv)和[120 项配对](../results/v3by/paired.csv)。原始轨目标比较仅通过固定动作改变相机解一项。 下文保留原登记和当时的进度。
+
 [现行科研判据](IROS_SYSTEM.md#research-tests) · [输入的两行替换](V3BL_CONTACT.md) · [反向位移检查](V3BR_RELATIVE.md) · [遮挡组](V3AU_RAYS.md) · [算子](../src/splatgain/v3by_mixed.py) · [模型](../src/splatgain/v3by_revision.py) · [训练](../experiments/v3by_fit.py)
 
 ## 失败如何改变了设计
