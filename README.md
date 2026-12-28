@@ -6,7 +6,7 @@
 
 ## 当前研究 · 2026-12-28
 
-**[v4 质量优先重构](docs/V4.md)**　v4 高分辨率提名与逐高斯限宽已进入 CUDA 联合求解。冻结基线 eb513a7，重构版处于开发验证阶段。 [上一轮审查](docs/IROS_AUDIT_20261228.md) · [测试索引](docs/EVIDENCE_INDEX_20261228.md)
+**[v4 质量优先重构](docs/V4.md)**　v4 原生 128 张图已复核。TUM 和扫描整体几何与 LPIPS 有改善，物体轮廓与学习独立增益未通过。保留 eb513a7，追加同钟及私有跨圈核验。 [上一轮审查](docs/IROS_AUDIT_20261228.md) · [测试索引](docs/EVIDENCE_INDEX_20261228.md)
 
 [直接复跑](docs/NATIVE_EXAMPLE.md)　·　[十个原生推理文件](https://github.com/kaiwen123-yang/SplatGain/releases/tag/iros-native-20261227)　·　[下载主模型](https://github.com/kaiwen123-yang/SplatGain/releases/download/iros-native-20261227/au_joint_11.sgnet)
 

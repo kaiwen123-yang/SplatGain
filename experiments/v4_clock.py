@@ -17,6 +17,31 @@ OLD=V3/"compressed/native/sgrev"
 ORDER=("v4","go","v3")
 
 
+def verify_fine(s,path,record):
+    """Compare raw bytes against the writer and masked bytes against the isolation arm."""
+    info=json.loads((ROOT/"run/native1"/s/"joint.json").read_text())
+    frozen=ROOT/"run/native1"/s/"fine.bin"
+    raw=hashlib.sha256()
+    effective=hashlib.sha256()
+    rejected=0
+    with path.open("rb") as a,frozen.open("rb") as b:
+        assert a.read(24)==b.read(24)
+        for _ in range(int(record["writes"])):
+            c,z=a.read(921600),a.read(614400)
+            assert len(c)==921600 and len(z)==614400 and b.read(len(c))==c
+            raw.update(c);raw.update(z)
+            depth=np.frombuffer(z,"<u2").copy()
+            invalid=(depth<1500)|(depth>40000)
+            rejected+=np.count_nonzero(invalid&(depth!=0))
+            depth[invalid]=0
+            assert b.read(len(z))==depth.tobytes()
+            effective.update(c);effective.update(depth.tobytes())
+        assert not a.read(1) and not b.read(1)
+    assert raw.hexdigest()==record["fine_data"] and record["detail"]==3
+    assert effective.hexdigest()==info["fine_data"]
+    print("raw out-of-band measurements",s,rejected)
+
+
 def location(s,a,j):
     return STORE/"raw"/("r"+str(j))/s/a
 
@@ -77,8 +102,7 @@ def cold(s,a,j,order,nv,gpu):
         assert row["parameters"]==42653202 and row["model"]==sha(weights("joint"))
         assert row["ray_hits"]>0 and row["messages"]==66 and row["packed"]==row["deferred"]==1
         if a=="v4":
-            info=json.loads((ROOT/"run/native1"/s/"joint.json").read_text())
-            assert row["fine_data"]==info["fine_data"] and row["detail"]==3
+            verify_fine(s,dst/"fine.bin",row)
         q=dict(mode="raw",scene=s,arm=a,rep=j,order=order,mapper=sha(exe),tracker=sha(track),params=row["model"],
                **{k:row[k] for k in ("map_id","sensor","camera","writes","points","output_bytes")},
                track=header["track"],log=sha(d/"stdout.log"),process_s=elapsed,track_s=front,map_s=worker-overlap,
