@@ -6,6 +6,8 @@
 
 ## 当前研究 · 2026-12-28
 
+**[v5 连续结构更新](docs/V5.md)**　重建近层、侧面及旧面更新与联合消元。以下 v4 测量作为冻结对照。
+
 **[v4 质量优先重构](docs/V4.md)**　v4 本轮已核验完成。D57 四段平均相对全留外部，优化版 11.11 倍，保护版 11.07 倍，各自仅 2/12 逐段逐轮同过八项与十倍。真实走廊保护版净增 21,457，未胜普通注意力。保留 eb513a7 为默认基准。 [上一轮审查](docs/IROS_AUDIT_20261228.md) · [测试索引](docs/EVIDENCE_INDEX_20261228.md)
 
 [直接复跑](docs/NATIVE_EXAMPLE.md)　·　[十个原生推理文件](https://github.com/kaiwen123-yang/SplatGain/releases/tag/iros-native-20261227)　·　[下载主模型](https://github.com/kaiwen123-yang/SplatGain/releases/download/iros-native-20261227/au_joint_11.sgnet)
