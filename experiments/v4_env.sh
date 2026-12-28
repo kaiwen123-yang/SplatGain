@@ -6,7 +6,7 @@ source ../env.sh
 cd "$here"
 export SG_RUN=$(cd .. && pwd)
 export TMPDIR="$SG_RUN/tmp"
-export PYTHONPATH="$here/src:$here:$PYTHONPATH"
+export PYTHONPATH="$here/src:$here:$SG_V3/byte_limit/native:$SG_V3/rays/native:$PYTHONPATH"
 export OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1
 export PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 test "$SG_V3" != "$SG_RUN"

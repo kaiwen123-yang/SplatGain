@@ -6,7 +6,7 @@
 
 ## 当前研究 · 2026-12-28
 
-**[v4 质量优先重构](docs/V4.md)**　已恢复 D57 科研。冻结 eb513a7 为基线，先验观测、位姿、可执行动作与外部密度，再按证据改造。 [上一轮审查](docs/IROS_AUDIT_20261228.md) · [测试索引](docs/EVIDENCE_INDEX_20261228.md)
+**[v4 质量优先重构](docs/V4.md)**　基线 eb513a7 保持不变。D57 首次排查已完成，后处理未通过。下一步在联合求解前改造结构提名和旧面支撑。 [上一轮审查](docs/IROS_AUDIT_20261228.md) · [测试索引](docs/EVIDENCE_INDEX_20261228.md)
 
 [直接复跑](docs/NATIVE_EXAMPLE.md)　·　[十个原生推理文件](https://github.com/kaiwen123-yang/SplatGain/releases/tag/iros-native-20261227)　·　[下载主模型](https://github.com/kaiwen123-yang/SplatGain/releases/download/iros-native-20261227/au_joint_11.sgnet)
 

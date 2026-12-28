@@ -19,6 +19,16 @@ ETH=("cables_1","cables_2","plant_1","plant_scene_1","sfm_garden","sfm_lab_room_
 SCAN=("bonn","vista","vista_new","vista_b3","meeting","office")
 
 
+def preload():
+    """Use the same prebuilt CUDA extension as the frozen evaluation."""
+    import sys
+    import torch
+    import gsplat
+    import gsplat_cuda
+    gsplat.csrc=gsplat_cuda
+    sys.modules["gsplat.csrc"]=gsplat_cuda
+
+
 def read(p):
     with p.open() as f:
         return list(csv.DictReader(f))
