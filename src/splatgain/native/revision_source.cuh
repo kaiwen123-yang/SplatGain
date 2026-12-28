@@ -253,6 +253,9 @@ struct Catalogue {
             std::vector<int> positions(index.count);
             std::vector<Gaussian> additions(extra.count);
             index.get(positions.data());extra.get(additions.data());
+#ifdef SG_DETAIL_LEAN
+            detail.gather(additions);
+#endif
             for(int j=0;j<n*GROUPS;++j)if(positions[j]>=0){
                 ensure(additions[j].width>0.f,"invalid candidate");
                 field.push_back(additions[j]);owner.push_back(2*j+1);observed.push_back(positions[j]);

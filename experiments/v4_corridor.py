@@ -79,7 +79,8 @@ def build(n):
         assert all(q[k]==info[k]for k in ("sensor","writes","camera"))
         assert q["messages"]==66 and q["detail"]==mode
         maps[arm]=q
-    assert len({maps[a]["owner"] for a in ARMS if a!="base"})==1
+    for replaced in (0,1):
+        assert len({maps[a]["owner"] for a,(mode,_) in ARMS.items() if mode&1==replaced})==1
     atomic(d/"sealed.json",maps)
 
 

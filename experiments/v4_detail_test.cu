@@ -32,7 +32,12 @@ int main(){
             int start=(t*5+3)*w*h+2*i;
             raw[start]=d&255;raw[start+1]=d>>8;
         }
-        bytes.put(raw.data());counter.zero();extra.zero();index.zero();
+#ifdef SG_DETAIL_LEAN
+        CUDA(cudaMemcpy2D(bytes.ptr,2*w*h,raw.data()+3*w*h,5*w*h,2*w*h,n,cudaMemcpyHostToDevice));
+#else
+        bytes.put(raw.data());
+#endif
+        counter.zero();extra.zero();index.zero();
         propose_detail<<<n*192,128>>>(f,k,poses.ptr,n,projected.ptr,extra.ptr,index.ptr,counter.ptr);
         int count=-1;counter.get(&count);
         ensure(count==(mode==0?n:0),"wrong support decision");

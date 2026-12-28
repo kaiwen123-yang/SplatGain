@@ -1,5 +1,11 @@
 #pragma once
 #include "io.hpp"
+#ifdef SG_DETAIL_LEAN
+#include <future>
+#include <fcntl.h>
+#include <sys/mman.h>
+#include <unistd.h>
+#endif
 
 namespace sg::revision {
 // Each record interleaves an RGB plane and a little-endian uint16 depth plane.
@@ -7,17 +13,23 @@ struct FineView {
     const unsigned char* ptr;
     int w,h;
     KMat K;
-    __device__ int pixels()const{return w*h;}
+    HD int pixels()const{return w*h;}
     __device__ float z(int t,int i)const{
         if(i<0||i>=pixels())return 0.f;
+#ifdef SG_DETAIL_LEAN
+        auto p=ptr+size_t(t)*2*pixels()+2*i;
+#else
         auto p=ptr+size_t(t)*5*pixels()+3*pixels()+2*i;
+#endif
         int v=int(p[0])+int(p[1])*256;
         return v>=1500&&v<=40000?v*.0002f:0.f;
     }
+#ifndef SG_DETAIL_LEAN
     __device__ float3 rgb(int t,int i)const{
         auto p=ptr+size_t(t)*5*pixels()+3*i;
         return v3(p[0],p[1],p[2])/255.f;
     }
+#endif
     __device__ float3 lift(int x,int y,float depth)const{
         return v3((x-K.cx)/K.fx,(y-K.cy)/K.fy,1.f)*depth;
     }
@@ -41,7 +53,7 @@ struct FineView {
 // A replacement needs a pair of pass-through rays and an independent depth witness.
 // Old/new scores are subsequently recomputed on the selected catalogue by the shared solver.
 __global__ void propose_detail(FineView f,KMat k,const Cam* poses,int n,const float2* projection,
-                               Gaussian* out,int* where,int* selected){
+                               Gaussian* out,int* where,int* selected,int* fine_ids=nullptr){
     int id=blockIdx.x,t=id/192,tile=id%192,j=threadIdx.x;
     int x0=(tile%16)*f.w/16,x1=(tile%16+1)*f.w/16;
     int y0=(tile/16)*f.h/12,y1=(tile/16+1)*f.h/12;
@@ -93,7 +105,12 @@ __global__ void propose_detail(FineView f,KMat k,const Cam* poses,int n,const fl
         float3 center=rotate(poses[t],f.lift(i%f.w,i/f.w,z))+poses[t].t;
         float3 normal=rotate(poses[t],v3(0,0,1));
         float size=f.sides(t,i,3,z)?.92f:1.65f;
+#ifdef SG_DETAIL_LEAN
+        out[id]={center,normal,size*z/sqrtf(f.K.fx*f.K.fy),.2f,zero()};
+        if(fine_ids)fine_ids[id]=i+1;
+#else
         out[id]={center,normal,size*z/sqrtf(f.K.fx*f.K.fy),.2f,f.rgb(t,i)};
+#endif
         where[id]=address[0];
         atomicAdd(selected,1);
     }
@@ -143,6 +160,31 @@ __global__ void profile_detail(FineView f,Gaussian* field,const Cam* poses,const
 }
 
 struct Detail {
+#ifdef SG_DETAIL_LEAN
+    struct Mapping {
+        void* start=MAP_FAILED;
+        size_t length=0;
+        const unsigned char* data()const{return static_cast<const unsigned char*>(start)+24;}
+        size_t size()const{return length-24;}
+        void open_file(const fs::path& file,size_t size){
+            int fd=::open(file.c_str(),O_RDONLY|O_CLOEXEC);
+            ensure(fd>=0,"open detail failed");
+            length=size;
+            start=::mmap(nullptr,length,PROT_READ,MAP_PRIVATE,fd,0);
+            ::close(fd);
+            ensure(start!=MAP_FAILED,"map detail failed");
+        }
+        ~Mapping(){if(start!=MAP_FAILED)::munmap(start,length);}
+    } host;
+    std::vector<int> chosen;
+    std::future<std::string> digest;
+    void gather(std::vector<Gaussian>& proposals){
+        for(size_t j=0;j<chosen.size();j++)if(chosen[j]){
+            auto src=host.data()+(j/192)*5*f.pixels()+3*(chosen[j]-1);
+            proposals[j].rgb=v3(src[0],src[1],src[2])/255.f;
+        }
+    }
+#endif
     int policy=0,lifted=0,restricted=0;
     std::string signature;
     Buffer<unsigned char> samples;
@@ -159,17 +201,36 @@ struct Detail {
         for(float x:k)ensure(std::isfinite(x)&&x>0&&x<5000,"invalid detailed calibration");
         size_t bytes=size_t(frames)*dims[0]*dims[1]*5;
         ensure(fs::file_size(file)==bytes+24,"bad detail file length");
+#ifdef SG_DETAIL_LEAN
+        host.open_file(file,bytes+24);
+        digest=std::async(std::launch::async,[this]{return hex(checksum(host.data(),host.size()));});
+#else
         std::vector<unsigned char> raw(bytes);
         s.read(reinterpret_cast<char*>(raw.data()),bytes);
         ensure(s.good(),"truncated detail");
         signature=hex(checksum(raw.data(),raw.size()));
         samples.reset(bytes);samples.put(raw.data());
+#endif
         f={samples.ptr,int(dims[0]),int(dims[1]),{k[0],k[1],k[2],k[3]}};
     }
     void propose(const Cam* cams,KMat k,int n,const float2* projection,Gaussian* extra,int* indices){
+#ifdef SG_DETAIL_LEAN
+        // Delay allocation until moments and dense geometry scratch are gone.
+        size_t frame=f.pixels();
+        samples.reset(size_t(n)*2*frame);
+        CUDA(cudaMemcpy2D(samples.ptr,2*frame,host.data()+3*frame,5*frame,
+                          2*frame,n,cudaMemcpyHostToDevice));
+        f.ptr=samples.ptr;
+#endif
         if(!(policy&1))return;
         Buffer<int> count(1);count.zero();
+#ifdef SG_DETAIL_LEAN
+        Buffer<int> lookup(192*n);lookup.zero();
+        propose_detail<<<192*n,128>>>(f,k,cams,n,projection,extra,indices,count.ptr,lookup.ptr);
+        chosen.resize(lookup.count);lookup.get(chosen.data());
+#else
         propose_detail<<<192*n,128>>>(f,k,cams,n,projection,extra,indices,count.ptr);
+#endif
         CUDA(cudaGetLastError());count.get(&lifted);
     }
     void explain(std::vector<Gaussian>& field,const std::vector<int>& owner,const Cam* cams,int n,int old){
@@ -182,7 +243,10 @@ struct Detail {
         for(float x:limits)if(x<1.f)++restricted;
         samples.clear();
     }
-    void restore(std::vector<Gaussian>& g)const{
+    void restore(std::vector<Gaussian>& g){
+#ifdef SG_DETAIL_LEAN
+        signature=digest.get();
+#endif
         // Control: same contraction, applied only after ordinary inference.
         if(policy==4)for(size_t i=0;i<g.size();i++)g[i].width*=limits[i];
     }
