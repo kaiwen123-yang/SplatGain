@@ -48,7 +48,7 @@ def network(kind,seed):
     return net.cuda(),sha(path)
 
 
-def teacher(field,target,ids,reference=None):
+def teacher(field,target,ids,reference=None,*,joint_profile=False):
     import gsplat
     rgb,z,T=target
     c=rgb[ids].float()/255.
@@ -91,6 +91,9 @@ def teacher(field,target,ids,reference=None):
             violation.append(avg(F.relu(.11-gap).clamp_max(.5),valid_pair))
     separation=torch.stack(violation).mean()
     loss=core+.045*thin+.15*separation+2*color.mean()
+    if joint_profile:
+        from splatgain.v6_route import profile_loss
+        loss=loss+.085*profile_loss(d,pred,alpha,valid)
     if reference is not None:
         # Same target, frozen seed. Penalize damage to previously supported
         # surfaces separately from recovery on previously incorrect pixels.

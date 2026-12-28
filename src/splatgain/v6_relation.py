@@ -106,12 +106,23 @@ class RelationUpdate(LayerUpdate):
         self.key_value=nn.Sequential(nn.Linear(23,48),nn.SiLU(),nn.Linear(48,48))
         self.response=nn.Sequential(nn.Linear(38+4*24,width),nn.LayerNorm(width))
 
+    def mix(self,b,z,start):
+        for layer in self.layers[start:start+3]:
+            z=layer(z)
+        return z
+
+    def act(self,b,raw,q,switch):
+        return lifted(b,raw,q,switch)
+
+    def finish(self,b,final,x,u,action,switch):
+        # Preserve the double damping of the original registered experiments.
+        return write(b,final,.25*x,.50*u,action,switch)
+
     def forward(self,b,switch="on"):
         if switch not in MODES:
             raise ValueError(switch)
         z=self.input(b["features"])+self.observation(b["witness"].flatten(-2))
-        for layer in self.layers[:3]:
-            z=layer(z)
+        z=self.mix(b,z,0)
         first=self.output[0](z).float().unflatten(-1,(4,11))
         with torch.autocast(device_type=z.device.type,enabled=False):
             e,h,d,m=deletion(evidence(b,first),first)
@@ -143,14 +154,13 @@ class RelationUpdate(LayerUpdate):
             msg=torch.cat([m,a,gain,aggregate.flatten(-2)],-1)
         if switch!="silent":
             z=z+self.response(msg).to(z.dtype)
-        for layer in self.layers[3:]:
-            z=layer(z)
+        z=self.mix(b,z,3)
         final=first+self.output[1](z).float().unflatten(-1,(4,11))
         with torch.autocast(device_type=z.device.type,enabled=False):
             qall,_=constraint(gated,final)
-            action=lifted(gated,final,qall,switch)
+            action=self.act(gated,final,qall,switch)
             accepted=torch.cat([1.-action[...,:1],action[...,1:]],-1)
             x,u,_=eliminate(dict(gated,weight=gated["weight"]*accepted[...,None]),final,
                             fixed=switch=="freeze")
-            output=write(b,final,.25*x,.50*u,action,switch)
+            output=self.finish(b,final,x,u,action,switch)
             return output,.25*x,.50*u,final
