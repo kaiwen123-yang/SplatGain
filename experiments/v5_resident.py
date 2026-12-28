@@ -13,6 +13,8 @@ if EARLY:
     sys.argv.remove("--prefetch")
 TAG="prefetch" if EARLY else "resident"
 OUT=HERE/TAG
+ROUTE=os.environ.get("SG_STREAM_MODEL","v5")
+assert ROUTE in ("v5","route")
 
 
 def build():
@@ -42,8 +44,19 @@ def build():
     preload()
     nv.nvmlInit()
     gpu=nv.nvmlDeviceGetHandleByIndex(0)
-    net=WitnessUpdate("joint")
-    net.load_state_dict(torch.load(WEIGHTS,map_location="cpu",weights_only=True,mmap=True))
+    weights=WEIGHTS
+    if ROUTE=="route":
+        from splatgain.v6_route import RouteUpdate
+        from splatgain.v6_budget import extension,evidence
+        from experiments.v6_data import observations,ridge
+        from experiments.v4_queue import sha
+        weights=HERE/"route/model/route_11/net.pt"
+        assert sha(weights)==json.loads((weights.parent/"receipt.json").read_text())["weights"]
+        extension()
+        net=RouteUpdate()
+    else:
+        net=WitnessUpdate("joint")
+    net.load_state_dict(torch.load(weights,map_location="cpu",weights_only=True,mmap=True))
     net=net.eval().cuda()
     torch.cuda.synchronize()
     rows=[]
@@ -87,6 +100,13 @@ def build():
             assert len(frame)==len(T)
             c,z=frame["rgb"],frame["z"]
             pending=observe_input(c,z) if EARLY else None
+            if ROUTE=="route":
+                assert EARLY
+                depth,rgb,centres,value=pending
+                extra=[ridge(depth[i:i+8],centres[i:i+8,:,0])for i in range(0,len(T),8)]
+                add,score=(torch.cat(v)for v in zip(*extra))
+                pending=(depth,rgb,torch.cat([centres,add],1),torch.cat([value,score],1))
+                del extra,add,score,centres,value
             seed=json.loads(future.result())
             g=unpack((d/"seed.sg16").read_bytes())
             seed_done=time.monotonic()
@@ -94,6 +114,10 @@ def build():
             with torch.inference_mode():
                 b=proposals(c,z,K,T,g,resident=True,prepared=pending)
                 del pending
+                if ROUTE=="route":
+                    b.update(observations(b,rgb,depth,K,T))
+                    del rgb,depth
+                    b["credit"]=evidence(b["field"],z,K,T)
                 b["witness"]=observe(b,c,z,K,T,resident=True)
                 out,x,_,_=predict(b,net,"on")
                 n=len(g)
@@ -124,6 +148,8 @@ def build():
                       update_s=end-seed_done,cpu_s=cost,peak_mib=max(own)/2**20,rss_bytes=max(rss),
                       concurrent=int(max(others)>0),writes=len(T),sensor=info["sensor"],camera=info["camera"],
                       map_id=sha(path),points=len(field),size=path.stat().st_size))
+            if ROUTE=="route":
+                rows[-1]["model"]=sha(weights)
             print(s,rep,round(end-start,4),max(own)/2**20)
     pool.shutdown()
     nv.nvmlShutdown()
