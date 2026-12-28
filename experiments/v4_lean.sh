@@ -12,5 +12,9 @@ opts=(-DSG_DETAIL -DSG_DETAIL_LEAN -O3 -std=c++17 -arch="sm_$arch" -lineinfo -Xc
 nvcc "${opts[@]}" "$src/sgrev.cu" -o "$out/lean.part" "${flags[@]}" -lcublas -lcusolver
 nvcc "${opts[@]}" experiments/v4_detail_test.cu -o "$out/lean_test" "${flags[@]}"
 "$out/lean_test"
+if [[ "${SG_BUILD_DIR:-native}" == guarded ]];then
+    nvcc "${opts[@]}" experiments/v4_reserve_test.cu -o "$out/check" "${flags[@]}" -lcublas -lcusolver
+    "$out/check"
+fi
 mv "$out/lean.part" "$out/lean"
 sha256sum "$out/lean"

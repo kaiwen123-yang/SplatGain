@@ -1,6 +1,7 @@
 """Validate published aggregates against complete new and frozen evidence."""
 import argparse
 import csv
+import itertools
 import json
 from pathlib import Path
 import os
@@ -82,6 +83,35 @@ def contrasts(folder):
                 local.append(delta)
             print(s,"against",ref,*[round(st.mean(q[k]for q in local),6)for k in fields])
         print("paired",ref,n,"/ 12")
+
+
+def sensitivity(folder):
+    """Finite mixtures of already seen scenes and repetitions, not a confidence interval."""
+    def by_input(name):
+        return {(r["scene"],r["arm"],r["rep"]):r for r in read(folder/(name+".csv"))}
+    data=by_input("timed")
+    times=by_input("clock")
+    scenes=SITES[:4]
+    lower={"mae_cm","miss_pct","lpips","close_pct"}
+    def test(choices):
+        groups=list(choices)
+        def seconds(a):
+            return sum(st.median(float(times[s,a,i]["process_s"])for i in indices)for s,indices in groups)
+        ratio=seconds("go")/seconds("v4")
+        def gain(k):
+            sign=-1 if k in lower else 1
+            return sign*st.mean(st.mean(float(data[s,"v4",i][k])-float(data[s,"go",i][k])
+                                      for i in indices)for s,indices in groups)
+        passed=ratio>=10 and all(gain(k)>0 for k in KEYS if k!="close_pct")
+        return ratio,passed,passed and gain("close_pct")>=0
+    for series in ([test(zip(scenes,v))for v in itertools.product("012",repeat=4)],
+                   [test((s,"012")for s in v)for v in itertools.product(scenes,repeat=4)]):
+        print("sensitivity",len(series),sum(b for a,b,c in series),sum(c for a,b,c in series),
+              "min ratio",round(min(a for a,b,c in series),4))
+    clean=[(s,[i for i in "012" if all(times[s,k,i]["concurrent"]=="0" for k in ("go","v4"))])
+           for s in scenes]
+    print("no detected co-tenant",sum(len(v)for s,v in clean),
+          test(clean) if all(v for s,v in clean) else "incomplete scene coverage")
 
 
 def mechanism(root):
@@ -178,3 +208,4 @@ if __name__=="__main__":
             d=d/"repeat"
         timing(d)
         contrasts(d)
+        sensitivity(d)
