@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SplatGain v7 建图实验记录</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f5f6,#10181e);--panel:light-dark(#fff,#18242d);--fg:light-dark(#172e3b,#e4edf2);--quiet:light-dark(#485e6d,#b0c4cd);--line:light-dark(#d8e2e6,#334954);--a:light-dark(#006d63,#6cd8cb);--b:light-dark(#245797,#a6c6f9);--c:light-dark(#ab401e,#ffad92);--base:color-mix(in srgb,var(--a) 9%,var(--panel))}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1150px;margin:auto;padding:clamp(12px,3vw,40px)}
+header{padding:12px 0 20px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(24px,4vw,36px);letter-spacing:-.04em;line-height:1.3}
+h2{font-weight:630;font-size:clamp(20px,3vw,25px);margin-bottom:6px}
+h3{font-weight:650;font-size:16px;margin:21px 0 8px}
+.eyebrow{font-size:12px;letter-spacing:.13em;color:var(--a);font-weight:740;margin-bottom:8px}
+.small,small{font-size:13px;color:var(--quiet)}
+nav{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 15px}
+button,select{color:var(--fg);background:var(--panel);font:inherit;border:1px solid var(--line);border-radius:7px;min-height:41px;padding:6px 13px}
+button{font-weight:550;cursor:pointer}
+button[aria-pressed=true]{border-color:var(--a);background:var(--base);font-weight:750;color:var(--a)}
+select{max-width:100%}
+.panel{padding:clamp(12px,2.9vw,28px);background:var(--panel);border:1px solid var(--line);border-radius:13px}
+.controls{display:flex;gap:10px 18px;flex-wrap:wrap;margin-bottom:19px}
+label{display:flex;flex-direction:column;gap:4px;min-width:100px;color:var(--quiet);font-size:13px}
+label select{font-size:15px}
+.info{padding:11px 15px;background:var(--base);margin:12px 0;line-height:1.65;border-left:3px solid var(--a)}
+.stats,.two{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));margin-top:17px}
+.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));column-gap:26px}
+.indicator{padding:11px 14px;background:var(--bg);border-radius:8px}
+.indicator b{font-size:clamp(20px,3vw,27px);display:block;line-height:1.5}
+.scroll{overflow-x:auto;max-width:100%}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px}
+td,th{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right}
+td:first-child,th:first-child{text-align:left;padding-left:3px}
+th{font-weight:560;color:var(--quiet)}
+tr.mark{background:var(--base);font-weight:650}
+.good{color:var(--a)}
+.bad{color:var(--c)}
+.signal{display:grid;grid-template-columns:minmax(105px,1fr) minmax(44px,1.6fr) minmax(44px,auto);align-items:center;gap:9px;font-size:14px;margin:7px 0}
+.signal strong{font-weight:580;text-align:right}
+.band{display:block;background:var(--bg);height:10px;border-radius:2px;overflow:hidden}
+.band i{display:block;height:100%;background:var(--b)}
+.note{margin-top:12px;color:var(--quiet);font-size:13px}
+.matrix td{text-align:center;min-width:72px}
+.matrix th{text-align:center}
+.matrix th:first-child{text-align:left}
+footer{color:var(--quiet);padding:18px 0;font-size:13px}
+a{color:var(--b)}
+@media(max-width:500px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.indicator{padding:10px}button,select{min-height:44px;padding:7px 9px}.signal{font-size:13px}.small,small{font-size:12px}td,th{padding:8px}}
+</style>
+</head>
+<body>
+<main id="sg7">
+<header><div class="eyebrow">SPLATGAIN　/　IROS　/　V7</div><h1>一张地图，四种责任解释</h1><p class="small">RGB-D 建图实验　·　2026 年 12 月 29 日　·　D57 工作站</p></header>
+<nav aria-label="证据分类" id="tabs"></nav>
+<section class="panel">
+<div class="controls" id="controls"></div>
+<div id="view" aria-live="polite"></div>
+</section>
+<footer>只含汇总计数。三折来自同一走廊，重复视角和随机种子不能增加独立场地数。<br>
+<a href="../../docs/V7.md">方法和复核记录</a>　<a href="https://github.com/kaiwen123-yang/SplatGain/releases/tag/iros-v7-20261229">研究版推理权重</a>　<a href="https://github.com/kaiwen123-yang/SplatGain/tree/main/results/v7">原始数字表</a></footer>
+</main>
+<script type="application/json" id="evidence">@@EVIDENCE@@</script>
+<script>
+"use strict";
+(()=>{
+const data=JSON.parse(document.getElementById("evidence").textContent);
+const by=id=>document.getElementById(id);
+const nav=by("tabs"), controls=by("controls"), view=by("view");
+const num=(x,d=0)=>Number(x).toLocaleString("zh-CN",{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=(a,b)=>b?num(a/b*100,2)+"%":"—";
+const sum=x=>x.reduce((a,b)=>a+b,0);
+const avg=x=>sum(x)/x.length;
+const total=rows=>rows[0].map((_,i)=>sum(rows.map(r=>r[i])));
+const mean=rows=>total(rows).map(v=>v/rows.length);
+const diff=(x,d=0)=>x>0?"+"+num(x,d):num(x,d);
+const card=(name,v,unit="")=>'<div class="indicator"><span class="small">'+name+'</span><b>'+v+'</b><small>'+unit+'</small></div>';
+const cards=(...items)=>'<div class="stats">'+items.join("")+'</div>';
+const bar=(label,val,max,c="var(--b)")=>'<div class="signal"><span>'+label+'</span><span class="band"><i style="width:'+100*val/Math.max(1,max)+'%;background:'+c+'"></i></span><strong>'+num(val)+'</strong></div>';
+const note=text=>'<p class="note">'+text+'</p>';
+const info=text=>'<p class="info">'+text+'</p>';
+function table(header,rows,highlight=""){
+ return '<div class="scroll"><table><thead><tr>'+header.map(x=>'<th scope="col">'+x+'</th>').join("")+'</tr></thead><tbody>'+
+ rows.map(r=>'<tr class="'+(highlight===r[0]?"mark":"")+'">'+r.map((t,i)=>i?'<td>'+t+'</td>':'<th scope="row">'+t+'</th>').join("")+'</tr>').join("")+'</tbody></table></div>';
+}
+const labels={compact:"未编辑初图",go:"GOFusion",joint:"联合注意力",pooled:"门控池化",outer:"外置求解",both:"池化＋外置",aligned:"v6 联合注意力",outside:"v6 外置",geometry:"无模型修复",adaptive:"附加优化",v6:"v6 双确认",protected:"protected",links:"links",light:"light"};
+const stages={A:"A　整组删除",B:"B　相机证据＋覆盖保护",C:"C　光学干预",D:"D　共享旧点"};
+const seeds={all:"三种子均值",11:"种子 11",29:"种子 29",47:"种子 47"};
+const flags={direct:"普通初图",prior:"保护版初图"};
+const state={tab:"visibility",radius:"3",scene:"all",stage:"app",start:"direct",seed:"all",lap:"all",actor:"joint",series:"scan",clock:"sprint",seq:"0"};
+function choose(name,label,options){
+ if(!Object.hasOwn(options,state[name]))state[name]=Object.keys(options)[0];
+ const box=document.createElement("label");
+ box.textContent=label;
+ const el=document.createElement("select");
+ el.id="control-"+name;
+ for(const [key,value] of Object.entries(options)){
+  const o=new Option(value,key);
+  o.selected=key===state[name];el.add(o);
+ }
+ el.addEventListener("change",()=>{state[name]=el.value;draw();by(el.id)?.focus()});
+ box.append(el);controls.append(box);
+}
+function visibility(){
+ choose("radius","图像两侧偏移",{"3":"3 px","7":"7 px"});
+ choose("scene","已有样本",{all:"全部有匹配的片段",vista:"vista",vista_new:"vista_new",vista_b3:"vista_b3",office:"office"});
+ const q=data.profiles[state.radius+"_"+state.scene];
+ if(!q)return "<p>该片段无固定子集。</p>";
+ const f=q.blocked;
+ const titles=["确认局部凸起","中心得到支持","一台确认两侧","两台确认两侧","保留原来源"];
+ const names=["普通初图","限制旧面","只处理侧边","只补中心","v6 双确认","最重贡献读出","中位数读出","借真值选深度"];
+ return '<h2>三个匹配点投影到哪里？</h2>'+cards(card("同相机三点匹配",num(q.n),"深度误差各 ≤ 3 cm"),card("侧点夹角大于 90°",num(q.opposite),"从中心看向两侧"),card("夹角达标且局部紧邻",num(q.local),"还须满足真实前后差"),card("原始传感器严格命中",num(q.raw),"查询可用 "+num(q.available)+" 组"))+
+ info("匹配到三个三维点，不保证写入图里也出现同样的窄截面。前景和背景随相机运动发生不同大小的位移。")+
+ '<div class="two"><div><h3>追踪精确中心的来源</h3>'+titles.map((s,i)=>bar(s,q.stages[i],q.stages[0])).join("")+note("条长以最初提名数为分母。提名只覆盖匹配中心的 "+pct(q.stages[0],q.n)+"。去重后附近仍可能存在别的来源。")+
+ '</div><div><h3>错误侧点的分解</h3>'+["足够支持但被挡","正确层支持不足","其他混合误差"].map((s,i)=>bar(s,f[i+2],f[1],"var(--c)")).join("")+note("每个中心取两个侧点，共 "+num(f[0])+" 个位置，含重复像素。错误 "+num(f[1])+" 个，其中 "+pct(f[2],f[1])+" 的有效后层被强前景遮挡。")+'</div></div>'+
+ '<h3>固定方向，分清改图与换读出</h3>'+table(["地图或读出","中心对","两侧对","三深度对","前后差对","全部通过"],q.maps.map((r,i)=>[names[i],...r.map(x=>num(x))]),names[4])+
+ note("严格命中要求三处深度误差都不超过 10 cm，且两侧各比中心远超过 10 cm。最后一行使用评分真值，仅诊断是否有候选。");
+}
+function motion(){
+ if(!stages[state.stage])state.stage="D";
+ choose("stage","训练批次",stages);choose("actor","更新结构",{joint:labels.joint,pooled:labels.pooled,outer:labels.outer,both:labels.both});choose("seed","模型",seeds);
+ const rows=data.motion[state.stage];
+ function metrics(k){
+  const arr=Object.entries(rows[k]).filter(([s,r])=>state.seed==="all"||s===state.seed).map(([s,r])=>r);
+  const m=mean(arr.map(r=>r.matrix));
+  const mat=[0,1,2,3].map(i=>m.slice(4*i,4*i+4));
+  const rates=mat.map((r,i)=>r[i]/sum(r));
+  return {mat,rates,score:avg(rates),mm:avg(arr.map(r=>r.mm))};
+ }
+ const m=metrics(state.actor),ids=["保持","相机","旧面","缺面"];
+ return "<h2>混合故障如何分配责任？</h2>"+cards(card("四类平均召回",pct(m.score,1),"16 段受控干预"),card("平移误差",num(m.mm,2)+" mm","干预后未修正 18.15 mm"),card("旧面误作缺面",pct(m.mat[2][3],sum(m.mat[2])),"真值为旧面时"))+
+ '<h3>按干预产生的主因分行，模型预测分列</h3><div class="scroll"><table class="matrix"><thead><tr><th>干预主因</th>'+ids.map(x=>"<th>"+x+"</th>").join("")+'</tr></thead><tbody>'+
+ m.mat.map((r,i)=>"<tr><th>"+ids[i]+"</th>"+r.map((x,j)=>'<td style="background:color-mix(in srgb,'+(i===j?"var(--a)":"var(--c)")+" "+Math.round(x/sum(r)*28)+'%,var(--panel))">'+pct(x,sum(r))+'</td>').join("")+"</tr>").join("")+"</tbody></table></div>"+
+ '<h3>相同种子与条件下的模型对照</h3>'+table(["模型","平均召回",...ids,"平移 mm"],Object.keys(rows).map(k=>{const v=metrics(k);return [labels[k],pct(v.score,1),...v.rates.map(y=>pct(y,1)),num(v.mm,2)]}),labels[state.actor])+
+ note("以真实写入图为底，控制相机偏移、移动旧面、移除结构。46,755 个有效位置中 29,020 个可按规则赋类。平移误差针对注入前的位姿。各批次的训练量、输入及损失有所变化。");
+}
+function revisit(){
+ choose("stage","批次",{v6:"v6 双确认",...stages,app:"已发布模型"});choose("start","初图",flags);
+ const app=state.stage==="app";
+ if(!app)choose("seed","模型",seeds);
+ choose("lap","重访",{all:"三折合计","1":"第一折","2":"第二折","3":"第三折"});
+ const src=data.maps[state.stage][state.start];
+ const get=(v)=>state.lap==="all"?total(v.visits):v.visits[+state.lap-1];
+ const start=get(src.compact["11"]);
+ const summary=(value)=>[...get(value),...value.obj];
+ const row=(k)=>{const list=src[k];return mean((app||k==="compact"||state.seed==="all"?Object.values(list):[list[state.seed]]).map(summary))};
+ const focus=app?"protected":state.stage==="v6"?"aligned":"joint";
+ const a=row(focus);
+ const old=app?[data.maps.v6[state.start].aligned["11"]]:Object.entries(data.maps.v6[state.start].aligned).filter(([s])=>state.seed==="all"||state.seed===s).map(([,x])=>x);
+ const v6=mean(old.map(summary));
+ const keys=[focus,...Object.keys(src).filter(x=>x!==focus&&x!=="compact")];
+ return "<h2>对现有正确地图造成多少损伤？</h2>"+cards(card("修复",num(a[0]),labels[focus]),card("损坏",num(a[1]),"同口径 v6 "+num(v6[1])),card("正确净变化",diff(a[2]),"占有效读数 "+num(100*a[2]/a[5],4)+"%"),card("新增漏面",diff(a[3]-start[3]),"负数表示减漏"))+
+ '<h3>真实走廊相对各自初图</h3>'+table(["模型","修复","损坏","净增","漏面变化","过近变化"],keys.map(k=>{let r=row(k);return [labels[k],num(r[0]),num(r[1]),diff(r[2]),diff(r[3]-start[3]),diff(r[4]-start[4])]}),labels[focus])+
+ note("分母 "+num(start[5])+"。修复与损坏以 10 cm 为界。相邻帧和重复轨迹有相关性。均值四舍五入后可能相差一个读数。")+
+ '<h3>同版本在另一组独立物体投影上的表现</h3>'+table(["模型","3 px / 2,330","7 px / 11,599","7 px 命中率"],["compact",...keys].map(k=>{let r=row(k);return [labels[k],num(r[6],1),num(r[7],1),pct(r[7],11599)]}),labels[focus])+note("物体来自公开扫描，分母与所选走廊折无关。发布版只含 11 号。");
+}
+function fresh(){
+ const options={scan:"三段给定姿态均值",bike:"楼梯 · 自行车",wing:"室外 · 蜻蜓",fan:"大厅 · 便携风扇",tum:"三段自估均值","2_flowerbouquet":"花束","3_structure_texture_far":"远处纹理结构","3_teddy":"泰迪熊"};
+ choose("series","新序列",options);
+ const keys=state.series==="scan"?["bike","wing","fan"]:state.series==="tum"?Object.keys(options).slice(-3):[state.series];
+ const items=Object.keys(data.fresh[keys[0]]);
+ const tableRows=items.map(k=>{
+  const rows=keys.map(x=>data.fresh[x][k]);
+  const v=mean(rows),s=total(rows);
+  return [labels[k],...v.slice(0,7).map((x,i)=>num(x,i<5?3:5)),...(s[8]?[num(s[7],1)+" / "+num(s[8]),num(s[9],1)+" / "+num(s[10])]:[])];
+ });
+ return '<h2>新序列首次开封</h2>'+note("B 批覆盖保护，四个训练对照按三种子平均。额外优化用 11 号。场景组报告各段百分比的等权均值和物体命中总数。")+
+ table(["系统","10 cm %","2 cm %","漏面 %","过近 %","PSNR","SSIM","LPIPS",...(tableRows[0].length>8?["3 px","7 px"]:[])],tableRows,labels.joint)+
+ info("首次测试保留所有输入。相机自估组以运动捕捉锚定查询，扫描组位姿来自数据集，沿用 0.256 平移尺度假设。场地与传感器条件不同，分开比较。");
+}
+function clocks(){
+ const names={cold:"第一次四段批次",sprint:"CUDA 颜色更新与加载重叠",complete:"公开权重四段批次",independent:"逐个重启的单序列"};
+ choose("clock","计时口径",Object.fromEntries(Object.keys(data.times).map(k=>[k,names[k]])));
+ choose("seq","质量读回",{0:"四段均值",1:"fr1/desk",2:"fr1/desk2",3:"fr1/xyz",4:"fr1/room"});
+ const g=data.times[state.clock],keys=Object.keys(g),multi=state.clock!=="independent";
+ return "<h2>"+(multi?"四段冷启动批处理":"每段独立进程冷启动")+"</h2>"+note("每轮 418 次写入、81 个评分视角。切换片段只改变质量表。星号表示该轮采到其他 GPU 进程。")+
+ table(["路径","第 1 轮 s","第 2 轮 s","第 3 轮 s",multi?"中位 s":"各段中位和 s","时间比","峰值 MiB"],keys.map(k=>[labels[k],...g[k].runs.map(r=>num(r[0],3)+(r[2]?" *":"")),num(g[k].seconds,3),num(g.go.seconds/g[k].seconds,2)+"×",num(Math.max(...g[k].runs.map(r=>r[1])))]))+
+ '<h3>同一批实际交付的地图</h3>'+table(["路径","10 cm %","2 cm %","漏面 %","过近 %","MAE cm","PSNR","SSIM","LPIPS"],keys.map(k=>[labels[k],...g[k].quality[+state.seq].map((x,i)=>num(x,i<6?3:6))]))+
+ info(multi?"两套系统均能与下一段跟踪重叠。自研程序共享一次模型装载，外部程序按段启动。此口径不代表单段、同显存或板端速度。":"四个序列每段都重新加载和退出，时间包括进程开销。内存、功耗与板端延迟另行验收。")+
+ note("相机与低分辨率写入哈希一致。自研算法另使用同一帧的原分辨率传感器证据。");
+}
+const screens={visibility:["窄结构",visibility],motion:["故障归因",motion],revisit:["重访损伤",revisit],fresh:["六段新数据",fresh],clocks:["时间与代价",clocks]};
+for(const [id,[title]]of Object.entries(screens)){
+ const b=document.createElement("button");b.type="button";b.textContent=title;b.dataset.id=id;
+ b.addEventListener("click",()=>{state.tab=id;draw()});nav.append(b);
+}
+function draw(){
+ for(const x of nav.children)x.setAttribute("aria-pressed",String(x.dataset.id===state.tab));
+ controls.replaceChildren();view.innerHTML=screens[state.tab][1]();
+}
+draw();
+})();
+</script>
+</body>
+</html>

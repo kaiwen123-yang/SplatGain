@@ -6,7 +6,7 @@
 
 ## 当前任务 · 2026-12-29
 
-**[v7 责任分配与窄结构](V7.md)**　第二批 11 号[模型已发布](https://github.com/kaiwen123-yang/SplatGain/releases/tag/iros-v7-20261229)。protected 在两起点各三折均净增且过近与漏面低于初图。第四批混合召回提高，实际损伤仍较高。 [记录](../logs/2026-12-29.md)
+**[v7 责任分配与窄结构](V7.md)**　对 1,214 个三点匹配中心逐一核对。四批共 72 个终点，[公开模型](https://github.com/kaiwen123-yang/SplatGain/releases/tag/iros-v7-20261229)的 protected 两起点均减漏。四段合批受并发影响，逐段冷启动、实测相机和固定动作量另验。 [记录](../logs/2026-12-29.md)
 
 沿用[第 4 节验收](#research-tests)。先报验证边界和负结果，保留原始基线。仅用真实交付图决定能否升级。
 

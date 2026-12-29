@@ -97,18 +97,19 @@ def cold(d,root,group="cycle"):
             assert sha(artifact(root/group/j/a/s,a))==q["map_id"]
             assert sha(root/group/"views"/s/(a+"_"+j+".csv"))==t["table"]
             assert q["map_id"]==next(t["map_id"]for t in json.loads((root/group/j/a/"checked.json").read_text())if t["scene"]==s)
-    for a in (("go","protected","links") if group=="complete" else ("go","links","light")):
+    for a in (("go","protected","links") if group in ("complete","isolated") else ("go","links","light")):
         durations=[]
         for j in range(3):
-            group=[t for t in logs if (t["arm"],int(t["rep"]))==(a,j)]
-            assert [q["scene"]for q in group]==list(TUM[j:]+TUM[:j])
-            assert sum(int(q["writes"])for q in group)==418
+            batch=[t for t in logs if (t["arm"],int(t["rep"]))==(a,j)]
+            assert [q["scene"]for q in batch]==list(TUM[j:]+TUM[:j])
+            assert sum(int(q["writes"])for q in batch)==418
             assert sum(int(by[s,a+"_"+str(j)]["views"])for s in TUM)==81
-            assert len({q["batch_s"]for q in group})==1
-            total=float(group[0]["batch_s"])
-            assert total>=sum(float(q["map_s"])for q in group)
+            assert len({q["batch_s"]for q in batch})==1
+            assert len({q["other"]for q in batch})==1
+            total=float(batch[0]["batch_s"])
+            assert total>=sum(float(q["map_s"])for q in batch)
             durations.append(total)
-            print(a,j,round(total,5),round(sum(float(q["inner_s"])for q in group),5),group[0]["peak_mib"],group[0]["other"])
+            print(a,j,round(total,5),round(sum(float(q["inner_s"])for q in batch),5),batch[0]["peak_mib"],batch[0]["other"])
         print(a,median(durations),[round(mean(float(t[k])for t in rows if t["arm"].startswith(a+"_")),6)for k in METRICS])
 
 

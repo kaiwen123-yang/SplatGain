@@ -6,7 +6,7 @@
 
 ## 当前研究 · 2026-12-29
 
-**[v7 责任分配与窄结构](docs/V7.md)**　第二批 11 号[模型已发布](https://github.com/kaiwen123-yang/SplatGain/releases/tag/iros-v7-20261229)。protected 在两起点各三折均净增且过近与漏面低于初图。第四批混合召回提高，实际损伤仍较高。 [进度与判据](docs/IROS_SYSTEM.md)
+**[v7 责任分配与窄结构](docs/V7.md)**　对 1,214 个三点匹配中心逐一核对。四批共 72 个终点，[公开模型](https://github.com/kaiwen123-yang/SplatGain/releases/tag/iros-v7-20261229)的 protected 两起点均减漏。四段合批受并发影响，逐段冷启动、实测相机和固定动作量另验。 [进度与判据](docs/IROS_SYSTEM.md)
 
 **[v6 跨视角消元与真实重访](docs/V6.md)**　v6 双确认三种子完成。两个起点 7 px 平均命中 450、397.3，重访净增但漏面增加，3 px 仍接近零。池化未被稳定超过，最终普通起点常驻 10.610 秒，未证实十倍。 [研究表](results/v6/)
 
