@@ -2,7 +2,8 @@
 
 ## 新对话从这里开始
 
-- 12 月 30 日按[工作日志](logs/2026-12-30.md)、[第 63 至 68 节](docs/V7.md)和[正式登记](docs/V7_TEST.md)接续。局部可行性和 joint_bounds 均读取旧开发目标，后者整段共用峰值。二者均不得用于写入和训练。deployed_maps、source_replay 和 returned_score 的输入、相机和指标不能混算。privatego 的六次完整返回均未通过原始微米级门槛，返回相机重放的表另列。看训练状态需逐组核对具体模型、校准与实际读回。
+- 12 月 30 日按[工作日志](logs/2026-12-30.md)、[第 63 至 70 节](docs/V7.md)和[正式登记](docs/V7_TEST.md)接续。局部可行性和 joint_bounds 均读取旧开发目标，后者整段共用峰值。二者均不得用于写入和训练。deployed_maps、source_replay 和 returned_score 的输入、相机和指标不能混算。privatego 的六次完整返回均未通过原始微米级门槛，返回相机重放的表另列。看训练状态需逐组核对具体模型、校准与实际读回。
+- [K 模型](experiments/v7_aperture_fit.py)使用 20 个训练与 4 个内部物体。读取 aperture_data、kopt11/29/47 和 kaudit11/29/47。apfit 最初命令有多余参数，未开始训练。virtual_trace 中 493 需要事先提示侧点，只作诊断，不能和无提示、已封图的 13 混算。
 - 上轮[第 54 至 56 节](docs/V7.md)把使用查询深度的 camera_probe、前一帧定位 prior_score、独立构图 write_pose 和交叉读图分开。相机探针的旧输入求逆有一批中断，以 alignment2 和 alignmentaudit 的实际回执为准。三折旧 X1 离线参考相机本来有 6 个失跟。新外部走廊任务只公开折级计数，不可推送图像、位姿、可逆地图或私人文件摘要。
 - [第 53 节](docs/V7.md)的 consequences / J 是额外开发试验，20 个物体用于训练，4 个用于内部校准。每种子 4,800 步。other_view、payoff 均不要对已登记的 11 个留出对象运行。核对源特征与另外六张图生成的标签分开。aligned_rays 取代初次的 ambiguity 诊断回执。
 - [正式登记](docs/V7_TEST.md)已固定第 9,600 步的 63 份权重、11 个有效对象和每对象 210 图。制图与评分分开，先检查 D57 的 registered、opened.json、分组清单和两个 GitHub 引用。提交具体地图表、模型摘要和程序摘要并回读后，才允许用该提交重验开封。不得事后用留出组选择模型。参见[实现](experiments/v7_object_test.py)。
