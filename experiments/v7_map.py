@@ -84,16 +84,16 @@ def score(stage,s,m,arms):
     assert all(panel[0][k]==old[k]for k in ("sse","ok10","valid","miss","obj3_hit","obj7_hit","views","lost"))
 
 
-def queue(stage,module,arms,*,scenes=DEVICES,modes=MODES,workers=6,prep=None):
+def queue(stage,module,arms,*,scenes=DEVICES,modes=MODES,workers=6,prep=None,arguments=()):
     jobs={} if prep is None else dict(prep)
     prefix=set(jobs)
     for m in modes:
         for s in scenes:
-            jobs[f"map_{m}_{s}"]=(prefix,module,["build",s,m],[f"{stage}/{m}/maps/{s}/sealed.json"])
+            jobs[f"map_{m}_{s}"]=(prefix,module,[*arguments,"build",s,m],[f"{stage}/{m}/maps/{s}/sealed.json"])
     done=set(jobs)
     for m in modes:
         for s in scenes:
-            jobs[f"score_{m}_{s}"]=(done,module,["score",s,m],[f"{stage}/{m}/results/panel_{s}.csv"])
+            jobs[f"score_{m}_{s}"]=(done,module,[*arguments,"score",s,m],[f"{stage}/{m}/results/panel_{s}.csv"])
     run(stage,jobs,workers)
     for m in modes:
         rows=[]; records=[]

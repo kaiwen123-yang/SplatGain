@@ -27,7 +27,8 @@ def train(d,root,group="choice"):
         for name in ("prior","schedule","start"):
             assert len({q[name]for q in cohort})==1
     for t in data:
-        assert int(t["steps"])==648 and int(t["parameters"])=={"choice":43123572,"material":43301813,"value":43590076}[group]
+        sizes={"choice":43123572,"material":43301813,"value":43590076,"graph":43301813,"scaled":43301813}
+        assert int(t["steps"])==648 and int(t["parameters"])==sizes[group]
         assert min(float(t[k])for k in ("trunk","head"))>0
         if root:
             import torch
