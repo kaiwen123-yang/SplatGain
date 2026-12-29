@@ -65,6 +65,8 @@ def update(b,r,x,uv,variant):
 
 class Responsibility(nn.Module):
     """Four-factor comparison. Backbone dimensions, heads and terminal solve are identical."""
+    extra_switches=()
+
     def __init__(self,kind="joint",width=WIDTH,heads=12):
         super().__init__()
         if kind not in KINDS:
@@ -82,15 +84,24 @@ class Responsibility(nn.Module):
             nn.init.normal_(h[-1].weight,std=.002)
             nn.init.zeros_(h[-1].bias)
 
+    def encode(self,b,z,variant):
+        return z,None
+
+    def prior(self,z,state,stage):
+        return None
+
     def forward(self,b,variant="live",*,write=True):
-        if variant not in SWITCH:
+        if variant not in SWITCH+self.extra_switches:
             raise ValueError(variant)
         sight=self.sight(b["views"])
         z=self.input(torch.cat([b["features"],sight.mean(-2)],-1))
+        n=z.size(1)
+        z,state=self.encode(b,z,variant)
         for layer in self.layers[:3]:
             z=layer(z)
-        r0=self.heads[0](z).float()
-        q=self.q(z).unflatten(-1,(2,32))
+        first=self.prior(z,state,0)
+        r0=self.heads[0](z[:,:n]).float()
+        q=self.q(z[:,:n]).unflatten(-1,(2,32))
         with torch.autocast(device_type=z.device.type,enabled=False):
             k=sight[...,:64].float().unflatten(-1,(2,32))
             v=sight[...,64:].float()
@@ -105,7 +116,7 @@ class Responsibility(nn.Module):
             filters=a*mask.sum(-2,keepdim=True)*gates.mean(-1)
             fixed=variant=="fixed"
             mid=precision(b,r0,filters)
-            msg,cost=message(b,mid,fixed=fixed)
+            msg,cost=message(b,mid,fixed=fixed,prior=first)
             if self.outer:
                 # Same-size trained response path, insulated from both partial solves and their gradients.
                 msg=torch.zeros_like(r0)
@@ -114,16 +125,20 @@ class Responsibility(nn.Module):
             elif variant=="permute" or self.kind=="shuffled":
                 msg=msg.roll(17,1)
             values=torch.cat([r0+msg.clamp(-20,20),evidence],-1)
-        z=z+self.reply(values).to(z.dtype)
+        changed=z[:,:n]+self.reply(values).to(z.dtype)
+        z=torch.cat([changed,z[:,n:]],1) if z.size(1)!=n else changed
         for layer in self.layers[3:]:
             z=layer(z)
-        r=r0[...,:26]+self.heads[1](z).float()
+        terminal=self.prior(z,state,1)
+        r=r0[...,:26]+self.heads[1](z[:,:n]).float()
         with torch.autocast(device_type=z.device.type,enabled=False):
             if variant=="neutral":
                 r=torch.cat([r[...,:4]*0.,r[...,4:]],-1)
             weights=precision(b,r,filters)
-            x,uv,_=schur(b,weights,fixed=fixed)
+            x,uv,_=schur(b,weights,fixed=fixed,prior=terminal)
             out=dict(raw=r,first=r0,x=x,uv=uv,cost=cost)
+            if terminal is not None:
+                out.update(mu=terminal[0],prec=terminal[1],initial=first[0])
             if write:
                 out["field"],out["actions"]=update(b,r,x,uv,variant)
             return out

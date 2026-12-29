@@ -14,22 +14,25 @@ ARMS=[f"{k}_{j}"for j in TRIALS for k in KINDS]+"fixed retain nobirth mute neutr
 VARIANTS=("mix4","camera","surface","missing")
 
 
-def verify_training(d,root=None):
-    receipts=read(d/"training.csv")
+def verify_training(d,root=None,anchor=False):
+    receipts=read(d/("anchor_training.csv" if anchor else "training.csv"))
     meta={(r["kind"],r["seed"]):r for r in receipts}
     assert len(receipts)==len(meta)==len({r["weights"]for r in receipts})==18
     for j in TRIALS:
         group=[meta[k,str(j)]for k in KINDS]
         assert all(len({t[k]for t in group})==1 for k in ("start","schedule","prior"))
     for q in receipts:
-        assert int(q["parameters"])==42838498 and int(q["steps"])==432
+        assert int(q["parameters"])==(42906864 if anchor else 42838498) and int(q["steps"])==432
         assert min(float(q[k])for k in ("trunk","head"))>0
     if root:
         verify_group(root,"observe",6)
-        verify_group(root,"fit7",20)
+        if anchor:
+            verify_group(root,"anchor",26)
+        else:
+            verify_group(root,"fit7",20)
         for q in receipts:
             import torch
-            p=root/"cause"/(q["kind"]+"_"+q["seed"])
+            p=root/("anchor/trained" if anchor else "cause")/(q["kind"]+"_"+q["seed"])
             assert sha(p/"net.pt")==q["weights"] and sha(p/"curve.csv")==q["history"]
             end,state=(torch.load(p/(s+".pt"),weights_only=True,map_location="cpu",mmap=True) for s in ("net","state"))
             assert all(torch.equal(t,state["model"][k])for k,t in end.items())
@@ -53,17 +56,20 @@ def summarize(items):
             1000*sum(float(q["before_m"])-float(q["after_m"])for q in items)/legal]
 
 
-def causes(d,root=None):
+def causes(d,root=None,anchor=False):
     packets=read(d/"observations.csv")
     info={(r["scene"],r["variant"]):r for r in packets if r["variant"] in VARIANTS}
     assert len(packets)==384 and len(info)==64
-    data=read(d/"causes.csv")
-    assert len(data)==len({(q["scene"],q["variant"],q["arm"])for q in data})==16*4*len(ARMS)
+    data=read(d/("anchor_causes.csv" if anchor else "causes.csv"))
+    arms=ARMS+("blank wrongpose flatpose loose".split() if anchor else [])
+    assert len(data)==len({(q["scene"],q["variant"],q["arm"])for q in data})==16*4*len(arms)
     if root:
-        verify_group(root,"intervene",6)
-        assert data==[r for j in range(6)for r in read(d/f"cause_{j}.csv")]
+        if not anchor:
+            verify_group(root,"intervene",6)
+        src=root/"anchor/results"if anchor else d
+        assert data==[r for j in range(6)for r in read(src/f"cause_{j}.csv")]
     for q in data:
-        assert q["arm"]in ARMS and q["scene"]in PANEL[:16] and q["variant"]in VARIANTS
+        assert q["arm"]in arms and q["scene"]in PANEL[:16] and q["variant"]in VARIANTS
         a=info[q["scene"],q["variant"]]
         assert q["legal"]==a["legal"]
         labels=("unchanged","camera","surface","missing")

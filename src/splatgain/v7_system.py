@@ -49,7 +49,7 @@ def anchored_solve(S,y,fixed):
     return torch.cat([torch.zeros_like(x[:1]),x[1:]],0)
 
 
-def schur(b,weights,*,leave=False,fixed=False):
+def schur(b,weights,*,leave=False,fixed=False,prior=None):
     H,h,C,D,y=normal(b,weights)
     inv=inverse(*D)
     R=C@inv
@@ -58,6 +58,10 @@ def schur(b,weights,*,leave=False,fixed=False):
     eye=torch.eye(6,dtype=h.dtype,device=h.device)
     S=local.sum(1)+6.*eye
     rhs=f.sum(1)
+    if prior is not None:
+        mu,prec=prior
+        S=S+torch.diag_embed(prec)
+        rhs=rhs+prec*mu
     x=anchored_solve(S,rhs,fixed)
     ux=inv@(y-(C.transpose(-1,-2)@x[:,None,:,None]).squeeze(-1))[...,None]
     if leave:
@@ -98,8 +102,8 @@ def conditional(b,weights,x):
     return cost,u,v
 
 
-def message(b,w,fixed=False):
-    x,uv,alt=schur(b,w,leave=True,fixed=fixed)
+def message(b,w,fixed=False,prior=None):
+    x,uv,alt=schur(b,w,leave=True,fixed=fixed,prior=prior)
     cost,u,v=conditional(b,w,alt)
     link=(b["L"]*alt).sum(-1)
     residual=b["obs"]-(b["J"]*alt[...,None,:]).sum(-1)
