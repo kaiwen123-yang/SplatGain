@@ -51,6 +51,8 @@ BASES=(
  ("spread writes","spread72","spread_build"),
  ("spread reads","spread72","spread_score"),
  ("paired revisit geometry","losscross","loss_cross"),
+ ("spread admission","spreadprotect","spread_protect"),
+ ("paired moves","movepair","pair_shift"),
 )
 
 
