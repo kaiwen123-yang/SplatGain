@@ -23,7 +23,7 @@ def sections(d,r):
     return where
 
 
-def sample(c,z,k,T,*,confirm=0):
+def sample(c,z,k,T,*,confirm=0,trace=None):
     import numpy as np
     from scipy.spatial.transform import Rotation
     dev="cuda"
@@ -53,6 +53,7 @@ def sample(c,z,k,T,*,confirm=0):
     cost.fill_diagonal_(float("inf"))
     neighbours=cost.argsort(dim=1,stable=True)[:,:6]
     confirmed=[]
+    votes=[]
     for start in range(0,len(n),32768):
         sl=slice(start,start+32768)
         cam=neighbours[n[sl]]
@@ -67,6 +68,7 @@ def sample(c,z,k,T,*,confirm=0):
         residual=torch.stack([(d[cam,yy+a,xx+b]-zz).abs()for a,b in ((0,0),(-1,0),(1,0),(0,-1),(0,1))],-1)
         vote=(residual.amin(-1)<tol)&legal
         keep=(vote.sum(-1)>=2)&((residual[...,0]<tol)&legal).any(-1)
+        accepted=keep
         if confirm:
             center=d[cam,yy,xx]
             joint=legal&((center-zz).abs()<=.03)&((O[cam]-O[n[sl]][:,None]).norm(dim=-1)>.02)
@@ -88,6 +90,8 @@ def sample(c,z,k,T,*,confirm=0):
                 else:
                     joint&=left!=b*w+a
             keep=keep&(joint.sum(1)>=confirm)
+        if trace is not None:
+            votes.append(torch.stack([accepted.long(),joint.sum(1) if confirm else torch.zeros_like(xx[:,0])],1))
         confirmed.append(keep)
     vote=torch.cat(confirmed) if confirmed else n.bool()
     flank=torch.zeros_like(d)
@@ -100,6 +104,9 @@ def sample(c,z,k,T,*,confirm=0):
     _,ix=torch.unique(cell,dim=0,return_inverse=True)
     ids=ix.new_full((int(ix.max())+1 if len(ix) else 0,),len(vote))
     ids.scatter_reduce_(0,ix,yes,"amin")
+    if trace is not None:
+        trace.update(n=n,y=y,x=x,code=j,xyz=xyz,selected=ids,eligible=vote,
+                     counts=torch.cat(votes) if votes else n.new_empty((0,2)))
     rot=Rotation.from_matrix(T[:,:3,:3]).as_quat()[:,[3,0,1,2]]
     half=torch.atan2(dy[ids].float(),dx[ids].float())*.5
     zero=torch.zeros_like(half)
