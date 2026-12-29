@@ -2,7 +2,8 @@
 
 ## 新对话从这里开始
 
-- 12 月 30 日按[工作日志](logs/2026-12-30.md)、[第 63 至 75 节](docs/V7.md)和[正式登记](docs/V7_TEST.md)接续。局部可行性和 joint_bounds 均读取旧开发目标，后者整段共用峰值。二者均不得用于写入和训练。deployed_maps、source_replay 和 returned_score 的输入、相机和指标不能混算。privatego 的六次完整返回均未通过原始微米级门槛，返回相机重放的表另列。看训练状态需逐组核对具体模型、校准与实际读回。
+- 12 月 30 日按[工作日志](logs/2026-12-30.md)、[第 63 至 78 节](docs/V7.md)和[正式登记](docs/V7_TEST.md)接续。局部可行性和 joint_bounds 均读取旧开发目标，后者整段共用峰值。二者均不得用于写入和训练。deployed_maps、source_replay 和 returned_score 的输入、相机和指标不能混算。privatego 的六次完整返回均未通过原始微米级门槛，返回相机重放的表另列。看训练状态需逐组核对具体模型、校准与实际读回。
+- K 原生 k_system 和 k_cold 与 aperture_field 的中点图分开，后者 11 号的 k_trace 汇报直接提名路径。J 的 earned11 内参变量修复按 jtransfer11 → 29 → 47 核对，原 earned29/47 等待的是早期已失败的依赖，禁止据此重复训练。
 - L 的 observed_packets、lopt 与 K 的 aperture_data、kopt 分开。后层猜对、受控恢复和实际写图要分别核对。k_equations 只比较方程，k_forward_11 仅核同包前向差异，两者都不能用作整段速度。
 - [K 模型](experiments/v7_aperture_fit.py)使用 20 个训练与 4 个内部物体。读取 aperture_data、kopt11/29/47 和 kaudit11/29/47，随后 kmaps 与 kread 各三组。每组 52 个设置，检查八个开发对象，不要替换原登记主比较。apfit 最初命令有多余参数，未开始训练。virtual_trace 中 493 需要事先提示侧点，只作诊断，不能和无提示、已封图的 13 混算。
 - 上轮[第 54 至 56 节](docs/V7.md)把使用查询深度的 camera_probe、前一帧定位 prior_score、独立构图 write_pose 和交叉读图分开。相机探针的旧输入求逆有一批中断，以 alignment2 和 alignmentaudit 的实际回执为准。三折旧 X1 离线参考相机本来有 6 个失跟。新外部走廊任务只公开折级计数，不可推送图像、位姿、可逆地图或私人文件摘要。

@@ -98,10 +98,11 @@ def build(j,s,m):
         print(s,m,j,name,len(output),stats)
     route=ROOT/"route_eval"/m/"maps"/s
     available={r["arm"]:r for r in json.loads((route/"sealed.json").read_text())}
-    for k,a in (("protected","protected"),("candidate","enriched")):
+    for name,a in (("protected","protected"),("candidate","enriched")):
         p=route/(a+".sgx")
         assert sha(p)==available[a]["field"]
-        put(k,p.read_bytes())
+        put(name,p.read_bytes())
+    assert not isinstance(k,str)and len(k)==4 and min(k[:2])>0.
     put("colour",colors(f,base,k,T,d,rgb))
     def act(label,scores,mode,h="none",record=None):
         q,stats=evaluate_action(sources,options,b,gate,addresses,scores,mode,record)
