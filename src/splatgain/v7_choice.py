@@ -68,6 +68,9 @@ class OpticalUpdate(AnchorUpdate):
     def field(self,b,r,x,uv,variant,world):
         return update(b,r,x,uv,variant)
 
+    def readout(self,b,z,raw,x,uv,world,variant):
+        return {}
+
     def votes(self,z,b,statistics,emb,motion,step,variant):
         n=b["px"].size(1)
         probe=self.inspect(z[:,:n]).float()
@@ -159,6 +162,7 @@ class OpticalUpdate(AnchorUpdate):
             x,uv,world=self.terminal(b,z[:,:n],raw,w,terminal,fixed,variant)
             out=dict(x=x,uv=uv,mu=terminal[0],prec=terminal[1],initial=prior[0],raw=raw,first=first,
                      predicted=predicted,cost=cost)
+            out.update(self.readout(b,z[:,:n],raw,x,uv,world,variant))
             if write:
                 out["field"],out["actions"]=self.field(b,raw,x,uv,variant,world)
             return out
