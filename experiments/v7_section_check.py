@@ -14,6 +14,13 @@ OLD=("candidate","network","strict")
 BRANCHES=("joint","joint2","joint4","joint8","geometry8","peak8","observed8","joint8_boost")
 ADD=("joint","minimum","fixed","rotate","broad","relaxed","front","rear","outside","hole","empty")
 SETTINGS={
+    "fit_positions":{"supported_field":{
+        "network":("network",*(f"{k}_{step}"for k in ("network_strict","network_constrained","eight_constrained",
+                  "eight_adaptive","filled_constrained","tight_adaptive","tight_constrained")for step in (6,12,24,48))),
+        "candidate":("candidate","candidate_strict_24","candidate_strict_48","geometry_constrained_24","geometry_constrained_48")}},
+    "finish_positions":{"finish_field":{
+        k+"__source":tuple(k+"__"+t for t in ("source","area","two","half","four","local"))
+           for k in ("direct","geometric","center","adaptive","tight","near","extended","filled","short")}},
     "sculpt_positions":{"sculpt_field":{k:(k,*(k+"_"+t for t in BRANCHES))for k in OLD}},
     "deposit_positions":{"deposit_field":{
        k:(k,*(k+"__"+t for t in ADD))for k in ("network","network_joint8","network_joint8_boost","candidate_joint8","strict")}},
@@ -54,7 +61,7 @@ def check(stage,d,root,save):
     design=SETTINGS[stage]
     parent={k:base for methods in design.values()for base,keys in methods.items()for k in keys}
     assert len(parent)==sum(len(keys)for methods in design.values()for keys in methods.values())
-    sources=SOURCES if stage=="sculpt_positions"else {"strict":SOURCES["strict"]}
+    sources={k:v for k,v in SOURCES.items()if k in parent}
     with patch.multiple(verify,STAGE=stage,DESIGN=design,PARENT=parent,SOURCES=sources):
         summaries=verify.check(d,root)
     for r in (3,7):
