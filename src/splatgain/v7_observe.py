@@ -91,7 +91,7 @@ def project(xyz,near,poses,K,z,c,rgb):
            valid=good,agree=agree,through=good&(difference>.10),blocked=good&(difference<-.10))
 
 
-def packet(c,z,k,T,g,*,strict=True):
+def packet(c,z,k,T,g,*,strict=True,prepared=None,batch=4):
     device="cuda"
     rot=torch.tensor(Rotation.from_matrix(T[:,:3,:3]).as_quat()[:,[3,0,1,2]],device=device,dtype=torch.float)
     t=torch.tensor(T,device=device,dtype=torch.float)
@@ -101,16 +101,19 @@ def packet(c,z,k,T,g,*,strict=True):
     R=t[:,:3,:3]
     fx,fy,cx,cy=k
     K=f.new_tensor([[fx,0,cx+.5],[0,fy,cy+.5],[0,0,1]])
-    depth=torch.as_tensor(z.astype("f")/5000.,device=device)
-    rgb=torch.as_tensor(np.ascontiguousarray(c),device=device)
+    if prepared is None:
+        depth=torch.as_tensor(z.astype("f")/5000.,device=device)
+        rgb=torch.as_tensor(np.ascontiguousarray(c),device=device)
+    else:
+        depth,rgb=prepared
     n,h,w=z.shape
     near=torch.cdist(O,O)+1.5*(1.-R[:,:,2]@R[:,:,2].T)
     near.fill_diagonal_(torch.inf)
     near=near.argsort(dim=1,stable=True)[:,:NEIGHBORS]
     assert near.shape==(n,NEIGHBORS)
     results=[]
-    for i in range(0,n,4):
-        sl=slice(i,i+4)
+    for i in range(0,n,batch):
+        sl=slice(i,i+batch)
         img,alpha,meta=render(f,inv[sl],K,h,w)
         ids,active=choose(depth[sl],rgb[sl],img[...,3],alpha[...,0])
         info=selected(meta,f[:,10].contiguous(),ids)

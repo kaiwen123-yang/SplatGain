@@ -23,11 +23,11 @@ def sections(d,r):
     return where
 
 
-def sample(c,z,k,T,*,confirm=0,trace=None):
+def sample(c,z,k,T,*,confirm=0,trace=None,prepared=None):
     import numpy as np
     from scipy.spatial.transform import Rotation
     dev="cuda"
-    d=torch.tensor(z.astype("f")/5000.,device=dev)
+    d=torch.tensor(z.astype("f")/5000.,device=dev) if prepared is None else prepared[0]
     h,w=d.shape[1:]
     code=[]
     for i in range(0,len(d),8):
@@ -101,7 +101,13 @@ def sample(c,z,k,T,*,confirm=0,trace=None):
     # At most one new anisotropic Gaussian per 3 mm cell. Existing old centres are unchanged.
     yes=vote.nonzero().flatten()
     cell=(xyz[yes]*333.3333).round().long()
-    _,ix=torch.unique(cell,dim=0,return_inverse=True)
+    if prepared is None:
+        _,ix=torch.unique(cell,dim=0,return_inverse=True)
+    else:
+        assert cell.abs().amax()<(1<<20) if cell.numel() else True
+        i0,i1,i2=(cell+(1<<20)).unbind(-1)
+        key=(i0<<42)|(i1<<21)|i2
+        _,ix=torch.unique(key,sorted=True,return_inverse=True)
     ids=ix.new_full((int(ix.max())+1 if len(ix) else 0,),len(vote))
     ids.scatter_reduce_(0,ix,yes,"amin")
     if trace is not None:
@@ -114,10 +120,13 @@ def sample(c,z,k,T,*,confirm=0,trace=None):
     quat=F.normalize(multiply(d.new_tensor(rot)[n[ids]],local),dim=-1)
     width=torch.where(j[ids]<4,.54,1.0)
     size=torch.stack([width,width*1.4,.25*torch.ones_like(width)],-1)*depth[ids,None]/float(np.sqrt(fx*fy))
-    color=torch.tensor(np.asarray(c)[n[ids].cpu().numpy(),y[ids].cpu().numpy(),x[ids].cpu().numpy()],
-                       device=dev,dtype=d.dtype)/255.
+    if prepared is None:
+        color=torch.tensor(np.asarray(c)[n[ids].cpu().numpy(),y[ids].cpu().numpy(),x[ids].cpu().numpy()],
+                           device=dev,dtype=d.dtype)/255.
+    else:
+        color=prepared[1][n[ids],y[ids],x[ids]].float()/255.
     new=torch.cat([xyz[ids],quat,size,torch.ones_like(half[:,None])*.78,color],1)
-    return new,(flank*5000).round().cpu().numpy().astype("u2")
+    return new,((flank*5000).round().cpu().numpy().astype("u2") if prepared is None else flank)
 
 
 def restrict(field,stats,strength,axis=True):

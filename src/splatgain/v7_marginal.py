@@ -64,16 +64,20 @@ def make(b,trial):
 
 
 @torch.inference_mode()
-def accumulate(field,alpha,owners,n,c,z,k,T,rate=1):
+def accumulate(field,alpha,owners,n,c,z,k,T,rate=1,prepared=None,batch=4):
     info=field.new_zeros(len(field),18)
     K=field.new_tensor([[k[0],0,k[2]+.5],[0,k[1],k[3]+.5],[0,0,1.]])
     V=torch.linalg.inv(field.new_tensor(T))
     h,w=z.shape[1:]
     field=field.contiguous()
-    for i in range(0,len(T),4):
-        sl=slice(i,i+4)
-        depth=field.new_tensor(z[sl].astype("f")/5000.)
-        rgb=torch.as_tensor(np.ascontiguousarray(c[sl]),device=field.device)
+    for i in range(0,len(T),batch):
+        sl=slice(i,i+batch)
+        if prepared is None:
+            depth=field.new_tensor(z[sl].astype("f")/5000.)
+            rgb=torch.as_tensor(np.ascontiguousarray(c[sl]),device=field.device)
+        else:
+            depth=prepared[0][sl]
+            rgb=prepared[1][sl]
         _,_,meta=render(field,V[sl],K,h,w)
         invoke(field,alpha,n,owners,depth,rgb,meta,info,i,rate)
     assert torch.isfinite(info).all() and (info>=0).all()

@@ -52,8 +52,9 @@ def accumulate(g,meta,view,K,d,sums):
 def evidence(g,z,k,T):
     import gsplat
     import numpy as np
-    from experiments.v3w_quality import planes
-    cloud=planes(g)
+    # This path is used during deployment. Do not import the evaluation stack.
+    cloud=tuple(g[:,j].contiguous() for j in
+                (slice(0,3),slice(3,7),slice(7,10),10,slice(11,14)))
     g=g.contiguous()
     sums=g.new_zeros(len(g),10)
     h,w=z.shape[-2:]
@@ -61,7 +62,7 @@ def evidence(g,z,k,T):
     K=g.new_tensor([[fx,0.,cx+.5],[0.,fy,cy+.5],[0.,0.,1.]])
     views=g.new_tensor(np.linalg.inv(T))
     for start in range(0,len(z),16):
-        block=g.new_tensor(z[start:start+16].astype("f")/5000.)
+        block=z[start:start+16] if torch.is_tensor(z) else g.new_tensor(z[start:start+16].astype("f")/5000.)
         for i,d in enumerate(block):
             view=views[start+i]
             _,_,meta=gsplat.rasterization(*cloud[:5],view[None],K[None],w,h,

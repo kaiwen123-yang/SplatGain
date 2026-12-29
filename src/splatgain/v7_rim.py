@@ -88,9 +88,12 @@ def multiview(xyz,n,colors,depth,rgb,R,O,k,neigh):
 
 
 @torch.inference_mode()
-def details(c,z,k,T,cap=3800,voxel=1.5):
-    d=torch.tensor(z.astype("f")/5000.,device="cuda")
-    rgb=torch.tensor(np.ascontiguousarray(c),device=d.device)
+def details(c,z,k,T,cap=3800,voxel=1.5,prepared=None):
+    if prepared is None:
+        d=torch.tensor(z.astype("f")/5000.,device="cuda")
+        rgb=torch.tensor(np.ascontiguousarray(c),device=d.device)
+    else:
+        d,rgb=prepared
     rot=d.new_tensor(Rotation.from_matrix(T[:,:3,:3]).as_quat()[:,[3,0,1,2]])
     t=d.new_tensor(T)
     R=t[:,:3,:3];O=t[:,:3,3]

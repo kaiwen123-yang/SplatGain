@@ -146,6 +146,36 @@ int run(const Options& o){
     }
     for(auto &msg:error)require(msg.empty(),msg);
     write_csv(o,entries,frames,poses,ok);
+#ifdef SG_WITNESS
+    // Reuse frame-to-frame matches, without loading a second set of images.
+    std::ofstream witness(o.output/"mav0/links.f64",std::ios::binary);
+    std::vector<int> position(n,-1);
+    int rank=0;
+    for(int i=0;i<n;i++)if(ok[i]&&frames[i].frame%8==0)position[i]=rank++;
+    require(rank==writes,"broken output schedule");
+    for(const auto& e:connections){
+        int i=position[e.a],j=position[e.b];
+        if(i<0||j<0||j-i>3||e.pairs.size()<10)continue;
+        Rigid X=e.forward;
+        if(!fit(e.pairs,X,1.65))continue;
+        Vec mean(0.,0.,0.);
+        double count=double(e.pairs.size());
+        for(const auto& p:e.pairs)mean+=p.a/count;
+        Mat covariance=Mat::zeros();
+        for(const auto& p:e.pairs)covariance+=(p.a-mean)*(p.a-mean).t()/count;
+        Vec values;
+        cv::SVD::compute(covariance,values);
+        double row[19]={double(i),double(j)};
+        for(int k=0;k<9;k++)row[2+k]=X.R.val[k];
+        for(int k=0;k<3;k++)row[11+k]=X.t[k];
+        row[14]=count;
+        row[15]=count*std::min(count,110.)/(e.quality*(.35+e.error));
+        row[16]=e.error;row[17]=std::sqrt(std::max(0.,values[1]));row[18]=mean[2];
+        witness.write(reinterpret_cast<const char*>(row),sizeof(row));
+    }
+    witness.close();
+    require(witness.good(),"incomplete witness data");
+#endif
 #ifdef SG_DETAIL
     // Publish only admitted writes. Registration-only frames and probes stay out.
     std::ofstream fine(o.output/"mav0/fine.bin",std::ios::binary);
