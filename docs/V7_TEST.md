@@ -75,3 +75,18 @@
 [汇总程序](../experiments/v7_balance.py)与[测试](../tests/test_v7_balance.py)按上述登记生成三张可复算表。原始表保留全部单物体和单种子。按物体计算百分比，再按场地内有效物体和场地两级等权平均。零分母记 NA，既不补零也不把同一段的多个视图重复计数。原始命中和分母仍可直接相加。完整表及逐场地表中物体内的 damaged、healed 以该类全体可测三点为分母，原计数一并给出。去除一个场地时重新计算可用场地数。
 
 配对差值为左臂减右臂，左臂以 I 同种子 joint_primary 为主。列 smaller 表示越小越好的指标。逐对象、逐场地分别计更好和更差，未计入两者的为相同或差值小于等于 1e−10。minimum 和 maximum 为去掉任一场地后的差值范围。点数与大小只说明交付量。仅有四个场地，表格给出差值和反例，不在地图、像素、视图或种子层面虚增样本量。完成评分和核验后运行 `python -B -m experiments.v7_balance --write`，后续不加参数逐字节复算。
+
+## 2026-12-30 03:06 北京时间，实际登记清单
+
+[地图及输入逐项身份](../results/v7/registered_fields.csv) · [终点](../results/v7/registered_weights.csv) · [依赖文件](../results/v7/registered_sources.csv) · [局部运行记录](../results/v7/registered_costs.csv)
+
+campaign 的 18 组回执均成功，前置 anchor 和首个 G 内部组另验。在未产生 opened 记录、未读取留出查询时执行 freeze。四份文件按以上顺序的 SHA-256 如下。
+
+```
+558249bb24d0b82ef0cb8ae4733785b98c1e1bd2f2ae584c97c3e3ab3416c101
+691bd5d52ccc84a032fc5a6187a2743e00fca051c5ba2ad06f175a02cccc38ea
+5dddac896dc40ff329ad66cfbe55e38fa44b8c42c9ad72ac3048bfaf709de5b9
+46e3a5b8096b77a701d4be5ec2bfe62e1c925cbe16158555829f7e8a15fe247a
+```
+
+每个物体 4 个内部固定输出、204 个网络输出和 2 个外部对照。11 个物体共 2,310 份地图。2,244 行用时含并行负载、复用输入与缓存，无法直接折算工作站或单板端到端速度。本次提交号须由两个分支发布后读回，并由评分程序逐字节复核。查询签入前程序还会再查一遍全部清单。
