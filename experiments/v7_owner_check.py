@@ -79,8 +79,10 @@ def sources(d,root):
 
 
 def training(d,root,group):
-    local=group=="owner_local"
-    kinds=("local",)if local else KINDS
+    local=group.endswith("_local")
+    optical=group.startswith("comp_")
+    active=("joint","pooled","outer","both","features","noexchange")if optical else KINDS
+    kinds=("local",)if local else active
     episodes=read(d/(group+"_models.csv"))
     actual={(v["kind"],int(v["seed"])):v for v in episodes}
     assert len(episodes)==len(actual)==len(kinds)*3
@@ -94,9 +96,13 @@ def training(d,root,group):
             assert len({actual[k,j][name]for k in kinds})==1
         for k in kinds:
             rec=actual[k,j]
-            assert rec["steps"]=="9600" and rec["parameters"]==("170774"if local else "43185858")
+            counts=("274202","43627918") if optical else ("170774","43185858")
+            assert rec["steps"]=="9600" and rec["parameters"]==counts[int(not local)]
             if root:
-                from experiments.v7_owner import verify
+                if optical:
+                    from experiments.v7_competition import verify
+                else:
+                    from experiments.v7_owner import verify
                 r,table=verify(k,j)
                 assert {p:str(v)for p,v in r.items()}==rec
                 assert [{p:str(v)for p,v in x.items()}for x in table]==[x for x in scores if x["kind"]==k and int(x["seed"])==j]
@@ -114,7 +120,7 @@ def training(d,root,group):
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("--live",action="store_true")
-    p.add_argument("--part",choices=("inputs","owner_fit","owner_local"),required=True)
+    p.add_argument("--part",choices=("inputs","owner_fit","owner_local","comp_fit","comp_local"),required=True)
     a=p.parse_args()
     root=Path(os.environ["SG_RUN"])if a.live else None
     d=root/"results" if root else PUBLIC
