@@ -103,7 +103,7 @@ def observe(d,rgb,ev,k,T,Q,omit=True,number=COUNT):
     assert views.shape==(*ids.shape,VIEWS,59)and torch.isfinite(views).all()
     return dict(px=ids.int(),levels=p,views=views)
 
-def optics(g,meta,px,targets,h,w,cap=160):
+def optics(g,meta,px,targets,h,w,cap=160,*,addresses=False):
     """Top optical columns by total absorption. Linearize with projected support fixed."""
     from .v7_virtual_fit import capture
     batch,patches,count=px.shape
@@ -141,7 +141,8 @@ def optics(g,meta,px,targets,h,w,cap=160):
         arrival=1.-(part*front).sum(-1)
         change=(target*arrival-(raw-depth0)-alive*avg)/total.clamp_min(.08)
         newborn.append(torch.stack([change,alive],-1)*(keep&(target>.25))[...,None])
-    return old,torch.stack(newborn,-1),keep
+    answer=old,torch.stack(newborn,-1),keep
+    return (*answer,chosen)if addresses else answer
 
 
 def registration(img,alpha,px,k):
@@ -167,7 +168,7 @@ def registration(img,alpha,px,k):
     return torch.stack(out,-2)
 
 
-def coefficients(g,k,T,size,px,p):
+def coefficients(g,k,T,size,px,p,*,addresses=False):
     from .v7_replenish import camera
     from .v7_observe import render
     h,w=size
@@ -177,10 +178,11 @@ def coefficients(g,k,T,size,px,p):
         sl=slice(j,j+2)
         ids=px[sl]
         img,a,meta=render(g,V[sl],K,h,w)
-        old,new,keep=optics(g,meta,ids,p[sl][...,[2,5]],h,w)
+        optical=optics(g,meta,ids,p[sl][...,[2,5]],h,w,addresses=addresses)
         J=registration(img,a[...,0],ids,k)
         idx=torch.arange(len(img),device=g.device)[:,None,None]
         visible=torch.cat([img.reshape(len(img),-1,4)[idx,ids],a.reshape(len(img),-1,1)[idx,ids]],-1)
-        result.append((visible,J,old,new,keep))
-    return dict(zip(("render","camera","previous","insert","trust"),
+        result.append((visible,J,*optical))
+    keys=("render","camera","previous","insert","trust")
+    return dict(zip((*keys,"addresses")if addresses else keys,
                 (torch.cat(seq)for seq in zip(*result,strict=True)),strict=True))
