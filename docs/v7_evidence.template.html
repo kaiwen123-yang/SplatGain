@@ -89,7 +89,7 @@ const labels={compact:"未编辑初图",go:"GOFusion",joint:"联合注意力",po
 const stages={A:"A　整组删除",B:"B　相机证据＋覆盖保护",C:"C　光学干预",D:"D　共享旧点",E:"E　预测操作后果",F:"F　可见点消元",Fs:"F　重标定先验"};
 const seeds={all:"三种子均值",11:"种子 11",29:"种子 29",47:"种子 47"};
 const flags={direct:"普通初图",prior:"保护版初图"};
-const state={tab:"visibility",seriesMap:"slope",cameraStudy:"prior_score",probeSeed:"all",studyKey:"h_11",innerScene:"all",pixels:"full",common:"all",radius:"3",scene:"all",stage:"app",start:"direct",seed:"all",lap:"all",actor:"joint",series:"scan",clock:"quiet",seq:"0"};
+const state={tab:"visibility",seriesMap:"slope",cameraStudy:"prior_score",probeSeed:"all",studyKey:"i_29",heldFamily:"I",heldSeed:"all",room:"all",innerScene:"all",pixels:"full",common:"all",radius:"3",scene:"all",stage:"app",start:"direct",seed:"all",lap:"all",actor:"joint",series:"scan",clock:"quiet",seq:"0"};
 function choose(name,label,options){
  if(!Object.hasOwn(options,state[name]))state[name]=Object.keys(options)[0];
  const box=document.createElement("label");
@@ -202,7 +202,7 @@ function fixed(){
  const get=v=>state.lap==="all"?total(v.visits):v.visits[LAP_INDEX[state.lap]];
  const base=get(q.compact);
  const old=ids.includes("protected")?"protected":ids.includes("original")?"original":ids.includes("set0")?"set0":ids[1];
- const pick={route_eval:"joint_11",slope:"forward",renew:"posterior_care",partition:"set7",reconfirm:"gate_joint"}[state.seriesMap]||"joint_primary";
+ const pick={route_eval:"joint_11",slope:"forward",renew:"posterior_care",partition:"set7",reconfirm:"gate_stable",compensation:"gate_reference_reliable",earned_11:"joint_positive"}[state.seriesMap]||"joint_primary";
  const best=q[pick]?pick:ids[1];
  const a=q[best],b=q[old],r=get(a),current=get(b);
  return "<h2>保住多少中心，又能看见多少完整缝隙？</h2>"+note("对照 "+old+"　→　"+best+"。固定中心来自四个物体片段，切换走廊折只改变第二张表。")+
@@ -326,8 +326,89 @@ function held(){
  table(["系统","3 px","7 px","物体 2 cm","平坦损伤","外环过近","全图 10 cm","漏面","PSNR","LPIPS"],items.map(stats),labels.joint)+
  info("lobby_pterodactyl 缺独立内参，保留 NA。四个场地目录与本批训练目录不重合，早先开发用过部分同地点的其他物体。本组使用给定相机，不能说明自主跟踪效果。");
 }
-const screens={visibility:["1,214 个中心",visibility],fixed:["跨圈与细缝",fixed],cue:["池化与归因",cue],internal:["内部物体",internal],localization:["读图相机",localization],resolution:["同分辨率",resolution],clocks:["时间与代价",clocks],revisit:["历代重访",revisit],motion:["早期受控故障",motion],fresh:["早期六段",fresh]};
+function transfers(){
+ choose("radius","截面半径",{"3":"3 px","7":"7 px"});
+ choose("scene","片段",{all:"四段合计",vista:"桌面",vista_new:"木制模型",vista_b3:"厨房",office:"办公室"});
+ const [c,m]=data.loss[state.radius+"_"+state.scene];
+ const name=["原固定中心","中点保持局部","中心进入网络","三条射线均进入","有可用深度层","按前后关系选对层","通过中心置信度","通过两侧置信度","对准整数格方向","提名时选中中心"];
+ const a=["只取最近值","最前双确认","最前三确认","已知侧点，改选后层","逐射线参考就近选择"];
+ return "<h2>从写入证据到实际动作</h2>"+note("K · 种子 11。半径表示离中心的像素距离。每组必须在同一台中点相机同时满足之前的条件。")+
+ '<div class="two"><div><h3>逐步保留的中心</h3>'+name.map((v,i)=>bar(v,c[i],c[0])).join("")+
+ note("格线对准要求同一像素方向和间距。最后一步已经放宽为中心被任一方向选中。")+'</div><div><h3>相机换成真实查询位置后的诊断</h3>'+
+ a.map((v,i)=>bar(v,m[i],c[0],i>=3?"var(--c)":"var(--b)")).join("")+
+ note("后两行需要已知的参考信息，只测层的可用性。"+num(m[5])+" 个原截面为对角线。")+
+ '<h3>直接提名以外的影响</h3>'+info("其他位置也可能改到相同的高斯。流程末端计数与交付图的真实命中分开。")+'</div></div>';
+}
+function optical(){
+ if(!state.optKey)state.optKey="K · 11";
+ choose("optKey","写图方案",enumNames(data.optical));
+ choose("optGroup","分母",{fixed:"原固定中心",inner:"内部物体全部截面"});
+ const z=data.optical[state.optKey][state.optGroup];
+ const scenes=Object.keys(z.candidate);
+ choose("optScene","分段",Object.fromEntries([["all","四段合计"],...scenes.map(s=>[s,s])]));
+ const group=state.optScene==="all"?scenes:[state.optScene];
+ const fetchGroup=a=>group.map(s=>z[a][s]);
+ const base=total(fetchGroup("candidate")),fixed=state.optGroup==="fixed";
+ const show=[...Object.keys(z)];
+ const names={candidate:"增补起点",protected:"保护起点",geometry:"解析后层",joint_direct:"联合直接写图",joint_align:"直接写后精修",joint_shared:"联合共享峰值",pooled_shared:"池化共享峰值",outer_shared:"外解共享峰值",joint_guard:"联合保覆盖",joint_calibrated:"联合重标定",masked:"三点均需入块",adjacent:"只要求中心入块",full:"全幅侧点",flex:"放宽侧点间隔",write:"真实写入相机"};
+ const result=show.map(k=>{
+   const v=fetchGroup(k),s=total(v),m=mean(v);
+   return [names[k]||k,num(s[0]),num(s[2]),num(s[4]),change(s[5]-base[5],false),change(s[6]-base[6],false),
+           change(s[7]-base[7]),num(m[9],4),num(m[10],4),num(m[13],4),num(m[15],5)];
+ });
+ return "<h2>窄结构收益与完整表面的代价</h2>"+
+ note("3 px 分母 "+num(base[1])+"，7 px 分母 "+num(base[3])+"。变化均相对相同的增补起点。正确率和外观各段等权，变化按有效像素数相加。")+
+ table(["修改方法","3 px","7 px",fixed?"中心正确":"平坦破坏","漏面变化","过近变化","正确变化","10 cm %","2 cm %","PSNR","LPIPS"],result,names.candidate)+
+ info(fixed?"四段中木制模型贡献了多数中心。共享峰值和保覆盖含额外计算，不能用直接交付时钟代替。":"内部四个物体已用于判断，和外部留出分开。平坦破坏以保护起点为参照。");
+}
+function measured(){
+ choose("mk","模型及种子",enumNames(data.measured));
+ const series=data.measured[state.mk];
+ const tableData=series.map(([k,m,o,t])=>{
+   const rec=[0,1,2,3].map(i=>m[5*i]/sum(m.slice(4*i,4*i+4)));
+   return [labels[k]||k,num(100*avg(rec),3),...rec.map(v=>num(100*v,2)),num(t[1],3),num(t[3],3),pct(o[1],o[2]),pct(o[1],o[0]),num(o[4])];
+ });
+ const t=series[0][3];
+ return "<h2>相机、旧高斯和缺面能否分清？</h2>"+
+ note("前五列用混合扰动，四类分别计算召回率。校正前平移 "+num(t[0],3)+" mm，旋转 "+num(t[2],3)+" mrad。后层精确率和召回率使用自然写入。")+
+ table(["模型","平均 %","无变化 %","相机 %","旧面 %","缺面 %","平移 mm","旋转 mrad","后层精确率","后层召回","正确侧点"],tableData,labels.joint)+
+ info("符合同一射线的几何结果才会计入真实地图。判别后层时，两个候选都不可靠也要计入误判。K 与 L 使用同样的内部物体和受控干预。");
+}
+function compiled(){
+ const src=data.compiled,places=Object.keys(src.joint6);
+ choose("nativeSite","前端片段",Object.fromEntries([["all","四段等权"],...places.map(v=>[v,v])]));
+ const used=state.nativeSite==="all"?places:[state.nativeSite];
+ const items=Object.keys(src).filter(k=>!k.endsWith("_before"));
+ const means=k=>mean(used.map(s=>src[k][s]));
+ const detail=items.map(k=>{
+   const p=means(k+"_before"),q=means(k);
+   return [k,num(p[0],4),num(q[0],4),change(q[0]-p[0],true,4),num(q[1],4),change(q[2]-p[2],false,4),change(q[3]-p[3],false,4),num(q[4],4),num(q[6],5)];
+ });
+ let clock="";
+ for(const [kind,label]of [["K","原生 K · 各段冷启动"],["I","I · 四段共同启动"]]){
+   const values=data.clockPairs.filter(q=>q[0]===kind);
+   if(values.length){
+     const ref=values.find(q=>q[1]==="go");
+     clock+="<h3>"+label+"</h3>"+table(["系统","秒","相对 GO","峰值 MiB","有其他进程或未知","10 cm %","2 cm %","漏面 %","过近 %","PSNR","SSIM","LPIPS"],
+        values.map(x=>[x[1],num(x[2],3),num(ref[2]/x[2],2)+"×",num(x[3],1),num(x[4]),...x.slice(5).map(a=>num(a,4))]));
+   }
+ }
+ return "<h2>四段 TUM 的实际写入和读回</h2>"+note("每个程序都有自己的写入前后对照。变化为写入后减去写入前，单位为百分点。")+
+ table(["计算","原 10 cm %","改后 %","变化","2 cm %","漏面变化","过近变化","PSNR","LPIPS"],detail,"joint6")+
+ info("joint6 使用六轮初图，joint4 使用四轮。两者都执行六层网络。显存看整个进程树，计时表按四段呈现，不能外推到 NX。")+clock;
+}
+function weighted(){
+ choose("room","场地分组",enumNames(data.weighted));
+ choose("roomSeed","种子",{"11":"11","29":"29","47":"47"});
+ const src=data.weighted[state.room],prefix="I_"+state.roomSeed+"_";
+ const items=Object.entries(src).filter(([k])=>!k.startsWith("I_")||k.startsWith(prefix));
+ return "<h2>留出物体的场地均值</h2>"+note("先在每个物体内部计算，再按场地平均。all 只对有该项分母的场地等权。短横线表示该场地没有分母。")+
+ table(["模型","3 px %","7 px %","物体 2 cm","物体 10 cm","全图 2 cm","全图 10 cm","漏面 %","过近 %","PSNR","LPIPS"],
+       items.map(([k,v])=>[k.replace(prefix,""),...v.map(a=>a===null?"—":num(a,5))]),"joint_primary");
+}
+const screens={visibility:["1,214 个中心",visibility],transfers:["中点提名",transfers],optical:["窗口与终图",optical],measured:["K 和 L 归因",measured],compiled:["原生交付",compiled],fixed:["跨圈与细缝",fixed],cue:["池化与归因",cue],internal:["内部物体",internal],localization:["读图相机",localization],resolution:["同分辨率",resolution],clocks:["时间与代价",clocks],revisit:["历代重访",revisit],motion:["早期受控故障",motion],fresh:["早期六段",fresh]};
 if(Object.keys(data.held).length)screens.held=["登记留出",held];
+if(Object.keys(data.weighted).length)screens.weighted=["场地等权",weighted];
 for(const [id,[title]]of Object.entries(screens)){
  const b=document.createElement("button");b.type="button";b.textContent=title;b.dataset.id=id;
  b.addEventListener("click",()=>{state.tab=id;draw()});nav.append(b);

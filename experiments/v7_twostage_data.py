@@ -1,0 +1,98 @@
+"""Development readouts indexed by split, field and solver, with no image or trajectory data."""
+from statistics import mean,median
+from experiments.v7_reviewdata import SCENES,FIELDS
+
+
+def optics(root,read):
+    def get(k):
+        path=root/(k+".csv")
+        return read(path)if path.exists()else []
+    def grouped(items,col,terms):
+        return [sum(int(r[k])for r in items if all(r[a]==v for a,v in col.items()))for k in terms]
+    loss={}
+    tracked=get("k_trace")
+    layers=get("virtual_trace")
+    for radius in ("3","7"):
+        for s in ("all",*SCENES):
+            col=dict(radius=radius)
+            if s!="all":
+                col["scene"]=s
+            chain=grouped(tracked,col,("n","local","selected_center","selected_all","supported","correct_choice",
+                           "pass_center","pass_sides","grid","selected_direction_or_other"))
+            alternatives=grouped(layers,col,("nearest_shape","pair_shape","dense_shape","alternate_shape","best_shape","diagonal"))
+            assert chain==sorted(chain,reverse=True)
+            loss[radius+"_"+s]=[chain,alternatives]
+    assert loss["3_all"][0][0]==1214 and loss["7_all"][0][0]==5870
+    observed={}
+    for name in ("aperture","observed"):
+        for j in ("11","29","47"):
+            values=get(name+"_fit_"+j+"_validation")
+            if not values:
+                continue
+            out=[]
+            for k in dict.fromkeys(r["kind"]for r in values):
+                mixed=[r for r in values if r["kind"]==k and r["variant"]=="mixed"]
+                real=[r for r in values if r["kind"]==k and r["variant"]=="real"]
+                assert len(mixed)==len(real)==4
+                matrix=grouped(mixed,{},tuple(f"c{i}{a}"for i in range(4)for a in range(4)))
+                out.append([k,matrix,grouped(real,{},("rear_n","rear_hit","rear_pred","center_hit","side_hit")),
+                      [round(mean(float(t[a])for t in mixed)*factor,6)
+                              for a,factor in (("before_t",10),("after_t",10),("before_r",5),("after_r",5))]])
+            observed[("K"if name=="aperture"else "L")+" · "+j]=out
+    sources={"写入中点":"virtual_map","扩展侧点":"halo_field"}
+    for family,tag in (("K","aperture"),("L","observed")):
+        for j in ("11","29","47"):
+            sources[family+" · "+j]=tag+"_field_"+j
+    sets={}
+    for title,key in sources.items():
+        direct=get(key+"_direct")
+        inner=get("virtual_inner_scores"if key=="virtual_map"else key+"_inner")
+        actual=get("assay_"+key)
+        if not direct or not actual or not inner:
+            continue
+        fixed={(r["scene"],r["arm"]):r for r in actual}
+        group={}
+        for name,rows in (("fixed",direct),("inner",inner)):
+            spec={}
+            for r in rows:
+                a=r["arm"]
+                if a=="compact":
+                    continue
+                x=fixed[r["scene"],a]if name=="fixed"else r
+                mask=("r3_shape","r3_n","r7_shape","r7_n","r3_center")if name=="fixed"else (
+                         "obj3_hit","obj3_n","obj7_hit","obj7_n","flat3_damaged")
+                spec.setdefault(a,{})[r["scene"]]=[int(x[y])for y in mask]+[
+                    int(r[k])for k in ("miss","close","ok10","valid")]+[round(float(r[k]),6)for k in FIELDS]
+            assert all(len(z)==4 for z in spec.values())and "candidate"in spec
+            group[name]=spec
+        sets[title]=group
+    native={}
+    for q in get("k_system_scores"):
+        native.setdefault(q["arm"],{})[q["scene"]]=[round(float(q[k]),6)for k in FIELDS]
+    timed=[]
+    for tag,run,value in (("K","k_cold","k_cold_scores"),("I","live_time","live_quality")):
+        rec=get(run)
+        scores=get(value)
+        if not rec or not scores:
+            continue
+        assert len(rec)==len(scores)==(36 if tag=="K"else 64)
+        for name in dict.fromkeys(r["arm"]for r in rec):
+            group=[r for r in rec if r["arm"]==name]
+            quality=[r for r in scores if r["arm"].startswith(name+"_")]
+            # Exact arm plus numeric repetition, avoiding prefix collisions.
+            quality=[r for r in quality if r["arm"].rsplit("_",1)[0]==name]
+            assert len(quality)==len(group)
+            if tag=="K":
+                clock=sum(median(float(t["process_s"])for t in group if t["scene"]==s)for s in native["joint6"])
+            else:
+                clock=median(float(q["process_s"])for q in group if q["slot"]=="0")
+            timed.append([tag,name,round(clock,6),max(float(t["peak_mib"])for t in group),
+                      sum(1 for t in group if (tag=="K"or t["slot"]=="0")and int(t["foreign"])+int(t["unknown"])>0),
+                      *[round(mean(float(v[k])for v in quality),6)for k in FIELDS]])
+    pooled={}
+    for t in get("held_totals"):
+        if t["arm"]in ("protected","candidate","analytic","analytic_direction","go160","go640")or (
+           t["arm"].startswith("I_")and t["arm"].endswith("_primary")):
+            pooled.setdefault(t["location"],{})[t["arm"]]=[None if t[k]=="NA"else float(t[k])for k in
+                ("narrow3","narrow7","object2","object10","geometry2","geometry10","missing","near","psnr","lpips")]
+    return dict(loss=loss,optical=sets,measured=observed,compiled=native,clockPairs=timed,weighted=pooled)

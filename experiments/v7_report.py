@@ -155,8 +155,9 @@ def clocks():
 
 def main(check=False):
     from experiments.v7_reviewdata import reviewed
+    from experiments.v7_twostage_data import optics
     payload=dict(profiles=profiles(),motion=confusion(),maps=lifecycle(),fresh=generalization(),times=clocks(),
-                 **reviewed(V7,rows))
+                 **reviewed(V7,rows),**optics(V7,rows))
     body=json.dumps(payload,ensure_ascii=False,separators=(",",":"),allow_nan=False)
     assert "<" not in body and "http" not in body
     template=(ROOT/"docs/v7_evidence.template.html").read_text(encoding="utf8")

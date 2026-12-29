@@ -8,7 +8,7 @@ from experiments.v7_partition_check import PROBES
 from experiments.v7_compare import SCENES,assay
 from experiments.v7_payoff_check import ACTORS,MODES
 
-PRE=("protected","candidate","pooled_evidence","both_halves","pooled_stable","colour")
+PRE=("protected","candidate","pooled_evidence","both_halves","analytic_stable","colour")
 EXTRA=("strict","soft","no_move","no_pose","no_tint","only_old","only_new","rank_roll")
 
 

@@ -2,7 +2,8 @@
 
 ## 新对话从这里开始
 
-- 12 月 30 日按[工作日志](logs/2026-12-30.md)、[第 63 至 80 节](docs/V7.md)和[正式登记](docs/V7_TEST.md)接续。局部可行性和 joint_bounds 均读取旧开发目标，后者整段共用峰值。二者均不得用于写入和训练。deployed_maps、source_replay 和 returned_score 的输入、相机和指标不能混算。privatego 的六次完整返回均未通过原始微米级门槛，返回相机重放的表另列。看训练状态需逐组核对具体模型、校准与实际读回。
+- 12 月 30 日按[工作日志](logs/2026-12-30.md)、[第 63 至 83 节](docs/V7.md)和[正式登记](docs/V7_TEST.md)接续。局部可行性和 joint_bounds 均读取旧开发目标，后者整段共用峰值。二者均不得用于写入和训练。deployed_maps、source_replay 和 returned_score 的输入、相机和指标不能混算。privatego 的六次完整返回均未通过原始微米级门槛，返回相机重放的表另列。看训练状态需逐组核对具体模型、校准与实际读回。
+- K 的三组交付和全幅侧点分别见第 81 节。L 的 observed_apply 在写入抽样位置重读，不和 observed_field 查询混算。第 83 节的 riskblend 复用两个 288 步终点。J 解析对照名为 analytic_stable，学习池化保留 pooled_stable，历史冲突均在封存前被检查拦住。
 - 第 80 节 halo_complete 取代首次 halo_inputs 的边界失败。kread29、kread47、haloaudit、lread11/29/47 均须看完成回执和实际终图。L 的测量限制在真实写入，不能注入虚拟视角。
 - K 原生 k_system 和 k_cold 与 aperture_field 的中点图分开，后者 11 号的 k_trace 汇报直接提名路径。J 的 earned11 内参变量修复按 jtransfer11 → 29 → 47 核对，原 earned29/47 等待的是早期已失败的依赖，禁止据此重复训练。
 - L 的 observed_packets、lopt 与 K 的 aperture_data、kopt 分开。后层猜对、受控恢复和实际写图要分别核对。k_equations 只比较方程，k_forward_11 仅核同包前向差异，两者都不能用作整段速度。

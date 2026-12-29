@@ -8,7 +8,9 @@ PLAN={
                                 "coupled","coupled_care"]),
  "renew":("跨圈证据",["original","target","uniform","permuted","split","posterior","posterior_care","keep_size","only_fill"]),
  "reconfirm":("跨圈单点效果",["gate_raw","gate_reference","gate_pooled","gate_joint","gate_shuffled",
-                "gate_coverage","gate_either","half_raw","half_joint","prior_raw","prior_joint"]),
+                "gate_coverage","gate_stable","gate_either","half_raw","half_joint","prior_raw","prior_joint"]),
+ "compensation":("跨圈双向修正",[tag+"_"+method for tag in ("gate_reference","gate_stable","prior_stable")
+            for method in ("reference","merged","two","reliable","exact","raise_only","lower_only","fill","shuffle")]),
 }
 SCENES=("vista","vista_new","vista_b3","office")
 LAPS=("lap1","lap2","lap3")

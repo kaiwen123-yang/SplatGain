@@ -19,7 +19,7 @@ from splatgain.v5_wire import decode
 
 HOME=ROOT/"transfer_actions"
 POLICIES=("fixed","positive","moving","stable")
-CONTROLS=("protected","candidate","pooled_evidence","both_halves","pooled_stable","colour")
+CONTROLS=("protected","candidate","pooled_evidence","both_halves","analytic_stable","colour")
 CASES=("strict","soft","no_move","no_pose","no_tint","only_old","only_new","rank_roll")
 
 
@@ -28,7 +28,10 @@ def roster(j):
 
 
 def names(j):
-    return (*CONTROLS,*(k+"_"+p for k in roster(j)for p in POLICIES),*(CASES if j==11 else ()))
+    order=(*CONTROLS,*(k+"_"+p for k in roster(j)for p in POLICIES),*(CASES if j==11 else ()))
+    if len(set(order))!=len(order):
+        raise ValueError("the analytic and learned arms must have disjoint file names")
+    return order
 
 
 def context(s,m):
@@ -85,6 +88,7 @@ def build(j,s,m):
     from experiments.v7_inner import colors
     setup()
     torch.cuda.set_per_process_memory_fraction(.145)
+    names(j)
     sources,options,b=inputs(s,m)
     terms,pack,agreement=sources
     _,base,f,_,rgb,d,k,T=terms
@@ -114,7 +118,7 @@ def build(j,s,m):
     # A static-pose activation with matching visit regularization and final colour.
     from splatgain.v7_remedy import attenuate
     q,stats=evaluate_action(sources,options,b,gate,addresses,current,"positive",None)
-    put("pooled_stable",colors(attenuate(q,base,*agreement,mode="landmark"),base,k,T,d,rgb),stats=stats)
+    put("analytic_stable",colors(attenuate(q,base,*agreement,mode="landmark"),base,k,T,d,rgb),stats=stats)
     del q,evidence
     gpu={k:t.cuda()for k,t in pack.items()}
     for kind in roster(j):
