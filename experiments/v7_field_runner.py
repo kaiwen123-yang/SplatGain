@@ -17,11 +17,13 @@ def location(stage,s):
     return ROOT/stage/("direct"if s in SCENES else "inner")/"maps"/s
 
 
-def launch(module,stage,arms,build,source,workers=2):
+def launch(module,stage,arms,build,source,workers=2,parameters=()):
     os.umask(0o077)
     torch.set_num_threads(1)
-    if sys.argv[1:]:
-        action,s=sys.argv[1:]
+    if tuple(sys.argv[1:1+len(parameters)])!=parameters:
+        raise ValueError("inconsistent stage identifier")
+    if sys.argv[1+len(parameters):]:
+        action,s=sys.argv[1+len(parameters):]
         assert s in OBJECTS and action in ("build","score")
         if action=="build":
             build(s)
@@ -30,12 +32,12 @@ def launch(module,stage,arms,build,source,workers=2):
                 earlier.evaluate(s)
         return
     verify_group(ROOT,source,16)
-    tasks={"build_"+s:(set(),module,["build",s],[str((location(stage,s)/"sealed.json").relative_to(ROOT)),
+    tasks={"build_"+s:(set(),module,[*parameters,"build",s],[str((location(stage,s)/"sealed.json").relative_to(ROOT)),
                   f"results/{stage}_edits_{s}.csv"])for s in OBJECTS}
     done=set(tasks)
     for s in OBJECTS:
         item=f"{stage}/direct/results/panel_{s}.csv"if s in SCENES else f"results/{stage}_inner_{s}.csv"
-        tasks["read_"+s]=(done,module,["score",s],[item])
+        tasks["read_"+s]=(done,module,[*parameters,"score",s],[item])
     run(stage,tasks,workers)
     for name,group in (("direct",SCENES),("inner",VALID)):
         records=[];fields=[]
