@@ -2,7 +2,8 @@
 
 ## 新对话从这里开始
 
-- 本轮从 [v6 跨视角实验](docs/V6.md)和[唯一规划页首](docs/IROS_SYSTEM.md)进入。D57 的 SG_V5 是 8e2fca6 对应的旧试验根，inputs、packets、witness 只读复用。SG_RUN 为新根。SG_V4 和 SG_V3 分别指更早两代，BASE 含义不变。保留原始回执、训练终点、优化器和来源。不自动重复训练。
+- 本轮从[唯一规划页首](docs/IROS_SYSTEM.md)、[v7](docs/V7.md)和[工作记录](logs/2026-12-29.md)进入。SG_RUN 是 v7 独立根。SG_V6 冻结 a454d6b。1,214 个中心为 v6 的同相机三深度匹配子集，不能当作训练监督、独立样本数或已知物理宽度。
+- 上一轮从 [v6 跨视角实验](docs/V6.md)和[唯一规划页首](docs/IROS_SYSTEM.md)进入。D57 的 SG_V5 是 8e2fca6 对应的旧试验根，inputs、packets、witness 只读复用。SG_RUN 为新根。SG_V4 和 SG_V3 分别指更早两代，BASE 含义不变。保留原始回执、训练终点、优化器和来源。不自动重复训练。
 - 先核对两批各 18 个终点和最后[两组配对](experiments/v6_check.py)。direct 与 prior 的 compact 各指本组起点。twice 使用源帧外两台写入相机同时验证中心和两侧。不要混用最初 aligned、空间分组 route、双确认终图和历史 v4 的时间与质量。SGX 文件的旧相机缩放说明见 v6。使用[复跑脚本](experiments/v6_run.sh)前检查对应数据与运行根，已验收任务优先只读复查。
 - [v5](docs/V5.md)的 27 个训练终点与更早的暂停记录均作历史对照。
 - v5 本轮已完成 27 个有效模型，首个无优化器更新的 fit 目录属失败记录。有效终点在 trained、competitive/trained、ablate/trained。先读[V5 报告](docs/V5.md)和规划页首。direct 与 prior 的 compact 代表各自初图。保持 v4 固定，核对上次作业后再决定新任务，不自动重训。
