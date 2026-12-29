@@ -3,6 +3,7 @@
 ## 新对话从这里开始
 
 - 12 月 30 日按[工作日志](logs/2026-12-30.md)、[第 63 至 95 节](docs/V7.md)和[正式登记](docs/V7_TEST.md)接续。局部可行性和 joint_bounds 均读取旧开发目标，后者整段共用峰值。二者均不得用于写入和训练。deployed_maps、source_replay 和 returned_score 的输入、相机和指标不能混算。privatego 的六次完整返回均未通过原始微米级门槛，返回相机重放的表另列。看训练状态需逐组核对具体模型、校准与实际读回。
+- O 三组训练权重及优化器已核对，第 117 节为最新训练截面。omap47 和 commonO47 须分别查原始终图与同后处理。继续使用 v7_overview 查看等待与成功，不能把研究组的权重数当作实图数。
 - 先读[清晨判断](docs/V7_MORNING.md)和 [115 至 116 节](docs/V7.md)。72 时刻读图与 losscross 已逐项核对。原始出发图与扩展基底 base 有量化差异，不能直接合并。spreadprotect、movepair 只有几何。仍在 D57 跑的任务以实时回执为准。
 - 第 113 至 114 节和[逐轮复查](results/v7/recovery.html)先看。commonstart11 是同写法首批实际入口。O 与 N 的估值标记不同，不能合看训练损失。returnquality 是 18 时刻，returnwatch 和 spread72 另对比其他写入与独立重访，losscross 逐像素核查。不同曝光的几何与外观分别验收。
 - 从 [第 110 至 112 节](docs/V7.md) 分开核对开发质量 near__two、N/O、K 原生。fitpositions 和 finishpositions 属开发集，不能覆盖旧 54 组。commonstart11 是实际同后处理入口，commonN11 与 commoncheck11 的早期导入失败没有写图。N 从 nmap 看终点，O 从 oaudit 与 omap 分开看。真实重访另看 returnquality、nreturn 及对应折级损伤。
