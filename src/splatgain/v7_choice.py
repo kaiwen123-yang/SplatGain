@@ -55,6 +55,19 @@ class OpticalUpdate(AnchorUpdate):
         nn.init.normal_(self.value[-1].weight,std=.002)
         nn.init.zeros_(self.value[-1].bias)
 
+    def material(self,b,local,variant):
+        return local
+
+    def feedback(self,b,z,r,terms,prior,fixed,variant):
+        return message(b,terms,fixed=fixed,prior=prior)
+
+    def terminal(self,b,z,raw,w,prior,fixed,variant):
+        x,uv,_=schur(b,w,fixed=fixed,prior=prior)
+        return x,uv,None
+
+    def field(self,b,r,x,uv,variant,world):
+        return update(b,r,x,uv,variant)
+
     def votes(self,z,b,statistics,emb,motion,step,variant):
         n=b["px"].size(1)
         probe=self.inspect(z[:,:n]).float()
@@ -100,6 +113,7 @@ class OpticalUpdate(AnchorUpdate):
         optics=self.context(stat)
         z=self.input(torch.cat([b["features"],sight.mean(-2)],-1))
         local=z+self.local(descriptors)*.4+self.view(optics.mean(-2))*.35
+        local=self.material(b,local,variant)
         global_state=self.motion(tokens)+.35*self.view(optics.mean(1))
         z=torch.cat([local,global_state],1)
         for layer in self.layers[:3]:
@@ -120,7 +134,7 @@ class OpticalUpdate(AnchorUpdate):
             filters=attn*available.sum(-2,keepdim=True)*gates.mean(-1)
             fixed=variant=="fixed"
             terms,counter=reweight(b,precision(b,first,filters),stat,p)
-            feed,cost=message(b,terms,fixed=fixed,prior=prior)
+            feed,cost=self.feedback(b,z[:,:n],first,terms,prior,fixed,variant)
             if self.outer or variant=="mute":
                 feed=torch.zeros_like(feed)
                 # The external solver still has all image evidence, but no fitted costs.
@@ -142,9 +156,9 @@ class OpticalUpdate(AnchorUpdate):
             if variant=="neutral":
                 raw=torch.cat([raw[...,:4]*0.,raw[...,4:]],-1)
             w,_=reweight(b,precision(b,raw,filters),stat,prob)
-            x,uv,_=schur(b,w,fixed=fixed,prior=terminal)
+            x,uv,world=self.terminal(b,z[:,:n],raw,w,terminal,fixed,variant)
             out=dict(x=x,uv=uv,mu=terminal[0],prec=terminal[1],initial=prior[0],raw=raw,first=first,
                      predicted=predicted,cost=cost)
             if write:
-                out["field"],out["actions"]=update(b,raw,x,uv,variant)
+                out["field"],out["actions"]=self.field(b,raw,x,uv,variant,world)
             return out

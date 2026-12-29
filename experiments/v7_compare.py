@@ -30,7 +30,7 @@ def compare(d):
 
 def assay(d,stage,root=None):
     rows=read(d/("assay_"+stage+".csv"))
-    modes=("direct","prior")if stage not in ("edge","optics","depthfit","boundary") else ("direct",)
+    modes=("direct","prior")if stage not in ("edge","optics","depthfit","boundary","side") else ("direct",)
     if root:
         verify_group(root,"assay_"+stage,4*len(modes))
     expected=read(OLD/"visibility.csv")
