@@ -3,6 +3,7 @@
 ## 新对话从这里开始
 
 - 12 月 30 日按[工作日志](logs/2026-12-30.md)、[第 63 至 95 节](docs/V7.md)和[正式登记](docs/V7_TEST.md)接续。局部可行性和 joint_bounds 均读取旧开发目标，后者整段共用峰值。二者均不得用于写入和训练。deployed_maps、source_replay 和 returned_score 的输入、相机和指标不能混算。privatego 的六次完整返回均未通过原始微米级门槛，返回相机重放的表另列。看训练状态需逐组核对具体模型、校准与实际读回。
+- 留出评分发布凭据为 7291625f1a8c0af847a27038f0884c7278dd005a。先核验 heldscore 和 opened 签名，未验收时不据部分结果调参。第 97 节把对 protected 的差、对自身 empty 的差和三类编辑像素归因分开。sculpt 的 8 轮另计，不能合并原生速度。
 - 12 月 30 日的留出清单见 [V7_TEST](docs/V7_TEST.md)。campaign 已生成 2,310 张图。使用发布清单的完整提交号核对 opened 签名和 heldscore 终点，已有结果先只读核查。不得按正式留出重新选模型或调整门槛。
 - measured_route 和 neighbors_route 都用相同 18 个时刻和各自的 empty 对照。前者在走廊没有第二层共识，后者另取全体写入邻居。先核对第 94 节的固定像素交叉对照。neighbors 是更早的作业，nearall、naudit、crossverify 与 ntransfer 分开核对。
 - 第 92 节 footprint 使用另一批 24 张配置，和原来的 54 个集合分别报告。moment_field 单图 strict 计一次 288 步，merge 计两次，M 原始图不含该优化。重访 clean 要同时查新增过近和细结构。
