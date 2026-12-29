@@ -30,7 +30,7 @@ def compare(d):
 
 def assay(d,stage,root=None):
     rows=read(d/("assay_"+stage+".csv"))
-    direct_only=("edge","optics","depthfit","boundary","side","reveal","interval","project")
+    direct_only=("edge","optics","depthfit","boundary","side","reveal","interval","project","fastpatch")
     modes=("direct",) if stage in direct_only else ("direct","prior")
     if root:
         verify_group(root,"assay_"+stage,4*len(modes))

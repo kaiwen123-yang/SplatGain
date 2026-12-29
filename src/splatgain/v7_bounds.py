@@ -65,7 +65,7 @@ class Separate(torch.autograd.Function):
 
 def separate(meta,cut):
     return Separate.apply(meta["means2d"],meta["conics"],meta["depths"],meta["opacities"],
-           meta["isect_offsets"],meta["flatten_ids"],cut,meta["tile_size"])
+           meta["isect_offsets"],meta["flatten_ids"],cut.float(),meta["tile_size"])
 
 
 def bounds(F,B,R,target,tolerance,*,coverage=.5):
