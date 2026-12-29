@@ -16,22 +16,22 @@ METHODS=("first","second","third")
 MIX=("joint","pooled","outer","both")
 
 
-def train(d,root):
-    data=read(d/"choice_training.csv")
+def train(d,root,group="choice"):
+    data=read(d/(group+"_training.csv"))
     idx={(r["kind"],r["seed"]):r for r in data}
     assert len(idx)==len(data)==len({r["weights"] for r in data})==18
     packets=read(d/"actions.csv")
     assert len(packets)==len({(t["start"],t["scene"],t["variant"])for t in packets})==600
     for j in TRIALS:
-        group=[idx[k,str(j)]for k in KINDS]
+        cohort=[idx[k,str(j)]for k in KINDS]
         for name in ("prior","schedule","start"):
-            assert len({q[name]for q in group})==1
+            assert len({q[name]for q in cohort})==1
     for t in data:
-        assert int(t["steps"])==648 and int(t["parameters"])==43123572
+        assert int(t["steps"])==648 and int(t["parameters"])==(43123572 if group=="choice" else 43301813)
         assert min(float(t[k])for k in ("trunk","head"))>0
         if root:
             import torch
-            d0=root/"choice/trained"/(t["kind"]+"_"+t["seed"])
+            d0=root/group/"trained"/(t["kind"]+"_"+t["seed"])
             assert sha(d0/"net.pt")==t["weights"]and sha(d0/"curve.csv")==t["history"]
             weights,state=(torch.load(d0/f,weights_only=True,mmap=True,map_location="cpu")for f in ("net.pt","state.pt"))
             assert all(torch.equal(w,state["model"][k])for k,w in weights.items())
@@ -40,7 +40,7 @@ def train(d,root):
             assert all(int(w["step"])==648 for w in state["optimizer"]["state"].values())
     if root:
         verify_group(root,"opticaldata",6)
-        verify_group(root,"choice",26)
+        verify_group(root,group,26)
         for t in packets:
             f=root/"actions"/t["start"]/t["variant"]/t["scene"]/"response.pt"
             assert sha(f)==t["file"]
@@ -67,13 +67,13 @@ def validate(data,keys):
     return result
 
 
-def causes(d,root):
-    rows=read(d/"choice_causes.csv")
+def causes(d,root,group="choice"):
+    rows=read(d/(group+"_causes.csv"))
     assert len(rows)==len(PANEL[:16])*len(VARIANTS)*len(TESTS)
     assert set(q["arm"]for q in rows)==set(TESTS)
     table=validate(rows,[(s,v)for s in PANEL[:16] for v in VARIANTS])
     if root:
-        assert rows==[t for j in range(6)for t in read(root/"choice/results"/f"cause_{j}.csv")]
+        assert rows==[t for j in range(6)for t in read(root/group/"results"/f"cause_{j}.csv")]
     old=read(d/"anchor_causes.csv")
     for r in old:
         key=r["scene"],r["variant"],r["arm"]

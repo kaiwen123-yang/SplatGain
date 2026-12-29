@@ -1,5 +1,7 @@
 # SplatGain v7 独立推理
 
+[下载已验证推理文件](https://github.com/kaiwen123-yang/SplatGain/releases/download/iros-v7-20261229/v7_anchor_joint_11.npz) · [发布页](https://github.com/kaiwen123-yang/SplatGain/releases/tag/iros-v7-20261229) · [精确源码版本](https://github.com/kaiwen123-yang/SplatGain/tree/dd2c156c6a22bdb47bc2ed864a366e04e7fff9a3)
+
 [研究边界](V7.md) · [运行入口](../src/splatgain/v7_service.py) · [权重身份](../results/v7/inference.csv) · [实测读回](../results/v7/example.csv)
 
 这是第二批 AnchorUpdate 的 joint 11 推理文件，42,906,864 参数。研究对照中的第三、第四批仍单独评估。该入口接收 TUM 格式的已配准 640×480 RGB-D，使用每四个匹配位置估计相机、每八个写图、每四十个的最后一个位置不参与跟踪或建图。默认深度单位为 1/5000 m，针孔焦距 525，主点 (319.5, 239.5)。不能直接套到相机内参、深度单位或图像配准不同的设备。一次调用重建一个序列。未做 NX 验收。

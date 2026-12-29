@@ -97,7 +97,7 @@ def cold(d,root,group="cycle"):
             assert sha(artifact(root/group/j/a/s,a))==q["map_id"]
             assert sha(root/group/"views"/s/(a+"_"+j+".csv"))==t["table"]
             assert q["map_id"]==next(t["map_id"]for t in json.loads((root/group/j/a/"checked.json").read_text())if t["scene"]==s)
-    for a in ("go","links","light"):
+    for a in (("go","protected","links") if group=="complete" else ("go","links","light")):
         durations=[]
         for j in range(3):
             group=[t for t in logs if (t["arm"],int(t["rep"]))==(a,j)]
