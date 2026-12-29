@@ -99,6 +99,7 @@ def score_batch(cloud,ctx,cnn,baseline):
     K,V,c,d,valid,edge,lines,lost=ctx
     h,w=c.shape[1:3]
     output,alpha,_=gsplat.rasterization(*cloud[:5],V,K,w,h,packed=False,eps2d=.09,near_plane=.05,
+                   sh_degree=cloud[5] if len(cloud)>5 else None,
                    render_mode="RGB+ED",backgrounds=V.new_full((len(V),3),.05))
     output[lost]=0
     rgb=(255*output[...,:3]).clamp(0,255).byte()
