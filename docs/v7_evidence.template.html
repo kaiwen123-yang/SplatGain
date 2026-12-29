@@ -53,7 +53,7 @@ a{color:var(--b)}
 </head>
 <body>
 <main id="sg7">
-<header><div class="eyebrow">SPLATGAIN　/　IROS　/　V7</div><h1>一张地图，四种责任解释</h1><p class="small">RGB-D 建图实验　·　2026 年 12 月 29 日　·　D57 工作站</p></header>
+<header><div class="eyebrow">SPLATGAIN　/　IROS　/　V7</div><h1>高斯建图中的细结构、重访和误差归因</h1><p class="small">RGB-D 建图实验　·　D57 工作站　·　按同一输入与实际交付核验</p></header>
 <nav aria-label="证据分类" id="tabs"></nav>
 <section class="panel">
 <div class="controls" id="controls"></div>
@@ -86,10 +86,10 @@ function table(header,rows,highlight=""){
  rows.map(r=>'<tr class="'+(highlight===r[0]?"mark":"")+'">'+r.map((t,i)=>i?'<td>'+t+'</td>':'<th scope="row">'+t+'</th>').join("")+'</tr>').join("")+'</tbody></table></div>';
 }
 const labels={compact:"未编辑初图",go:"GOFusion",joint:"联合注意力",pooled:"门控池化",outer:"外置求解",both:"池化＋外置",aligned:"v6 联合注意力",outside:"v6 外置",geometry:"无模型修复",adaptive:"附加优化",v6:"v6 双确认",protected:"protected",links:"links",light:"light"};
-const stages={A:"A　整组删除",B:"B　相机证据＋覆盖保护",C:"C　光学干预",D:"D　共享旧点"};
+const stages={A:"A　整组删除",B:"B　相机证据＋覆盖保护",C:"C　光学干预",D:"D　共享旧点",E:"E　预测操作后果",F:"F　可见点消元",Fs:"F　重标定先验"};
 const seeds={all:"三种子均值",11:"种子 11",29:"种子 29",47:"种子 47"};
 const flags={direct:"普通初图",prior:"保护版初图"};
-const state={tab:"visibility",radius:"3",scene:"all",stage:"app",start:"direct",seed:"all",lap:"all",actor:"joint",series:"scan",clock:"sprint",seq:"0"};
+const state={tab:"visibility",seriesMap:"slope",cameraStudy:"prior_score",probeSeed:"all",studyKey:"h_11",innerScene:"all",pixels:"full",common:"all",radius:"3",scene:"all",stage:"app",start:"direct",seed:"all",lap:"all",actor:"joint",series:"scan",clock:"quiet",seq:"0"};
 function choose(name,label,options){
  if(!Object.hasOwn(options,state[name]))state[name]=Object.keys(options)[0];
  const box=document.createElement("label");
@@ -172,17 +172,162 @@ function fresh(){
  info("首次测试保留所有输入。相机自估组以运动捕捉锚定查询，扫描组位姿来自数据集，沿用 0.256 平移尺度假设。场地与传感器条件不同，分开比较。");
 }
 function clocks(){
- const names={cold:"第一次四段批次",sprint:"CUDA 颜色更新与加载重叠",complete:"公开权重四段批次",independent:"逐个重启的单序列",isolated:"空卡启动，复测整个批次"};
+ const names={cold:"第一次四段批次",sprint:"CUDA 颜色更新与加载重叠",complete:"公开权重四段批次",independent:"逐个重启的单序列",isolated:"空卡启动，复测整个批次",quiet:"空卡准入，逐段进程复测"};
  choose("clock","计时口径",Object.fromEntries(Object.keys(data.times).map(k=>[k,names[k]])));
  choose("seq","质量读回",{0:"四段均值",1:"fr1/desk",2:"fr1/desk2",3:"fr1/xyz",4:"fr1/room"});
- const g=data.times[state.clock],keys=Object.keys(g),multi=state.clock!=="independent";
- return "<h2>"+(multi?"四段冷启动批处理":"每段独立进程冷启动")+"</h2>"+note("每轮 418 次写入、81 个评分视角。切换片段只改变质量表。星号表示该轮采到其他 GPU 进程。")+
+ const g=data.times[state.clock],keys=Object.keys(g),multi=!["independent","quiet"].includes(state.clock);
+ const clean=keys.filter(k=>k!=="go").map(k=>{
+  const z=g[k].runs.map((r,i)=>g.go.runs[i][2]||r[2]?null:g.go.runs[i][0]/r[0]).filter(y=>y!==null);
+  return labels[k]+"　"+(z.length?z.map(y=>num(y,2)+"×").join("、"):"无两侧都未标星的整轮");
+ });
+ return "<h2>"+(multi?"四段冷启动批处理":"每段独立进程冷启动")+"</h2>"+note("每轮 418 次写入、81 个评分视角。切换片段只改变质量表。星号表示该轮采到其他 GPU 进程或无法排除的进程。下表总时间比仍包含标星测量。")+
  table(["路径","第 1 轮 s","第 2 轮 s","第 3 轮 s",multi?"中位 s":"各段中位和 s","时间比","峰值 MiB"],keys.map(k=>[labels[k],...g[k].runs.map(r=>num(r[0],3)+(r[2]?" *":"")),num(g[k].seconds,3),num(g.go.seconds/g[k].seconds,2)+"×",num(Math.max(...g[k].runs.map(r=>r[1])))]))+
+ note("单列同轮双方均未标星的时间比　"+clean.join("　·　"))+
  '<h3>同一批实际交付的地图</h3>'+table(["路径","10 cm %","2 cm %","漏面 %","过近 %","MAE cm","PSNR","SSIM","LPIPS"],keys.map(k=>[labels[k],...g[k].quality[+state.seq].map((x,i)=>num(x,i<6?3:6))]))+
  info(multi?"两套系统均能与下一段跟踪重叠。自研程序共享一次模型装载，外部程序按段启动。此口径不代表单段、同显存或板端速度。":"四个序列每段都重新加载和退出，时间包括进程开销。内存、功耗与板端延迟另行验收。")+
  note("相机与低分辨率写入哈希一致。自研算法另使用同一帧的原分辨率传感器证据。");
 }
-const screens={visibility:["窄结构",visibility],motion:["故障归因",motion],revisit:["重访损伤",revisit],fresh:["六段新数据",fresh],clocks:["时间与代价",clocks]};
+const LAP_INDEX={lap1:0,lap2:1,lap3:2};
+const sceneChoice={all:"所有可比段",lap1:"第一折",lap2:"第二折",lap3:"第三折"};
+function change(x,larger=true,d=0){
+ const cls=x===0?"":(larger?x>0:x<0)?"good":"bad";
+ return '<span class="'+cls+'">'+diff(x,d)+'</span>';
+}
+function enumNames(src){return Object.fromEntries(Object.keys(src).map(k=>[k,k.toUpperCase().replace("_"," · ")]))}
+function fixed(){
+ choose("seriesMap","地图试验",Object.fromEntries(Object.entries(data.groups).map(([k,v])=>[k,v.title])));
+ choose("start","初图",flags);choose("lap","走廊分组",sceneChoice);
+ const q=data.groups[state.seriesMap].items[state.start];
+ const ids=Object.keys(q);
+ const get=v=>state.lap==="all"?total(v.visits):v.visits[LAP_INDEX[state.lap]];
+ const base=get(q.compact);
+ const old=ids.includes("protected")?"protected":ids.includes("original")?"original":ids.includes("set0")?"set0":ids[1];
+ const pick={route_eval:"joint_11",slope:"forward",renew:"posterior_care",partition:"set7",reconfirm:"gate_joint"}[state.seriesMap]||"joint_primary";
+ const best=q[pick]?pick:ids[1];
+ const a=q[best],b=q[old],r=get(a),current=get(b);
+ return "<h2>保住多少中心，又能看见多少完整缝隙？</h2>"+note("对照 "+old+"　→　"+best+"。固定中心来自四个物体片段，切换走廊折只改变第二张表。")+
+ cards(card("3 px 中心",num(a.fixed[0]),"原为 "+num(b.fixed[0])+" / 1,214"),
+       card("3 px 完整通过",num(a.fixed[2]),"原为 "+num(b.fixed[2])+" / 1,214"),
+       card("7 px 完整通过",num(a.fixed[3]),"原为 "+num(b.fixed[3])+" / 5,870"),
+       card("走廊原正确变错",num(r[1]),"对照 "+num(current[1])))+
+ '<h3>同一批固定截面和四段公开物体全图</h3>'+
+ table(["交付条件","中心 3","双侧 3","三点 3","三点 7","10 cm %","2 cm %","漏面 %","PSNR","LPIPS"],
+       ids.map(a=>[a,...q[a].fixed.slice(0,4).map(n=>num(n)),...[0,1,2,4,6].map(i=>num(q[a].quality[i],i===6?5:3))]),best)+
+ '<h3>同一交付策略在真实重访的表现</h3>'+
+ table(["交付条件","修复","损坏","正确净增","漏面变化","过近变化","新过近"],ids.map(k=>{const t=get(q[k]);return [k,num(t[0]),num(t[1]),change(t[2]),change(t[3]-base[3],false),change(t[4]-base[4],false),num(t[5])] }),best)+
+ note("走廊有效分母 "+num(base[6])+"。以同一初图为起点。过近总量下降时仍可能制造新过近。全图百分比按四段等权。")+
+ info(state.seriesMap==="partition"?"set0 是共用坐标的起点。原有高斯改动记 1，前层添加记 2，后层、补孔和学习新增记 4。相加对应同时打开的组合。":"3 px、7 px 指同方向上的像素偏移。三点要在同一张图同时满足中心、两侧深度和前后差。");
+}
+function localization(){
+ const choices={prior_score:"同图切换定位",pose_rebuilt:"重新建图与定位",returned_score:"返回相机重新配对"};
+ choose("cameraStudy","测量对象",Object.fromEntries(Object.keys(data.poses).map(k=>[k,choices[k]])));
+ choose("lap","走廊分组",sceneChoice);
+ const z=data.poses[state.cameraStudy];
+ const lookup=(key,names)=>total(names.map(s=>z[key][s]));
+ const first=Object.keys(z)[0];
+ const current=state.cameraStudy==="prior_score"?"full":first;
+ const group=state.lap==="all"?Object.keys(z[first]):[state.lap];
+ const base=lookup(first,group),a=lookup(current,group);
+ const header=["定位 / 地图","折数","正确 10 cm","正确 2 cm","净增","原正确变错","漏面变化","过近变化","PSNR","LPIPS"];
+ const rows=Object.keys(z).map(k=>{
+   const names=group.filter(s=>z[k][s]);
+   if(!names.length)return [k,0,...Array(8).fill("—")];
+   const y=lookup(k,names),ref=lookup(first,names);
+   return [k,names.length,pct(y[0],y[1]),pct(y[6],y[1]),change(y[2]),num(y[3]),change(y[4]-ref[4],false),change(y[5]-ref[5],false),num(y[9]/names.length,4),num(y[10]/names.length,5)];
+ });
+ return "<h2>换了相机还是改了地图？</h2>"+note("各组以第一行作损伤参考。满三折保留 1,158 个相机时刻，6 个未定位时刻计为空。")+
+ (state.cameraStudy==="prior_score"?cards(card("原 X1",pct(base[0],base[1]),num(base[1])+" 个有效读数"),
+ card("前一帧配准",pct(a[0],a[1]),diff(100*(a[0]-base[0])/base[1],3)+" 个百分点"),
+ card("正确读数净增",diff(a[2]),"原正确变错 "+num(a[3])),card("漏面变化",diff(a[4]-base[4]),"过近变化 "+diff(a[5]-base[5]))):"")+
+ '<h3>完整有效像素计数，图像指标按折平均</h3>'+table(header,rows,current)+
+ info(state.cameraStudy==="prior_score"?"identity 为原离线 X1。first、second 每次只向一圈写入图配准，full 同时对准两圈，reverse 使用反向修正，witness 再用更早的帧核对。相机改变时地图文件完全固定。":state.cameraStudy==="pose_rebuilt"?"seed 只重建初图，net 增加同一网络的写入。列名末尾 identity 和 full 指定位方式。重建另有相同输入的重复对照。":"外部导出位置可能超过原先微米级的匹配门槛。该组把返回的相机也交给自研系统。只对同分辨率、相同交付折比较。")+
+ note("本页不混入使用查询深度的相机敏感性诊断。离线估计使用时序上的非查询信息，无独立真实位姿。");
+}
+function cue(){
+ choose("probeSeed","G 模型",seeds);
+ const seedsUsed=state.probeSeed==="all"?Object.keys(data.probes):[state.probeSeed];
+ const names=["联合","去双层线索","帧内改均值","同址跨相机均值","关物理反馈","另训池化","另训外置","局部小网络"];
+ const values=names.map((n,i)=>mean(seedsUsed.map(j=>data.probes[j][i])));
+ return "<h2>普通池化为何仍有竞争力？</h2>"+note("内部四个物体。后层平均精度 AP 越高越好。前五项只改同一模型的输入或执行，后三项单独训练。")+
+ '<div class="two"><div><h3>后层识别 AP，显示为百分数</h3>'+values.map((x,i)=>
+ '<div class="signal"><span>'+names[i]+'</span><span class="band"><i style="width:'+Math.min(100,100*x[0]/.30)+'%;background:var('+(i===0?"--a":"--b")+')"></i></span><strong>'+pct(x[0],1)+'</strong></div>').join("")+
+ note("横轴从 0 到 30%。门控池化仍保留逐点特征和物理约束。")+'</div><div><h3>逐种子核对 AP</h3>'+
+ table(["执行","11","29","47"],names.map((n,i)=>[n,...Object.values(data.probes).map(r=>num(r[i][0],5))]),names[0])+'</div></div>'+
+ info("删除显式几何特征会破坏识别。已训网络对帧内选择也很敏感，但三个种子重新训练的池化都没有落后。")+
+ '<h3>混合扰动后的四类判断</h3>'+restored();
+}
+function restored(){
+ choose("effectKey","恢复与修图",Object.fromEntries(Object.keys(data.effects).map(k=>[k,k])));
+ const rows=data.effects[state.effectKey];
+ const evals=Object.keys(rows).map(k=>{
+   const m=rows[k].matrix;
+   const r=[0,1,2,3].map(i=>m[5*i]/sum(m.slice(4*i,4*i+4)));
+   return [labels[k]||k,pct(avg(r),1),...r.map(v=>pct(v,1)),num(rows[k].mm,3)];
+ });
+ return table(["模型","平均召回","稳定","相机","旧点","缺失","平移 mm"],evals,labels.joint)+
+ note("真实写入上施加已知扰动，按八种恢复组合区分主因。修图建议的训练目标是改进参考面，直接拿它判断扰动来源时要考虑两个任务的差别。");
+}
+function internal(){
+ choose("studyKey","模型与种子",enumNames(data.studies));
+ const rows=data.studies[state.studyKey];
+ const index=Object.keys(rows.protected);
+ choose("innerScene","内部验证物体",Object.fromEntries([["all","四个物体合计"],...index.map(k=>[k,k])]));
+ const pick=key=>state.innerScene==="all"?index.map(s=>rows[key][s]):[rows[key][state.innerScene]];
+ function values(key){const r=pick(key);return [total(r),mean(r)]}
+ const [r,b]=values("joint_primary"),o=values("protected")[0];
+ const stats=Object.keys(rows).map(k=>{
+  let [s,m]=values(k);
+  return [k,s[1]?num(s[0])+" / "+num(s[1]):"—",s[3]?num(s[2])+" / "+num(s[3]):"—",pct(s[4],s[5]),num(s[6]),num(s[8]),num(s[9]),pct(s[14],s[13]),pct(s[12],s[13]),num(m[21],3),num(m[23],5)];
+ });
+ return "<h2>同一候选在内部物体上表现如何？</h2>"+note("已用于开发判断的四个物体。固定参考、相同输入，在封存的实际地图上评测。无有效物体截面时保留空项。")+
+ cards(card("联合 3 px",r[1]?num(r[0])+" / "+num(r[1]):"—","protected "+num(o[0])),
+       card("联合 7 px",r[3]?num(r[2])+" / "+num(r[3]):"—","protected "+num(o[2])),
+       card("物体 2 cm",pct(r[4],r[5]),"全图 "+pct(r[15],r[13])),card("平坦截面损伤",num(r[8]),"3 px，纹理 "+num(r[6])))+
+ '<h3>三点命中、原来正确的实体损伤与实际图像</h3>'+
+ table(["交付","3 px","7 px","物体 2 cm","纹理损伤","平坦损伤","外环过近","全图 10 cm","漏面","PSNR","LPIPS"],stats,"joint_primary")+
+ info("same 采用共同的原写法，primary 为预先登记的主更新，open 取消跨组限制，center 仅居中收缩。stereo 额外加入四次立体候选优化。几何按像素合计，图像指标按物体平均。");
+}
+function resolution(){
+ choose("pixels","后端图像宽度",{low:"160 px",half:"320 px",full:"640 px"});
+ const z=data.resolution[state.pixels],scenes=Object.keys(z.go);
+ choose("common","完整返回的片段",Object.fromEntries([["all","可比片段均值"],...scenes.map(k=>[k,k])]));
+ const chosen=state.common==="all"?scenes:[state.common];
+ return "<h2>控制分辨率后的几何和外观</h2>"+note("同一批估姿和写入相机，外部程序每段每档两次。低分辨率后端仍共用原始分辨率估姿。")+
+ info(state.pixels==="full"?"仅有三个共同片段。fr1/desk2 两次均只返回 77/78 次写入。四组末帧复现也未通过，不补成完整分数。":"四个片段均完成。")+
+ table(["方法","段数","10 cm %","2 cm %","漏面 %","过近 %","PSNR","SSIM","LPIPS"],Object.entries(z).map(([k,v])=>[{go:"GOFusion",sensor:"自研，去匹配",links:"自研，带匹配"}[k],chosen.length,
+  ...mean(chosen.map(s=>v[s])).map((x,i)=>num(x,i<5?4:5))]))+
+ note("几何成功与渲染质量分开。此处记录已交付地图，没有同步计入同一次独立时钟。")+
+ '<h3>网络计算，四物体 × 三轮</h3>'+table(["实现","中位秒","同轮对照倍数","其他进程峰值","类别变化","3 px 最大差","7 px 最大差","10 cm 最大差 / 百分点"],
+ Object.entries(data.networkTime).map(([k,v])=>[k,num(v[0],3),num(v[1],3)+"×",num(v[2]),num(v[3]),num(v[4]),num(v[5]),num(v[6],6)]))+
+ note("dynamic 为原计算，static 是定长分组，graph 重放 CUDA 图。类别与读图差异相对首次原计算。速度均为预装后的网络部分，训练任务同时占用 GPU。");
+}
+function held(){
+ const src=data.held;
+ const places=Object.keys(src.protected);
+ choose("heldFamily","模型",{G:"G · 物体几何",H:"H · 颜色参与求解",I:"I · 区分恢复与效用"});
+ choose("heldSeed","随机种子",seeds);
+ const modes={primary:"主更新",same:"相同旧规则"};
+ if(state.heldFamily!=="G")modes.stereo="补充立体优化";
+ choose("heldMode","修改方式",modes);
+ const names=[...new Set(places.map(x=>x.split("_")[0]))];
+ choose("heldPlace","登记位置",Object.fromEntries([["all","全部 11 个有效物体"],...names.map(n=>[n,n+" · 组内合计"]),...places.map(k=>[k,k])]));
+ const use=places.filter(s=>state.heldPlace==="all"||state.heldPlace===s||s.startsWith(state.heldPlace+"_"));
+ const suffix="_"+state.heldMode;
+ const models=Object.keys(src).filter(k=>k.startsWith(state.heldFamily+"_11_")&&k.endsWith(suffix));
+ const items=["protected","analytic","analytic_direction","go160","go640",...models];
+ function stats(k){
+   const repeated=models.includes(k)&&state.heldSeed==="all";
+   const list=repeated?["11","29","47"].map(j=>k.replace("_11_","_"+j+"_")):[models.includes(k)?k.replace("_11_","_"+state.heldSeed+"_"):k];
+   const count=use.map(s=>mean(list.map(t=>src[t][s])));
+   const x=total(count),m=mean(count),acc=(a,b)=>b?num(a,repeated?1:0)+" / "+num(b):"—";
+   return [models.includes(k)?(labels[k.split("_")[2]]||k.split("_")[2]):(labels[k]||k),acc(x[0],x[1]),acc(x[2],x[3]),pct(x[4],x[5]),num(x[8]),num(x[9]),pct(x[14],x[13]),pct(x[12],x[13]),num(m[21],3),num(m[23],5)];
+ }
+ return "<h2>登记的留出物体</h2>"+note("固定 18 张写入和 6 张查询。三种子先在同一物体平均计数。几何按像素合并，图像质量按物体等权。")+
+ table(["系统","3 px","7 px","物体 2 cm","平坦损伤","外环过近","全图 10 cm","漏面","PSNR","LPIPS"],items.map(stats),labels.joint)+
+ info("lobby_pterodactyl 缺独立内参，保留 NA。四个场地目录与本批训练目录不重合，早先开发用过部分同地点的其他物体。本组使用给定相机，不能说明自主跟踪效果。");
+}
+const screens={visibility:["1,214 个中心",visibility],fixed:["跨圈与细缝",fixed],cue:["池化与归因",cue],internal:["内部物体",internal],localization:["读图相机",localization],resolution:["同分辨率",resolution],clocks:["时间与代价",clocks],revisit:["历代重访",revisit],motion:["早期受控故障",motion],fresh:["早期六段",fresh]};
+if(Object.keys(data.held).length)screens.held=["登记留出",held];
 for(const [id,[title]]of Object.entries(screens)){
  const b=document.createElement("button");b.type="button";b.textContent=title;b.dataset.id=id;
  b.addEventListener("click",()=>{state.tab=id;draw()});nav.append(b);

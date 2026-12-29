@@ -59,6 +59,9 @@ def lifecycle():
              ("B",V7,"veto_{m}",["compact",*NETS]),
              ("C",V7,"actionmap_{m}",["compact",*NETS]),
              ("D",V7,"world_{m}",["compact",*NETS]),
+             ("E",V7,"decision_{m}",["compact",*NETS]),
+             ("F",V7,"visible_{m}",["compact",*NETS]),
+             ("Fs",V7,"rescaled_{m}",["compact",*NETS]),
              ("app",V7,"products_{m}",["compact","protected","links","light"])]
     output={}
     for code,base,name,arms in sources:
@@ -82,7 +85,8 @@ def lifecycle():
 
 def confusion():
     result={}
-    for code,file in (("A","causes"),("B","anchor_causes"),("C","choice_causes"),("D","material_causes")):
+    for code,file in (("A","causes"),("B","anchor_causes"),("C","choice_causes"),("D","material_causes"),
+                     ("E","value_causes"),("F","graph_causes"),("Fs","scaled_causes")):
         data=rows(V7/(file+".csv"))
         chart={}
         for a in NETS:
@@ -114,7 +118,7 @@ def generalization():
 
 def clocks():
     out={}
-    for key in ("cold","sprint","complete","independent","isolated"):
+    for key in ("cold","sprint","complete","independent","isolated","quiet"):
         file=V7/(key+"_maps.csv")
         if not file.exists():
             continue
@@ -125,16 +129,17 @@ def clocks():
             group=[q for q in table if q["arm"]==a]
             assert len(group)==12
             rounds=[]
+            separate=key in ("independent","quiet")
             for j in range(3):
                 sub=[q for q in group if int(q["rep"])==j]
                 assert len(sub)==4
-                if key=="independent":
+                if separate:
                     duration=sum(float(q["process_s"])for q in sub)
                 else:
                     assert len({q["batch_s"]for q in sub})==1
                     duration=float(sub[0]["batch_s"])
                 rounds.append([round(duration,6),max(float(q["peak_mib"])for q in sub),max(int(q["other"]) for q in sub)])
-            if key=="independent":
+            if separate:
                 total=sum(median(float(q["process_s"])for q in group if q["scene"]==s)for s in {q["scene"]for q in group})
             else:
                 total=median(t[0]for t in rounds)
@@ -149,7 +154,9 @@ def clocks():
 
 
 def main(check=False):
-    payload=dict(profiles=profiles(),motion=confusion(),maps=lifecycle(),fresh=generalization(),times=clocks())
+    from experiments.v7_reviewdata import reviewed
+    payload=dict(profiles=profiles(),motion=confusion(),maps=lifecycle(),fresh=generalization(),times=clocks(),
+                 **reviewed(V7,rows))
     body=json.dumps(payload,ensure_ascii=False,separators=(",",":"),allow_nan=False)
     assert "<" not in body and "http" not in body
     template=(ROOT/"docs/v7_evidence.template.html").read_text(encoding="utf8")
