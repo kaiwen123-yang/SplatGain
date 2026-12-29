@@ -81,7 +81,10 @@ def sources(d,root):
 def training(d,root,group):
     local=group.endswith("_local")
     optical=group.startswith("comp_")
+    causal=group.startswith("rest_")
     active=("joint","pooled","outer","both","features","noexchange")if optical else KINDS
+    if causal:
+        active=("joint","pooled","outer","both","detached","untaught")
     kinds=("local",)if local else active
     episodes=read(d/(group+"_models.csv"))
     actual={(v["kind"],int(v["seed"])):v for v in episodes}
@@ -97,9 +100,13 @@ def training(d,root,group):
         for k in kinds:
             rec=actual[k,j]
             counts=("274202","43627918") if optical else ("170774","43185858")
+            if causal:
+                counts=("278314","43853726")
             assert rec["steps"]=="9600" and rec["parameters"]==counts[int(not local)]
             if root:
-                if optical:
+                if causal:
+                    from experiments.v7_restoration import verify
+                elif optical:
                     from experiments.v7_competition import verify
                 else:
                     from experiments.v7_owner import verify
@@ -120,7 +127,7 @@ def training(d,root,group):
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("--live",action="store_true")
-    p.add_argument("--part",choices=("inputs","owner_fit","owner_local","comp_fit","comp_local"),required=True)
+    p.add_argument("--part",choices=("inputs","owner_fit","owner_local","comp_fit","comp_local","rest_fit","rest_local"),required=True)
     a=p.parse_args()
     root=Path(os.environ["SG_RUN"])if a.live else None
     d=root/"results" if root else PUBLIC

@@ -2,6 +2,7 @@
 
 ## 新对话从这里开始
 
+- 先核对 [G 实图失败与 I 设计](docs/V7.md) 第 39 至 42 节。G、H、I 终点分别在 ownership、competition、restoration。探针 effects 的 policy 和 restoration 分开计，前者监督的是实图可改进操作。先读 restpilot2、routecont 及对应训练和评分回执。最早的 restpilot 浮点阈值不用于决定外置控制是否进入中途求解。不得用开发集或局部梯度通过宣布三项创新成立。
 - 公开第二批 11 号的[串行与跨段复跑](docs/V7_REPLAY.md)单列。全分辨率外部 11 段通过写入验收，和原低分辨率对照均须纳入留出。参照[第 38 节](docs/V7.md)、[查询隔离约定](docs/V7_TEST.md)。维护 serviceclock 及 compmapaudit 的实际接续回执。
 - 此前读[第 33 至 37 节](docs/V7.md)和[对象登记](docs/V7_TEST.md)。ownership 与 competition 是两批不同的真实对象模型，前者可用 11 号在四个内部物体校准，后者另加颜色项。D57 遗留的 photo、comppilot、birthunit、resolution、route 都有独立修正记录。route_eval 首批五个名字不符的目录必须留存，routecont 接续成功回执，先读各日志确定是否需要补测。用相同帧相同分辨率时保留 desk2 的两次原始失败。所有大模型以真实交付和负例为准。
 - 先核对 [v7 真实对象分组](docs/V7_TEST.md)、[第 22 至 27 节](docs/V7.md)及[唯一规划](docs/IROS_SYSTEM.md)。预发布对应第二批 11 号。精确消元 graph、scaled、第五批价值预测与新的相邻像素模型是不同制图路径。单独进程复测为 3.18 倍。不要把快速版计时套到数百步的光学拟合上。
