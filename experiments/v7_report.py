@@ -158,6 +158,13 @@ def main(check=False):
     from experiments.v7_twostage_data import optics
     payload=dict(profiles=profiles(),motion=confusion(),maps=lifecycle(),fresh=generalization(),times=clocks(),
                  **reviewed(V7,rows),**optics(V7,rows))
+    # Every method in each optical panel is defined on the same four scenes.
+    # Store identifiers once, keeping the exact numbers and original ordering.
+    for group in payload["optical"].values():
+        for key,series in group.items():
+            order=tuple(next(iter(series.values())))
+            assert len(order)==4 and all(tuple(rows)==order for rows in series.values())
+            group[key]=[order,{name:list(row.values())for name,row in series.items()}]
     body=json.dumps(payload,ensure_ascii=False,separators=(",",":"),allow_nan=False)
     assert "<" not in body and "http" not in body
     template=(ROOT/"docs/v7_evidence.template.html").read_text(encoding="utf8")

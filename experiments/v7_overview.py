@@ -11,7 +11,7 @@ from experiments.v7_protocol import ACTORS,ORDER,SEEDS,HELD,arms,stages
 
 PREFIX={"G":"owner","H":"comp","I":"rest","J":"consequence"}
 EXTRA={"K":("aperture_fit",5),"L":("observed_fit",5),"M":("interdependent",4),
-       "N":("countervalue",6)}
+       "N":("countervalue",6),"O":("executed",6)}
 J=("blind","both","joint","outer","pooled","unsupervised","local")
 BASES=(
  ("registered maps","campaign","registered_campaign"),
@@ -36,6 +36,21 @@ BASES=(
  ("shape IDs","spositions","sculpt_positions"),
  ("new coverage","deposit","deposit_field"),
  ("coverage IDs","dpositions","deposit_positions"),
+ ("gap caps","gapbudget","gap_field"),
+ ("gap IDs","gappositions","gap_positions"),
+ ("supported fit","surface","supported_field"),
+ ("fit IDs","fitpositions","fit_positions"),
+ ("footprint after fit","finishshape","finish_field"),
+ ("final IDs","finishpositions","finish_positions"),
+ ("old-surface policy","keepstudy","keep_field"),
+ ("native feedback","krepeat","native_support"),
+ ("executed targets","truecredit","physical_teacher"),
+ ("quality transfer","returnquality","return_quality"),
+ ("other-times writes","returnwatch","return_watch_build"),
+ ("other-times reads","returnwatch","return_watch_score"),
+ ("spread writes","spread72","spread_build"),
+ ("spread reads","spread72","spread_score"),
+ ("paired revisit geometry","losscross","loss_cross"),
 )
 
 
@@ -144,13 +159,22 @@ def snapshot(root):
         jobs[f"N training {j}"]=job_info(book,"nfit"+str(j),"countervalue_"+str(j),live)
         jobs[f"N models {j}"]=dict(tag="naudit"+str(j),state=state(book,"naudit"+str(j),live))
         jobs[f"N maps {j}"]=job_info(book,"nmap"+str(j),"counter_field_"+str(j),live)
+        jobs[f"N effects {j}"]=job_info(book,"nvalue"+str(j),"counter_values_"+str(j),live)
+        jobs[f"N revisit {j}"]=job_info(book,"nreturn"+str(j),"counter_visit_"+str(j),live)
+        jobs[f"O training {j}"]=job_info(book,"ofit"+str(j),"executed_"+str(j),live)
+        jobs[f"O models {j}"]=dict(tag="oaudit"+str(j),state=state(book,"oaudit"+str(j),live))
+        jobs[f"O maps {j}"]=job_info(book,"omap"+str(j),"executed_field_"+str(j),live)
+        for family in ("N","O"):
+            label="commonstart11"if j==11 and family=="N"else "common"+family+str(j)
+            jobs[f"Common {family} {j}"]=job_info(book,label,"common_"+family.lower()+"_"+str(j),live)
         if j!=11:
             for name,tag,group in (("revisit H","fieldH","field_h_"),("revisit I","fieldI","field_i_"),
                                  ("revisit J","jtransfer","earned_")):
                 jobs[f"{name} {j}"]=job_info(book,tag+str(j),group+str(j),live)
     for key in ("compfit","compaudit","restfit","restaudit","jfit","kaudit47","laudit47","maudit47",
                "fieldauditH11","compverify","withdrawtest","haloaudit","liveclockaudit","kclockaudit",
-               "regaudit","naudit","crossverify","nrecheck11","sculptcheck","deptest","nunit","nctest","npilot"):
+               "regaudit","naudit","crossverify","nrecheck11","sculptcheck","deptest","nunit","nctest","npilot",
+               "gapverify","surfacecheck","finishcheck","keepcheck","trueaudit","ounit","opilot","krepeatunit"):
         jobs[key]=dict(tag=key,state=state(book,key,live))
     registry=external(book)
     registry["opened"]=(root/"object_study/registered/opened.json").exists()

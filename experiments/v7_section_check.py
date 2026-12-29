@@ -14,6 +14,9 @@ OLD=("candidate","network","strict")
 BRANCHES=("joint","joint2","joint4","joint8","geometry8","peak8","observed8","joint8_boost")
 ADD=("joint","minimum","fixed","rotate","broad","relaxed","front","rear","outside","hole","empty")
 SETTINGS={
+    "gap_positions":{"gap_field":{k+"__empty":tuple(k+"__"+a for a in
+           ("empty","joint","tight","adaptive","wide","zero","tight_roll","wide_roll"))
+          for k in ("network_joint8","network_joint8_boost","candidate_joint8","strict")}},
     "fit_positions":{"supported_field":{
         "network":("network",*(f"{k}_{step}"for k in ("network_strict","network_constrained","eight_constrained",
                   "eight_adaptive","filled_constrained","tight_adaptive","tight_constrained")for step in (6,12,24,48))),

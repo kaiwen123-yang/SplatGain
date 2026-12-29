@@ -67,6 +67,12 @@ a{color:var(--b)}
 "use strict";
 (()=>{
 const data=JSON.parse(document.getElementById("evidence").textContent);
+for(const pair of Object.values(data.optical)) {
+ for(const [group,[order,series]] of Object.entries(pair)) {
+   pair[group]=Object.fromEntries(Object.entries(series).map(([method,values])=>
+     [method,Object.fromEntries(order.map((key,index)=>[key,values[index]]))]));
+ }
+}
 const by=id=>document.getElementById(id);
 const nav=by("tabs"), controls=by("controls"), view=by("view");
 const num=(x,d=0)=>Number(x).toLocaleString("zh-CN",{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -337,10 +343,10 @@ function transfers(){
  note("格线对准要求同一像素方向和间距。最后一步已经放宽为中心被任一方向选中。")+'</div><div><h3>相机换成真实查询位置后的诊断</h3>'+
  a.map((v,i)=>bar(v,m[i],c[0],i>=3?"var(--c)":"var(--b)")).join("")+
  note("后两行需要已知的参考信息，只测层的可用性。"+num(m[5])+" 个原截面为对角线。")+
- '<h3><a href="positions.html">逐位置核对修复与退步</a></h3>'+info("其他位置也可能改到相同的高斯。流程末端计数与交付图的真实命中分开。")+'</div></div>';
+ '<h3><a href="positions.html">原始 54 组</a>　<a href="recovery.html">从开孔到补面逐位置核对</a></h3>'+info("其他位置也可能改到相同的高斯。流程末端计数与交付图的真实命中分开。")+'</div></div>';
 }
 function optical(){
- if(!state.optKey)state.optKey="K · 11";
+ if(!state.optKey)state.optKey="终图与光学矩";
  choose("optKey","写图方案",enumNames(data.optical));
  choose("optGroup","分母",{fixed:"原固定中心",inner:"内部物体全部截面"});
  const z=data.optical[state.optKey][state.optGroup];
@@ -351,7 +357,7 @@ function optical(){
  const fetchGroup=a=>group.map(s=>z[a][s]);
  const base=total(fetchGroup(compareTo)),fixed=state.optGroup==="fixed";
  const show=[...Object.keys(z)];
- const names={network:"M 直接",network_joint8:"M 加八轮形状",network_joint8_boost:"M 八轮后补矩",network_peak8:"M 只改峰八轮",network_geometry8:"M 只改中心及轴八轮",candidate_joint8:"候选加八轮形状",strict:"离线严格拟合",joint_flex:"联合连续峰值",joint_swapped:"同量置换",candidate:"增补起点",protected:"保护起点",geometry:"解析后层",joint_direct:"联合直接写图",joint_align:"直接写后精修",joint_shared:"联合共享峰值",pooled_shared:"池化共享峰值",outer_shared:"外解共享峰值",joint_guard:"联合保覆盖",joint_calibrated:"联合重标定",masked:"三点均需入块",adjacent:"只要求中心入块",full:"全幅侧点",flex:"放宽侧点间隔",write:"真实写入相机"};
+ const names={near__two:"保面后调矩",extended__two:"48 步后调矩",filled__two:"全补后调矩",tight__two:"24 步后调矩",near__source:"保面未调矩",network:"M 直接",network_joint8:"M 加八轮形状",network_joint8_boost:"M 八轮后补矩",network_peak8:"M 只改峰八轮",network_geometry8:"M 只改中心及轴八轮",candidate_joint8:"候选加八轮形状",strict:"离线严格拟合",joint_flex:"联合连续峰值",joint_swapped:"同量置换",candidate:"增补起点",protected:"保护起点",geometry:"解析后层",joint_direct:"联合直接写图",joint_align:"直接写后精修",joint_shared:"联合共享峰值",pooled_shared:"池化共享峰值",outer_shared:"外解共享峰值",joint_guard:"联合保覆盖",joint_calibrated:"联合重标定",masked:"三点均需入块",adjacent:"只要求中心入块",full:"全幅侧点",flex:"放宽侧点间隔",write:"真实写入相机"};
  const result=show.map(k=>{
    const v=fetchGroup(k),s=total(v),m=mean(v);
    return [names[k]||k,num(s[0]),num(s[2]),num(s[4]),change(s[5]-base[5],false),change(s[6]-base[6],false),
@@ -373,7 +379,7 @@ function measured(){
  return "<h2>相机、旧高斯和缺面能否分清？</h2>"+
  note("前五列用混合扰动，四类分别计算召回率。校正前平移 "+num(t[0],3)+" mm，旋转 "+num(t[2],3)+" mrad。后层精确率和召回率使用自然写入。")+
  table(["模型","平均 %","无变化 %","相机 %","旧面 %","缺面 %","平移 mm","旋转 mrad","后层精确率","后层召回","正确侧点"],tableData,labels.joint)+
- info("符合同一射线的几何结果才会计入真实地图。判别后层时，两个候选都不可靠也要计入误判。K、L、M 使用同一组内部物体和受控干预。M 的池化仍有物理权重，普通池化对照见 L。");
+ info("符合同一射线的几何结果才会计入真实地图。判别后层时，两个候选都不可靠也要计入误判。K、L、M、N、O 使用同一组内部物体和受控干预。M 的池化仍有物理权重，普通池化对照见 L。");
 }
 function compiled(){
  const src=data.compiled,places=Object.keys(src.joint6);

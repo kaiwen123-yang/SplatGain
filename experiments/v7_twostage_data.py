@@ -24,9 +24,9 @@ def optics(root,read):
             loss[radius+"_"+s]=[chain,alternatives]
     assert loss["3_all"][0][0]==1214 and loss["7_all"][0][0]==5870
     observed={}
-    for name in ("aperture","observed","interdependent","countervalue"):
+    for name in ("aperture","observed","interdependent","countervalue","executed"):
         for j in ("11","29","47"):
-            values=get(name+("_"if name in ("interdependent","countervalue")else "_fit_")+j+"_validation")
+            values=get(name+("_"if name in ("interdependent","countervalue","executed")else "_fit_")+j+"_validation")
             if not values:
                 continue
             out=[]
@@ -38,12 +38,16 @@ def optics(root,read):
                 out.append([k,matrix,grouped(real,{},("rear_n","rear_hit","rear_pred","center_hit","side_hit")),
                       [round(mean(float(t[a])for t in mixed)*factor,6)
                               for a,factor in (("before_t",10),("after_t",10),("before_r",5),("after_r",5))]])
-            observed[dict(aperture="K",observed="L",interdependent="M",countervalue="N")[name]+" · "+j]=out
+            observed[dict(aperture="K",observed="L",interdependent="M",countervalue="N",executed="O")[name]+" · "+j]=out
     sources={"写入中点":"virtual_map","扩展侧点":"halo_field","两端复核":"withdrawal"}
     for family,tag in (("K","aperture"),("L","observed"),("M","interaction")):
         for j in ("11","29","47"):
             sources[family+" · "+j]=tag+"_field_"+j
     extra={
+        "终图与光学矩":("finish_field","network center__two geometric__two adaptive__source adaptive__two tight__two near__source near__two extended__two filled__two short__two"),
+        "保留旧面":("keep_field","network near__end near__appearance near__half near__guard near__shared near__roll near__strict near__lock near__fixed"),
+        "同写法 N · 11":("common_n_11","analytic__finish M__finish M_pool__finish L_outer__finish joint__finish pooled__finish outer__finish both__finish scrambled__finish passive__finish"),
+        "组合监督 O · 11":("executed_field_11","joint_empty joint_flex joint_swapped pooled_flex outer_flex both_flex linear_flex misaligned_flex"),
         "单图光学矩":("moment_field","strict strict_twice_two strict_twice_duplicate network network_twice_two merge_twice"),
         "联合形状求解":("sculpt_field","strict network candidate_joint8 network_joint network_joint2 network_joint4 network_joint8 network_peak8 network_geometry8 network_observed8 network_joint8_boost strict_joint8"),
         "覆盖与补面":("deposit_field","network network_joint8 network_joint8__empty network_joint8__joint network_joint8__minimum network_joint8__front network_joint8__rear network_joint8__flat network_joint8__tint network_joint8__broad candidate_joint8__joint strict__joint"),

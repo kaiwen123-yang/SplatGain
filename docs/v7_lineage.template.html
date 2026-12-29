@@ -47,6 +47,10 @@ aside{margin:0}
 .chip{font-size:13px}
 .letter{letter-spacing:.1em;font-size:13px;color:var(--blue);font-weight:650}
 article{min-width:0}
+.sequence{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}
+.sequence th,.sequence td{padding:6px 2px;text-align:center;border-bottom:1px solid var(--line);font-weight:500;overflow-wrap:anywhere}
+.sequence th:first-child{text-align:left;width:39%}
+@media(max-width:400px){.sequence{font-size:12px}.sequence th:first-child{width:32%}}
 @media(max-width:560px){.cards{gap:8px}.stat{padding-left:6px}.row{font-size:13px}.note{line-height:1.65}.chip{font-size:12px}.switch{gap:5px}.switch button{padding-inline:6px}}
 </style>
 </head>
@@ -75,7 +79,7 @@ article{min-width:0}
 </section>
 <footer>
 <p>编号是同半径、同片段、同视角内的固定序号。前后差要求两侧分别比中心远超过 10 cm，三条深度误差各不超过 10 cm。缺少返回与画错深度分开。多种失败同时出现时按中心、侧点、前后差的顺序归类。</p>
-<p><a href="lineage_3.csv">3 px 原表</a>　<a href="lineage_7.csv">7 px 原表</a>　<a href="lineage_summary.csv">分类统计</a>　<a href="evidence.html">全局证据</a>　<a href="../../docs/V7.md">方法与边界</a></p>
+<p><a href="lineage_3.csv">3 px 原表</a>　<a href="lineage_7.csv">7 px 原表</a>　<a href="lineage_summary.csv">分类统计</a>　<a href="positions.html">历史 54 组</a>　<a href="recovery.html">新版逐轮读回</a>　<a href="evidence.html">全局证据</a>　<a href="../../docs/V7.md">方法与边界</a></p>
 </footer>
 </main>
 <script type="application/json" id="data">@@LINES@@</script>
@@ -114,13 +118,26 @@ article{min-width:0}
  add("error","全部起始状态","all");
  classes.forEach((name,i)=>add("error",name,i));
  names.forEach(k=>{add("first",D.arms[k],k);add("second",D.arms[k],k)});
- by("first").value="v6";by("second").value="halo_field__colour_gain";
+ by("first").value="v6";by("second").value=D.compare||"halo_field__colour_gain";
  const stat=(label,value)=>'<div class="stat"><small>'+label+'</small><b>'+decimal(value)+'</b></div>';
  const bar=(name,v,n)=>'<div class="row '+(name==="通过"?"pass":"")+'"><span>'+name+'</span><span class="track"><i style="width:'+100*v/Math.max(n,1)+'%"></i></span><b>'+decimal(v)+'</b></div>';
  const triad=["侧点 A","中心","侧点 B"];
  function inspect(v,name){
   let html=triad.map((s,i)=>{const h=hint(v,i);return '<div class="ray"><span class="chip">'+s+'</span><strong class="'+(h===2?"good":"bad")+'">'+["缺失","过近","正确","过远"][h]+'</strong></div>'}).join("");
   return '<article><h3>'+name+'</h3><div class="rays">'+html+'</div><p class="walk"><b>'+classes[classify(v)]+'</b>　'+((v&64)?"前后差通过":"前后差未通过")+((v&128)?"　三点均在 2 cm 内":"")+'</p></article>';
+ }
+ function history(t){
+   if(!D.path)return "";
+   const rows=D.path.map(k=>{
+      const v=field(t,k);
+      const cells=[0,1,2].map(i=>{
+         const q=hint(v,i);
+         return '<td class="'+(q===2?"good":"bad")+'">'+["缺失","过近","正确","过远"][q]+"</td>";
+      }).join("");
+      return '<tr><th scope="row">'+D.arms[k]+'</th>'+cells+'<td class="'+(ok(v)?"good":"bad")+'">'+(ok(v)?"通过":"未过")+"</td></tr>";
+   });
+   return '<div class="data"><h3>同位置的逐轮变化</h3><table class="sequence"><thead><tr><th scope="col">步骤</th><th scope="col">侧点 A</th><th scope="col">中心</th><th scope="col">侧点 B</th><th scope="col">形状</th></tr></thead><tbody>'+rows.join("")+"</tbody></table>"+
+     '<p class="note">v6 是历史参照。M 之后按八轮开孔、补矩、补面、限制、24 步调整以及最终调矩列出实际结果。其余对照可在上方选择。</p></div>';
  }
  let chosen=[];
  function show(index){
@@ -134,7 +151,7 @@ article{min-width:0}
    const failures=triad.map((s,i)=>s+" "+reason[hint(group(t,"blocking"),i)]).join("　·　");
    const passed=names.filter(a=>ok(field(t,a)));
    by("selected").innerHTML="<h2>"+D.scenes[t[0]]+"　·　视角 "+t[1]+"　·　固定序号 "+(t[2]+256*t[3])+"</h2>"+
-     '<div class="pair">'+inspect(field(t,first),D.arms[first])+inspect(field(t,second),D.arms[second])+'</div>'+
+     '<div class="pair">'+inspect(field(t,first),D.arms[first])+inspect(field(t,second),D.arms[second])+'</div>'+history(t)+
      '<div class="data"><h3>实际写入与中间视角</h3><p>同一写入图中三个参考点都有深度匹配。'+(group(t,"coincident")?"另有写入图匹配同一方向。":"未找到第二次同向匹配。")+
      '在中心深度的侧点检验中，'+exposure[group(t,"evidence")]+'。</p>'+
      '<p class="walk">v6 精确中心　'+seed[group(t,"v6_stage")]+'<br>K 中点提名　'+stage[group(t,"k_stage")]+'</p>'+
