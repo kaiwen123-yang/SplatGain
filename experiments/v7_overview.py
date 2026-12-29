@@ -10,7 +10,8 @@ import subprocess
 from experiments.v7_protocol import ACTORS,ORDER,SEEDS,HELD,arms,stages
 
 PREFIX={"G":"owner","H":"comp","I":"rest","J":"consequence"}
-EXTRA={"K":("aperture_fit",5),"L":("observed_fit",5),"M":("interdependent",4)}
+EXTRA={"K":("aperture_fit",5),"L":("observed_fit",5),"M":("interdependent",4),
+       "N":("countervalue",6)}
 J=("blind","both","joint","outer","pooled","unsupervised","local")
 BASES=(
  ("registered maps","campaign","registered_campaign"),
@@ -26,6 +27,15 @@ BASES=(
  ("I cold","liveclock","live_compare"),
  ("K cold","kclock","k_cold"),
  ("service cold","serviceclock","session"),
+ ("footprint","moments","moment_field"),
+ ("registered layers","nearall","all_neighbors"),
+ ("fixed rays","crossnear","neighbor_cross"),
+ ("revisit parts","nparts","revisit_parts"),
+ ("other writes","otherviews","other_views"),
+ ("shape","sculpt","sculpt_field"),
+ ("shape IDs","spositions","sculpt_positions"),
+ ("new coverage","deposit","deposit_field"),
+ ("coverage IDs","dpositions","deposit_positions"),
 )
 
 
@@ -129,12 +139,18 @@ def snapshot(root):
                   ("M maps","mread","interaction_field_"),("J maps","payoff","payoff_"),
                   ("L applied","lapply","observed_apply_")):
             jobs[f"{name} {j}"]=job_info(book,tag+str(j),group+str(j),live)
+        jobs[f"L/M revisit {j}"]=job_info(book,"realroute"+str(j),"measured_route_"+str(j),live)
+        jobs[f"full neighbors {j}"]=job_info(book,"ntransfer"+str(j),"neighbors_route_"+str(j),live)
+        jobs[f"N training {j}"]=job_info(book,"nfit"+str(j),"countervalue_"+str(j),live)
+        jobs[f"N models {j}"]=dict(tag="naudit"+str(j),state=state(book,"naudit"+str(j),live))
+        jobs[f"N maps {j}"]=job_info(book,"nmap"+str(j),"counter_field_"+str(j),live)
         if j!=11:
             for name,tag,group in (("revisit H","fieldH","field_h_"),("revisit I","fieldI","field_i_"),
                                  ("revisit J","jtransfer","earned_")):
                 jobs[f"{name} {j}"]=job_info(book,tag+str(j),group+str(j),live)
     for key in ("compfit","compaudit","restfit","restaudit","jfit","kaudit47","laudit47","maudit47",
-               "fieldauditH11","compverify","withdrawtest","haloaudit","liveclockaudit","kclockaudit"):
+               "fieldauditH11","compverify","withdrawtest","haloaudit","liveclockaudit","kclockaudit",
+               "regaudit","naudit","crossverify","nrecheck11","sculptcheck","deptest","nunit","nctest","npilot"):
         jobs[key]=dict(tag=key,state=state(book,key,live))
     registry=external(book)
     registry["opened"]=(root/"object_study/registered/opened.json").exists()

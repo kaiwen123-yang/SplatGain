@@ -24,9 +24,9 @@ def optics(root,read):
             loss[radius+"_"+s]=[chain,alternatives]
     assert loss["3_all"][0][0]==1214 and loss["7_all"][0][0]==5870
     observed={}
-    for name in ("aperture","observed","interdependent"):
+    for name in ("aperture","observed","interdependent","countervalue"):
         for j in ("11","29","47"):
-            values=get(name+("_"if name=="interdependent"else "_fit_")+j+"_validation")
+            values=get(name+("_"if name in ("interdependent","countervalue")else "_fit_")+j+"_validation")
             if not values:
                 continue
             out=[]
@@ -38,11 +38,19 @@ def optics(root,read):
                 out.append([k,matrix,grouped(real,{},("rear_n","rear_hit","rear_pred","center_hit","side_hit")),
                       [round(mean(float(t[a])for t in mixed)*factor,6)
                               for a,factor in (("before_t",10),("after_t",10),("before_r",5),("after_r",5))]])
-            observed[dict(aperture="K",observed="L",interdependent="M")[name]+" · "+j]=out
+            observed[dict(aperture="K",observed="L",interdependent="M",countervalue="N")[name]+" · "+j]=out
     sources={"写入中点":"virtual_map","扩展侧点":"halo_field","两端复核":"withdrawal"}
     for family,tag in (("K","aperture"),("L","observed"),("M","interaction")):
         for j in ("11","29","47"):
             sources[family+" · "+j]=tag+"_field_"+j
+    extra={
+        "单图光学矩":("moment_field","strict strict_twice_two strict_twice_duplicate network network_twice_two merge_twice"),
+        "联合形状求解":("sculpt_field","strict network candidate_joint8 network_joint network_joint2 network_joint4 network_joint8 network_peak8 network_geometry8 network_observed8 network_joint8_boost strict_joint8"),
+        "覆盖与补面":("deposit_field","network network_joint8 network_joint8__empty network_joint8__joint network_joint8__minimum network_joint8__front network_joint8__rear network_joint8__flat network_joint8__tint network_joint8__broad candidate_joint8__joint strict__joint"),
+    }
+    for seed in ("11","29","47"):
+        extra["N · "+seed]=("counter_field_"+seed,"joint_direct joint_empty joint_flex joint_swapped pooled_flex outer_flex both_flex scrambled_flex passive_flex joint_calibrated joint_guard joint_test_ungated")
+    sources.update({k:v[0]for k,v in extra.items()})
     sets={}
     for title,key in sources.items():
         direct=get(key+"_direct")
@@ -56,6 +64,8 @@ def optics(root,read):
             spec={}
             for r in rows:
                 a=r["arm"]
+                if title in extra and a not in ("candidate","protected")and a not in extra[title][1].split():
+                    continue
                 if a=="compact":
                     continue
                 if key.startswith("aperture_field_")and a not in ("protected","candidate","geometry","geometry_strict","write",
@@ -69,7 +79,7 @@ def optics(root,read):
                          "obj3_hit","obj3_n","obj7_hit","obj7_n","flat3_damaged")
                 spec.setdefault(a,{})[r["scene"]]=[int(x[y])for y in mask]+[
                     int(r[k])for k in ("miss","close","ok10")]+[round(float(r[k]),6)for k in ("ok10_pct","ok2_pct","psnr","lpips")]
-            assert all(len(z)==4 for z in spec.values())and "candidate"in spec
+            assert all(len(z)==4 for z in spec.values())and ("candidate"in spec or "network_joint8"in spec)
             group[name]=spec
         sets[title]=group
     native={}
@@ -95,10 +105,12 @@ def optics(root,read):
             timed.append([tag,name,round(clock,6),max(float(t["peak_mib"])for t in group),
                       sum(1 for t in group if (tag=="K"or t["slot"]=="0")and int(t["foreign"])+int(t["unknown"])>0),
                       *[round(mean(float(v[k])for v in quality),6)for k in FIELDS]])
+    sensitivity=[[r["arm"],int(r["pairs"]),int(r["ten"]),float(r["median"]),float(r["sum_medians"])]
+                for r in get("k_sensitivity") if r["quiet_only"]=="1"and r["omit"]=="none"]
     pooled={}
     for t in get("held_totals"):
         if t["arm"]in ("protected","candidate","analytic","analytic_direction","go160","go640")or (
            t["arm"].startswith("I_")and t["arm"].endswith("_primary")):
             pooled.setdefault(t["location"],{})[t["arm"]]=[None if t[k]=="NA"else float(t[k])for k in
                 ("narrow3","narrow7","object2","object10","geometry2","geometry10","missing","near","psnr","lpips")]
-    return dict(loss=loss,optical=sets,measured=observed,compiled=native,clockPairs=timed,weighted=pooled)
+    return dict(loss=loss,optical=sets,measured=observed,compiled=native,clockPairs=timed,weighted=pooled,sensitivity=sensitivity)

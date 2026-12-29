@@ -30,7 +30,7 @@ def reviewed(base,reader):
         return [round(mean(float(r[k])for r in data),7)for k in keys]
     bank={}
     specs=dict(PLAN)
-    specs["revisit_check"]=("跨圈有限提议",["anchor","initial","upper","down","up","both","supported","safe","only_fix","old","front","light","swapped","barrier"])
+    specs["revisit_check"]=("跨圈有限提议",["anchor","initial","upper","down","up","both","supported","safe","clean","only_fix","old","front","light","swapped","barrier"])
     specs["measured_route_11"]=("L / M 重访",["anchor","initial","upper",*(k+"_"+m for k in ("L_joint","L_pooled","L_outer","M_joint","M_pooled","M_scrambled","M_none")for m in ("empty","full","safe"))])
     for family in ("h","i"):
         specs[f"field_{family}_11"]=(family.upper()+" 整图",["protected","analytic_direction","joint_primary",

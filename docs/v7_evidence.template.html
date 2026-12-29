@@ -322,7 +322,7 @@ function held(){
    const x=total(count),m=mean(count),acc=(a,b)=>b?num(a,repeated?1:0)+" / "+num(b):"—";
    return [models.includes(k)?(labels[k.split("_")[2]]||k.split("_")[2]):(labels[k]||k),acc(x[0],x[1]),acc(x[2],x[3]),pct(x[4],x[5]),num(x[6],repeated?1:0),num(x[7],repeated?1:0),pct(x[8],x[9]),pct(x[10],x[9]),num(m[11],3),num(m[12],5)];
  }
- return "<h2>登记的留出物体</h2>"+note("固定 18 张写入和 6 张查询。三种子先在同一物体平均计数。几何按像素合并，图像质量按物体等权。")+
+ return "<h2>登记的留出物体</h2>"+note("固定 18 张写入和 6 张查询。选全部种子时先在同一物体平均计数。几何按像素合并，图像质量按物体等权。")+
  table(["系统","3 px","7 px","物体 2 cm","平坦损伤","外环过近","全图 10 cm","漏面","PSNR","LPIPS"],items.map(stats),labels.joint)+
  info("lobby_pterodactyl 缺独立内参，保留 NA。四个场地目录与本批训练目录不重合，早先开发用过部分同地点的其他物体。本组使用给定相机，不能说明自主跟踪效果。");
 }
@@ -344,21 +344,22 @@ function optical(){
  choose("optKey","写图方案",enumNames(data.optical));
  choose("optGroup","分母",{fixed:"原固定中心",inner:"内部物体全部截面"});
  const z=data.optical[state.optKey][state.optGroup];
- const scenes=Object.keys(z.candidate);
+ const compareTo=z.candidate?"candidate":"network_joint8";
+ const scenes=Object.keys(z[compareTo]);
  choose("optScene","分段",Object.fromEntries([["all","四段合计"],...scenes.map(s=>[s,s])]));
  const group=state.optScene==="all"?scenes:[state.optScene];
  const fetchGroup=a=>group.map(s=>z[a][s]);
- const base=total(fetchGroup("candidate")),fixed=state.optGroup==="fixed";
+ const base=total(fetchGroup(compareTo)),fixed=state.optGroup==="fixed";
  const show=[...Object.keys(z)];
- const names={candidate:"增补起点",protected:"保护起点",geometry:"解析后层",joint_direct:"联合直接写图",joint_align:"直接写后精修",joint_shared:"联合共享峰值",pooled_shared:"池化共享峰值",outer_shared:"外解共享峰值",joint_guard:"联合保覆盖",joint_calibrated:"联合重标定",masked:"三点均需入块",adjacent:"只要求中心入块",full:"全幅侧点",flex:"放宽侧点间隔",write:"真实写入相机"};
+ const names={network:"M 直接",network_joint8:"M 加八轮形状",network_joint8_boost:"M 八轮后补矩",network_peak8:"M 只改峰八轮",network_geometry8:"M 只改中心及轴八轮",candidate_joint8:"候选加八轮形状",strict:"离线严格拟合",joint_flex:"联合连续峰值",joint_swapped:"同量置换",candidate:"增补起点",protected:"保护起点",geometry:"解析后层",joint_direct:"联合直接写图",joint_align:"直接写后精修",joint_shared:"联合共享峰值",pooled_shared:"池化共享峰值",outer_shared:"外解共享峰值",joint_guard:"联合保覆盖",joint_calibrated:"联合重标定",masked:"三点均需入块",adjacent:"只要求中心入块",full:"全幅侧点",flex:"放宽侧点间隔",write:"真实写入相机"};
  const result=show.map(k=>{
    const v=fetchGroup(k),s=total(v),m=mean(v);
    return [names[k]||k,num(s[0]),num(s[2]),num(s[4]),change(s[5]-base[5],false),change(s[6]-base[6],false),
            change(s[7]-base[7]),num(m[8],4),num(m[9],4),num(m[10],4),num(m[11],5)];
  });
  return "<h2>窄结构收益与完整表面的代价</h2>"+
- note("3 px 分母 "+num(base[1])+"，7 px 分母 "+num(base[3])+"。主要设置相对相同的增补起点。正确率和外观各段等权，变化按有效像素数相加。完整对照见原始数字表。")+
- table(["修改方法","3 px","7 px",fixed?"中心正确":"平坦破坏","漏面变化","过近变化","正确变化","10 cm %","2 cm %","PSNR","LPIPS"],result,names.candidate)+
+ note("3 px 分母 "+num(base[1])+"，7 px 分母 "+num(base[3])+"。变化相对"+names[compareTo]+"。正确率和外观各段等权，变化按有效像素数相加。完整对照见原始数字表。")+
+ table(["修改方法","3 px","7 px",fixed?"中心正确":"平坦破坏","漏面变化","过近变化","正确变化","10 cm %","2 cm %","PSNR","LPIPS"],result,names[compareTo])+
  info(fixed?"四段中木制模型贡献了多数中心。共享峰值和保覆盖含额外计算，不能用直接交付时钟代替。":"内部四个物体已用于判断，和外部留出分开。平坦破坏以保护起点为参照。");
 }
 function measured(){
@@ -393,6 +394,10 @@ function compiled(){
         values.map(x=>[x[1],num(x[2],3),num(ref[2]/x[2],2)+"×",num(x[3],1),num(x[4]),...x.slice(5).map(a=>num(a,4))]));
    }
  }
+ if(data.sensitivity?.length){
+   clock+="<h3>原生 K 无争用配对</h3>"+table(["系统","有效对","至少十倍","配对中位","分段汇总"],data.sensitivity.map(v=>[v[0],num(v[1]),num(v[2]),num(v[3],4)+"×",num(v[4],4)+"×"]));
+   clock+=info("上表原始时钟保留所有轮次，I 按各自中位秒相除。无争用表要求双方外来和未知采样数均为零，分段汇总用各段中位秒之和相除。");
+ }
  return "<h2>四段 TUM 的实际写入和读回</h2>"+note("每个程序都有自己的写入前后对照。变化为写入后减去写入前，单位为百分点。")+
  table(["计算","原 10 cm %","改后 %","变化","2 cm %","漏面变化","过近变化","PSNR","LPIPS"],detail,"joint6")+
  info("joint6 使用六轮初图，joint4 使用四轮。两者都执行六层网络。显存看整个进程树，计时表按四段呈现，不能外推到 NX。")+clock;
@@ -406,7 +411,7 @@ function weighted(){
  table(["模型","3 px %","7 px %","物体 2 cm","物体 10 cm","全图 2 cm","全图 10 cm","漏面 %","过近 %","PSNR","LPIPS"],
        items.map(([k,v])=>[k.replace(prefix,""),...v.map(a=>a===null?"—":num(a,5))]),"joint_primary");
 }
-const screens={visibility:["1,214 个中心",visibility],transfers:["中点提名",transfers],optical:["窗口与终图",optical],measured:["K、L、M 归因",measured],compiled:["原生交付",compiled],fixed:["跨圈与细缝",fixed],cue:["池化与归因",cue],internal:["内部物体",internal],localization:["读图相机",localization],resolution:["同分辨率",resolution],clocks:["时间与代价",clocks],revisit:["历代重访",revisit],motion:["早期受控故障",motion],fresh:["早期六段",fresh]};
+const screens={visibility:["1,214 个中心",visibility],transfers:["中点提名",transfers],optical:["窗口与终图",optical],measured:["网络归因",measured],compiled:["原生交付",compiled],fixed:["跨圈与细缝",fixed],cue:["池化与归因",cue],internal:["内部物体",internal],localization:["读图相机",localization],resolution:["同分辨率",resolution],clocks:["时间与代价",clocks],revisit:["历代重访",revisit],motion:["早期受控故障",motion],fresh:["早期六段",fresh]};
 if(Object.keys(data.held).length)screens.held=["登记留出",held];
 if(Object.keys(data.weighted).length)screens.weighted=["场地等权",weighted];
 for(const [id,[title]]of Object.entries(screens)){
