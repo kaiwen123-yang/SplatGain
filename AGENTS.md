@@ -3,6 +3,7 @@
 ## 新对话从这里开始
 
 - 12 月 30 日按[工作日志](logs/2026-12-30.md)、[第 63 至 95 节](docs/V7.md)和[正式登记](docs/V7_TEST.md)接续。局部可行性和 joint_bounds 均读取旧开发目标，后者整段共用峰值。二者均不得用于写入和训练。deployed_maps、source_replay 和 returned_score 的输入、相机和指标不能混算。privatego 的六次完整返回均未通过原始微米级门槛，返回相机重放的表另列。看训练状态需逐组核对具体模型、校准与实际读回。
+- 第 105、106 节核对 B11 公开模型单段与复用，及逐中心成败。spositions 的原 54 组并集是冻结的。nvalue 核对的是线性响应收益，不能代替 nmap 交付。先用 v7_overview 查看本轮状态。
 - [离线对照](results/v7/evidence.html)含场地等权与四段时钟，更新时间用 `python -B -m experiments.v7_report` 后再 `--check`。K 无争用配对和含重叠的全数据分开。只读 `v7_overview` 已包括 N 和原位形状复核。
 - 第 103 节按 k_pairs、k_sensitivity 检查判定。N 的 nunit、nctest 为合成测试，npilot、nfit、naudit、nmap 分别为真实前向、训练和两级核验。同一程序的不同种子不可视作新场地。实图首选核对 flex、empty 和保持修改量的 swapped。
 - 第 101 节为 I 的四段批处理。K 与服务另查各自的 foreign、unknown、重复批次及读回。K 首批存在重叠。spositions、dpositions 和 deposit 依赖三项计时，分开记录。
