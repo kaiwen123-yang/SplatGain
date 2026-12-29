@@ -108,11 +108,12 @@ function visibility(){
  choose("scene","已有样本",{all:"全部有匹配的片段",vista:"vista",vista_new:"vista_new",vista_b3:"vista_b3",office:"office"});
  const q=data.profiles[state.radius+"_"+state.scene];
  if(!q)return "<p>该片段无固定子集。</p>";
- const f=q.blocked;
+ const f=q.blocked,p=q.passage,c=q.rgb;
  const titles=["确认局部凸起","中心得到支持","一台确认两侧","两台确认两侧","保留原来源"];
  const names=["普通初图","限制旧面","只处理侧边","只补中心","v6 双确认","最重贡献读出","中位数读出","借真值选深度"];
  return '<h2>三个匹配点投影到哪里？</h2>'+cards(card("同相机三点匹配",num(q.n),"深度误差各 ≤ 3 cm"),card("侧点夹角大于 90°",num(q.opposite),"从中心看向两侧"),card("夹角达标且局部紧邻",num(q.local),"还须满足真实前后差"),card("原始传感器严格命中",num(q.raw),"查询可用 "+num(q.available)+" 组"))+
  info("匹配到三个三维点，不保证写入图里也出现同样的窄截面。前景和背景随相机运动发生不同大小的位移。")+
+ '<h3>在中心深度，两侧射线穿过去了吗？</h3>'+["一侧缺测或两侧均缺测","两侧有量测，均未穿过","两侧有量测，单侧穿过","两侧均曾穿过"].map((s,i)=>bar(s,p[i],q.n,i===3?"var(--a)":"var(--b)")).join("")+note("最后一组中有 "+num(p[4])+" 例也收到占据反证。"+num(c[0])+" 个中心有彩色对比，其中 "+num(c[1])+" 个缺少双侧穿过证据。参考深度只用于事后诊断。")+
  '<div class="two"><div><h3>追踪精确中心的来源</h3>'+titles.map((s,i)=>bar(s,q.stages[i],q.stages[0])).join("")+note("条长以最初提名数为分母。提名只覆盖匹配中心的 "+pct(q.stages[0],q.n)+"。去重后附近仍可能存在别的来源。")+
  '</div><div><h3>错误侧点的分解</h3>'+["足够支持但被挡","正确层支持不足","其他混合误差"].map((s,i)=>bar(s,f[i+2],f[1],"var(--c)")).join("")+note("每个中心取两个侧点，共 "+num(f[0])+" 个位置，含重复像素。错误 "+num(f[1])+" 个，其中 "+pct(f[2],f[1])+" 的有效后层被强前景遮挡。")+'</div></div>'+
  '<h3>固定方向，分清改图与换读出</h3>'+table(["地图或读出","中心对","两侧对","三深度对","前后差对","全部通过"],q.maps.map((r,i)=>[names[i],...r.map(x=>num(x))]),names[4])+
@@ -171,7 +172,7 @@ function fresh(){
  info("首次测试保留所有输入。相机自估组以运动捕捉锚定查询，扫描组位姿来自数据集，沿用 0.256 平移尺度假设。场地与传感器条件不同，分开比较。");
 }
 function clocks(){
- const names={cold:"第一次四段批次",sprint:"CUDA 颜色更新与加载重叠",complete:"公开权重四段批次",independent:"逐个重启的单序列"};
+ const names={cold:"第一次四段批次",sprint:"CUDA 颜色更新与加载重叠",complete:"公开权重四段批次",independent:"逐个重启的单序列",isolated:"空卡启动，复测整个批次"};
  choose("clock","计时口径",Object.fromEntries(Object.keys(data.times).map(k=>[k,names[k]])));
  choose("seq","质量读回",{0:"四段均值",1:"fr1/desk",2:"fr1/desk2",3:"fr1/xyz",4:"fr1/room"});
  const g=data.times[state.clock],keys=Object.keys(g),multi=state.clock!=="independent";

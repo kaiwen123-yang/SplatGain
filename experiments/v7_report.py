@@ -25,6 +25,8 @@ def profiles():
     poses=rows(V7/"parallax.csv")
     rays=rows(V7/"rays.csv")
     op=rows(V7/"opacity.csv")
+    solid=rows(V7/"clearance.csv")
+    color=rows(V7/"contrast.csv")
     out={}
     for r in (3,7):
         for s in ("all",*SCENES):
@@ -44,6 +46,9 @@ def profiles():
             data["center"]=[total(op,k,role="center")for k in ("count","wrong","occluded","lacking","mixed")]
             data["maps"]=[[total(rays,k,arm=arm)for k in ("center","sides","depth","gap","shape")]
                          for arm in ("compact","safe","axis","fill","twice","max_weight","median","candidate")]
+            data["passage"]=[total(solid,"all_"+k)for k in ("insufficient","no_pass","one","both_free","conflict")]
+            assert sum(data["passage"][:4])==count
+            data["rgb"]=[total(color,k)for k in ("weak","weak_no_free","control_weak","control_n","best_shift","best_point")]
             out[key]=data
     return out
 
@@ -109,7 +114,7 @@ def generalization():
 
 def clocks():
     out={}
-    for key in ("cold","sprint","complete","independent"):
+    for key in ("cold","sprint","complete","independent","isolated"):
         file=V7/(key+"_maps.csv")
         if not file.exists():
             continue
