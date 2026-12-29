@@ -2,7 +2,8 @@
 
 ## 新对话从这里开始
 
-- 当前读[第 33 至 37 节](docs/V7.md)和[对象登记](docs/V7_TEST.md)。ownership 与 competition 是两批不同的真实对象模型，前者可用 11 号在四个内部物体校准，后者另加颜色项。D57 遗留的 photo、comppilot、birthunit、resolution、route 都有独立修正记录。route_eval 首批五个名字不符的目录必须留存，routecont 接续成功回执，先读各日志确定是否需要补测。用相同帧相同分辨率时保留 desk2 的两次原始失败。所有大模型以真实交付和负例为准。
+- 公开第二批 11 号的[串行与跨段复跑](docs/V7_REPLAY.md)单列。全分辨率外部 11 段通过写入验收，和原低分辨率对照均须纳入留出。参照[第 38 节](docs/V7.md)、[查询隔离约定](docs/V7_TEST.md)。维护 serviceclock 及 compmapaudit 的实际接续回执。
+- 此前读[第 33 至 37 节](docs/V7.md)和[对象登记](docs/V7_TEST.md)。ownership 与 competition 是两批不同的真实对象模型，前者可用 11 号在四个内部物体校准，后者另加颜色项。D57 遗留的 photo、comppilot、birthunit、resolution、route 都有独立修正记录。route_eval 首批五个名字不符的目录必须留存，routecont 接续成功回执，先读各日志确定是否需要补测。用相同帧相同分辨率时保留 desk2 的两次原始失败。所有大模型以真实交付和负例为准。
 - 先核对 [v7 真实对象分组](docs/V7_TEST.md)、[第 22 至 27 节](docs/V7.md)及[唯一规划](docs/IROS_SYSTEM.md)。预发布对应第二批 11 号。精确消元 graph、scaled、第五批价值预测与新的相邻像素模型是不同制图路径。单独进程复测为 3.18 倍。不要把快速版计时套到数百步的光学拟合上。
 - VisTa3D 本次固定 24 个训练片段（20 优化、4 内部验证）和 12 个留出对象。lobby_pterodactyl 在原版本缺独立内参，保留 NA，不代填。11 个有效留出的写入侧允许制图，首次评分需冻结权重和全部交付图，判据见登记。确认 D57 的 owners、ownlocal、ownverify 及其后继实际回执，勿重复启动。训练组 teacher.pt 绝不作为前向特征，保存状态与优化器。先检查 G/H 分支和本地改动，仅快进同步跟踪文件。
 - 本轮从[唯一规划页首](docs/IROS_SYSTEM.md)、[v7](docs/V7.md)和[工作记录](logs/2026-12-29.md)进入。SG_RUN 是 v7 独立根。SG_V6 冻结 a454d6b。1,214 个中心为 v6 的同相机三深度匹配子集，不能当作训练监督、独立样本数或已知物理宽度。

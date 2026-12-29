@@ -157,6 +157,19 @@ inline RGBD load(const fs::path &root) {
     int n=int(paths.size());
     size_t count=paths.size()*PIXELS;
     batch.colors.resize(count);batch.depth.resize(count);
+#ifdef SG_COARSE
+    std::ifstream raw(root/"coarse.bin",std::ios::binary);
+    std::array<uint32_t,4> header{};
+    raw.read(reinterpret_cast<char*>(header.data()),sizeof(header));
+    ensure(raw.good()&&header[0]==0x53474337u&&header[1]==W&&header[2]==H&&header[3]==paths.size(),
+           "coarse RGB-D header or schedule mismatch");
+    for(int i=0;i<n;i++){
+        raw.read(reinterpret_cast<char*>(batch.colors.data()+i*PIXELS),3*PIXELS);
+        raw.read(reinterpret_cast<char*>(batch.depth.data()+i*PIXELS),2*PIXELS);
+        ensure(raw.good(),"partial coarse RGB-D image");
+    }
+    ensure(raw.peek()==EOF,"coarse RGB-D trailing bytes");
+#else
     std::array<bool,2> good{true,true};
     auto decode_channel=[&](int channel){
         for(int i=0;i<n;i++){
@@ -170,6 +183,7 @@ inline RGBD load(const fs::path &root) {
     std::thread second(decode_channel,1);
     decode_channel(0);second.join();
     ensure(good[0]&&good[1],"unreadable RGB-D or unsupported pixel format");
+#endif
     std::vector<uint8_t> bytes(5*count);
     for(int i=0;i<n;i++){
         auto *p=bytes.data()+5*i*PIXELS;

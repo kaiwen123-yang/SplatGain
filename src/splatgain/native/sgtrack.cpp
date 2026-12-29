@@ -133,6 +133,26 @@ int run(const Options& o){
     int iterations=rays::solve(poses,connections,rays::read_recipe(o.refit));
     auto fitted=Clock::now();
     require(fs::create_directories(o.output),"output already exists");
+#ifdef SG_COARSE
+    // The portable resident path consumes the same 160x120 samples directly.
+    fs::create_directories(o.output/"mav0/rgb0");
+    fs::create_directories(o.output/"mav0/depth0");
+    {
+        std::ofstream coarse(o.output/"mav0/coarse.bin",std::ios::binary);
+        const uint32_t dims[4]={0x53474337u,160,120,uint32_t(writes)};
+        coarse.write(reinterpret_cast<const char*>(dims),sizeof(dims));
+        cv::Mat rgb;
+        for(int i=0;i<n;++i)if(ok[i]&&frames[i].frame%8==0){
+            const auto& f=frames[i];
+            cv::cvtColor(f.rgb,rgb,cv::COLOR_BGR2RGB);
+            require(rgb.isContinuous()&&f.depth.isContinuous(),"invalid packed image");
+            coarse.write(reinterpret_cast<const char*>(rgb.data),160*120*3);
+            coarse.write(reinterpret_cast<const char*>(f.depth.data),160*120*2);
+        }
+        coarse.close();
+        require(coarse.good(),"incomplete coarse RGB-D");
+    }
+#else
     for(auto tag:{"rgb0","depth0"})fs::create_directories(o.output/"mav0"/tag/"data");
     #pragma omp parallel for schedule(dynamic,4)
     for(int i=0;i<n;++i){
@@ -145,6 +165,7 @@ int run(const Options& o){
         }catch(const std::exception& e){error[i]=e.what();}
     }
     for(auto &msg:error)require(msg.empty(),msg);
+#endif
     write_csv(o,entries,frames,poses,ok);
 #ifdef SG_WITNESS
     // Reuse frame-to-frame matches, without loading a second set of images.
