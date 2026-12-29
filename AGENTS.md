@@ -2,6 +2,7 @@
 
 ## 新对话从这里开始
 
+- [第 53 节](docs/V7.md)的 consequences / J 是额外开发试验，20 个物体用于训练，4 个用于内部校准。每种子 4,800 步。other_view、payoff 均不要对已登记的 11 个留出对象运行。核对源特征与另外六张图生成的标签分开。aligned_rays 取代初次的 ambiguity 诊断回执。
 - [正式登记](docs/V7_TEST.md)已固定第 9,600 步的 63 份权重、11 个有效对象和每对象 210 图。制图与评分分开，先检查 D57 的 registered、opened.json、分组清单和两个 GitHub 引用。提交具体地图表、模型摘要和程序摘要并回读后，才允许用该提交重验开封。不得事后用留出组选择模型。参见[实现](experiments/v7_object_test.py)。
 - 先核对 [G 实图失败与 I 设计](docs/V7.md) 第 39 至 42 节。G、H、I 终点分别在 ownership、competition、restoration。探针 effects 的 policy 和 restoration 分开计，前者监督的是实图可改进操作。先读 restpilot2、routecont 及对应训练和评分回执。最早的 restpilot 浮点阈值不用于决定外置控制是否进入中途求解。不得用开发集或局部梯度通过宣布三项创新成立。
 - 公开第二批 11 号的[串行与跨段复跑](docs/V7_REPLAY.md)单列。全分辨率外部 11 段通过写入验收，和原低分辨率对照均须纳入留出。参照[第 38 节](docs/V7.md)、[查询隔离约定](docs/V7_TEST.md)。维护 serviceclock 及 compmapaudit 的实际接续回执。

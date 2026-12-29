@@ -30,8 +30,9 @@ def fields(s,m):
 
 def classify(z,valid,ref):
     seen=(z>0)&valid
-    return torch.stack([valid,seen&((z-ref).abs()<=.1),valid&~seen,
-                   seen&(z<ref-.1),seen&(z>ref+.1)],-1)
+    delta=z-ref
+    return torch.stack([valid,seen&(delta.abs()<=.1),valid&~seen,
+                   seen&(delta<-.1),seen&(delta>.1)],-1)
 
 
 def projected(packed,height,depth,rgb,k,T,groups):
@@ -140,7 +141,7 @@ def inspect(s,m):
         for i,label in enumerate(CATEGORIES):
             rows.append(dict(scene=s,start=m,arm=a,subset=label,views=frame_count,lost=lost_count,
                      **{k:int(v[i])for k,v in bins[a].items()}))
-    emit.save(f"ambiguity_{m}_{s}",rows)
+    emit.save(f"aligned_rays_{m}_{s}",rows)
 
 
 if __name__=="__main__":
@@ -149,7 +150,7 @@ if __name__=="__main__":
         inspect(*sys.argv[1:])
     else:
         verify_group(ROOT,"renew",36)
-        jobs={m+"_"+s:(set(),"v7_ambiguity",[s,m],[f"results/ambiguity_{m}_{s}.csv"])
+        jobs={m+"_"+s:(set(),"v7_ambiguity",[s,m],[f"results/aligned_rays_{m}_{s}.csv"])
             for m in MODES for s in PROBES}
-        run("ambiguity",jobs,2)
-        emit.save("ambiguity",[t for m in MODES for s in PROBES for t in read(ROOT/f"results/ambiguity_{m}_{s}.csv")])
+        run("aligned_rays",jobs,2)
+        emit.save("ambiguity",[t for m in MODES for s in PROBES for t in read(ROOT/f"results/aligned_rays_{m}_{s}.csv")])

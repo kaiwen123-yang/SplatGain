@@ -15,8 +15,8 @@ def check(d,root):
     index={(t["start"],t["scene"],t["arm"],t["subset"]):t for t in records}
     assert len(index)==len(records)==2*len(PROBES)*len(METHODS)*len(GROUPS)
     if root:
-        verify_group(root,"ambiguity",18)
-        assert records==[t for m in ("direct","prior")for s in PROBES for t in read(d/f"ambiguity_{m}_{s}.csv")]
+        verify_group(root,"aligned_rays",18)
+        assert records==[t for m in ("direct","prior")for s in PROBES for t in read(d/f"aligned_rays_{m}_{s}.csv")]
     for m in ("direct","prior"):
         info={t["scene"]:t for t in read(d/("route_eval_"+m+".csv"))if t["arm"]=="compact"}
         for s in PROBES:
