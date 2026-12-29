@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>SplatGain · 固定截面逐例复查</title>
+<style>
+:root{color-scheme:light dark;--paper:light-dark(#f6f5f1,#151d22);--ink:light-dark(#1b2e3d,#ecf2f4);--muted:light-dark(#4d626f,#b7c7d1);--panel:light-dark(#fff,#202b32);--line:light-dark(#d3dcd9,#455159);--blue:light-dark(#155993,#9cd0fc);--yes:light-dark(#036b54,#68d9b8);--no:light-dark(#a33b23,#ffad93);--state:color-mix(in srgb,var(--blue) 9%,var(--panel))}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);margin:0;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+a{color:var(--blue);text-underline-offset:3px}
+main{margin:auto;max-width:1050px;padding:clamp(12px,3vw,36px)}
+header,section,footer{padding:14px 0}
+header{display:grid;gap:5px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(23px,4vw,34px);line-height:1.3;letter-spacing:-.03em}
+h2{font-size:19px;margin:0 0 8px}
+h3{font-size:16px;margin:16px 0 6px}
+small,.note,label,footer{font-size:13px;color:var(--muted)}
+.inputs,.cards,.pair,.switch{display:grid;gap:12px}
+.inputs,.pair{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.inputs{margin:10px 0}
+.cards{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px}
+.panel{padding:clamp(11px,2.2vw,22px);background:var(--panel);border-radius:12px;border:1px solid var(--line)}
+label{display:grid;gap:4px;min-width:0}
+select,input,button{color:var(--ink);background:var(--panel);padding:7px 10px;font-size:16px;font-family:inherit;height:44px;border-radius:7px;border:1px solid var(--line);min-width:0;width:100%}
+button{cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+.switch{grid-template-columns:minmax(80px,1fr) minmax(82px,2fr) minmax(80px,1fr);align-items:end;margin:12px 0}
+.stat{border-left:3px solid var(--blue);padding-left:12px}
+.stat b{display:block;font-size:clamp(19px,4vw,29px);line-height:1.5}
+.good{color:var(--yes)}
+.bad{color:var(--no)}
+label b{font-weight:500}
+.data{padding:12px 0;border-top:1px solid var(--line);margin-top:14px}
+.row{display:grid;grid-template-columns:minmax(130px,2fr) minmax(58px,3fr) minmax(28px,auto);gap:9px;align-items:center;margin:7px 0;font-size:14px}
+.row b{text-align:right;font-weight:600}
+.track,.track i{display:block;height:9px;border-radius:2px;background:var(--paper)}
+.track i{background:var(--blue)}
+.row.pass .track i{background:var(--yes)}
+.walk{padding:11px 12px;background:var(--state);border-radius:8px;margin:10px 0}
+aside{margin:0}
+.rays{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.ray{padding:9px 4px;border-radius:6px;text-align:center;background:var(--paper)}
+.ray strong{display:block;font-size:16px;font-weight:620}
+.chip{font-size:13px}
+.letter{letter-spacing:.1em;font-size:13px;color:var(--blue);font-weight:650}
+article{min-width:0}
+@media(max-width:560px){.cards{gap:8px}.stat{padding-left:6px}.row{font-size:13px}.note{line-height:1.65}.chip{font-size:12px}.switch{gap:5px}.switch button{padding-inline:6px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="letter">SPLATGAIN / V7　·　固定位置</div><h1>同一细结构，在哪一步丢失？</h1>
+<p class="note">四个已用于开发的公开片段。1 个中心只取 1 个合格方向。每条地图记录都来自封图后的同一次原位置读回。</p></header>
+<section class="panel">
+<div class="inputs">
+<label>中心至侧点<select id="radius"><option value="3">3 px　·　1,214 个中心</option><option value="7">7 px　·　5,870 个中心</option></select></label>
+<label>片段<select id="scene"><option value="all">全部四段</option></select></label>
+<label>起始版本<select id="first"></select></label>
+<label>对照版本<select id="second"></select></label>
+<label>起始状态<select id="error"></select></label>
+<label>配对结果<select id="transition"><option value="all">全部</option><option value="new">修复</option><option value="loss">退步</option><option value="same">持续通过</option><option value="neither">均未通过</option></select></label>
+</div>
+<div id="overview" aria-live="polite"></div>
+</section>
+<section>
+<div class="switch">
+<button type="button" id="previous">上一个</button>
+<label><span id="count">筛选后序号</span><input id="at" type="number" min="1" value="1" inputmode="numeric"></label>
+<button type="button" id="next">下一个</button>
+</div>
+<article id="selected" class="panel" aria-live="polite"></article>
+</section>
+<footer>
+<p>编号是同半径、同片段、同视角内的固定序号。前后差要求两侧分别比中心远超过 10 cm，三条深度误差各不超过 10 cm。缺少返回与画错深度分开。多种失败同时出现时按中心、侧点、前后差的顺序归类。</p>
+<p><a href="lineage_3.csv">3 px 原表</a>　<a href="lineage_7.csv">7 px 原表</a>　<a href="lineage_summary.csv">分类统计</a>　<a href="evidence.html">全局证据</a>　<a href="../../docs/V7.md">方法与边界</a></p>
+</footer>
+</main>
+<script type="application/json" id="data">@@LINES@@</script>
+<script>
+"use strict";
+(()=>{
+ const by=id=>document.getElementById(id);
+ const D=JSON.parse(by("data").textContent),names=Object.keys(D.arms);
+ const rowWidth=4+D.slots.length+names.length,decimal=n=>n.toLocaleString("zh-CN");
+ const classes=["通过","中心缺失","中心过近","中心过远","侧点缺失","侧点过近","侧点过远","前后差不足"];
+ const stage=["没有形成局部布局","达到局部布局","中心入块","三点入块","存在可用层","按距离选层正确","中心置信通过","两侧置信通过","格线对准","中心入选提名"];
+ const seed=["未提名","窄形候选","中心核验","一次确认","二次确认","去重后保留"];
+ const exposure=["至少一侧缺少量测","两侧都未见穿过","仅一侧曾穿过","两侧都曾穿过"];
+ const reason=["深度正确","正确层吸收不足","后层可用，前景遮挡","其他混合误差"];
+ const group=(x,k)=>x[4+D.slots.indexOf(k)];
+ const field=(x,a)=>x[4+D.slots.length+names.indexOf(a)];
+ const hint=(v,i)=>(v>>(2*i))&3;
+ const ok=v=>(v&127)===106;
+ function classify(v){
+   if(ok(v))return 0;
+   const a=hint(v,0),b=hint(v,1),c=hint(v,2);
+   if(b!==2)return [1,2,0,3][b];
+   if(a===0||c===0)return 4;
+   if(a===1||c===1)return 5;
+   if(a===3||c===3)return 6;
+   return 7;
+ }
+ const book={};
+ for(const [k,v]of Object.entries(D.raw)){
+   const raw=Uint8Array.from(atob(v),c=>c.charCodeAt(0));
+   if(raw.length%rowWidth)throw new Error("incomplete table");
+   book[k]=Array.from({length:raw.length/rowWidth},(_,j)=>raw.subarray(j*rowWidth,(j+1)*rowWidth));
+ }
+ const add=(id,name,value)=>by(id).add(new Option(name,String(value)));
+ D.scenes.forEach((s,i)=>add("scene",s,i));
+ add("error","全部起始状态","all");
+ classes.forEach((name,i)=>add("error",name,i));
+ names.forEach(k=>{add("first",D.arms[k],k);add("second",D.arms[k],k)});
+ by("first").value="v6";by("second").value="halo_field__colour_gain";
+ const stat=(label,value)=>'<div class="stat"><small>'+label+'</small><b>'+decimal(value)+'</b></div>';
+ const bar=(name,v,n)=>'<div class="row '+(name==="通过"?"pass":"")+'"><span>'+name+'</span><span class="track"><i style="width:'+100*v/Math.max(n,1)+'%"></i></span><b>'+decimal(v)+'</b></div>';
+ const triad=["侧点 A","中心","侧点 B"];
+ function inspect(v,name){
+  let html=triad.map((s,i)=>{const h=hint(v,i);return '<div class="ray"><span class="chip">'+s+'</span><strong class="'+(h===2?"good":"bad")+'">'+["缺失","过近","正确","过远"][h]+'</strong></div>'}).join("");
+  return '<article><h3>'+name+'</h3><div class="rays">'+html+'</div><p class="walk"><b>'+classes[classify(v)]+'</b>　'+((v&64)?"前后差通过":"前后差未通过")+((v&128)?"　三点均在 2 cm 内":"")+'</p></article>';
+ }
+ let chosen=[];
+ function show(index){
+   const high=chosen.length;
+   const at=Math.min(high,Math.max(1,Math.trunc(index)||1));
+   by("at").disabled=!high;by("at").max=String(high||1);by("at").value=String(at||1);
+   by("count").textContent="筛选后序号　共 "+decimal(high)+" 个";
+   by("previous").disabled=at<=1;by("next").disabled=at>=high;
+   if(!high){by("selected").textContent="该组合没有符合条件的位置。";return}
+   const t=chosen[at-1],first=by("first").value,second=by("second").value;
+   const failures=triad.map((s,i)=>s+" "+reason[hint(group(t,"blocking"),i)]).join("　·　");
+   const passed=names.filter(a=>ok(field(t,a)));
+   by("selected").innerHTML="<h2>"+D.scenes[t[0]]+"　·　视角 "+t[1]+"　·　固定序号 "+(t[2]+256*t[3])+"</h2>"+
+     '<div class="pair">'+inspect(field(t,first),D.arms[first])+inspect(field(t,second),D.arms[second])+'</div>'+
+     '<div class="data"><h3>实际写入与中间视角</h3><p>同一写入图中三个参考点都有深度匹配。'+(group(t,"coincident")?"另有写入图匹配同一方向。":"未找到第二次同向匹配。")+
+     '在中心深度的侧点检验中，'+exposure[group(t,"evidence")]+'。</p>'+
+     '<p class="walk">v6 精确中心　'+seed[group(t,"v6_stage")]+'<br>K 中点提名　'+stage[group(t,"k_stage")]+'</p>'+
+     '<h3>v6 各射线的遮挡诊断</h3><p>'+failures+'</p>'+
+     '<p class="note">原始传感器在查询时刻'+(group(t,"no_sensor")?"无可用数据":group(t,"sensor")?"三点通过":"三点未通过")+
+     '。若事先知道每条参考深度，逐射线选择最近高斯'+(ok(group(t,"available"))?"可通过":"仍未通过")+'。后者使用答案提示，不能计作建图成绩。</p>'+
+     '<h3>此处通过的已读回设置　'+passed.length+' / '+names.length+'</h3><p>'+(passed.map(k=>D.arms[k]).join("　·　")||"这批设置均未通过。")+"</p></div>";
+ }
+ function render(){
+   const r=by("radius").value,s=by("scene").value,a=by("first").value,b=by("second").value;
+   const state=by("error").value,transition=by("transition").value;
+   const subset=book[r].filter(t=>(s==="all"||t[0]===Number(s))&&(state==="all"||classify(field(t,a))===Number(state)));
+   const count={new:0,loss:0,same:0,neither:0};
+   const tally=key=>{const values=classes.map(()=>0);for(const t of subset)values[classify(field(t,key))]++;return values};
+   const before=tally(a),after=tally(b);
+   chosen=subset.filter(t=>{
+      const x=ok(field(t,a)),y=ok(field(t,b));
+      const key=x?(y?"same":"loss"):(y?"new":"neither");
+      count[key]++;return transition==="all"||transition===key;
+   });
+   const comparison=(k,values)=>"<article><h3>"+D.arms[k]+"</h3>"+classes.map((v,i)=>bar(v,values[i],subset.length)).join("")+"</article>";
+   by("overview").innerHTML='<div class="cards">'+stat("可比位置",subset.length)+stat("修复",count.new)+stat("退步",count.loss)+'</div>'+
+     '<div class="pair">'+comparison(a,before)+comparison(b,after)+'</div>'+
+     '<p class="note">两者都通过 '+decimal(count.same)+' 个，都未通过 '+decimal(count.neither)+' 个。配对结果只筛选下面的逐例复查，图中保留全部可比位置。</p>';
+   show(1);
+ }
+ for(const id of ["radius","scene","first","second","error","transition"])by(id).addEventListener("change",render);
+ by("at").addEventListener("change",()=>show(Number(by("at").value)));
+ by("previous").addEventListener("click",()=>show(Number(by("at").value)-1));
+ by("next").addEventListener("click",()=>show(Number(by("at").value)+1));
+ render();
+})();
+</script>
+</body>
+</html>

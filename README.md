@@ -2,11 +2,11 @@
 
 面向机器人重访的自研 RGB-D 三维高斯建图。目标是让交付的地图更准确，细结构保留得更好，并在同一台 Jetson Orin NX 上控制计算和存储开销。GOFusion 只作为独立外部系统。
 
-**[唯一研究规划](docs/IROS_SYSTEM.md) · [30 日进展](logs/2026-12-30.md) · [逐项核验](results/v7/evidence.html)　·　[历史和科学复核](docs/V3AF_REVIEW.md)　·　[27 日日志](logs/2026-12-27.md) · [28 日日志](logs/2026-12-28.md)　·　[本轮 4 分 10 秒实测影片](results/reel/README.md)　·　[169 秒早期对照](results/v3y/README.md)**
+**[逐位置对照](results/v7/positions.html) · [唯一研究规划](docs/IROS_SYSTEM.md) · [30 日进展](logs/2026-12-30.md) · [逐项核验](results/v7/evidence.html)　·　[历史和科学复核](docs/V3AF_REVIEW.md)　·　[27 日日志](logs/2026-12-27.md) · [28 日日志](logs/2026-12-28.md)　·　[本轮 4 分 10 秒实测影片](results/reel/README.md)　·　[169 秒早期对照](results/v3y/README.md)**
 
 ## 当前研究 · 2026-12-30
 
-**[v7 责任分配与窄结构](docs/V7.md)**　双起点走廊提高有支持的峰值后，相比 protected 总损伤和漏面同降，但六个分折的新过近均增加。H、L 终点均已复核，M 正在训练。正式数据按登记顺序封图。 [进度与判据](docs/IROS_SYSTEM.md)
+**[v7 责任分配与窄结构](docs/V7.md)**　已逐项对齐固定位置的原始成败。3 px 中心过远 381，中心对而侧点过近 753，三处深度均对但起伏不足 80。K 直接写入三次都只命中原来相同的 5 个。 [进度与判据](docs/IROS_SYSTEM.md)
 
 **[v6 跨视角消元与真实重访](docs/V6.md)**　v6 双确认三种子完成。两个起点 7 px 平均命中 450、397.3，重访净增但漏面增加，3 px 仍接近零。池化未被稳定超过，最终普通起点常驻 10.610 秒，未证实十倍。 [研究表](results/v6/)
 

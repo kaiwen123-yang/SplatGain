@@ -2,7 +2,8 @@
 
 ## 新对话从这里开始
 
-- 12 月 30 日按[工作日志](logs/2026-12-30.md)、[第 63 至 89 节](docs/V7.md)和[正式登记](docs/V7_TEST.md)接续。局部可行性和 joint_bounds 均读取旧开发目标，后者整段共用峰值。二者均不得用于写入和训练。deployed_maps、source_replay 和 returned_score 的输入、相机和指标不能混算。privatego 的六次完整返回均未通过原始微米级门槛，返回相机重放的表另列。看训练状态需逐组核对具体模型、校准与实际读回。
+- 12 月 30 日按[工作日志](logs/2026-12-30.md)、[第 63 至 91 节](docs/V7.md)和[正式登记](docs/V7_TEST.md)接续。局部可行性和 joint_bounds 均读取旧开发目标，后者整段共用峰值。二者均不得用于写入和训练。deployed_maps、source_replay 和 returned_score 的输入、相机和指标不能混算。privatego 的六次完整返回均未通过原始微米级门槛，返回相机重放的表另列。看训练状态需逐组核对具体模型、校准与实际读回。
+- [逐点复核](results/v7/positions.html)含 54 个已封存设置。lineage_3、lineage_7 只给序号和离散状态，无坐标。第 90 节的 211 是后验并集。M 需与 L 同系同种子比较，不能把基于两次 288 步优化的 contour_field 当作快速版本。
 - [重访对照](docs/V7.md)第 87 节区分 gate_stable_raise_only 的整体收益和新增过近，分折必须相对同一 protected 复算。recverify 和 realroute 分别是老点变化限制与 18 时刻再观察，不能当作相同计算预算。H 21、K 15、L 15 均有终点，训练核对与实际地图分开。
 - D57 先在 SG_RUN 已设置的仓库里运行 `python -B -m experiments.v7_overview`，再按[部署与训练说明](docs/V7.md)查看各自内容核验，不单看 tmux 数量。K/L 的 feedback 只改同一网络的消息。M 另训四种关系设置，按相同优化条件比较 L。原 riskblend 读取相机前失败，以 riskblend2 为准。
 - K 的三组交付和全幅侧点分别见第 81 节。L 的 observed_apply 在写入抽样位置重读，不和 observed_field 查询混算。第 83 节的 riskblend 复用两个 288 步终点。J 解析对照名为 analytic_stable，学习池化保留 pooled_stable，历史冲突均在封存前被检查拦住。

@@ -30,6 +30,8 @@ def reviewed(base,reader):
         return [round(mean(float(r[k])for r in data),7)for k in keys]
     bank={}
     specs=dict(PLAN)
+    specs["revisit_check"]=("跨圈有限提议",["anchor","initial","upper","down","up","both","supported","safe","only_fix","old","front","light","swapped","barrier"])
+    specs["measured_route_11"]=("L / M 重访",["anchor","initial","upper",*(k+"_"+m for k in ("L_joint","L_pooled","L_outer","M_joint","M_pooled","M_scrambled","M_none")for m in ("empty","full","safe"))])
     for family in ("h","i"):
         specs[f"field_{family}_11"]=(family.upper()+" 整图",["protected","analytic_direction","joint_primary",
              "pooled_primary","outer_primary","local_primary","joint_same","open","center","noold","nonew"])
@@ -77,7 +79,8 @@ def reviewed(base,reader):
                 for arm in dict.fromkeys(t["arm"]for t in table):
                     lines=[r for r in table if r["arm"]==arm]
                     assert len(lines)==4
-                    case[arm.removeprefix(prefix)]={r["scene"]:iq(r,OBJECT)+[round(float(r[k]),6)for k in FIELDS]for r in lines}
+                    fields=tuple(OBJECT[i]for i in (0,1,2,3,4,5,6,8,9,14,13,12,15))
+                    case[arm.removeprefix(prefix)]={r["scene"]:iq(r,fields)+[round(float(r[k]),6)for k in ("psnr","lpips")]for r in lines}
                 studies[name]=case
     probes={}
     for seed in ("11","29","47"):
@@ -141,6 +144,7 @@ def reviewed(base,reader):
         for row in released:
             a=row["arm"]
             if a in ("go160","go640","protected","candidate","analytic_direction","analytic")or a.endswith(("_same","_primary","_stereo")):
-                held.setdefault(a,{})[row["scene"]]=iq(row,OBJECT)+[round(float(row[k]),6)for k in FIELDS]
+                fixed=tuple(OBJECT[i]for i in (0,1,2,3,4,5,8,9,14,13,12))
+                held.setdefault(a,{})[row["scene"]]=iq(row,fixed)+[round(float(row[k]),6)for k in ("psnr","lpips")]
     return dict(groups=bank,poses=poses,studies=studies,probes=probes,effects=effects,held=held,
                 resolution=resolution,networkTime=timing)

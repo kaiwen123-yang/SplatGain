@@ -24,9 +24,9 @@ def optics(root,read):
             loss[radius+"_"+s]=[chain,alternatives]
     assert loss["3_all"][0][0]==1214 and loss["7_all"][0][0]==5870
     observed={}
-    for name in ("aperture","observed"):
+    for name in ("aperture","observed","interdependent"):
         for j in ("11","29","47"):
-            values=get(name+"_fit_"+j+"_validation")
+            values=get(name+("_"if name=="interdependent"else "_fit_")+j+"_validation")
             if not values:
                 continue
             out=[]
@@ -38,9 +38,9 @@ def optics(root,read):
                 out.append([k,matrix,grouped(real,{},("rear_n","rear_hit","rear_pred","center_hit","side_hit")),
                       [round(mean(float(t[a])for t in mixed)*factor,6)
                               for a,factor in (("before_t",10),("after_t",10),("before_r",5),("after_r",5))]])
-            observed[("K"if name=="aperture"else "L")+" · "+j]=out
-    sources={"写入中点":"virtual_map","扩展侧点":"halo_field"}
-    for family,tag in (("K","aperture"),("L","observed")):
+            observed[dict(aperture="K",observed="L",interdependent="M")[name]+" · "+j]=out
+    sources={"写入中点":"virtual_map","扩展侧点":"halo_field","两端复核":"withdrawal"}
+    for family,tag in (("K","aperture"),("L","observed"),("M","interaction")):
         for j in ("11","29","47"):
             sources[family+" · "+j]=tag+"_field_"+j
     sets={}
@@ -58,11 +58,17 @@ def optics(root,read):
                 a=r["arm"]
                 if a=="compact":
                     continue
+                if key.startswith("aperture_field_")and a not in ("protected","candidate","geometry","geometry_strict","write",
+                       "camera_zero","mute","old_only","birth_only","no_tracks")and not (a.startswith("joint_")or a.endswith(("_direct","_shared","_guard"))):
+                    continue
+                if key=="withdrawal"and not (a in ("protected","candidate","network")or a.endswith((
+                    "_source","_target","_cover","_sensed","_shuffled","_barrier","_paired","_dual","_soft"))):
+                    continue
                 x=fixed[r["scene"],a]if name=="fixed"else r
                 mask=("r3_shape","r3_n","r7_shape","r7_n","r3_center")if name=="fixed"else (
                          "obj3_hit","obj3_n","obj7_hit","obj7_n","flat3_damaged")
                 spec.setdefault(a,{})[r["scene"]]=[int(x[y])for y in mask]+[
-                    int(r[k])for k in ("miss","close","ok10","valid")]+[round(float(r[k]),6)for k in FIELDS]
+                    int(r[k])for k in ("miss","close","ok10")]+[round(float(r[k]),6)for k in ("ok10_pct","ok2_pct","psnr","lpips")]
             assert all(len(z)==4 for z in spec.values())and "candidate"in spec
             group[name]=spec
         sets[title]=group
