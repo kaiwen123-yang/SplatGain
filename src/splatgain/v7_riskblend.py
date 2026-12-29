@@ -97,7 +97,7 @@ def prepare(g,k,T,d,rgb,ev,net=None,cap=384,budget=3072):
         rows.append(row+skip);cols.append(col);values.append(val)
         before.append(lo);after.append(hi);valid.append(legal)
         skip+=len(loc)
-        camera=j+frame.flatten()
+        frames=j+frame.flatten()
         measured=at(observed)
         learned=at(net[sl])if net is not None else z*0.-1.
         colour=rgb[sl].float()/255.
@@ -105,7 +105,7 @@ def prepare(g,k,T,d,rgb,ev,net=None,cap=384,budget=3072):
         e2=(right[...,:3]-colour).abs().mean(-1)
         modes.append(dict(rear=use,strict=at(strict),p=at(prob),seen=at(close),ok=at(reliable),
                  measured=measured,valid=use|measured,learned=learned,
-                 improved=at(e1-e2),miss_a=at(a<.50),miss_b=at(b<.50),camera=camera))
+                 improved=at(e1-e2),miss_a=at(a<.50),miss_b=at(b<.50),camera=frames))
     return dict(row=torch.cat(rows).long(),col=torch.cat(cols).long(),v=torch.cat(values),
                 a=torch.cat(before),b=torch.cat(after),kept=torch.cat(valid),atoms=n,
                 **{k:torch.cat([v[k]for v in modes])for k in modes[0]})
