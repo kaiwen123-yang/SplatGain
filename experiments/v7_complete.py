@@ -65,7 +65,7 @@ def single(s,j):
     cold.worker("go",j)
 
 
-def singles():
+def singles(name="independent",worker="v7_complete"):
     import psutil
     import pynvml as nv
     from experiments.v4_queue import atomic
@@ -95,7 +95,7 @@ def singles():
                     continue
                 assert not d.exists()
                 if a=="go":
-                    cmd=[sys.executable,"-B","-m","experiments.v7_complete","go",s,str(j)]
+                    cmd=[sys.executable,"-B","-m","experiments."+worker,"go",s,str(j)]
                 else:
                     cmd=[sys.executable,"-B","-m","splatgain.v7_service","--input",source_folder(s,4),
                          "--output",d,"--weights",weights,"--sha256",code,"--policy",a,"--build-root",ROOT,"--threads","20"]
@@ -126,21 +126,21 @@ def singles():
                 records.append(record)
                 print(a,j,s,round(wall,5),peak,other)
     nv.nvmlShutdown()
-    save("independent_batch",records)
+    save(name+"_batch",records)
 
 
-def evaluate(s):
+def evaluate(s,name="independent"):
     from unittest.mock import patch
     from experiments import v4_read
     from experiments.v4_controls import save
     from experiments.v4_sources import read
     from splatgain.v5_wire import decode
-    rows=[q for q in read(ROOT/"results/independent_batch.csv")if q["scene"]==s]
+    rows=[q for q in read(ROOT/"results"/(name+"_batch.csv"))if q["scene"]==s]
     assert len(rows)==6
     fields=[(q["arm"]+"_"+q["rep"],cold.artifact(SINGLE/q["rep"]/q["arm"]/s,q["arm"]),q["map_id"])for q in rows]
     with patch.object(v4_read,"unpack",decode):
         result=v4_read.evaluate(s,fields,SINGLE/"views"/s,"symmetric")
-    save("independent_"+s,result)
+    save(name+"_"+s,result)
 
 
 if __name__=="__main__":

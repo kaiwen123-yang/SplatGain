@@ -79,11 +79,11 @@ def standalone(d,root):
     assay(d,"products",root)
 
 
-def per_scene(d,root):
+def per_scene(d,root,name="independent"):
     if root:
-        verify_group(root,"independent",5)
-    records=read(d/"independent_batch.csv")
-    rows=read(d/"independent_maps.csv")
+        verify_group(root,name,5)
+    records=read(d/(name+"_batch.csv"))
+    rows=read(d/(name+"_maps.csv"))
     assert len(records)==len(rows)==24
     scores={(q["scene"],q["arm"]):q for q in rows}
     assert len(scores)==24
@@ -96,8 +96,8 @@ def per_scene(d,root):
         assert q["map_id"]==val["field"] and q["size"]==val["size"]
         if root:
             from experiments.v7_cycle import artifact
-            assert sha(artifact(root/"independent"/j/a/s,a))==q["map_id"]
-            assert sha(root/"independent/views"/s/(a+"_"+j+".csv"))==val["table"]
+            assert sha(artifact(root/name/j/a/s,a))==q["map_id"]
+            assert sha(root/name/"views"/s/(a+"_"+j+".csv"))==val["table"]
     for a in ("go","protected"):
         t=[q for q in records if q["arm"]==a]
         assert sum(int(x["writes"]) for x in t)==1254
@@ -110,7 +110,7 @@ def per_scene(d,root):
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()
-    p.add_argument("--part",choices=("material","maps","products","complete","independent"),default="material")
+    p.add_argument("--part",choices=("material","maps","products","complete","independent","quiet"),default="material")
     p.add_argument("--live",action="store_true")
     a=p.parse_args()
     root=Path(os.environ["SG_RUN"]) if a.live else None
@@ -125,4 +125,4 @@ if __name__=="__main__":
     elif a.part=="complete":
         cold(d,root,"complete")
     else:
-        per_scene(d,root)
+        per_scene(d,root,a.part)

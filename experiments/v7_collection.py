@@ -36,6 +36,9 @@ HELD=panel(dict(hallway="bluecable pottedplant trex",meetingroom="wires robot bu
 ALL={**TRAIN,**HELD}
 assert len(TRAIN)==24 and len(HELD)==12
 assert all(not {s.split("_")[column]for s in TRAIN}&{s.split("_")[column]for s in HELD} for column in (0,1))
+# This entry exists at REV but lacks the required data/intrinsics.npy. Do not borrow K.
+MISSING={"lobby_pterodactyl":"intrinsics_not_present"}
+AVAILABLE=tuple(k for k in HELD if k not in MISSING)
 
 
 def channels(s,i):
@@ -163,7 +166,8 @@ def verify(s):
 if __name__=="__main__":
     if sys.argv[1:]==["check"]:
         from experiments.v4_controls import save
-        save("collection",[verify(s)for s in ALL])
+        save("collection",[verify(s)for s in (*TRAIN,*AVAILABLE)])
+        save("collection_missing",[dict(scene=s,reason=v,revision=REV) for s,v in MISSING.items()])
     else:
         request,s=sys.argv[1:]
         assert s in ALL

@@ -91,7 +91,7 @@ def project(xyz,near,poses,K,z,c,rgb):
            valid=good,agree=agree,through=good&(difference>.10),blocked=good&(difference<-.10))
 
 
-def packet(c,z,k,T,g,*,strict=True,prepared=None,batch=4):
+def packet(c,z,k,T,g,*,strict=True,prepared=None,batch=4,samples=None,proposal=None):
     device="cuda"
     rot=torch.tensor(Rotation.from_matrix(T[:,:3,:3]).as_quat()[:,[3,0,1,2]],device=device,dtype=torch.float)
     t=torch.tensor(T,device=device,dtype=torch.float)
@@ -115,7 +115,13 @@ def packet(c,z,k,T,g,*,strict=True,prepared=None,batch=4):
     for i in range(0,n,batch):
         sl=slice(i,i+batch)
         img,alpha,meta=render(f,inv[sl],K,h,w)
-        ids,active=choose(depth[sl],rgb[sl],img[...,3],alpha[...,0])
+        if samples is None:
+            ids,active=choose(depth[sl],rgb[sl],img[...,3],alpha[...,0])
+        else:
+            ids=samples[sl].contiguous()
+            assert ids.dtype==torch.long and ids.shape[0]==len(img) and ids.ndim==2
+            assert ids.min()>=0 and ids.max()<w*h
+            active=torch.ones_like(ids,dtype=torch.bool)
         info=selected(meta,f[:,10].contiguous(),ids)
         measured=img.flatten(1,2).gather(1,ids[...,None].expand(-1,-1,4))
         opacity=alpha[...,0].flatten(1).gather(1,ids)
@@ -128,6 +134,9 @@ def packet(c,z,k,T,g,*,strict=True,prepared=None,batch=4):
     i=torch.arange(n,device=device)[:,None]
     y,x=ids//w,ids%w
     z0=depth[i,y,x]
+    if proposal is not None:
+        assert proposal.shape==depth.shape and proposal.device==depth.device
+        z0=proposal[i,y,x]
     legal=active&(z0>=.3)&(z0<=8)&(x>=4)&(x<w-4)&(y>=4)&(y<h-4)
     center=rgb[i,y,x].float()/255.
     loc=torch.stack([(x-cx)/fx,(y-cy)/fy,torch.ones_like(z0)],-1)
@@ -142,7 +151,7 @@ def packet(c,z,k,T,g,*,strict=True,prepared=None,batch=4):
     co=project(xyz,near,t,K,depth,rgb,center)
     ob=project(oldp,near,t,K,depth,rgb,key[...,11:])
     neighbor=O[near]-O[:,None]
-    baseline=neighbor[:,None].expand(-1,COUNT,-1,-1).clamp(-2,2)
+    baseline=neighbor[:,None].expand(-1,ids.size(1),-1,-1).clamp(-2,2)
     v=torch.cat([co["features"],ob["features"]*match[...,None,None],baseline],-1)
     patch=torch.stack([depth.flatten(1)[i,(ids+u+v*w).clamp(0,w*h-1)] for u,v in STEPS],-1)
     ed=measured[...,3]

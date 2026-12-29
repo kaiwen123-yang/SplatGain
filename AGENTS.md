@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- 先核对 [v7 真实对象分组](docs/V7_TEST.md)、[第 22 至 27 节](docs/V7.md)及[唯一规划](docs/IROS_SYSTEM.md)。预发布对应第二批 11 号。精确消元 graph、scaled、第五批价值预测与新的相邻像素模型是不同制图路径。单独进程复测为 3.18 倍。不要把快速版计时套到数百步的光学拟合上。
+- VisTa3D 本次固定 24 个训练片段（20 优化、4 内部验证）和 12 个留出对象。lobby_pterodactyl 在原版本缺独立内参，保留 NA，不代填。11 个有效留出的写入侧允许制图，首次评分需冻结权重和全部交付图，判据见登记。确认 D57 的 owners、ownlocal、ownverify 及其后继实际回执，勿重复启动。训练组 teacher.pt 绝不作为前向特征，保存状态与优化器。先检查 G/H 分支和本地改动，仅快进同步跟踪文件。
 - 本轮从[唯一规划页首](docs/IROS_SYSTEM.md)、[v7](docs/V7.md)和[工作记录](logs/2026-12-29.md)进入。SG_RUN 是 v7 独立根。SG_V6 冻结 a454d6b。1,214 个中心为 v6 的同相机三深度匹配子集，不能当作训练监督、独立样本数或已知物理宽度。
 - 上一轮从 [v6 跨视角实验](docs/V6.md)和[唯一规划页首](docs/IROS_SYSTEM.md)进入。D57 的 SG_V5 是 8e2fca6 对应的旧试验根，inputs、packets、witness 只读复用。SG_RUN 为新根。SG_V4 和 SG_V3 分别指更早两代，BASE 含义不变。保留原始回执、训练终点、优化器和来源。不自动重复训练。
 - 先核对两批各 18 个终点和最后[两组配对](experiments/v6_check.py)。direct 与 prior 的 compact 各指本组起点。twice 使用源帧外两台写入相机同时验证中心和两侧。不要混用最初 aligned、空间分组 route、双确认终图和历史 v4 的时间与质量。SGX 文件的旧相机缩放说明见 v6。使用[复跑脚本](experiments/v6_run.sh)前检查对应数据与运行根，已验收任务优先只读复查。
