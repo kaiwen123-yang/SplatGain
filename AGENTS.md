@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- 六段原始共 779/860 次写入，floor 与弱纹理近景为不完整。transfer_maps 和 transfer_score 必须分开，programs 只登记入口，不能用未绑定完整清单的提交号开封。
+
 - [第 78 节](docs/V8.md)是新八对补测。无 GPU 重叠 5 对，时间中位数之比 12.892，逐对比值中位数 12.358，逐段八项同过 5/20。部署首四轮、附加八轮和影片切勿合并。
 
 - 六段新录制以 source_resume、transfer_input、transfer_maps 为当前入口。prospective_data 有三条线路切换中断，prospective_input 和 prospective_maps 是旧上游阻断，不重复启动。见[恢复说明](docs/V8_RUN.md)。
