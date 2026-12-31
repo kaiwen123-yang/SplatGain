@@ -240,6 +240,22 @@ def shared():
     print("checked",len(fit),"periods and",len(writes),"shared-solver fields")
 
 
+def additional():
+    ref = index(table(ROOT/"v7/fresh_scores.csv"), "scene arm")
+    previous = index(table(ROOT/"v7/fresh_inputs.csv"), "scene")
+    data = index(table(HERE/"additional_score.csv"), "scene arm")
+    costs = index(table(HERE/"additional_write.csv"), "scene arm")
+    assert (len(previous), len(data), len(costs)) == (6,42,24)
+    for s, in previous:
+        check(data,s,["compact","separate","go",*KINDS],ref[s,"compact"])
+        for k in KINDS:
+            assert costs[s,k]["writes"]==previous[s,]["writes"]
+            assert costs[s,k]["planned"]==previous[s,]["planned"]
+        for k in ("sse","ok10","ok2","close","miss","distant"):
+            assert ref[s,"go"][k]==data[s,"go"][k]
+    print("checked six additional sequences against original external maps")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("enable assertions")
@@ -252,3 +268,4 @@ if __name__ == "__main__":
     contact()
     color()
     shared()
+    additional()
