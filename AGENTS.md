@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- [第 53 至 55 节](docs/V8.md)和[31 组完整验收](results/v8/receipts.csv)。flow 的 10.447 倍为等权修色，显存峰值仍较大。isolate 联合减不编辑在物理保护前后从 +1.38661 到 +.00054 点，外置解关系反转。
+
 - D57 在 v8 根先 source experiments/v8_env.sh，再 python -B -m experiments.v8_overview。完整字节重读 --full 在计时结束后执行。看[运行说明](docs/V8_RUN.md)区分封存、计时、已完成模型和活动会话。
 
 - 第 52 节 isolate 的 separate 只指同阶段同输入未做学习动作。先看 flow 是否验收。检查 raw、guarded 的重复误差，评价其它控制前核对输入是否相同。

@@ -17,7 +17,7 @@ def verify():
     priors={v["scene"]:v for v in table(ROOT/"v6/direct_pair.csv")if v["arm"]=="compact"}
     measured={v["scene"]:v for v in table(HERE/"complete.csv")if v["arm"]=="joint" and v["rep"]=="0"}
     for s,stage in product(TUM,STAGES):
-        subset={(s,k):rows[s,stage,k]for k in ("compact",*NAMES)}
+        subset={(s,k):{a:b for a,b in rows[s,stage,k].items()if a!="stage"}for k in ("compact",*NAMES)}
         check(subset,s,("compact",*NAMES),priors[s])
         ref=written[s,stage,"separate"]
         assert ref["groups"]==measured[s]["groups"] and ref["size"]==measured[s]["size"]

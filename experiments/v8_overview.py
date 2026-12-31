@@ -47,6 +47,7 @@ def live():
 
 
 def process_maps(root,name,full):
+    from splatgain.v7_stream import checked_stream
     with within(root,"results/"+name+".csv").open()as f:
         rows=list(csv.DictReader(f))
     assert len(rows)==64 and len({(r["rep"],r["arm"],r["scene"]) for r in rows})==64
@@ -65,7 +66,8 @@ def process_maps(root,name,full):
             assert record["field"]==row["map_id"] and record["camera"]==row["camera"]
             if full:
                 assert digest(directory/"seed.sg16")==record["initial"]
-                assert digest(directory/"tracker/mav0/coarse.bin")==record["sensor"]
+                # The canonical digest covers payload bytes. The 16-byte header is checked separately.
+                assert checked_stream(directory/"tracker/mav0/coarse.bin",row["writes"])==record["sensor"]
                 assert digest(directory/"tracker/registration.csv")==record["registration"]
         assert path.stat().st_size==row["size"] and path.resolve().is_relative_to(root)
         if full:
