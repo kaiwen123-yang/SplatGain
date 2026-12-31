@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- v8 第 6 节使用 renderfit 队列，六组写图全通过才评分。average 和 marginal 同时钟配置，不同目标。实际用时和同预算主张分开。
+
 - v8 第 5 节有 exposure 12 份终点，运行 python -B -m experiments.v8_check。移动三折净正，四项合用反例明显。不得把单独颜色与中心改善合在一张图上汇报。
 
 - v8 第一批 reobserve 已完成。v8_batch score 复验已有回执，不重复构图。使用 exposure 的退出码及每个相机的 quality、bands 核对结果。分清 map 和 separate 两种比较。
