@@ -1,6 +1,26 @@
-# v8 公开权重索引与单项复验
+# v8 与 v9 公开权重索引及单项复验
 
-目前四个预发布共 **96 份不同的公开推理权重，16,367,473,488 字节**。[初次 69 份](../results/v8/public_receipts.csv)和[续训 27 份](../results/v8/contrast_receipts.csv)分别保持原登记顺序。两批不含私有场景或恢复状态。前者中的 residual_fit / odds / 11 对应第 106 节的网络，后者是第 135 节未通过替换条件的对照，不能互换。
+两代合计 **108 份不同的公开模型，18,431,274,456 字节**。v9 的额外前景网络与 v8 底图分开载入。
+
+## 2027-01-01 共享相机分布和离散前景选择
+
+[第 17 至 19 节](V9.md) · [参数下载](https://github.com/kaiwen123-yang/SplatGain/releases/tag/iros-v9-partition-20270101) · [源和摘要](../results/v9/partition_weights.csv) · [附件回读](../results/v9/partition_receipts.csv)
+
+在同样三条 TUM 录像上独立训练，使用 60 个窗口及 6 个内部诊断。四种结构各三个种子，保留 600 步。每个文件 92 个 float32 数组、42,989,678 个参数。只导出权重。发布前从草稿逐对象完整读回，发布后再查元数据。验证指定文件时同时按文件名选择模型。
+
+```bash
+python -B -m experiments.v9_partition_receipts
+mkdir -p work/one-model
+gh release download iros-v9-partition-20270101 --repo kaiwen123-yang/SplatGain \
+  --pattern SplatGain-v9-partition-conditional-11.npz --dir work/one-model
+python -B -m experiments.v9_partition_weights --check work/one-model/SplatGain-v9-partition-conditional-11.npz
+```
+
+Python 入口为 `experiments.v9_partition_weights.read_npz(Path(...))`。该模型还需要 `v9_options` 生成的写入端候选。它不包含主图或轨迹。此阶段的实际地图验收与训练指标必须分开。
+
+## v8 原四批
+
+四个预发布共 **96 份不同的公开推理权重，16,367,473,488 字节**。[初次 69 份](../results/v8/public_receipts.csv)和[续训 27 份](../results/v8/contrast_receipts.csv)分别保持原登记顺序。两批不含私有场景或恢复状态。前者中的 residual_fit / odds / 11 对应第 106 节的网络，后者是第 135 节未通过替换条件的对照，不能互换。
 
 ## 2027-01-01 有向响应与结构监督
 
