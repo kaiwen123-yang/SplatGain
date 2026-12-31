@@ -53,7 +53,7 @@
 
 ## 录像逐相机定位
 
-[232 条视角计数](../results/v9/movie_views.csv) · [239 段时间表](../results/v9/movie_order.csv) · [视频身份](../results/v9/movie.csv) · [核验](../experiments/v9_movie_check.py)
+[下载 3 分 14 秒中文对照](https://github.com/kaiwen123-yang/SplatGain/releases/download/iros-v9-office-20270101/SplatGain-v9-office-depth.mp4) · [232 条视角计数](../results/v9/movie_views.csv) · [239 段时间表](../results/v9/movie_order.csv) · [视频身份](../results/v9/movie.csv) · [核验](../experiments/v9_movie_check.py)
 
 同样四条轨迹，依次重画干净和噪声两组。保持原来 640 宽的文件、已知姿态和分段射线，回查每幅实际读出的整数误差。下排橙色为过近、蓝色为过远，条件为 **2 cm**。左下绿色为只有自研正确，红色为只有外部正确。每幅固定展示八帧，没有生成中间相机。1920×1080 无声 H.264，共 2,324 帧，12 fps，时长约 193.67 秒。
 

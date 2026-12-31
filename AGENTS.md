@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- [第 28 节](docs/V9.md)保留 v9_trim 的浮点边界差异和原数。新视频 office-depth 54,678,556 字节已读回，见 V9_OFFICE_RESULTS。
+
 - [影片及逐帧计数](docs/V9_OFFICE_RESULTS.md)用 2 cm 色标，另列 10 cm 命中。v9_movie_check 复核 232 对同视角条件。
 
 - v9_office_movie 重画的是已冻结办公室 mass 与 GOFusion。颜色和深度的展示都还原原始图行序，数值保持原投影约定。不混用旧 TUM 影片。
