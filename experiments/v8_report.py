@@ -15,8 +15,9 @@ INTERNAL = ("cubicle_frame","kitchen_mantis","office_ship","outdoor_mouse")
 ROOT = HERE.parents[1]
 DRAFT = ROOT/"docs/study/v8"
 STANDARD = ("ok10_pct", "ok2_pct", "close_pct", "distant_pct", "miss_pct", "psnr", "ssim", "lpips")
-TESTS = ("budget","equity")
-ACTORS = (("go","coarse","short","all"), ("go","selected","capped","detail"))
+TESTS = ("budget","equity","complete")
+ACTORS = (("go","coarse","short","all"), ("go","selected","capped","detail"),
+          ("go","joint","guard","unit"))
 
 
 def read(name):

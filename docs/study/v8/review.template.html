@@ -52,13 +52,13 @@ footer{background:#e2e9e6;padding:25px 6vw 48px;color:#445f67;font-size:13px}.fo
 </div>
 <section id="cost"><div class="tag">01　/　完整进程</div><h2>更快的完整批次，仍有资源代价</h2>
 <p class="sub">从原始 RGB-D 到四张地图和轨迹，包含进程启动、跟踪、模型装载和写盘。每批 418 次写入，交付后用 81 个不同视角读回。时间取中位数之比，几何和外观按段与轮次等权。每轮只计一次四段时钟。</p>
-<div class="box"><div class="controls"><label>实验 <select id="budget"><option value="budget">完整与限额</option><option value="equity">降低显存</option></select></label>
+<div class="box"><div class="controls"><label>实验 <select id="budget"><option value="budget">完整与限额</option><option value="equity">降低显存</option><option value="complete" selected>近面保护和修色</option></select></label>
 <label><input type="checkbox" id="quiet" checked> 只看双方无 GPU 争用的配对</label></div>
 <div class="row"><div><h3>每批交付时间　秒</h3><div id="times"></div></div><div><h3>峰值进程树显存　MiB</h3><div id="memory"></div></div></div>
 <div class="scroll" id="speedtable"></div><p class="stat" id="speednote"></p>
-<p class="note">↑ 越大越好，↓ 越小越好。漏面、过近和过远各自计错。external 按全留 GOFusion，coarse 与 selected 后端宽 160。all 用全部 640 宽图，short 选 24 幅补充观察，detail 最多 16 幅。两次试验的时钟和外部分母各自独立。</p>
+<p class="note">↑ 越大越好，↓ 越小越好。漏面、过近和过远各自计错。GOFusion 使用全部准入帧，coarse 与 selected 后端宽 160。all 用全部 640 宽图，short 选 24 幅补充观察，detail 最多 16 幅。保护组都用 160 宽图，同一网络对每段 16 幅预测。guard 只加几何保护，joint 加一次测深加权修色，unit 加一次等权修色。每批各有独立的外部时钟。</p>
 <details><summary>查看每轮原始时钟、主存和争用采样</summary><div class="scroll" id="walltable"></div><p class="note">GPU 能量来自卡上计量器，CPU 时间为核秒。即使未观察到外部 GPU 进程，仍有共享 CPU 和存储影响。</p></details>
-<div class="footlinks"><a href="budget.csv">首批进程</a><a href="budget_score.csv">对应地图</a><a href="equity.csv">低显存进程</a><a href="equity_score.csv">对应地图</a></div>
+<div class="footlinks"><a href="budget.csv">首批进程</a><a href="budget_score.csv">对应地图</a><a href="equity.csv">低显存进程</a><a href="equity_score.csv">对应地图</a><a href="complete.csv">保护与修色进程</a><a href="complete_score.csv">对应地图</a></div>
 </div></section>
 <section id="corridor"><div class="tag">02　/　单场地，三次轮换</div><h2>走廊的首要错误是画得过近</h2>
 <p class="sub">每一折用另两圈的观察建图。1,158 幅图包含 6 次失跟，共 182,225,898 个有效测量。这里的比例衡量重访时深度是否一致，不能换算成正确面积。三折来自同一物理地点。</p>
@@ -126,8 +126,8 @@ function bars(id,items,k,units,digits){
 function clock(){
  const id=$('budget').value, quiet=$('quiet').checked,t=(quiet?db.panels:db.allpanels)[id];
  bars('times',t,'seconds','s',2);bars('memory',t,'peak','',0);
- table('speedtable',['方法','批数','时间比','地图 MB',...headers],t.map(r=>[pretty(r.arm),r.n,fmt(r.speed,2)+'×',fmt(r.bytes/1e6,2),...r.values.map((v,i)=>fmt(v,i>5?4:3))]),3);
- const v=t[3],rows=db.timing[id].filter(q=>q.arm===v.arm&&(!quiet||q.quiet));
+ table('speedtable',['方法','批数','时间比','地图 MB',...headers],t.map(r=>[pretty(r.arm),r.n,fmt(r.speed,2)+'×',fmt(r.bytes/1e6,2),...r.values.map((v,i)=>fmt(v,i>5?4:3))]),id==='complete'?1:3);
+ const v=t[id==='complete'?1:3],rows=db.timing[id].filter(q=>q.arm===v.arm&&(!quiet||q.quiet));
  $('speednote').innerHTML='<b>'+pretty(v.arm)+' 的逐轮时间比　'+rows.map(r=>fmt(r.speed,2)+'×').join('　')+'</b><br>相对同批外部，平均 10 cm 命中 '+sign(v.values[0]-t[0].values[0],2)+' 点，过近 '+sign(v.values[2]-t[0].values[2],2)+' 点，峰值显存 '+sign(v.peak-t[0].peak,0)+' MiB。';
  table('walltable',['方法','轮次','秒','峰值 MiB','主存 MiB','CPU 核秒','整卡 J','外部采样','未知采样','同轮配对'],db.timing[id].map(r=>[pretty(r.arm),r.rep,fmt(r.process_s),r.peak,fmt(r.host_bytes/1048576,1),fmt(r.cpu_s,1),r.gpu_j===null?'—':fmt(r.gpu_j,1),r.foreign,r.unknown,r.quiet?'可比较':'有干扰']));
 }
