@@ -79,3 +79,28 @@ python -B -m splatgain.v8_read --field "$SG_RUN/ahead/0000/field.bin" \
 [生成与独立首帧检查](../results/v8/prefetch_public.csv) · [四段全部 81 个评分视角](../results/v8/prefetch_replay.csv) · [只读复算](../experiments/v8_prefetch_replay_check.py)
 
 同一个公开 NPZ 从头处理全部 418 次写入，产生 478,420 颗高斯，四份文件合计 13,948,872 字节。每份图在独立进程内只加载文件和相机，四张首帧的颜色与深度逐位匹配研究读取器。有深度覆盖的像素按四段依次为 306,821、307,200、305,599、306,851。整段另以 81 个时刻复算，段等权的 10 cm 与 2 cm 为 83.374045% 与 43.016801%，PSNR 15.179501、SSIM .550124、LPIPS .420611。对八轮时钟对应地图的段均差分别小于 .00001 和 .00003 个百分点。独立构图不要求所有位置编码逐位相同。此处不复用时间。
+
+## v9　把两个曝光时刻放入处理流程
+
+[原理](V9.md)第 10、16、20 节。[单条冷进程](../results/v9/shared_clip_summary.csv)。沿用上文的构建、环境变量、公开 odds 11、方向库和切平面库。只改本次调度入口，目录取一个新名称。在支持 OpenMP 的 Linux 上可以这样编译运行。
+
+```bash
+g++ -std=c++17 -O3 -ffp-contract=off -fopenmp -march=native -fno-math-errno \
+  -fPIC -shared -Wall -Wextra -Werror src/splatgain/native/v9_motion.cpp \
+  -o "$SG_RUN/motion.so"
+motion_hash=$(sha256sum "$SG_RUN/motion.so" | cut -d' ' -f1)
+python -B -m splatgain.v8_color_process \
+  --input "$RGBD" --destination "$SG_RUN/profile" \
+  --native "$SG_RUN/compact_native" --weights "$MODEL" --sha256 "$SHA" \
+  --direction "$SG_RUN/direction.so" --module-sha256 "$module_sha" --channels 3 --batch 2 \
+  --background --strength 1 --compact --support "$SG_RUN/tangent.so" \
+  --support-sha256 "$tangent_hash" --motion profile --motion-threads 5 \
+  --motion-module "$SG_RUN/motion.so" --motion-sha256 "$motion_hash"
+python -B -m splatgain.v8_read --field "$SG_RUN/profile/0000/field.bin" \
+  --cameras "$SG_RUN/profile/0000/revised/mav0/gt_trajectory.csv" \
+  --index 0 --out "$SG_RUN/profile-view"
+```
+
+- `tracker` 保留原前端结果，`revised` 保存深度时刻的修正轨迹和按此采样的彩色。不向程序提供评价图像或动捕。首帧仅用于检查重读。若测试运动缺失或改变配对方式，原命令会拒绝，须保留新协议与丢帧情况。
+- 去掉最后两行运动参数并换新目录，可回到 original。profile 的调度不允许额外准备下一条保护层，但如果一次给多个输入，原跟踪器与初图仍可并行。这里只给一条。整条录像在求解时可用，不能拿它作实时性证明。
+- 已实测的成对进程加载 D57 的对应训练终点，上文命令示出相同参数的公开 NPZ 接口。不同库、处理器或归约次序可能造成轨迹、量化与动作差异。核对的是完整输出与输入身份，不能向其他平台承诺同一耗时。

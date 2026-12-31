@@ -204,6 +204,9 @@ def collect():
     latest["roomPass"]=recent("office_decisions","path width reader sensor")
     latest["officeLayers"]=recent("office_layers","reader group method")
     latest["nearBias"]=recent("movie_bias","sensor arm path")
+    latest["clip"]=recent("shared_clip_summary","target group site arm reader")
+    latest["order"]=recent("order_summary","group arm source")
+    latest["trim"]=recent("trim_summary","group policy foreground")
     latest["plates"]=recent("movie_panels","path position sensor file sha256")
     assert all(hashlib.sha256((HERE.parent/"v9"/"frames"/v["file"]).read_bytes()).hexdigest()==v["sha256"]
                for v in latest["plates"])

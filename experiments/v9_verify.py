@@ -28,7 +28,7 @@ def programs(all_history=False,online=False):
         yield ("-m","experiments."+mod,"--check")
     yield ("-m","experiments.v9_office_check","--sealed")
     yield ("-m","experiments.v9_clock_check","--native")
-    for test in ("order","clock","clip"):
+    for test in ("order","clock","clip","series"):
         if (ROOT/f"results/v9/{test}_summary.csv").is_file():
             yield ("-m",f"experiments.v9_{test}_check","--check")
     if (ROOT/"results/v9/shared_clip_summary.csv").is_file():

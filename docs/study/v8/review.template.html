@@ -47,7 +47,7 @@ footer{background:#e2e9e6;padding:25px 6vw 48px;color:#445f67;font-size:13px}.fo
 </style>
 </head>
 <body><header><div>
-<nav id="top"><strong>SPLATGAIN　/　V8 + V9</strong><a href="#newroom">新办公室</a><a href="#timedmaps">速度与表面</a><a href="#separatepose">相机</a><a href="#thintrade">薄结构</a><a href="#new">六段迁移</a><a href="#corridor">真实重访</a><a href="#pictures">实图</a><a href="#files">复算</a></nav>
+<nav id="top"><strong>SPLATGAIN　/　V8 + V9</strong><a href="#newroom">新办公室</a><a href="#timedmaps">速度与表面</a><a href="#coldstart">单条录像</a><a href="#physical">偏差</a><a href="#separatepose">相机</a><a href="#thintrade">薄结构</a><a href="#new">六段迁移</a><a href="#corridor">真实重访</a><a href="#pictures">实图</a><a href="#files">复算</a></nav>
 <div class="hero"><div><div class="tag">RGB-D　·　3DGS　/　研究工作稿</div>
 <h1>机器人再次经过这里，<br>哪些表面真的画对了？</h1>
 <p class="intro">同一条射线的误差可能来自相机、已有高斯或缺失的物体。我们让它们竞争同一份解释，再把每个决定写进文件，用另外的视角读回。这里把速度、细结构和真实重访分别核算。</p>
@@ -56,7 +56,7 @@ footer{background:#e2e9e6;padding:25px 6vw 48px;color:#445f67;font-size:13px}.fo
 <main>
 <div class="claims">
 <article><div class="tag">01　/　联合更新</div><b>差距小于 0.001 点</b><p>同输入续训 27 个网络。22 段的 10 cm 命中比普通注意力低 0.000468 个百分点，移除一段可以反向。</p></article>
-<article><div class="tag">02　/　工作站四段制图</div><b>12.43 倍　·　83.37%</b><p>七对中六对达到十倍。20 mm 网格下 5 cm 表面 F1 提高 10.61 点，显存高 110 MiB，SSIM 略低。</p></article>
+<article><div class="tag">02　/　工作站四段制图</div><b>四段 12.43 倍</b><p>七对中六对达到十倍，显存和 SSIM 仍有差距。另测单录像冷启动，双曝光版在共享设备上仅 4.26 倍。</p></article>
 <article><div class="tag">03　/　窄结构与重访</div><b>8 组主比较均未全过</b><p>新办公室 10 cm 八组获胜，加噪后 2 cm 四组失利。另有 15 个开发条件保留更多窄结构，也都增加了过近。</p></article>
 </div>
 <section id="newroom"><div class="tag">首次留出　/　ICL-NUIM · Office Room</div>
@@ -100,6 +100,28 @@ footer{background:#e2e9e6;padding:25px 6vw 48px;color:#445f67;font-size:13px}.fo
 <div class="scroll" id="bundleCost"></div></details>
 <p class="note">持续假前景要求测量结果至少两次过近 10 cm，两个评价序号相距至少 3，且该格与全部可见参考中心相距超过 10 cm。网格变大后，同一点被多次观察的概率也变化。切换三维分组只改变空间核对。整批时钟与全幅颜色不随读图规则变化。整卡能量不含主机。</p>
 <div class="footlinks"><a href="prefetch_pairs.csv">40 个进程</a><a href="prefetch_summary.csv">全部日程</a><a href="../v9/surface.csv">256 条三维计数</a><a href="../v9/surface_effect.csv">去一段复核</a></div></div></section>
+<section id="coldstart"><div class="tag">不同调用方式　/　真实计时文件分开读</div>
+<h2>只收到一条录像，还能快十倍吗？</h2>
+<p class="sub">上方是 v8 将四条独立录像交给一个进程。这里改用新进程逐条处理，每个方法各 8 次，第二次完全反转顺序。这是共享 GPU 实验，所有 21,364 个采样均有额外进程。另计调度器 550 MiB。总耗时相除含每次启动和退出，无跨录像预备。</p>
+<div class="box"><div class="controls">
+<label>原始输入之后 <select id="clipProgram"><option value="profile">双曝光修正</option><option value="original">保留原跟踪</option></select></label>
+<label>片段 <select id="clipScene"><option value="all">全部单段合计</option><option value="1_desk">desk</option><option value="1_desk2">desk2</option><option value="1_xyz">xyz</option><option value="1_room">room</option></select></label>
+<label>比较读法 <select id="clipReader"><option value="expected">期望深度</option><option value="band_ray">分段射线</option></select></label></div>
+<div id="clipFacts" class="numbers"></div><div class="row"><div><h3>按调用累加的时间</h3><div id="clipTime"></div></div><div><h3>计时进程树的最高显存</h3><div id="clipSpace"></div></div></div>
+<div class="scroll" id="clipTable"></div><div class="stat" id="clipNote"></div>
+<p class="note">方法只见一条完整录像，仍可用整段信息校正时间和相机。它不代表逐帧的实时处理。相机修正、资源和图像质量均对应所选的同一份文件。</p>
+<div class="footlinks"><a href="../v9/shared_clip.csv">24 个进程</a><a href="../v9/shared_clip_read.csv">质量计数</a><a href="../v9/shared_clip_summary.csv">总工作量</a><a href="../v9/shared_clip_pairs.csv">逐一核对</a></div>
+</div></section>
+<section id="physical"><div class="tag">误差方向　/　v9 第 24 至 31 节</div>
+<h2>把表面向后移，什么时候会改错？</h2>
+<p class="sub">只使用开发条件。先读原图，再看改变深度合成和真正移动高斯的区别。点击读法或物理动作就能看到相同参考下的变化。每个表内的场景等权，并保留未命中。</p>
+<div class="box"><div class="controls"><label>来源 <select id="orderGroup"><option value="noise">加噪客厅</option><option value="clean">干净客厅</option><option value="fr1">真实 TUM</option><option value="corridor">真实走廊</option></select></label>
+<label>比较操作 <select id="orderAction"></select></label><button id="orderSwitch" type="button">对换合成噪声和真实 TUM</button></div>
+<div class="numbers" id="orderFacts"></div><div class="scroll" id="orderTable"></div>
+<p class="stat" id="orderNote"></p><h3>另一项干预 · 削弱一侧的原有覆盖</h3>
+<p class="note">下表只改变额外前景以外的原始高斯。反向只翻转中心偏移方向，保留同样的连续协方差和峰值。分开比较，不能与上表叠加效果。</p>
+<div class="scroll" id="trimTable"></div>
+<div class="footlinks"><a href="../v9/order_read.csv">合成顺序与实际改图</a><a href="../v9/order_effect.csv">逐组去一检查</a><a href="../v9/trim_read.csv">单侧衰减与补缺控制</a><a href="../v9/certificate_summary.csv">动作稳定性</a></div></div></section>
 <section id="separatepose"><div class="tag">实测二　/　v9 第 8、10、16 节</div>
 <h2>只用写入端校正相机，地图能改善多少？</h2>
 <p class="sub">原始 418 次写入的相机校正没有用动捕。profile 让同一源点的深度扰动在六个观察者之间共享。image 仍用深度判断遮挡，仅用图像残差估计调整。未计入上方的 v8 时间。</p>
@@ -548,6 +570,31 @@ function showOffice(){
 }
 $('toggleOffice').onclick=()=>{$('obsCondition').value=$('obsCondition').value==='noise'?'clean':'noise';showOffice()};
 attach(['obsPath','obsCondition','roomWidth','roomRay'],showOffice);
+function renderClip(){
+ const target=$('clipProgram').value,site=$('clipScene').value,reader=$('clipReader').value;
+ const rows=live.clip.filter(v=>v.target===target&&v.site===site&&v.reader===reader);
+ const u=rows.find(v=>v.arm===target), g=rows.find(v=>v.arm==='go');
+ const names={profile:'双曝光',original:'原跟踪',go:'GOFusion'};
+ boxes('clipFacts',[['按总时间相除',fmt(u.speed,3)+' 倍'],['达到十倍',u.over10+' / '+u.pairs],['八项同时合格',u.passes+' / '+u.pairs]]);
+ const values=[g,{...u,arm:names[target]}];
+ bars('clipTime',values,'seconds','s',2);bars('clipSpace',values,'peak_mib','MiB',0);
+ table('clipTable',['系统',...headers],[g,u].map(v=>[names[v.arm],...asNums(v,['ok10','ok2','close','distant','miss','psnr','ssim','lpips'],4)]),1);
+ $('clipNote').textContent='逐对时间比从 '+fmt(u.low,3)+' 到 '+fmt(u.high,3)+' 倍，中位数 '+fmt(u.median_ratio,3)+' 倍。把速度超过十倍与八项质量放在同一对考核，实际通过 '+u.joint+' / '+u.pairs+'。';
+}
+const actions9={order:'按次序差移动',both:'两组确认',measured:'实测缩放',direct:'按测量移动',reverse:'反向移动',misplaced:'错开位移',shift:'只读 · 次序差',symmetric:'只读 · 独立权重',front:'只读 · 前向',back:'只读 · 倒序',intersection:'只读 · 交点差',base:'原图'};
+function displayOrder(){
+ const k=$('orderGroup').value,key=$('orderAction').value;
+ const rows=live.order.filter(t=>t.group===k),find=a=>rows.find(r=>r.arm===a), item=find(key),a=find('base'),labels={base:'原图',paired:'两组确认',pooled:'来源混合',centre:'仅峰值',symmetric:'对称衰减',reversed:'反向移动',strong:'强衰减',bounded:'位移受限'};
+ boxes('orderFacts',[['2 cm 命中率差',sign(item.ok2-a.ok2,3)+' 点'],['10 cm 命中率差',sign(item.ok10-a.ok10,3)+' 点'],['过近 2 至 10 cm',fmt(item.near_band,3)+'%']]);
+ let q=[...new Set(['base',key,'shift','order','reverse','measured','both','misplaced'])].map(find);
+ table('orderTable',metricHead,q.map(v=>[actions9[v.arm],...asNums(v,metricCols,4)]),q.indexOf(item));
+ $('orderNote').textContent=(item.source==='file'?'调整过坐标的高斯共 '+integer(item.shifted)+' 颗。':item.source==='reader'?'只改变深度读法。坐标、颜色和有效覆盖与原图相同。':'这里保持原图。')+'同一方向在加噪客厅和真实 TUM 的效果相反，不可用本表修改新办公室的盲评。';
+ const t=live.trim.filter(v=>v.group===k&&v.foreground==='plain'&&labels[v.policy]);
+ table('trimTable',metricHead,t.map(v=>[labels[v.policy],...asNums(v,metricCols,5)]),t.findIndex(v=>v.policy==='paired'));
+}
+attach(['clipProgram','clipScene','clipReader'],renderClip);
+opts('orderAction',Object.entries(actions9));attach(['orderGroup','orderAction'],displayOrder);
+$('orderSwitch').onclick=()=>{$('orderGroup').value=$('orderGroup').value==='fr1'?'noise':'fr1';displayOrder()};
 function delivery(){
  const m=$('spectrum').value, scope=$('screener').value;
  const rows=live.clocks.filter(x=>x.target===m&&x.group===scope);
