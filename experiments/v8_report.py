@@ -191,6 +191,16 @@ def collect():
     latest["times"]=numbers(read("context_pairs"),("arm","rep"))
     latest["tangent"]=select("context_structure","scene arm group r3 r7 ok10_pct ok2_pct close_pct miss_pct psnr ssim lpips")
     assert len(latest["contact"])==9 and len(latest["times"])==48
+    def recent(name,keys):
+        return numbers(table(HERE.parent/"v9"/(name+".csv")),keys.split())
+    latest["paired"]=numbers(read("prefetch_summary"),("group","target","arm"))
+    latest["ratios"]=numbers(read("prefetch_pairs"),("arm","rep"))
+    latest["reobserved"]=recent("surface_summary","group scene arm method mm")
+    latest["profile"]=recent("motion_summary","group arm width reader method")
+    latest["poses"]=recent("motion_error","method clock")
+    latest["sections"]=recent("partition_summary","group reader method")
+    latest["counts"]=recent("partition_changes","group other")
+    assert len(latest["profile"])==288 and len(latest["sections"])==170 and len(latest["reobserved"])==80
     return dict(latest=latest,spatial=spatial,exchange=exchange,factor=factor,
                 depth=modes,transfer=prospective(),protected=protected(),timing=clocks,
                 panels={name:summarize(rows)for name,rows in clocks.items()},

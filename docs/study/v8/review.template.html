@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SplatGain v8 · 机器人重访与三维高斯建图</title>
+<title>SplatGain v8 / v9 · 机器人重访与三维高斯建图</title>
 <style>
 :root{--ink:#132e39;--teal:#006d61;--muted:#526871;--paper:#f4f5f1;--line:#d3dcd9;--orange:#a34229;--pale:#e6f2ed}
 *{box-sizing:border-box}body{margin:0;font:15px/1.7 "Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--paper);font-variant-numeric:tabular-nums}
@@ -40,10 +40,14 @@ footer{background:#e2e9e6;padding:25px 6vw 48px;color:#445f67;font-size:13px}.fo
 #limits h3,#transport h3{margin-top:22px}
 #funnel .bb span{flex-basis:90px}
 #funnel .bb:last-child .track i{background:var(--orange)!important}
+#thinBoxes strong,#cameraBoxes strong{font-size:clamp(18px,1.57vw,22px)}
+#timedmaps .bb span{flex-basis:88px} #timedmaps .bb b{flex-basis:79px}
+.toplink{position:fixed;bottom:14px;right:10px;text-decoration:none;color:white;background:#183e4a;border-radius:6px;text-align:center;width:36px;padding:5px;box-shadow:0 2px 8px #10202d35}
+@media print{.toplink{display:none}}
 </style>
 </head>
 <body><header><div>
-<nav><strong>SPLATGAIN　/　V8</strong><a href="#refitclock">整段复测</a><a href="#finalclock">方向版</a><a href="#grids">分辨率</a><a href="#limits">细结构</a><a href="#transport">新训练</a><a href="#cost">早期交付</a><a href="#readout">冻结读图</a><a href="#new">新六段</a><a href="#surface">三维表面</a><a href="#corridor">真实重访</a><a href="#object">物体细节</a><a href="#moving">相机贡献</a><a href="#pictures">实图</a><a href="#files">复核</a></nav>
+<nav id="top"><strong>SPLATGAIN　/　V8 + V9</strong><a href="#timedmaps">速度与表面</a><a href="#separatepose">相机</a><a href="#thintrade">薄结构</a><a href="#new">六段迁移</a><a href="#corridor">真实重访</a><a href="#pictures">实图</a><a href="#files">复算</a></nav>
 <div class="hero"><div><div class="tag">RGB-D　·　3DGS　/　研究工作稿</div>
 <h1>机器人再次经过这里，<br>哪些表面真的画对了？</h1>
 <p class="intro">同一条射线的误差可能来自相机、已有高斯或缺失的物体。我们让它们竞争同一份解释，再把每个决定写进文件，用另外的视角读回。这里把速度、细结构和真实重访分别核算。</p>
@@ -52,9 +56,45 @@ footer{background:#e2e9e6;padding:25px 6vw 48px;color:#445f67;font-size:13px}.fo
 <main>
 <div class="claims">
 <article><div class="tag">01　/　联合更新</div><b>差距小于 0.001 点</b><p>同输入续训 27 个网络。22 段的 10 cm 命中比普通注意力低 0.000468 个百分点，移除一段可以反向。</p></article>
-<article><div class="tag">02　/　完整工作站批次</div><b>8.88 倍　·　83.37%</b><p>改几何并重新着色的版本，五对中一对达到十倍。更早的方向颜色版中位数之比 10.44 倍。均有逐段反例。</p></article>
-<article><div class="tag">03　/　新六段首评</div><b>47.99% 对 33.02%</b><p>原期望读法六段的 10 cm 都高于外部。两段没有完整写入，三个外观指标的均值都退步。</p></article>
+<article><div class="tag">02　/　工作站四段制图</div><b>12.43 倍　·　83.37%</b><p>七对中六对达到十倍。20 mm 网格下 5 cm 表面 F1 提高 10.61 点，显存高 110 MiB，SSIM 略低。</p></article>
+<article><div class="tag">03　/　窄结构与重访</div><b>15 组都多留了细节</b><p>恢复更多窄结构的同时，过近也全部增加。真实走廊的细节改善仍然很小，三次轮换只代表一个场地。</p></article>
 </div>
+<section id="timedmaps"><div class="tag">实测一　/　v8 第 140 节 · v9 第 14 节</div>
+<h2>在同一批计时文件上检查三维表面</h2>
+<p class="sub">四条 TUM fr1 轨迹来自同一办公环境。每次从原始输入重新跟踪，418 次写入、81 个评价视角。每轮先确认文件与原计数一致，再在地图坐标中去除重复观测。速度表示从启动到地图文件交付，三维读回单独做。</p>
+<div class="box"><div class="controls"><label>配对范围 <select id="bundleSet"><option value="paired">未发现其它 GPU 进程</option><option value="all">全部八轮</option></select></label>
+<label>三维分组 <select id="bundleSite"><option value="all">四段平均</option><option value="1_desk">desk</option><option value="1_desk2">desk2</option><option value="1_xyz">xyz</option><option value="1_room">room</option></select></label>
+<label>网格 <select id="bundleGrid"><option value="20">20 mm</option><option value="40">40 mm</option></select></label>
+<label>三维读法 <select id="bundleRead"><option value="expected">期望深度</option><option value="band_ray">分段射线</option></select></label>
+<button type="button" id="bundleFail">看 xyz 的反例</button><button type="button" id="bundleReset">回到主比较</button></div>
+<div id="bundleBoxes" class="numbers"></div>
+<div class="row"><div><h3>各轮制图时间比</h3><div id="bundleTrace" class="scroll"></div></div>
+<div><h3>所选三维表面的 5 cm F1</h3><div id="bundleF"></div><h3>每千格中的持续假前景</h3><div id="bundleN"></div></div></div>
+<div class="scroll" id="bundleSpatial"></div><p id="bundleComment" aria-live="polite" class="stat"></p>
+<details open><summary>同一进程交付的成本和颜色 · 四段一起计</summary>
+<div class="scroll" id="bundleCost"></div></details>
+<p class="note">持续假前景要求测量结果至少两次过近 10 cm，两个评价序号相距至少 3，且该格与全部可见参考中心相距超过 10 cm。网格变大后，同一点被多次观察的概率也变化。切换三维分组只改变空间核对。整批时钟与全幅颜色不随读图规则变化。整卡能量不含主机。</p>
+<div class="footlinks"><a href="prefetch_pairs.csv">40 个进程</a><a href="prefetch_summary.csv">全部日程</a><a href="../v9/surface.csv">256 条三维计数</a><a href="../v9/surface_effect.csv">去一段复核</a></div></div></section>
+<section id="separatepose"><div class="tag">实测二　/　v9 第 8、10、16 节</div>
+<h2>只用写入端校正相机，地图能改善多少？</h2>
+<p class="sub">原始 418 次写入的相机校正没有用动捕。profile 让同一源点的深度扰动在六个观察者之间共享。image 仍用深度判断遮挡，仅用图像残差估计调整。未计入上方的 v8 时间。</p>
+<div class="box"><div class="controls">
+<label>输入 <select id="cameraWidth"><option value="160">160 × 120</option><option value="640">640 × 480</option></select></label>
+<label>图层 <select id="cameraLayer"><option value="mass">方向重估和椭圆修订</option><option value="context">方向颜色与背景</option><option value="base">初次保护和修色</option></select></label>
+<label>共同读法 <select id="cameraDepth"><option value="expected">期望深度</option><option value="band_ray">分段射线</option></select></label>
+<label>相机对照 <select id="cameraVs"></select></label></div>
+<div class="numbers" id="cameraBoxes"></div><div class="scroll" id="cameraTable"></div>
+<p class="stat" id="cameraNote"></p>
+<div class="footlinks"><a href="../v9/motion_read.csv">全部 576 条</a><a href="../v9/motion_change.csv">去一段与胜负数</a><a href="../v9/motion_error.csv">事后动捕复核</a><a href="../v9/pose_summary.csv">另组 417 次写入的已知相机诊断</a></div></div></section>
+<section id="thintrade"><div class="tag">实测三　/　v9 第 13 至 22 节</div><h2>找回窄结构，同时会多挡住多少背景？</h2>
+<p class="sub">每格可留空、保留原点、写入新点或修正旧点。新层由 4,299 万参数的网络参与编辑。对照里的解析版用同样的相机假设和实际观测，不学修正量。先按同一段平均三个种子，再对条件等权。</p>
+<div class="box"><div class="controls"><label>数据 <select id="thinSet"><option value="clean">客厅 · 干净</option><option value="noise">同一客厅 · 加噪</option><option value="fr1">TUM 四段</option><option value="corridor">真实走廊 · 三折</option></select></label>
+<label>单点峰值门槛 <select id="thinPower"><option value="core">0.70 · 主项</option><option value="tight">0.84 · 敏感性</option></select></label>
+<label>干预 <select id="thinModel"></select></label></div>
+<div id="thinBoxes" class="numbers"></div><div class="row"><div><h3>3 px 中心和两侧都合格</h3><div id="thinRecovered"></div></div>
+<div><h3>10 cm 像素的修复与损伤</h3><div id="thinBills"></div><p class="note">合计像素先按种子平均。样本数量不同，因此净计数与分段均值的方向可能不同。</p></div></div>
+<div id="thinTable" class="scroll"></div><p id="thinNote" class="stat"></p>
+<div class="footlinks"><a href="../v9/partition_read.csv">1,170 条读回</a><a href="../v9/partition_changes.csv">实际动作改变数</a><a href="../v9/observed_summary.csv">来源的重复性</a><a href="../v9/peak_overlap.csv">弱叠加归因</a><a href="https://github.com/kaiwen123-yang/SplatGain/releases/tag/iros-v9-partition-20270101">12 个参数文件 ↗</a></div></div></section>
 <section id="refitclock"><div class="tag">第 137 节　/　改图后重估颜色</div>
 <h2>重画薄结构以后，能否仍然达到十倍？</h2>
 <p class="sub">每次都从原始观测重新跟踪与建图。每轮 418 帧写入，最后用未参加写入的 81 个视角查看。横条表示两种程序的整批制图时间，速度比只用同一轮的 GOFusion 作分子。相比方向颜色版，新方案要付出改形状和估计缺测颜色的成本。</p>
@@ -217,6 +257,7 @@ footer{background:#e2e9e6;padding:25px 6vw 48px;color:#445f67;font-size:13px}.fo
 <a href="../../docs/IROS_SYSTEM.md">唯一规划与验收原文</a><br><a href="../../docs/V8_REVIEW.md">早期版本、Release 和文献</a><br><a href="../../docs/V8.md">公式、训练协议与结果</a><br><a href="../../docs/V8_PROTECTED.md">保护后原始 RGB-D 独立复跑</a><br><a href="../../docs/V8_COLOR.md">方向颜色原始录像复跑</a><br><a href="../../docs/V8_WEIGHTS.md">96 个模型与回读凭据</a><br><a href="../../docs/study/v8/SOURCES.md">论文主张与原始来源</a><br><a href="history.csv">冻结版本的文件统计</a>
 </div><div class="box"><h3>证据边界</h3>单台 D57 工作站的离线验证。未验收 NX、硬件同步、在线轨迹精度和真实导航效果。正式 11 对象沿用旧登记，未作为 v8 的训练或选型材料。三个公开域和一条私人走廊分别报告。<div class="footlinks"><a href="../../logs/2026-12-31.md">12 月 31 日</a><a href="../../logs/2027-01-01.md">1 月 1 日</a><a href="https://github.com/kaiwen123-yang/SplatGain">GitHub 仓库</a></div></div></div>
 </section></main>
+<a class="toplink" href="#top" aria-label="回到目录" title="回到目录">↑</a>
 <footer><div>图像来自 J. Sturm 等人的 <a href="https://cvg.cit.tum.de/data/datasets/rgbd-dataset">TUM RGB-D Benchmark</a> 及由这些公开数据计算的渲染与误差图，按 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 署名。私人走廊只展示汇总数字。网页不发送查询，不要求登录。</div></footer>
 <script id="metrics" type="application/json">%%EVIDENCE%%</script>
 <script>
@@ -391,6 +432,66 @@ function gallery(){
 const live=db.latest;
 const fmtR=(q,n=3)=>q===null||q===undefined?'—':fmt(q,n);
 const asNums=(x,ks,n=3)=>ks.map(k=>fmtR(x[k],n));
+const attach=(keys,fn)=>{for(let k of keys)$(k).addEventListener('change',fn);fn()};
+const special={ahead:'SplatGain',go:'GOFusion'};
+const metricCols=['ok10','ok2','close','miss','r3','r7','psnr','ssim','lpips'];
+const metricHead=['方法','10 cm % ↑','2 cm % ↑','过近 % ↓','漏面 % ↓','3 px % ↑','7 px % ↑','PSNR ↑','SSIM ↑','LPIPS ↓'];
+function bundle(){
+ const set=$('bundleSet').value, scene=$('bundleSite').value, grid=$('bundleGrid').value, method=$('bundleRead').value;
+ const rows=live.paired.filter(t=>t.group===set&&t.target==='ahead'), base=rows[0], u=rows[1];
+ const pair=live.reobserved.filter(t=>t.group===(set==='paired'?'paired':'full')&&t.scene===scene&&t.mm===grid&&t.method===method);
+ const a=pair[0],b=pair[1], ff=b.far_front_per_k-a.far_front_per_k;
+ boxes('bundleBoxes',[['时间中位数之比 · '+u.pairs+' 对',fmt(u.speed,3)+' ×'],['逐对达到十倍',u.over10+' / '+u.pairs],['同段八项均通过',u.all_pass+' / '+u.pairs*4]]);
+ const trace=live.ratios.filter(v=>v.arm==='ahead');
+ const x=i=>52+53*i, y=r=>155-12*(r-6);
+ let series='';
+ for(let tick of [6,8,10,12,14])series+=line(40,y(tick),456,y(tick),tick===10?'#a44a29':'#d7dfdd')+label(32,y(tick)+4,tick+'×','end','#48606a',12);
+ trace.forEach((v,i)=>{
+  const fill=v.paired||set==='all'?'#087266':'#adbac1';
+  series+='<circle cx="'+x(i)+'" cy="'+y(v.speed)+'" r="5" fill="'+fill+'"/>'+label(x(i),y(v.speed)-11,fmt(v.speed,2),'middle',fill,12)+label(x(i),175,'第 '+i+' 轮','middle','#465d67',11);
+ });
+ $('bundleTrace').innerHTML='<div class="chart">'+svg(470,186,series)+'</div><div class="note">横线为 10 倍。灰点保留有 GPU 干扰的原始比值。逐对中位数 '+fmt(u.median_ratio,3)+' 倍。</div>';
+ const compare=pair.map(t=>({...t,arm:t.arm==='go'?'go':'SplatGain'}));
+ bars('bundleF',compare,'f5','%',2);bars('bundleN',compare,'far_front_per_k','‰',3);
+ table('bundleSpatial',['空间统计','图数','2 cm 召回 ↑','5 cm 精度 ↑','5 cm 召回 ↑','5 cm F1 ↑','10 cm F1 ↑','持续假前景 ‰ ↓'],pair.map(t=>[special[t.arm],t.maps,...asNums(t,['recall2','precision5','recall5','f5','f10','far_front_per_k'])]),1);
+ $('bundleComment').innerHTML='5 cm F1 变化 <b>'+sign(b.f5-a.f5,3)+' 点</b>，每千格的持续假前景变化 <b class="'+(ff>0?'bad':'good')+'">'+sign(ff,3)+'</b>。'+(ff>0?'此条件下，表面 F1 提升仍伴有更多重复过近。':'这个条件下两项同时改善。')+' 主网格对应 20 mm，评价分辨率始终为 640 × 480。';
+ table('bundleCost',['程序','时间 s','GPU MiB','主存 MiB','整卡 J','地图 MB','10 cm %','过近 %','PSNR','SSIM','LPIPS'],rows.map(t=>[special[t.arm],fmt(t.seconds,3),fmt(t.mib,0),fmt(t.host_mib,0),fmt(t.gpu_j,0),fmt(t.bytes/1e6,3),...asNums(t,['ok10_pct','close_pct','psnr','ssim','lpips'],4)]),1);
+}
+function changeBundle(x){
+ for(let [k,v]of Object.entries({bundleSet:'paired',bundleSite:x?'1_xyz':'all',bundleGrid:x?'40':'20',bundleRead:'expected'}))$(k).value=v;
+ bundle();
+}
+$('bundleFail').onclick=()=>changeBundle(true);$('bundleReset').onclick=()=>changeBundle(false);
+attach(['bundleSet','bundleSite','bundleGrid','bundleRead'],bundle);
+const cameraText={tracker:'原跟踪',profile:'双曝光消元',fixed:'固定测深',image:'仅光度',depth:'仅测深',global:'同一时刻消元',rigid:'同一时刻固定',time:'只补时差',reverse:'时差取反',reverse_fit:'时差取反再解',wide:'十个邻居',long:'密集十二步'};
+function cameraPanel(){
+ const width=$('cameraWidth').value,arm=$('cameraLayer').value,read=$('cameraDepth').value,name=$('cameraVs').value;
+ const rows=live.profile.filter(v=>v.group==='all'&&v.arm===arm&&v.width===width&&v.reader===read);
+ const compare=rows.find(q=>q.method===name), raw=rows.find(q=>q.method==='tracker');
+ const diag=live.poses.find(v=>v.method===name&&v.clock==='depth');
+ boxes('cameraBoxes',[['相对原跟踪 · 10 cm',sign(compare.ok10-raw.ok10,3)+' 点'],['相对原跟踪 · 3 px',sign(compare.r3-raw.r3,3)+' 点'],['相对原跟踪 · 过近',sign(compare.close-raw.close,3)+' 点']]);
+ const order=Object.keys(cameraText);
+ rows.sort((a,b)=>order.indexOf(a.method)-order.indexOf(b.method));
+ table('cameraTable',metricHead,rows.map(v=>[cameraText[v.method],...asNums(v,metricCols,4)]),rows.indexOf(compare));
+ $('cameraNote').textContent='同一条相机轨迹，事后按深度时刻核对 '+diag.matched+' 次可配对写入。按第一幅彩色相机固定，平均位置均方根误差 '+fmt(diag.anchor_mm,2)+' mm，整段刚体对齐后 '+fmt(diag.rigid_mm,2)+' mm，相邻写入 '+fmt(diag.adjacent_mm,2)+' mm。各段先算误差再等权平均。';
+}
+opts('cameraVs',Object.entries(cameraText));$('cameraVs').value='profile';
+attach(['cameraWidth','cameraLayer','cameraDepth','cameraVs'],cameraPanel);
+const thinNames={conditional:'条件协方差',plain:'普通注意力',pool:'池化',outer:'外置求解',mute:'关闭偏置',reverse:'反号',exchange:'错配关系',zero:'不转动',wrong:'错误转动',no_adjust:'禁修订',equal:'等激活解析',analytic:'解析',stationary:'静态解析',incumbent:'旧点',incoming:'新点',adjusted:'全写入',empty:'原底图'};
+function thinPanel(){
+ const group=$('thinSet').value,reader=$('thinPower').value,key=$('thinModel').value;
+ const data=live.sections.filter(t=>t.group===group&&t.reader===reader);
+ const q=data.find(v=>v.method===key),base=data.find(v=>v.method==='empty');
+ const items=[...new Set(['empty','analytic',key,'conditional','plain','outer','pool','mute','equal'])].map(k=>data.find(v=>v.method===k));
+ boxes('thinBoxes',[['相对原底图 · 3 px',sign(q.r3-base.r3,5)+' 点'],['10 cm 命中',sign(q.ok10-base.ok10,5)+' 点'],['过近',sign(q.close-base.close,5)+' 点']]);
+ bars('thinRecovered',items.slice(0,Math.min(4,items.length)).map(v=>({arm:thinNames[v.method],r:v.r3})),'r','%',4);
+ let max=Math.max(q.harm,q.gain,1);
+ $('thinBills').innerHTML=[['修复',q.gain,'#006d61'],['损伤',q.harm,'#b45032']].map(([k,t,c])=>'<div class="bb"><span>'+k+'</span><div class="track"><i style="width:'+100*t/max+'%;background:'+c+'"></i></div><b>'+integer(Math.round(t))+'</b></div>').join('');
+ table('thinTable',metricHead,items.map(v=>[thinNames[v.method],...asNums(v,metricCols,5)]),items.indexOf(q));
+ const v=live.counts.find(t=>t.group===group&&t.other==='mute');
+ $('thinNote').textContent='所选干预平均激活 '+integer(Math.round(q.active))+' 个格，其中 '+integer(Math.round(q.adjusted))+' 格修订旧点。固定条件模型权重、仅关闭协方差偏置，'+integer(v.slots)+' 个重复格中有 '+integer(v.either)+' 个动作或有效相机转动发生改变。'+(group==='corridor'?'这里使用另一份底图，不能与较早的 31.48% 混报。':'');
+}
+opts('thinModel',Object.entries(thinNames));attach(['thinSet','thinPower','thinModel'],thinPanel);
 function delivery(){
  const m=$('spectrum').value, scope=$('screener').value;
  const rows=live.clocks.filter(x=>x.target===m&&x.group===scope);

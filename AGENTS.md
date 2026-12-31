@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- [离线复查](results/v8/index.html)增加同批空间、相机消元和前景干预。更新来源后运行 v8_report 和 v8_report --check。
+
 - v9_trim 使用旧开发集 15 条件，与新办公室分开。[第 24 节](docs/V9.md)的 restore 需两份完整底图。新实验等待 v9_clock，不要重复启动。
 
 - [第 23 节](docs/V9.md)固定开封提交 38d9ecaf4cbdb8350e1ea572763fa5e75708ee0f。v9_office_score 接在 v9_clock 之后，查 open、opening.json 和每个末端统计，勿按运行时间重复启动。
