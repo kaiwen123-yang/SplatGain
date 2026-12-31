@@ -86,3 +86,5 @@ if __name__ == "__main__":
         report("flow", arms=("go","joint","unit","untouched"))
     if (HERE/"deployment.csv").exists():
         report("deployment", arms=("go","odds","outer","none"))
+    if (HERE/"validation.csv").exists():
+        report("validation", arms=("go","odds"),reps=tuple(map(str,range(8))))

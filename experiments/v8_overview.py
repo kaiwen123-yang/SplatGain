@@ -12,7 +12,7 @@ import subprocess
 import sys
 
 CODE=Path(__file__).resolve().parents[1]
-TIMED={"budget","equity","complete","flow","deployment"}
+TIMED={"budget","equity","complete","flow","deployment","validation"}
 REGISTRY={"ray_learn":(12,1440),"refit":(12,480),"contact_fit":(18,360),"shared_fit":(24,360),
           "residual_fit":(24,480)}
 

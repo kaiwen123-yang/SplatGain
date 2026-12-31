@@ -91,7 +91,7 @@ def verify(j, name, order, info, energy, *, checkpoint="refit/joint/11/model.pt"
     return rows
 
 
-def measure():
+def measure(rotation=None):
     import pynvml as nv
     from experiments.v3af_clock import PARAMS,CONFIG
     from experiments.v3x_clock import BINARY
@@ -110,8 +110,12 @@ def measure():
             except nv.NVMLError:
                 return None
         for j in REPS:
-            order = TUM[j:]+TUM[:j]
-            for arm in ORDER[j:]+ORDER[:j]:
+            if rotation is None:
+                order,sequence = TUM[j:]+TUM[:j],ORDER[j:]+ORDER[:j]
+            else:
+                order,sequence=rotation(j)
+            assert sorted(order)==sorted(TUM) and sorted(sequence)==sorted(ORDER)
+            for arm in sequence:
                 folder = directory(j,arm)
                 rec = folder/"verified.json"
                 if rec.exists():
