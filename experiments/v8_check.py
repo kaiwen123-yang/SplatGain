@@ -98,24 +98,30 @@ def audit():
     report(rows, ("phase",))
 
 
-def check_fit():
-    rows, bands = table(HERE / "fit_quality.csv"), table(HERE / "fit_bands.csv")
-    methods = ("average", "marginal")
-    steps = ("24", "96", "288", "768")
-    actions = tuple("step" + t for t in steps)
+def check_fit(name="fit"):
+    rows, bands = table(HERE / (name + "_quality.csv")), table(HERE / (name + "_bands.csv"))
+    is_short = name == "fit"
+    methods = ("average", "marginal") if is_short else ("local", "local_pose", "small", "small_pose")
+    steps = ("24", "96", "288", "768") + (() if is_short else ("2304",))
+    actions = tuple(("step" if is_short else "n") + t for t in steps)
     arms = ("map", "separate", *actions, *(a + "_mix_rgb" for a in actions))
-    assert (len(rows), len(bands)) == (120, 840)
+    assert (len(rows), len(bands)) == ((120, 840) if is_short else (288, 2016))
     for method in methods:
         full = check([r for r in rows if r["method"] == method],
                      [r for r in bands if r["method"] == method], arms)
-        for n, cam, name in product(FOLDS, CAMERAS, actions):
-            assert all(full[n, cam, name][k] == full[n, cam, name + "_mix_rgb"][k] for k in GEO)
-    stats = index(table(HERE / "fit_cost.csv"), "objective fold step", [methods, FOLDS, steps])
+        for n, cam, action in product(FOLDS, CAMERAS, actions):
+            assert all(full[n, cam, action][k] == full[n, cam, action + "_mix_rgb"][k] for k in GEO)
+    stats = index(table(HERE / (name + "_cost.csv")), ("objective" if is_short else "mode") + " fold step",
+                  [methods, FOLDS, steps])
     for m, n in product(methods, FOLDS):
         last = 0
         for step in steps:
             r = stats[m, n, step]
-            assert int(r["batch"]) == 3 and int(r["writes"]) == (2280, 2358, 2310)[int(n)-1]
+            if is_short:
+                assert int(r["batch"]) == 3
+            else:
+                assert (float(r["rms_m"]) > 0) == m.endswith("_pose")
+            assert int(r["writes" if is_short else "views"]) == (2280, 2358, 2310)[int(n)-1]
             assert float(r["fit_s"]) > last
             last = float(r["fit_s"])
     report(rows, ("method",))
@@ -126,3 +132,4 @@ if __name__ == "__main__":
         raise RuntimeError("enable assertions")
     audit()
     check_fit()
+    check_fit("horizon")
