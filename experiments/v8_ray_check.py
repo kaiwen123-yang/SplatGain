@@ -147,6 +147,22 @@ def plane():
     print("checked", len(maps), "plane files and", len(rows), "readouts")
 
 
+def transfer():
+    src = index(table(HERE/"support_make.csv"), "scene")
+    signed = table(HERE/"support_read.csv")
+    rows = index(signed, "scene arm")
+    assert len(src) == 24 and len(signed) == 88
+    valid = {s for (s,), r in src.items() if r["cohort"]=="internal"}
+    assert valid == {"cubicle_frame","kitchen_mantis","office_ship","outdoor_mouse"}
+    assert set(r["scene"]for r in signed) == valid
+    arms = [a+"_"+b for a,b in product(("bare","color","slim","range24","outline24"),
+                                      ("front","near","contour","strict"))]
+    for s in valid:
+        check(rows,s,["compact","separate",*arms], rows[s, "compact"])
+    assert sum(int(rows[s,"outline24_near"]["obj3_hit"]) for s in valid)==186
+    print("checked inputs for",len(src),"objects and",len(signed),"internal readouts")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("enable assertions")
@@ -155,3 +171,4 @@ if __name__ == "__main__":
     rendered()
     boundary()
     plane()
+    transfer()

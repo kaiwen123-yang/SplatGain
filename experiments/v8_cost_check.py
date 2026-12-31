@@ -78,3 +78,5 @@ if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("assertions required")
     report()
+    if (HERE/"equity.csv").exists():
+        report("equity", arms=("go","selected","capped","detail"))
