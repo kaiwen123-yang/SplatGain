@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- [v9 观察核查](docs/V9.md)只在冻结后评价实际三点的可见性，不可把查询条件传给模型。两组重复不等于两个独立场地。
+
 - [办公室预登记](docs/V9_OFFICE.md)和[数据入口](experiments/v9_office_source.py)。v9_office_source 的原始 PNG 允许传输校验。查询图像的内容在另行签收前封存。
 
 - 先读[唯一规划页首](docs/IROS_SYSTEM.md)、[科研验收原文](docs/IROS_SYSTEM.md#research-tests)和[北京时间日志](logs/2027-01-01.md)。自研 RGB-D 3DGS 的首要目标是提高交付地图质量。三项创新按原文，单板工程另列。优先准备 IROS，跨场地长期实证另记。
