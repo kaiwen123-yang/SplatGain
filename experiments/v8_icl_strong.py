@@ -20,7 +20,7 @@ from experiments import v8_icl_go as baseline
 from experiments.v8_icl_record import validate,checked
 from experiments.v8_icl_read import targets
 from experiments.v8_icl_source import HOME,slots
-from experiments.v8_icl_data import IDS,SENSORS,key,get,ALL
+from experiments.v8_icl_data import IDS,MODES as SENSORS,key,get,ALL
 from experiments.v8_icl_calibrate import K,frame
 from experiments.v8_icl_dense import DEST as DENSE
 from experiments.v8_ray_compare import READS,library,sealed,frozen_output,counts
@@ -163,7 +163,7 @@ def queue():
     deps=set(jobs)
     for args in ALL:
         jobs["score_"+key(*args)]=(deps,"v8_icl_strong",["read",*args],["results/icl_readers_"+key(*args)+".csv"])
-    run("icl_strong",jobs,3)
+    run("icl_strong2",jobs,3)
     save("icl_high",[larger(w,args)[0]for w,args in EXTRA])
     save("icl_readers",[row for args in ALL for row in read(ROOT/("results/icl_readers_"+key(*args)+".csv"))])
 

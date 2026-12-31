@@ -16,7 +16,7 @@ TIMED={"budget","equity","complete","flow","deployment","validation","color_cloc
 REGISTRY={"ray_learn":(12,1440),"refit":(12,480),"contact_fit":(18,360),"shared_fit":(24,360),
           "residual_fit":(24,480),"joint_pose":(21,480)}
 RESUMED={"prospective_data":"source_resume","prospective_input":"transfer_input",
-         "prospective_maps":"transfer_maps"}
+         "prospective_maps":"transfer_maps","icl_strong":"icl_strong2","icl_geometry":"icl_geometry2"}
 PAUSED={"1_floor","1_plant","2_pioneer_360"}
 
 
@@ -176,7 +176,12 @@ def overview(root,full,running):
                         state="interrupted_then_resumed"
                     else:
                         assert name not in all_groups and all_groups[follow]["done"]
-                        state="blocked_then_resumed"
+                        if name=="icl_strong":
+                            failure=(root/"log/icl_strong.out").read_text()
+                            assert "ImportError: cannot import name 'SENSORS'" in failure
+                            state="import_failed_then_resumed"
+                        else:
+                            state="blocked_then_resumed"
         rows.append(dict(queue=name,state=state,**values))
     assert rows and all(any(c.startswith(r+"_")for r in running) for c in children), "unassigned child receipt"
     return rows

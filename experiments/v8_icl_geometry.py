@@ -109,11 +109,11 @@ def compute(j):
 
 
 def queue():
-    assert (ROOT/"receipts/icl_strong.exit").read_text().strip()=="0"
+    assert (ROOT/"receipts/icl_strong2.exit").read_text().strip()=="0"
     jobs={"binary":(set(),"v8_icl_geometry",["compile"],["icl/geometry/distance.so"])}
     for j in IDS:
         jobs[j]=({"binary"},"v8_icl_geometry",[j],[f"results/icl_geometry_{j}.csv"])
-    run("icl_geometry",jobs,4)
+    run("icl_geometry2",jobs,4)
     save("icl_geometry",[r for j in IDS for r in read(ROOT/f"results/icl_geometry_{j}.csv")])
 
 
