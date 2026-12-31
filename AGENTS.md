@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- 新版[实图视频](results/v8/VIDEO.md)只使用部署第 0 轮，原始期望和两边共同改变的分段读出分列。不要套用早期 all 画面或所有轮次的平均。
+
 - [六段登记](docs/V8_TRANSFER.md)的 prospective_input 和 prospective_maps 只做登记和制图。实际查询评分必须持有新的完整清单提交并现场重验，不能凭源文件已取得就执行。
 
 - 第 76 节 opacity 的 bounded 与 permuted 改变量逐编码相同。原位写入与实际重读分别验收，不用六段新登记观测训练或校准。
