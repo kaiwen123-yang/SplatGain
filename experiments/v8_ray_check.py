@@ -297,6 +297,24 @@ def clearance():
     print("checked",len(records),"native measurements and",len(panel),"readouts")
 
 
+def light():
+    sources=index(table(HERE/"clearance_score.csv"),"scene arm")
+    modes=("all","capped","detail")
+    labels=[f"{name}_{policy}{step}"for name in ("guard","edge","firm")
+            for policy in ("unit","anchor")for step in (1,4)]
+    maps=index(table(HERE/"light_score.csv"),"scene arm")
+    scenes={s for s,_ in sources}
+    visits=index(table(HERE/"light_cost.csv"),"scene method arm",[scenes,modes,labels])
+    options=[f"{m}__{x}"for m in modes for x in labels]
+    for s in scenes:
+        check(maps,s,["compact","separate",*options],sources[s,"compact"])
+        for opt in options:
+            prior=sources[s,opt.rsplit("_",1)[0]]
+            assert all(maps[s,opt][k]==prior[k] for k in
+                       ("ok10","ok2","miss","distant","close","r3_hit","r7_hit","gained","harmed"))
+    print("confirmed",len(visits),"paired optical updates")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("enable assertions")
@@ -312,3 +330,4 @@ if __name__ == "__main__":
     additional()
     camera()
     clearance()
+    light()
