@@ -88,6 +88,9 @@ __global__ void accumulate(Attributes a, Image base, Image extra, const float *d
                 break;
             }
             float4 *m = a.sums + q.id;
+#ifdef SG_PER_CAMERA
+            m += blockIdx.z*a.points;
+#endif
             atomicAdd(&m->x,v*source.x);
             atomicAdd(&m->y,v*source.y);
             atomicAdd(&m->z,v*source.z);
@@ -97,7 +100,12 @@ __global__ void accumulate(Attributes a, Image base, Image extra, const float *d
 }
 } // namespace
 
-extern "C" int rgb_adjoint(cudaStream_t stream, int views, int w, int h, int anchor, int second,
+#ifdef SG_PER_CAMERA
+#define SG_ADJOINT_ENTRY viewwise_adjoint
+#else
+#define SG_ADJOINT_ENTRY rgb_adjoint
+#endif
+extern "C" int SG_ADJOINT_ENTRY(cudaStream_t stream, int views, int w, int h, int anchor, int second,
                             int n, int count, const float2 *uv, const float3 *ellipse,
                             const float *opacity, const int *start, const int *order, float4 *out,
                             const float4 *old_rgb, const float *old_alpha, const float4 *new_rgb,
