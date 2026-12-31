@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- 第 61 节的 residual_maps 先查 residual_fit 24 份权重与优化器。separate 已经保护和修色，shape 和 identity 各有单独作用。私有折只读汇总。
+
 - [第 60 节](docs/V8.md)登记 8×3 个模型，residual_fit 步数 480。不要混用旧的 joint 与本批端点响应 joint。先核对相同受保护输入的 odds、plain、outer 和两种 pool。
 
 - [第 58、59 节](docs/V8.md)核对保护后输入覆盖和触边消息。protected_color 先用写入修色，不读取评价相机。v8_bound 的消息只描述固定活动集的导数。
