@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- [合成输入及评价](docs/V8_ICL.md) icl_record 严格等待 icl_go 和 icl_dense，icl_read 再次对表。四条轨迹为同一室内模型。仅看实际收据，避免重复启动。
+
 - [合成制图](docs/V8_ICL.md) icl_fields 和 icl_dense 对应物理归属图和完整原生图两类，外部单独准入。防止把完整重建的位姿输入当成稀疏归属图自身的几何收益。
 
 - [已知姿态合成数据](docs/V8_ICL.md) icl_data 对每组输入独立签收，icl_go 与自研后继分别依赖它。GOFusion 的 valid、实际文件与原相机均需核对。
