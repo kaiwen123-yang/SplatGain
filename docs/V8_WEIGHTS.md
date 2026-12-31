@@ -11,6 +11,12 @@
 | residual_fit |24|42,620,266|在自由空间保护和写入修色后再训练 480 步，包括前瞻六段的主方法 odds 11|
 | joint_pose |21|42,620,266|按来源相机真实反投影的七类干预，另 480 步，不用于前瞻六段|
 
+[67 个对照文件](https://github.com/kaiwen123-yang/SplatGain/releases/tag/iros-v8-controls-20261231) · [odds 11](https://github.com/kaiwen123-yang/SplatGain/releases/tag/iros-v8-protected-20261231) · [早期 joint 11](https://github.com/kaiwen123-yang/SplatGain/releases/tag/iros-v8-20261231) · [逐件直接下载地址和签收表](../results/v8/public_receipts.csv)
+
+三次预发布共 69 个文件、11,763,717,528 字节。新增的 67 份全部在草稿阶段经实际下载读回并核对字节数和 SHA-256，公开后重新通过 GitHub 查验每个附件的编号、大小、摘要和所属提交。传输中断时只清除同一草稿中未完成、无内容摘要且无下载的临时项。已完成项不重复发送。公开附件不含优化器，后续续训仍需保留服务器的终点。
+
+运行 `python -B -m experiments.v8_public_receipts` 离线核对两张表。另加 `--github` 会以 gh 读取三个发布和标签的最新元数据，不下载模型。文件内容验证另见下文。
+
 ## 取得一项
 
 在包含该索引的源码检出根执行。使用 Python 3.11 或更高版本及 NumPy。读取清单的 tag 列与 file 列。普通注意力的 11 号只是下载示例，前瞻主比较见单独的[重建方式](V8_PROTECTED.md)。

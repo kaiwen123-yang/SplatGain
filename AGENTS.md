@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- [权重索引](docs/V8_WEIGHTS.md)列出三个已发布标签的 69 份权重。v8_public_receipts --github 只查最新元数据，无需批量下载。
+
 - [第 94 节](docs/V8.md) surface 47 个任务已结束。v8_surface_check --check 核对两种空间尺度与两种读法。5 cm F1 提高和重复过近增加可以并存。
 
 - [第 93 节](docs/V8.md)的 factor 把额外方程并入同一相机。第 91 节额外网格与本组同源格不同。先查 make、read 和回执，不重启旧组。
