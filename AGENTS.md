@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- 第 11 节 peaks 只在 shared 已有地图上看深度。union 对应上一节 shared_front，不能与同时写背景的 shared 混比。
+
 - v9_motion 用全部 418 次写入，区别于 v9_repose 的 417 次动捕对照。核对 [第 10 节](docs/V9.md)及独立回执。
 
 - [v9 第 9 节](docs/V9.md)的 strips 实图为负结果，勿将三点支持票数当作恢复。用 v9_strips_check --check 验证。
