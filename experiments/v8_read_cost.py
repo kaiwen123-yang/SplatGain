@@ -182,7 +182,8 @@ def validate(a):
 def queue():
     assert (ROOT/"receipts/color_clock.exit").read_text().strip()=="0"
     jobs={"cameras":(set(),"v8_read_cost",["prepare"],["reading/cameras.npz"])}
-    output=[f"reading/{r}_{a}.{ext}" for r in REPS for a in ORDER for ext in ("log","json")]
+    # Subprocess stdout is normally empty. The structured records carry the actual timing.
+    output=[f"reading/{r}_{a}.json" for r in REPS for a in ORDER]
     jobs["clock"]=({"cameras"},"v8_read_cost",["clock"],output+["results/read_process.csv","results/read_calls.csv"])
     jobs.update({a:({"clock"},"v8_read_cost",["audit",a],[f"results/read_verified_{a}.csv"])for a in ORDER})
     run("read_cost",jobs,3)

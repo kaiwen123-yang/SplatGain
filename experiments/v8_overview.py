@@ -16,7 +16,8 @@ TIMED={"budget","equity","complete","flow","deployment","validation","color_cloc
 REGISTRY={"ray_learn":(12,1440),"refit":(12,480),"contact_fit":(18,360),"shared_fit":(24,360),
           "residual_fit":(24,480),"joint_pose":(21,480)}
 RESUMED={"prospective_data":"source_resume","prospective_input":"transfer_input",
-         "prospective_maps":"transfer_maps","icl_strong":"icl_strong2","icl_geometry":"icl_geometry2"}
+         "prospective_maps":"transfer_maps","icl_strong":"icl_strong2","icl_geometry":"icl_geometry2",
+         "read_cost":"read_resume"}
 PAUSED={"1_floor","1_plant","2_pioneer_360"}
 
 
@@ -170,7 +171,13 @@ def overview(root,full,running):
                     children.difference_update(done)
                 follow=RESUMED.get(name)
                 if exits.get(follow)==0 and follow in all_groups:
-                    if name=="prospective_data":
+                    if name=="read_cost":
+                        assert set(all_groups[name]["done"])=={"cameras"}
+                        assert all_groups[name]["failed"]==dict(clock="",**{a:"blocked"for a in (
+                            "go","vector","luma","flat","odds")})
+                        assert set(all_groups[follow]["done"])=={"records","join","go","vector","luma","flat","odds"}
+                        state="empty_stdout_then_verified"
+                    elif name=="prospective_data":
                         assert set(all_groups[name]["failed"])==set(all_groups[follow]["done"])==PAUSED
                         assert not set(all_groups[name]["done"])&PAUSED
                         state="interrupted_then_resumed"
@@ -216,7 +223,7 @@ def main():
         print("mode", "full"if args.full else "metadata",dict(Counter(t["state"]for t in rows)),
               "failure logs",len(failures),"resumed",len(recovered))
         print("sums", {k:sum(v[k] for v in rows) for k in list(rows[0])[2:]})
-    if set(failures)-recovered or (failures and args.strict_history)or any(
+    if set(failures)-recovered or (args.strict_history and any(v["state"] not in ("active","verified","build")for v in rows))or any(
             v["state"]in ("failed","missing")for v in rows):
         raise SystemExit(1)
 
