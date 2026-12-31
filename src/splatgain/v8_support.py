@@ -36,8 +36,12 @@ def precision(ev):
     return 1.+4.*x+2.*(a+b),2.*(a-b),1.+4.*y+2.*(a+b)
 
 
-def parameters(g,ev):
+def parameters(g,ev,strength=1.):
+    if not 0.<=strength<=1.:
+        raise ValueError("invalid support strength")
     u,v,w=precision(ev)
+    if strength!=1.:
+        u,v,w=1.+strength*(u-1.),strength*v,1.+strength*(w-1.)
     det=u*w-v*v
     if (det<.99999).any()or not torch.isfinite(det).all():
         raise ArithmeticError("invalid inverse covariance")
@@ -83,12 +87,16 @@ def edited(g,params,mode):
     return y
 
 
-def rewrite(raw,fields):
+def rewrite(raw,fields,*,directional=True):
     """Modify only centre codes, rotations, widths and alpha. Reuse original bounds."""
-    _,length,_=radiance.HEADER.unpack_from(raw)
-    start=radiance.HEADER.size
-    end=start+length
-    data=bytearray(raw[:-32])
+    if directional:
+        _,length,_=radiance.HEADER.unpack_from(raw)
+        start=radiance.HEADER.size
+        end=start+length
+        data=bytearray(raw[:-32])
+    else:
+        start,end=0,len(raw)
+        data=bytearray(raw)
     loc=start+4
     cut=loc+int.from_bytes(data[start:loc],"little")
     clipped=0
@@ -112,7 +120,7 @@ def rewrite(raw,fields):
         changed=(original[:,3:7]!=values[:,3:7]).any(1)
         view["q"][changed]=rot[changed]
         data[hi-32:hi]=sha256(data[lo:hi-32]).digest()
-    out=bytes(data)+sha256(data).digest()
-    if len(out)!=len(raw) or out[end:-32]!=raw[end:-32]:
+    out=bytes(data)+sha256(data).digest()if directional else bytes(data)
+    if len(out)!=len(raw) or (directional and out[end:-32]!=raw[end:-32]):
         raise ValueError("unexpected change to the angular profile")
     return out,clipped

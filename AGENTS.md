@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- 第 134 节 context_clock 必须检查每轮全部六项。原 vector、仅有颜色表、改几何后重估和外部不能拆开拼接。
+
 - 第 133 节 27 份 contrast_fit 和对应参数清单已经验收，真实地图以 contrast_maps 为准。
 
 - 物理支撑实验第 132 节已收齐。新 27 份参数使用 v8_contrast_weights，原 v8_public_weights 明细 69 份不变。

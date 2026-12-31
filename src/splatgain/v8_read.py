@@ -42,7 +42,21 @@ def load_complete(path):
     return load(path),None
 
 
-def draw(pair, pose, coeff=None):
+def load_frame(path):
+    """Read any supported representation, including a checked table without depth."""
+    with Path(path).open("rb") as stream:
+        magic=stream.read(8)
+    if magic==b"SG8RAY01":
+        from .v8_context import split
+        from .v8_radiance import unpack
+        field,ambient=split(Path(path).read_bytes(),"cpu")
+        pair,codes=unpack(field)
+        return pair,codes,ambient
+    pair,codes=load_complete(path)
+    return pair,codes,None
+
+
+def draw(pair, pose, coeff=None, ambient=None):
     import torch
     from .v7_observe import render
     from .v7_service import initialize
@@ -60,11 +74,16 @@ def draw(pair, pose, coeff=None):
             pic,a,_=render(g,view,K,480,640)
             z = torch.where(a[0,:,:,0]>=.5,pic[0,:,:,3],0.)
             return pic[0,:,:,:3],z,a[0]
-        c0,z0,_=one(pair[0],0)
+        c0,z0,a0=one(pair[0],0)
         c1,z1,a1=one(pair[1],1)
         keep = z1>0
         z = torch.where(keep,z1,z0)
         color = torch.where(keep[:,:,None],torch.lerp(c0,(c1-.05*(1.-a1))/a1.clamp_min(.5),.35),c0)
+        if ambient is not None:
+            from .v8_unranged import angular,apply
+            ids=angular(K,torch.linalg.inv(view)[:,:3,:3],480,640)[0]
+            transmission=(1.-a0[...,0]).clamp(0.,1.)*torch.where(keep,.65,1.)
+            color=apply(color,transmission,ids,ambient.to(view))
         return (255*color).clamp(0,255).byte().cpu().numpy(),z.cpu().numpy()
 
 
@@ -76,8 +95,8 @@ def main():
     parser.add_argument("--index",type=int,default=0)
     parser.add_argument("--out",required=True,type=Path)
     args=parser.parse_args()
-    pair,coeff=load_complete(args.field)
-    rgb,z=draw(pair,camera(args.cameras,args.index),coeff)
+    pair,coeff,ambient=load_frame(args.field)
+    rgb,z=draw(pair,camera(args.cameras,args.index),coeff,ambient)
     assert rgb.shape==(480,640,3) and np.isfinite(z).all() and (z>=0).all()
     args.out.mkdir(parents=True,exist_ok=False)
     Image.fromarray(rgb).save(args.out/"rgb.png")

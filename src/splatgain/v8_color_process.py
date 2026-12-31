@@ -10,10 +10,14 @@ from .v8_pipeline import schedule
 from .v8_deploy import infer,load,observations,K
 
 
-def process(inputs,dest,native,weights,checksum,direction,identity,channels,batch):
+def process(inputs,dest,native,weights,checksum,direction,identity,channels,batch,
+            *,background=False,support=None,support_sha=None,strength=0.):
     if (not inputs or len(set(inputs))!=len(inputs) or channels not in (0,1,3)
             or batch not in (1,2,4) or not direction.is_file()):
         raise ValueError("unexpected directional deployment")
+    if (strength not in (0.,.25,1.) or (strength and not background)
+            or bool(support)!=bool(strength) or bool(support_sha)!=bool(strength)):
+        raise ValueError("supply the support module and its digest for a covariance change")
     os.umask(0o077)
     dest.mkdir(parents=True,exist_ok=False)
     tic=perf_counter()
@@ -27,6 +31,10 @@ def process(inputs,dest,native,weights,checksum,direction,identity,channels,batc
         if digest(direction)!=identity:
             raise ValueError("incorrect direction module")
         op=functions(direction)
+        if background:
+            from .v8_context import means,reshape,SIZE
+            if strength and digest(support)!=support_sha:
+                raise ValueError("incorrect support module")
         model=load("odds",weights,checksum)
         torch.cuda.synchronize()
         initial=perf_counter()-tic
@@ -43,8 +51,17 @@ def process(inputs,dest,native,weights,checksum,direction,identity,channels,batc
             assert not field.is_symlink() and digest(field)==written["field"]
             torch.cuda.empty_cache()
             begin=perf_counter()
-            data=finish(field.read_bytes(),observations(src),K,op,channels,batch)
-            elapsed=perf_counter()-begin
+            original=field.read_bytes()
+            stream=observations(src)
+            if background:
+                original=reshape(original,stream,K,support,strength)
+                angular=means(stream,K)
+            tick=perf_counter()
+            data=finish(original,stream,K,op,channels,batch)
+            elapsed=perf_counter()-tick if background else perf_counter()-begin
+            if background:
+                data=angular+data
+                written["context_s"]=tick-begin
             tmp=folder/"finalizing.bin"
             with tmp.open("xb")as out:
                 out.write(data)
@@ -56,7 +73,8 @@ def process(inputs,dest,native,weights,checksum,direction,identity,channels,batc
             written["direction_s"]=elapsed
             written["finish_s"]=perf_counter()-begin
             torch.cuda.empty_cache()
-            assert written["size"]==written["first_size"]+49+3*channels*(written["total_old"]+written["total_new"])
+            expected=written["first_size"]+49+3*channels*(written["total_old"]+written["total_new"])
+            assert written["size"]==expected+(SIZE if background else 0)
             r=dict(index=i,**metadata,**written,mapping_s=perf_counter()-start,ready_s=perf_counter()-tic)
             (folder/"result.json").write_text(json.dumps(r,allow_nan=False))
             rows.append(r)
@@ -65,6 +83,8 @@ def process(inputs,dest,native,weights,checksum,direction,identity,channels,batc
            tracker=digest(native/"track"),seed=digest(native/"seed.so"),clearance=digest(native/"guard.so"),
            adjoint=digest(native/"adjoint.so"),direction=identity,channels=channels,direction_batch=batch,
            allocated=torch.cuda.max_memory_allocated(),reserved=torch.cuda.max_memory_reserved())
+    if background:
+        record.update(background_bytes=SIZE,strength=strength,support_module=support_sha)
     (dest/"session.json").write_text(json.dumps(record,allow_nan=False))
 
 
@@ -79,5 +99,10 @@ if __name__=="__main__":
     p.add_argument("--module-sha256",required=True)
     p.add_argument("--channels",type=int,choices=(0,1,3),required=True)
     p.add_argument("--batch",type=int,choices=(1,2,4),default=2)
+    p.add_argument("--background",action="store_true")
+    p.add_argument("--support",type=Path)
+    p.add_argument("--support-sha256")
+    p.add_argument("--strength",type=float,choices=(0.,.25,1.),default=0.)
     a=p.parse_args()
-    process(a.input,a.destination,a.native,a.weights,a.sha256,a.direction,a.module_sha256,a.channels,a.batch)
+    process(a.input,a.destination,a.native,a.weights,a.sha256,a.direction,a.module_sha256,a.channels,a.batch,
+            background=a.background,support=a.support,support_sha=a.support_sha256,strength=a.strength)
