@@ -24,8 +24,21 @@ def launch():
         save(name, [r for key in jobs for r in read(ROOT / "results" / f"{name}_{key}.csv")])
 
 
+def grade():
+    # Recheck all input artifacts in this process before any job can see evaluation images.
+    launch()
+    jobs = {}
+    for camera in ("x1", "previous"):
+        for phase in PHASES:
+            for n in FOLDS:
+                key = "_".join((phase, n, camera))
+                paths = [f"results/{tag}_{key}.csv" for tag in ("bands", "quality")]
+                jobs[key] = (set(), "v8_grade", [n, phase, camera], paths)
+    run("exposure", jobs, 6)
+    for tag in ("bands", "quality"):
+        save(tag, [r for key in jobs for r in read(ROOT / "results" / f"{tag}_{key}.csv")])
+
+
 if __name__ == "__main__":
     os.umask(0o077)
-    if sys.argv[1:] != ["build"]:
-        raise ValueError("use build")
-    launch()
+    {"build": launch, "score": grade}[sys.argv[1]]()
