@@ -86,10 +86,11 @@ class Attention(nn.Module):
 
 class RaySolver(nn.Module):
     """Six layers. Use identical input features, latent width and final constrained map writer."""
-    def __init__(self, kind, features, width=768, heads=12, layers=6):
+    def __init__(self, kind, features, width=768, heads=12, layers=6, *, normalized=False):
         super().__init__()
         assert kind in ("joint", "pool", "outer", "plain") and layers % 2 == 0 and width % heads == 0
         self.kind = kind
+        self.normalized = normalized
         self.input = nn.Sequential(nn.Linear(features+8, width), nn.LayerNorm(width))
         self.blocks = nn.ModuleList(Attention(width, heads) for _ in range(layers))
         self.precision = nn.ModuleList(nn.Sequential(nn.LayerNorm(width), nn.Linear(width, 10)) for _ in range(2))
@@ -123,7 +124,15 @@ class RaySolver(nn.Module):
                                        answer.leave_out, err], -1).asinh()
                 # Candidate signs flip constructive vs. conflicting action pairs.
                 direction = b.tanh()
-                influence = (answer.cross * direction[:, :, None] * direction[:, None, :] * 8.).clamp(-4, 4)
+                if self.normalized:
+                    # Cosine in the inverse damped camera information metric. Rows of
+                    # low leverage should still express direction, but not self-attend.
+                    scale = answer.leverage.clamp_min(1.e-5).rsqrt()
+                    cross = answer.cross*scale[:, None, :]*scale[:, :, None]
+                    pair = cross - torch.diag_embed(cross.diagonal(dim1=-2,dim2=-1))
+                    influence = (pair * direction[:, :, None] * direction[:, None, :] * 2.).clamp(-2., 2.)
+                else:
+                    influence = (answer.cross * direction[:, :, None] * direction[:, None, :] * 8.).clamp(-4, 4)
             if stage == 0:
                 if self.kind == "outer" or variant == "mute":
                     influence = None

@@ -27,9 +27,9 @@ def quantize(pair, reference):
 
 class RenderedEditor(nn.Module):
     """One set of camera-coupled actions, trained against appearance and geometry after compositing."""
-    def __init__(self, kind):
+    def __init__(self, kind, *, normalized=False):
         super().__init__()
-        self.solver = RaySolver(kind, WIDTH)
+        self.solver = RaySolver(kind, WIDTH, normalized=normalized)
         self.action = nn.Sequential(nn.LayerNorm(768), nn.Linear(768, 12))
         nn.init.normal_(self.action[-1].weight, std=.0006)
         nn.init.zeros_(self.action[-1].bias)
