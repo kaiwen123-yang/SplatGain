@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- 第 25 节记载调度变更。office_score、trim 提前执行在原 tmux 的 readback 窗口，首看 advance 日志和实际回执。420 条已结束的颜色时钟缓存合并后只读。
+
 - [离线复查](results/v8/index.html)增加同批空间、相机消元和前景干预。更新来源后运行 v8_report 和 v8_report --check。
 
 - v9_trim 使用旧开发集 15 条件，与新办公室分开。[第 24 节](docs/V9.md)的 restore 需两份完整底图。新实验等待 v9_clock，不要重复启动。
