@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- [第 19 节](docs/V9.md)的 12 个 600 步终点全，池化仍是强对照。不能用训练损失替代第 18 节的全部地图读回。
+
 - 按[第 18 节](docs/V9.md)查 v9_partition_maps。empty 是原 mass 主图，equal 控制实际激活数但不等运行成本。
 
 - [v9 第 17 节](docs/V9.md)先看 v9_partition_train 回执与 state.pt。离散相机仅用于补充窄前景，训练用原 60 个窗口。
