@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- [第 95 节](docs/V8.md) reflow 以 factor 的实际轨迹重新构图。相机来源和末端 odds 11 分开读，前后处理有额外成本。先看现场回执。
+
 - [权重索引](docs/V8_WEIGHTS.md)列出三个已发布标签的 69 份权重。v8_public_receipts --github 只查最新元数据，无需批量下载。
 
 - [第 94 节](docs/V8.md) surface 47 个任务已结束。v8_surface_check --check 核对两种空间尺度与两种读法。5 cm F1 提高和重复过近增加可以并存。

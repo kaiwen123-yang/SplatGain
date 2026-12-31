@@ -28,7 +28,7 @@ def observations(path):
     return t,x["c"],x["z"]
 
 
-def infer(folder,native,model,chunk,workers,batch):
+def infer(folder,native,model,chunk,workers,batch,*,intrinsics=K):
     import numpy as np
     import torch
     from .v3x_compact import unpack
@@ -46,10 +46,10 @@ def infer(folder,native,model,chunk,workers,batch):
     g=unpack((folder/"seed.sg16").read_bytes())
     begin=now()
     with torch.no_grad():
-        guarded,packet=condition(g,c,z,K,t,native/"guard.so",threads=workers,group=model is not None)
+        guarded,packet=condition(g,c,z,intrinsics,t,native/"guard.so",threads=workers,group=model is not None)
         prepared=now()
         fields=tuple(torch.as_tensor(decode(v),device="cuda")for v in guarded)
-        color=transport(fields,torch.as_tensor(t,device="cuda",dtype=torch.float),K,
+        color=transport(fields,torch.as_tensor(t,device="cuda",dtype=torch.float),intrinsics,
             torch.as_tensor(z.astype("f")*.2,device="cuda"),torch.as_tensor(np.ascontiguousarray(c),device="cuda"),
             native/"adjoint.so",anchored=True,batch=batch)
         # The same RGB bytes enter the physical map and the descriptors seen by the editor.
