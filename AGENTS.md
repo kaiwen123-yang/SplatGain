@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- v9_order_check --check 仅为开发数据。新房间不重算。第 31 节的噪声客厅改善和 fr1 反例一起读。v9_verify 提供集中复核。
+
 - 网页已纳入办公室对照图，运行 v9_movie_panels --check 和 v8_report --check 复算。v9_movie_panels 不修改原影片或原始成绩。
 
 - 办公室视频复核入口 v9_movie_panels，来自同一发布文件的按时刻解码。三维分数只有原 640 宽未压缩数据参与。
