@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- v8 第 34 节 color_fit 是仅重估 RGB 的额外步骤。保留逐点前 17 字节、重读计数与原始光学文件。每物体 32 份控制，不使用原速度。
+
 - 第 33 节 contact_fit 与 contact_maps 已完成。v8_ray_check 复核 240 张图，内部 200 与原四段 177 不可合并。相对 compact、相对 outline24、相对无损伤正则分别分析。
 
 - v8 实图复核入口 results/v8/figures/README.md。81 对图取自 budget 第 0 轮，与最初 12 部历史片子不同。用 v8_examples_check 核对六个示例和误差计数。
