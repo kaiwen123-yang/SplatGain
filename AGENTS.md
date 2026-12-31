@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- 第 66 节，stable_maps 在 deployment 验收后重建 44 份走廊图并对回原值；异常组合来自 residual_write，不许根据评价分数选点。
+
 - [第 65 节](docs/V8.md)含 1,300 张实际对照和[22 段交互](results/v8/index.html#retained)。保护后对原地不动有增益，普通注意力可复现。走廊有 48 个组次的一阶残差过大，3 px 严格物体未解。
 
 - [第 64 节](docs/V8.md)的 deployment 只在 residual_maps、训练和构造成功后执行。检查 odds、outer、none 与 go 的本次实图及容器负载。原生缓冲节约只属子程序。
