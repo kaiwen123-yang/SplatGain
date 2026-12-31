@@ -1,0 +1,11 @@
+action,items,bytes_before,paths,kept,duplicate_bytes_removed
+public_download,1_plant,695620135,2284,2284,695620135
+public_download,1_floor,734599281,2491,2491,734599281
+public_download,2_pioneer_360,660816325,2438,2438,660816325
+public_download,2_pioneer_slam2,1183281970,4192,4192,1183281970
+public_download,3_large_cabinet,497551823,2008,2008,497551823
+public_download,3_structure_notexture_near,432202427,2143,2143,432202427
+same_payload,coarse_72,138240320,20,1,131328304
+same_payload,coarse_78,149760320,20,1,142272304
+same_payload,coarse_99,190080320,20,1,180576304
+same_payload,coarse_169,324480320,20,1,308256304
