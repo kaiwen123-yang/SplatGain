@@ -81,6 +81,31 @@ int build(const Options &o){
     Buffer<float> nearest(npx);
     geometry<<<blocks(npx),BLOCK>>>(depth_buffer.ptr,surf.ptr,nearest.ptr,npx,K);
     CUDA(cudaGetLastError());
+#ifdef SG_COMPACT_SEED
+    // Every input ray still participates in the normal equations. Only the selected
+    // cells survive between chunks. Keep all geometry available to the cross-view reads.
+    Buffer<Moment> moments(sites*n);
+    Buffer<double> system(n*COEF);
+    system.zero();
+    Buffer<Twist> step(n);
+    Buffer<float4> book(sites*n);
+    book.zero();
+    {
+        constexpr int batch=12;
+        Buffer<Moment> scratch(std::min(batch,n)*PIXELS);
+        for(int first=0;first<n;first+=batch){
+            int count=std::min(batch,n-first);
+            equations<<<dim3(blocks(PIXELS),count),BLOCK>>>(
+                surf.ptr,color.ptr,poses.ptr,scratch.ptr,system.ptr,K,first);
+            CUDA(cudaGetLastError());
+            solve_camera<<<blocks(count),BLOCK>>>(system.ptr+first*COEF,step.ptr+first,count);
+            CUDA(cudaGetLastError());
+            revise<<<blocks(count*PIXELS),BLOCK>>>(surf.ptr,poses.ptr,scratch.ptr,step.ptr,
+                                                  book.ptr,K,count*PIXELS,first,s,sites,moments.ptr);
+            CUDA(cudaGetLastError());
+        }
+    }
+#else
     Buffer<Moment> moments(npx);
     Buffer<double> system(n*COEF);
     system.zero();
@@ -93,6 +118,7 @@ int build(const Options &o){
     book.zero();
     revise<<<blocks(npx),BLOCK>>>(surf.ptr,poses.ptr,moments.ptr,step.ptr,book.ptr,K,npx);
     CUDA(cudaGetLastError());
+#endif
     Buffer<Gaussian> raw(sites*n);
     candidates<<<blocks(sites*n),BLOCK>>>(surf.ptr,poses.ptr,color.ptr,moments.ptr,step.ptr,book.ptr,
                                       nearest.ptr,raw.ptr,K,n,s,sites);

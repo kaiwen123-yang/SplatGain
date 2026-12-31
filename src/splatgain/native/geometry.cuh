@@ -25,8 +25,16 @@ __global__ void geometry(const uint16_t *z,Surface *out,float *nearest,int count
 }
 
 __global__ void equations(const Surface *surf,const RGB *c,const Cam *poses,
-                          Moment *stored,double *matrix,KMat K){
+                          Moment *stored,double *matrix,KMat K
+#ifdef SG_COMPACT_SEED
+                          ,int start
+#endif
+                          ){
+#ifdef SG_COMPACT_SEED
+    const int t=start+blockIdx.y,i=blockIdx.x*BLOCK+threadIdx.x;
+#else
     const int t=blockIdx.y,i=blockIdx.x*BLOCK+threadIdx.x;
+#endif
     const int index=t*PIXELS+i;
     const Cam &here=poses[t];
     __shared__ double sums[COEF][BLOCK];
@@ -73,7 +81,11 @@ __global__ void equations(const Surface *surf,const RGB *c,const Cam *poses,
             }
             sums[27][threadIdx.x]=1.;
         }
+#ifdef SG_COMPACT_SEED
+        stored[index-start*PIXELS]=m;
+#else
         stored[index]=m;
+#endif
     }
     __syncthreads();
     for(int dist=BLOCK/2;dist;dist/=2){
@@ -115,11 +127,34 @@ __device__ inline float translation(const Twist &q,float3 x,float3 n) {
     return dot(n,q.v)+dot(cross(x,n),q.w);
 }
 
+#ifdef SG_COMPACT_SEED
+// Inverse of the sampling rule in candidates(). Never redirect a message to a neighbouring site.
+__device__ inline int sampled_slot(int target,int stride,int cells){
+    int frame=target/PIXELS, pixel_id=target%PIXELS;
+    int v=pixel_id/W, u=pixel_id%W, row=v/stride, col=u/stride;
+    if(u%stride!=(frame+row)%stride || v%stride!=(frame/stride+col)%stride)return -1;
+    return frame*cells+row*((W+stride-1)/stride)+col;
+}
+#endif
+
 __global__ void revise(const Surface *surf,const Cam *poses,const Moment *data,
-                       const Twist *twists,float4 *book,KMat K,int count){
+                       const Twist *twists,float4 *book,KMat K,int count
+#ifdef SG_COMPACT_SEED
+                       ,int start,int stride,int cells,Moment *compressed
+#endif
+                       ){
+#ifdef SG_COMPACT_SEED
+    const int local=blockIdx.x*BLOCK+threadIdx.x;
+    if(local>=count)return;
+    const int id=start*PIXELS+local;
+    const Moment &m=data[local];
+    const int slot=sampled_slot(id,stride,cells);
+    if(slot>=0)compressed[slot]=m;
+#else
     const int id=blockIdx.x*BLOCK+threadIdx.x;
     if(id>=count)return;
     const Moment &m=data[id];
+#endif
     if(!(m.mass>0.f))return;
     const int t=id/PIXELS;
     const Surface s=surf[id];
@@ -129,7 +164,13 @@ __global__ void revise(const Surface *surf,const Cam *poses,const Moment *data,
     float3 shift=rotate(poses[t],s.normal)*(old-m.mean);
     for(int k=0;k<4;k++)if(m.weights[k]>0.f){
         float share=m.weights[k]/fmaxf(m.mass,1.e-8f);
+#ifdef SG_COMPACT_SEED
+        int destination=sampled_slot(m.ids[k],stride,cells);
+        if(destination<0)continue;
+        float4 *p=book+destination;
+#else
         float4 *p=book+m.ids[k];
+#endif
         atomicAdd(&p->x,share*shift.x);atomicAdd(&p->y,share*shift.y);
         atomicAdd(&p->z,share*shift.z);atomicAdd(&p->w,share);
     }
@@ -149,13 +190,21 @@ __global__ void candidates(const Surface *surf,const Cam *poses,const RGB *color
     Surface s=surf[at];
     if(!(s.z>0.f))return;
     const Cam &pose=poses[t];
+#ifdef SG_COMPACT_SEED
+    const Moment &m=data[id];
+#else
     const Moment &m=data[at];
+#endif
     const Twist &xi=twists[t];
     float3 x=ray(K,j)*s.z;
     float delta=translation(xi,x,s.normal);
     float incoming=1.8f*m.mass*(m.mean-delta)/(m.mass+1.8f*(m.mass+1.f));
     float3 y=x+xi.v+cross(xi.w,x)+s.normal*incoming;
+#ifdef SG_COMPACT_SEED
+    float4 evidence=book[id];
+#else
     float4 evidence=book[at];
+#endif
     float3 history=v3(evidence.x,evidence.y,evidence.z)/(1.f+evidence.w);
     history=history/sqrtf(1.f+dot(history,history)/square(.025f));
     float3 X=rotate(pose,y)+pose.t+history;
