@@ -193,6 +193,27 @@ def contact():
     print("checked",len(fit),"training periods and",len(writes),"competitive maps")
 
 
+def color():
+    prior = index(table(HERE/"contact_read.csv"), "scene arm")
+    scenes = {s for s,_ in prior}
+    names = ("separate","joint_11","joint_29","joint_47","plain_11","pool_11","outer_11","unprotected_11")
+    versions = ("plain","anchor")
+    runs = index(table(HERE/"color_fit.csv"),"scene source method pass_number",
+                 [scenes,names,versions,tuple("1234")])
+    rows = index(table(HERE/"color_read.csv"), "scene arm")
+    labels = [f"{a}__{p}{j}"for a in names for p in versions for j in (1,4)]
+    for s in scenes:
+        check(rows,s,["compact","separate",*labels],prior[s,"compact"])
+        for a in labels:
+            src = a.split("__")[0]
+            for k in ("ok2","ok10","close","miss","distant","r3_hit","r7_hit","obj3_hit","obj7_hit",
+                      "vs_fix","vs_break","gained","harmed"):
+                assert rows[s,a][k]==prior[s,src][k]
+    for (s,a,p,j),r in runs.items():
+        assert int(r["exported"])==int(j in ("1","4"))
+    print("checked",len(labels)*len(scenes),"geometry-locked recolorings")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("enable assertions")
@@ -203,3 +224,4 @@ if __name__ == "__main__":
     plane()
     transfer()
     contact()
+    color()
