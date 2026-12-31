@@ -1,6 +1,6 @@
 # 2026-12-26 封存稿的复核与构建
 
-当前版请读[12 月 28 日工作稿与数字包 B](revision/README.md)和[后台交接](../HANDOFF_20261228.md)。以下文字对应上一版。
+当前版见 [v8 与 v9 研究稿及复算](v8/README.md)。[12 月 28 日工作稿与数字包 B](revision/README.md)和[后台交接](../HANDOFF_20261228.md)保留各自当时截面。以下文字对应 12 月 26 日。
 
 [现行证据入口](../IROS_SYSTEM.md) · [稿件源文件](manuscript.typ) · [样例索引](examples.csv) · [论文插图的原始影片](../../results/v3y/README.md)
 

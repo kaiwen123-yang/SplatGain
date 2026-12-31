@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="516pt" height="146pt" viewBox="0 0 516 146">
+<g font-family="DejaVu Sans" fill="#153743">
+<text x="1" y="10" font-size="8.7" text-anchor="start" font-weight="bold" fill="#00746A">A   Pixels without depth (%)</text>
+<line x1="24.0" y1="20" x2="24.0" y2="108" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="24.0" y="118" font-size="7" text-anchor="middle" font-weight="normal" fill="#627880">0</text>
+<line x1="63.0" y1="20" x2="63.0" y2="108" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="63.0" y="118" font-size="7" text-anchor="middle" font-weight="normal" fill="#627880">1</text>
+<line x1="102.0" y1="20" x2="102.0" y2="108" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="102.0" y="118" font-size="7" text-anchor="middle" font-weight="normal" fill="#627880">2</text>
+<line x1="141.0" y1="20" x2="141.0" y2="108" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="141.0" y="118" font-size="7" text-anchor="middle" font-weight="normal" fill="#627880">3</text>
+<text x="2" y="31.5" font-size="7.6" text-anchor="start" font-weight="normal" fill="#153743">T0</text>
+<rect x="24.0" y="25" width="0.4" height="8" fill="#366891"/>
+<text x="27.16737767269737" y="31.5" font-size="7.0" text-anchor="start" font-weight="normal" fill="#153743">0.00</text>
+<text x="2" y="54.5" font-size="7.6" text-anchor="start" font-weight="normal" fill="#153743">T1</text>
+<rect x="24.0" y="48" width="65.187890625" height="8" fill="#366891"/>
+<text x="92.187890625" y="54.5" font-size="7.0" text-anchor="start" font-weight="normal" fill="#153743">1.67</text>
+<text x="2" y="77.5" font-size="7.6" text-anchor="start" font-weight="normal" fill="#153743">T2</text>
+<rect x="24.0" y="71" width="20.860129616477273" height="8" fill="#366891"/>
+<text x="47.86012961647727" y="77.5" font-size="7.0" text-anchor="start" font-weight="normal" fill="#153743">0.53</text>
+<text x="2" y="100.5" font-size="7.6" text-anchor="start" font-weight="normal" fill="#153743">T3</text>
+<rect x="24.0" y="94" width="93.68444430443549" height="8" fill="#366891"/>
+<text x="120.68444430443549" y="100.5" font-size="7.0" text-anchor="start" font-weight="normal" fill="#153743">2.40</text>
+<text x="178" y="10" font-size="8.7" text-anchor="start" font-weight="bold" fill="#00746A">B   Share of error (%)</text>
+<line x1="201.0" y1="20" x2="201.0" y2="108" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="201.0" y="118" font-size="7" text-anchor="middle" font-weight="normal" fill="#627880">0</text>
+<line x1="230.25" y1="20" x2="230.25" y2="108" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="230.25" y="118" font-size="7" text-anchor="middle" font-weight="normal" fill="#627880">25</text>
+<line x1="259.5" y1="20" x2="259.5" y2="108" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="259.5" y="118" font-size="7" text-anchor="middle" font-weight="normal" fill="#627880">50</text>
+<line x1="288.75" y1="20" x2="288.75" y2="108" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="288.75" y="118" font-size="7" text-anchor="middle" font-weight="normal" fill="#627880">75</text>
+<line x1="318.0" y1="20" x2="318.0" y2="108" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="318.0" y="118" font-size="7" text-anchor="middle" font-weight="normal" fill="#627880">100</text>
+<text x="179" y="31.5" font-size="7.6" text-anchor="start" font-weight="normal" fill="#153743">T0</text>
+<rect x="201.0" y="25" width="0.4341857917809193" height="8" fill="#AB4828"/>
+<text x="204.43418579178092" y="31.5" font-size="7.0" text-anchor="start" font-weight="normal" fill="#153743">0.4</text>
+<text x="179" y="54.5" font-size="7.6" text-anchor="start" font-weight="normal" fill="#153743">T1</text>
+<rect x="201.0" y="48" width="103.59789502625875" height="8" fill="#AB4828"/>
+<text x="307.59789502625875" y="54.5" font-size="7.0" text-anchor="start" font-weight="normal" fill="#153743">88.5</text>
+<text x="179" y="77.5" font-size="7.6" text-anchor="start" font-weight="normal" fill="#153743">T2</text>
+<rect x="201.0" y="71" width="75.8182398228285" height="8" fill="#AB4828"/>
+<text x="279.8182398228285" y="77.5" font-size="7.0" text-anchor="start" font-weight="normal" fill="#153743">64.8</text>
+<text x="179" y="100.5" font-size="7.6" text-anchor="start" font-weight="normal" fill="#153743">T3</text>
+<rect x="201.0" y="94" width="104.89350192950201" height="8" fill="#AB4828"/>
+<text x="308.893501929502" y="100.5" font-size="7.0" text-anchor="start" font-weight="normal" fill="#153743">89.7</text>
+<text x="355" y="10" font-size="8.7" text-anchor="start" font-weight="bold" fill="#00746A">C   Image PSNR (dB)</text>
+<line x1="378.0" y1="20" x2="378.0" y2="108" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="378.0" y="118" font-size="7" text-anchor="middle" font-weight="normal" fill="#627880">0</text>
+<line x1="407.25" y1="20" x2="407.25" y2="108" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="407.25" y="118" font-size="7" text-anchor="middle" font-weight="normal" fill="#627880">10</text>
+<line x1="436.5" y1="20" x2="436.5" y2="108" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="436.5" y="118" font-size="7" text-anchor="middle" font-weight="normal" fill="#627880">20</text>
+<line x1="465.75" y1="20" x2="465.75" y2="108" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="465.75" y="118" font-size="7" text-anchor="middle" font-weight="normal" fill="#627880">30</text>
+<line x1="495.0" y1="20" x2="495.0" y2="108" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="495.0" y="118" font-size="7" text-anchor="middle" font-weight="normal" fill="#627880">40</text>
+<text x="356" y="31.5" font-size="7.6" text-anchor="start" font-weight="normal" fill="#153743">T0</text>
+<line x1="466.6757455674868" y1="29" x2="466.6757455674868" y2="29" stroke="#627880" stroke-width="1.5"/>
+<circle cx="466.6757455674868" cy="29" r="3.8" fill="#AB4828"/>
+<circle cx="466.6757455674868" cy="29" r="2.8" fill="#00746A"/>
+<text x="472.6757455674868" y="31.5" font-size="7.4" text-anchor="start" font-weight="normal" fill="#153743">30.3</text>
+<text x="356" y="54.5" font-size="7.6" text-anchor="start" font-weight="normal" fill="#153743">T1</text>
+<line x1="436.0456334826752" y1="52" x2="467.00264784356597" y2="52" stroke="#627880" stroke-width="1.5"/>
+<circle cx="436.0456334826752" cy="52" r="3.8" fill="#AB4828"/>
+<circle cx="467.00264784356597" cy="52" r="2.8" fill="#00746A"/>
+<text x="473.00264784356597" y="54.5" font-size="7.4" text-anchor="start" font-weight="normal" fill="#153743">30.4</text>
+<text x="356" y="77.5" font-size="7.6" text-anchor="start" font-weight="normal" fill="#153743">T2</text>
+<line x1="448.8337138507719" y1="75" x2="464.1064205661123" y2="75" stroke="#627880" stroke-width="1.5"/>
+<circle cx="448.8337138507719" cy="75" r="3.8" fill="#AB4828"/>
+<circle cx="464.1064205661123" cy="75" r="2.8" fill="#00746A"/>
+<text x="470.1064205661123" y="77.5" font-size="7.4" text-anchor="start" font-weight="normal" fill="#153743">29.4</text>
+<text x="356" y="100.5" font-size="7.6" text-anchor="start" font-weight="normal" fill="#153743">T3</text>
+<line x1="430.2362585342211" y1="98" x2="461.1015738519337" y2="98" stroke="#627880" stroke-width="1.5"/>
+<circle cx="430.2362585342211" cy="98" r="3.8" fill="#AB4828"/>
+<circle cx="461.1015738519337" cy="98" r="2.8" fill="#00746A"/>
+<text x="467.1015738519337" y="100.5" font-size="7.4" text-anchor="start" font-weight="normal" fill="#153743">28.4</text>
+<text x="2" y="140" font-size="7.7" text-anchor="start" font-weight="normal" fill="#627880">T0–T3 are paths through the same room</text>
+<rect x="263" y="133" width="8" height="8" fill="#AB4828"/>
+<text x="275" y="140" font-size="7.7" text-anchor="start" font-weight="normal" fill="#153743">Original</text>
+<rect x="349" y="133" width="8" height="8" fill="#00746A"/>
+<text x="361" y="140" font-size="7.7" text-anchor="start" font-weight="normal" fill="#153743">Unmeasured-ray colour</text>
+</g></svg>

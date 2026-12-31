@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="516pt" height="159pt" viewBox="0 0 516 159">
+<g font-family="DejaVu Sans" fill="#153743">
+<text x="1" y="11" font-size="9" text-anchor="start" font-weight="bold" fill="#00746A">A   Four original objects</text>
+<text x="2" y="39" font-size="8.0" text-anchor="start" font-weight="normal" fill="#153743">Compact</text>
+<rect x="76" y="31" width="0.0" height="10" fill="#366891"/>
+<text x="81.0" y="39" font-size="8.2" text-anchor="start" font-weight="bold" fill="#153743">0</text>
+<text x="2" y="63" font-size="8.0" text-anchor="start" font-weight="normal" fill="#153743">Depth fit</text>
+<rect x="76" y="55" width="2.6" height="10" fill="#366891"/>
+<text x="83.6" y="63" font-size="8.2" text-anchor="start" font-weight="bold" fill="#153743">4</text>
+<text x="2" y="87" font-size="8.0" text-anchor="start" font-weight="normal" fill="#153743">Outline fit</text>
+<rect x="76" y="79" width="107.9" height="10" fill="#366891"/>
+<text x="188.9" y="87" font-size="8.2" text-anchor="start" font-weight="bold" fill="#153743">166</text>
+<text x="2" y="111" font-size="8.0" text-anchor="start" font-weight="bold" fill="#153743">Joint + colour</text>
+<rect x="76" y="103" width="115.05" height="10" fill="#00746A"/>
+<text x="196.05" y="111" font-size="8.2" text-anchor="start" font-weight="bold" fill="#153743">177</text>
+<line x1="76" y1="126" x2="206" y2="126" stroke="#C6D4D3" stroke-width="0.55"/>
+<line x1="76.0" y1="125" x2="76.0" y2="129" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="76.0" y="139" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#627880">0</text>
+<line x1="141.0" y1="125" x2="141.0" y2="129" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="141.0" y="139" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#627880">100</text>
+<line x1="206.0" y1="125" x2="206.0" y2="129" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="206.0" y="139" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#627880">200</text>
+<text x="1" y="155" font-size="7.7" text-anchor="start" font-weight="normal" fill="#627880">Strict hits at 3 px, out of 2,330</text>
+<text x="263" y="11" font-size="9" text-anchor="start" font-weight="bold" fill="#00746A">B   Four internal objects</text>
+<text x="264" y="39" font-size="8.0" text-anchor="start" font-weight="normal" fill="#153743">Compact</text>
+<rect x="338" y="31" width="0.0" height="10" fill="#366891"/>
+<text x="343.0" y="39" font-size="8.2" text-anchor="start" font-weight="bold" fill="#153743">0</text>
+<text x="264" y="63" font-size="8.0" text-anchor="start" font-weight="normal" fill="#153743">Depth fit</text>
+<rect x="338" y="55" width="14.3" height="10" fill="#366891"/>
+<text x="357.3" y="63" font-size="8.2" text-anchor="start" font-weight="bold" fill="#153743">22</text>
+<text x="264" y="87" font-size="8.0" text-anchor="start" font-weight="normal" fill="#153743">Outline fit</text>
+<rect x="338" y="79" width="120.9" height="10" fill="#366891"/>
+<text x="463.9" y="87" font-size="8.2" text-anchor="start" font-weight="bold" fill="#153743">186</text>
+<text x="264" y="111" font-size="8.0" text-anchor="start" font-weight="bold" fill="#153743">Joint + colour</text>
+<rect x="338" y="103" width="130.0" height="10" fill="#00746A"/>
+<text x="473.0" y="111" font-size="8.2" text-anchor="start" font-weight="bold" fill="#153743">200</text>
+<line x1="338" y1="126" x2="468" y2="126" stroke="#C6D4D3" stroke-width="0.55"/>
+<line x1="338.0" y1="125" x2="338.0" y2="129" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="338.0" y="139" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#627880">0</text>
+<line x1="403.0" y1="125" x2="403.0" y2="129" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="403.0" y="139" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#627880">100</text>
+<line x1="468.0" y1="125" x2="468.0" y2="129" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="468.0" y="139" font-size="7.5" text-anchor="middle" font-weight="normal" fill="#627880">200</text>
+<text x="263" y="155" font-size="7.7" text-anchor="start" font-weight="normal" fill="#627880">Strict hits at 3 px, out of 1,010</text>
+</g></svg>

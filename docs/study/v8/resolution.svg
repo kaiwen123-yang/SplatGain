@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="516pt" height="145pt" viewBox="0 0 516 145">
+<g font-family="DejaVu Sans" fill="#153743">
+<text x="1" y="10" font-size="8.65" text-anchor="start" font-weight="bold" fill="#00746A">A   Depth within 2 cm (%)</text>
+<line x1="23" y1="107.0" x2="157" y2="107.0" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="19" y="109.5" font-size="7" text-anchor="end" font-weight="normal" fill="#627880">0</text>
+<line x1="23" y1="87.0" x2="157" y2="87.0" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="19" y="89.5" font-size="7" text-anchor="end" font-weight="normal" fill="#627880">25</text>
+<line x1="23" y1="67.0" x2="157" y2="67.0" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="19" y="69.5" font-size="7" text-anchor="end" font-weight="normal" fill="#627880">50</text>
+<line x1="23" y1="47.0" x2="157" y2="47.0" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="19" y="49.5" font-size="7" text-anchor="end" font-weight="normal" fill="#627880">75</text>
+<line x1="23" y1="27.0" x2="157" y2="27.0" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="19" y="29.5" font-size="7" text-anchor="end" font-weight="normal" fill="#627880">100</text>
+<text x="46" y="117" font-size="7.4" text-anchor="middle" font-weight="normal" fill="#627880">160</text>
+<rect x="33" y="68.46882151058789" width="12" height="38.53117848941211" fill="#AB4828"/>
+<rect x="47" y="50.227028777289235" width="12" height="56.772971222710765" fill="#00746A"/>
+<text x="92" y="117" font-size="7.4" text-anchor="middle" font-weight="normal" fill="#627880">320</text>
+<rect x="79" y="48.0997533069197" width="12" height="58.9002466930803" fill="#AB4828"/>
+<rect x="93" y="46.328484343097124" width="12" height="60.671515656902876" fill="#00746A"/>
+<text x="138" y="117" font-size="7.4" text-anchor="middle" font-weight="normal" fill="#627880">640</text>
+<rect x="125" y="39.09750585335837" width="12" height="67.90249414664163" fill="#AB4828"/>
+<text x="131" y="35.59750585335837" font-size="6.95" text-anchor="middle" font-weight="bold" fill="#AB4828">84.9</text>
+<rect x="139" y="39.09335245340037" width="12" height="67.90664754659963" fill="#00746A"/>
+<text x="145" y="26.59335245340037" font-size="6.95" text-anchor="middle" font-weight="bold" fill="#00746A">84.9</text>
+<text x="177" y="10" font-size="8.65" text-anchor="start" font-weight="bold" fill="#00746A">B   Narrow profiles (%)</text>
+<line x1="199" y1="107.0" x2="333" y2="107.0" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="195" y="109.5" font-size="7" text-anchor="end" font-weight="normal" fill="#627880">0</text>
+<line x1="199" y1="87.0" x2="333" y2="87.0" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="195" y="89.5" font-size="7" text-anchor="end" font-weight="normal" fill="#627880">15</text>
+<line x1="199" y1="67.0" x2="333" y2="67.0" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="195" y="69.5" font-size="7" text-anchor="end" font-weight="normal" fill="#627880">30</text>
+<line x1="199" y1="47.0" x2="333" y2="47.0" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="195" y="49.5" font-size="7" text-anchor="end" font-weight="normal" fill="#627880">45</text>
+<line x1="199" y1="27.0" x2="333" y2="27.0" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="195" y="29.5" font-size="7" text-anchor="end" font-weight="normal" fill="#627880">60</text>
+<text x="222" y="117" font-size="7.4" text-anchor="middle" font-weight="normal" fill="#627880">160</text>
+<rect x="209" y="98.81528653481385" width="12" height="8.18471346518615" fill="#AB4828"/>
+<rect x="223" y="93.82222132833027" width="12" height="13.177778671669728" fill="#00746A"/>
+<text x="268" y="117" font-size="7.4" text-anchor="middle" font-weight="normal" fill="#627880">320</text>
+<rect x="255" y="66.06871986930224" width="12" height="40.93128013069776" fill="#AB4828"/>
+<rect x="269" y="77.9710363852588" width="12" height="29.0289636147412" fill="#00746A"/>
+<text x="314" y="117" font-size="7.4" text-anchor="middle" font-weight="normal" fill="#627880">640</text>
+<rect x="301" y="42.25096735341495" width="12" height="64.74903264658505" fill="#AB4828"/>
+<text x="307" y="38.75096735341495" font-size="6.95" text-anchor="middle" font-weight="bold" fill="#AB4828">48.6</text>
+<rect x="315" y="69.70251688292365" width="12" height="37.297483117076354" fill="#00746A"/>
+<text x="321" y="66.20251688292365" font-size="6.95" text-anchor="middle" font-weight="bold" fill="#00746A">28.0</text>
+<text x="353" y="10" font-size="8.65" text-anchor="start" font-weight="bold" fill="#00746A">C   Full-image PSNR (dB)</text>
+<line x1="375" y1="107.0" x2="509" y2="107.0" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="371" y="109.5" font-size="7" text-anchor="end" font-weight="normal" fill="#627880">0</text>
+<line x1="375" y1="87.0" x2="509" y2="87.0" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="371" y="89.5" font-size="7" text-anchor="end" font-weight="normal" fill="#627880">10</text>
+<line x1="375" y1="67.0" x2="509" y2="67.0" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="371" y="69.5" font-size="7" text-anchor="end" font-weight="normal" fill="#627880">20</text>
+<line x1="375" y1="47.0" x2="509" y2="47.0" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="371" y="49.5" font-size="7" text-anchor="end" font-weight="normal" fill="#627880">30</text>
+<line x1="375" y1="27.0" x2="509" y2="27.0" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="371" y="29.5" font-size="7" text-anchor="end" font-weight="normal" fill="#627880">40</text>
+<text x="398" y="117" font-size="7.4" text-anchor="middle" font-weight="normal" fill="#627880">160</text>
+<rect x="385" y="56.09796379708662" width="12" height="50.90203620291338" fill="#AB4828"/>
+<rect x="399" y="58.245504029916376" width="12" height="48.754495970083624" fill="#00746A"/>
+<text x="444" y="117" font-size="7.4" text-anchor="middle" font-weight="normal" fill="#627880">320</text>
+<rect x="431" y="50.09052632320045" width="12" height="56.90947367679955" fill="#AB4828"/>
+<rect x="445" y="58.374105711646116" width="12" height="48.625894288353884" fill="#00746A"/>
+<text x="490" y="117" font-size="7.4" text-anchor="middle" font-weight="normal" fill="#627880">640</text>
+<rect x="477" y="43.545223005534226" width="12" height="63.454776994465774" fill="#AB4828"/>
+<text x="483" y="40.045223005534226" font-size="6.95" text-anchor="middle" font-weight="bold" fill="#AB4828">31.7</text>
+<rect x="491" y="58.30951209746088" width="12" height="48.69048790253912" fill="#00746A"/>
+<text x="497" y="54.80951209746088" font-size="6.95" text-anchor="middle" font-weight="bold" fill="#00746A">24.3</text>
+<rect x="103" y="132" width="8" height="8" fill="#AB4828"/>
+<text x="115" y="139" font-size="7.9" text-anchor="start" font-weight="normal" fill="#153743">GOFusion</text>
+<rect x="184" y="132" width="8" height="8" fill="#00746A"/>
+<text x="196" y="139" font-size="7.9" text-anchor="start" font-weight="normal" fill="#153743">Directional map</text>
+<text x="310" y="139" font-size="7.5" text-anchor="start" font-weight="normal" fill="#627880">Horizontal axis is input width in pixels</text>
+</g></svg>

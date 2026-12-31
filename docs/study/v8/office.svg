@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="516pt" height="129pt" viewBox="0 0 516 129">
+<g font-family="DejaVu Sans" fill="#153743">
+<text x="1" y="9" font-size="9" text-anchor="start" font-weight="bold" fill="#00746A">A   Within 10 cm</text>
+<line x1="41.0" y1="19" x2="41.0" y2="90" stroke="#C6D4D3" stroke-width="0.5"/>
+<text x="41.0" y="100" font-size="7.3" text-anchor="middle" font-weight="normal" fill="#627880">-2</text>
+<line x1="89.0" y1="19" x2="89.0" y2="90" stroke="#627880" stroke-width="0.8"/>
+<text x="89.0" y="100" font-size="7.3" text-anchor="middle" font-weight="normal" fill="#627880">0</text>
+<line x1="137.0" y1="19" x2="137.0" y2="90" stroke="#C6D4D3" stroke-width="0.5"/>
+<text x="137.0" y="100" font-size="7.3" text-anchor="middle" font-weight="normal" fill="#627880">2</text>
+<text x="1" y="29" font-size="7.6" text-anchor="start" font-weight="normal" fill="#153743">P0</text>
+<line x1="89" y1="23.3" x2="90.36757635898071" y2="23.3" stroke="#00746A" stroke-width="2.0"/>
+<circle cx="90.36757635898071" cy="23.3" r="2.45" fill="#00746A"/>
+<text x="94.56757635898072" y="25.55" font-size="6.3" text-anchor="start" font-weight="normal" fill="#00746A">0.06</text>
+<line x1="89" y1="29.4" x2="134.2699382904874" y2="29.4" stroke="#AB4828" stroke-width="2.0"/>
+<circle cx="134.2699382904874" cy="29.4" r="2.45" fill="#AB4828"/>
+<text x="138.4699382904874" y="31.65" font-size="6.3" text-anchor="start" font-weight="normal" fill="#AB4828">1.89</text>
+<text x="1" y="48" font-size="7.6" text-anchor="start" font-weight="normal" fill="#153743">P1</text>
+<line x1="89" y1="42.3" x2="108.68125" y2="42.3" stroke="#00746A" stroke-width="2.0"/>
+<circle cx="108.68125" cy="42.3" r="2.45" fill="#00746A"/>
+<text x="112.88125000000001" y="44.55" font-size="6.3" text-anchor="start" font-weight="normal" fill="#00746A">0.82</text>
+<line x1="89" y1="48.4" x2="104.7584375" y2="48.4" stroke="#AB4828" stroke-width="2.0"/>
+<circle cx="104.7584375" cy="48.4" r="2.45" fill="#AB4828"/>
+<text x="108.9584375" y="50.65" font-size="6.3" text-anchor="start" font-weight="normal" fill="#AB4828">0.66</text>
+<text x="1" y="67" font-size="7.6" text-anchor="start" font-weight="normal" fill="#153743">P2</text>
+<line x1="89" y1="61.3" x2="125.67151988636364" y2="61.3" stroke="#00746A" stroke-width="2.0"/>
+<circle cx="125.67151988636364" cy="61.3" r="2.45" fill="#00746A"/>
+<text x="129.87151988636364" y="63.55" font-size="6.3" text-anchor="start" font-weight="normal" fill="#00746A">1.53</text>
+<line x1="89" y1="67.39999999999999" x2="101.17578125" y2="67.39999999999999" stroke="#AB4828" stroke-width="2.0"/>
+<circle cx="101.17578125" cy="67.39999999999999" r="2.45" fill="#AB4828"/>
+<text x="105.37578125" y="69.64999999999999" font-size="6.3" text-anchor="start" font-weight="normal" fill="#AB4828">0.51</text>
+<text x="1" y="86" font-size="7.6" text-anchor="start" font-weight="normal" fill="#153743">P3</text>
+<line x1="89" y1="80.3" x2="102.45564516129032" y2="80.3" stroke="#00746A" stroke-width="2.0"/>
+<circle cx="102.45564516129032" cy="80.3" r="2.45" fill="#00746A"/>
+<text x="106.65564516129032" y="82.55" font-size="6.3" text-anchor="start" font-weight="normal" fill="#00746A">0.56</text>
+<line x1="89" y1="86.39999999999999" x2="104.58089717741936" y2="86.39999999999999" stroke="#AB4828" stroke-width="2.0"/>
+<circle cx="104.58089717741936" cy="86.39999999999999" r="2.45" fill="#AB4828"/>
+<text x="108.78089717741936" y="88.64999999999999" font-size="6.3" text-anchor="start" font-weight="normal" fill="#AB4828">0.65</text>
+<text x="174" y="9" font-size="9" text-anchor="start" font-weight="bold" fill="#00746A">B   Within 2 cm</text>
+<line x1="207.0" y1="19" x2="207.0" y2="90" stroke="#C6D4D3" stroke-width="0.5"/>
+<text x="207.0" y="100" font-size="7.3" text-anchor="middle" font-weight="normal" fill="#627880">-20</text>
+<line x1="262.0" y1="19" x2="262.0" y2="90" stroke="#627880" stroke-width="0.8"/>
+<text x="262.0" y="100" font-size="7.3" text-anchor="middle" font-weight="normal" fill="#627880">0</text>
+<line x1="317.0" y1="19" x2="317.0" y2="90" stroke="#C6D4D3" stroke-width="0.5"/>
+<text x="317.0" y="100" font-size="7.3" text-anchor="middle" font-weight="normal" fill="#627880">20</text>
+<text x="174" y="29" font-size="7.6" text-anchor="start" font-weight="normal" fill="#153743">P0</text>
+<line x1="262" y1="23.3" x2="284.6824515088118" y2="23.3" stroke="#00746A" stroke-width="2.0"/>
+<circle cx="284.6824515088118" cy="23.3" r="2.45" fill="#00746A"/>
+<text x="288.8824515088118" y="25.55" font-size="6.3" text-anchor="start" font-weight="normal" fill="#00746A">8.2</text>
+<line x1="262" y1="29.4" x2="224.71519397002078" y2="29.4" stroke="#AB4828" stroke-width="2.0"/>
+<circle cx="224.71519397002078" cy="29.4" r="2.45" fill="#AB4828"/>
+<text x="220.5151939700208" y="31.65" font-size="6.3" text-anchor="end" font-weight="normal" fill="#AB4828">-13.6</text>
+<text x="174" y="48" font-size="7.6" text-anchor="start" font-weight="normal" fill="#153743">P1</text>
+<line x1="262" y1="42.3" x2="301.14252604166666" y2="42.3" stroke="#00746A" stroke-width="2.0"/>
+<circle cx="301.14252604166666" cy="42.3" r="2.45" fill="#00746A"/>
+<text x="305.34252604166664" y="44.55" font-size="6.3" text-anchor="start" font-weight="normal" fill="#00746A">14.2</text>
+<line x1="262" y1="48.4" x2="237.41313802083334" y2="48.4" stroke="#AB4828" stroke-width="2.0"/>
+<circle cx="237.41313802083334" cy="48.4" r="2.45" fill="#AB4828"/>
+<text x="233.21313802083336" y="50.65" font-size="6.3" text-anchor="end" font-weight="normal" fill="#AB4828">-8.9</text>
+<text x="174" y="67" font-size="7.6" text-anchor="start" font-weight="normal" fill="#153743">P2</text>
+<line x1="262" y1="61.3" x2="316.1909586588542" y2="61.3" stroke="#00746A" stroke-width="2.0"/>
+<circle cx="316.1909586588542" cy="61.3" r="2.45" fill="#00746A"/>
+<text x="320.3909586588542" y="63.55" font-size="6.3" text-anchor="start" font-weight="normal" fill="#00746A">19.7</text>
+<line x1="262" y1="67.39999999999999" x2="234.59716796875" y2="67.39999999999999" stroke="#AB4828" stroke-width="2.0"/>
+<circle cx="234.59716796875" cy="67.39999999999999" r="2.45" fill="#AB4828"/>
+<text x="230.39716796875" y="69.64999999999999" font-size="6.3" text-anchor="end" font-weight="normal" fill="#AB4828">-10.0</text>
+<text x="174" y="86" font-size="7.6" text-anchor="start" font-weight="normal" fill="#153743">P3</text>
+<line x1="262" y1="80.3" x2="296.8429493237567" y2="80.3" stroke="#00746A" stroke-width="2.0"/>
+<circle cx="296.8429493237567" cy="80.3" r="2.45" fill="#00746A"/>
+<text x="301.0429493237567" y="82.55" font-size="6.3" text-anchor="start" font-weight="normal" fill="#00746A">12.7</text>
+<line x1="262" y1="86.39999999999999" x2="240.89564432123655" y2="86.39999999999999" stroke="#AB4828" stroke-width="2.0"/>
+<circle cx="240.89564432123655" cy="86.39999999999999" r="2.45" fill="#AB4828"/>
+<text x="236.69564432123656" y="88.64999999999999" font-size="6.3" text-anchor="end" font-weight="normal" fill="#AB4828">-7.7</text>
+<text x="347" y="9" font-size="9" text-anchor="start" font-weight="bold" fill="#00746A">C   Three-pixel recovery</text>
+<line x1="380.0" y1="19" x2="380.0" y2="90" stroke="#C6D4D3" stroke-width="0.5"/>
+<text x="380.0" y="100" font-size="7.3" text-anchor="middle" font-weight="normal" fill="#627880">-20</text>
+<line x1="435.0" y1="19" x2="435.0" y2="90" stroke="#627880" stroke-width="0.8"/>
+<text x="435.0" y="100" font-size="7.3" text-anchor="middle" font-weight="normal" fill="#627880">0</text>
+<line x1="490.0" y1="19" x2="490.0" y2="90" stroke="#C6D4D3" stroke-width="0.5"/>
+<text x="490.0" y="100" font-size="7.3" text-anchor="middle" font-weight="normal" fill="#627880">20</text>
+<text x="347" y="29" font-size="7.6" text-anchor="start" font-weight="normal" fill="#153743">P0</text>
+<line x1="435" y1="23.3" x2="395.87880935506735" y2="23.3" stroke="#00746A" stroke-width="2.0"/>
+<circle cx="395.87880935506735" cy="23.3" r="2.45" fill="#00746A"/>
+<text x="391.67880935506736" y="25.55" font-size="6.3" text-anchor="end" font-weight="normal" fill="#00746A">-14.2</text>
+<line x1="435" y1="29.4" x2="392.12260807937633" y2="29.4" stroke="#AB4828" stroke-width="2.0"/>
+<circle cx="392.12260807937633" cy="29.4" r="2.45" fill="#AB4828"/>
+<text x="387.92260807937635" y="31.65" font-size="6.3" text-anchor="end" font-weight="normal" fill="#AB4828">-15.6</text>
+<text x="347" y="48" font-size="7.6" text-anchor="start" font-weight="normal" fill="#153743">P1</text>
+<line x1="435" y1="42.3" x2="392.76431718061673" y2="42.3" stroke="#00746A" stroke-width="2.0"/>
+<circle cx="392.76431718061673" cy="42.3" r="2.45" fill="#00746A"/>
+<text x="388.56431718061674" y="44.55" font-size="6.3" text-anchor="end" font-weight="normal" fill="#00746A">-15.4</text>
+<line x1="435" y1="48.4" x2="416.3325991189427" y2="48.4" stroke="#AB4828" stroke-width="2.0"/>
+<circle cx="416.3325991189427" cy="48.4" r="2.45" fill="#AB4828"/>
+<text x="412.1325991189427" y="50.65" font-size="6.3" text-anchor="end" font-weight="normal" fill="#AB4828">-6.8</text>
+<text x="347" y="67" font-size="7.6" text-anchor="start" font-weight="normal" fill="#153743">P2</text>
+<line x1="435" y1="61.3" x2="392.3739295908658" y2="61.3" stroke="#00746A" stroke-width="2.0"/>
+<circle cx="392.3739295908658" cy="61.3" r="2.45" fill="#00746A"/>
+<text x="388.17392959086584" y="63.55" font-size="6.3" text-anchor="end" font-weight="normal" fill="#00746A">-15.5</text>
+<line x1="435" y1="67.39999999999999" x2="390.11417697431017" y2="67.39999999999999" stroke="#AB4828" stroke-width="2.0"/>
+<circle cx="390.11417697431017" cy="67.39999999999999" r="2.45" fill="#AB4828"/>
+<text x="385.9141769743102" y="69.64999999999999" font-size="6.3" text-anchor="end" font-weight="normal" fill="#AB4828">-16.3</text>
+<text x="347" y="86" font-size="7.6" text-anchor="start" font-weight="normal" fill="#153743">P3</text>
+<line x1="435" y1="80.3" x2="391.4103885396269" y2="80.3" stroke="#00746A" stroke-width="2.0"/>
+<circle cx="391.4103885396269" cy="80.3" r="2.45" fill="#00746A"/>
+<text x="387.21038853962693" y="82.55" font-size="6.3" text-anchor="end" font-weight="normal" fill="#00746A">-15.9</text>
+<line x1="435" y1="86.39999999999999" x2="389.2847572915593" y2="86.39999999999999" stroke="#AB4828" stroke-width="2.0"/>
+<circle cx="389.2847572915593" cy="86.39999999999999" r="2.45" fill="#AB4828"/>
+<text x="385.0847572915593" y="88.64999999999999" font-size="6.3" text-anchor="end" font-weight="normal" fill="#AB4828">-16.6</text>
+<circle cx="8" cy="119" r="3.5" fill="#00746A"/>
+<text x="15" y="122" font-size="8.0" text-anchor="start" font-weight="normal" fill="#153743">Clean</text>
+<circle cx="70" cy="119" r="3.5" fill="#AB4828"/>
+<text x="77" y="122" font-size="8.0" text-anchor="start" font-weight="normal" fill="#153743">Noisy</text>
+<text x="136" y="122" font-size="8.0" text-anchor="start" font-weight="normal" fill="#627880">SplatGain minus GOFusion (percentage points). Left of zero favours GOFusion.</text>
+</g></svg>

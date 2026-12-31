@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="516pt" height="164pt" viewBox="0 0 516 164">
+<g font-family="DejaVu Sans" fill="#153743">
+<text x="1" y="10" font-size="9" text-anchor="start" font-weight="bold" fill="#00746A">A   Accuracy contribution at 10 cm (pp)</text>
+<text x="277" y="10" font-size="9" text-anchor="start" font-weight="bold" fill="#00746A">B   Local translation RMS (mm)</text>
+<line x1="60.5" y1="18" x2="60.5" y2="126" stroke="#C6D4D3" stroke-width="0.5"/>
+<text x="60.5" y="136" font-size="7.3" text-anchor="middle" font-weight="normal" fill="#627880">-1.5</text>
+<line x1="98.0" y1="18" x2="98.0" y2="126" stroke="#C6D4D3" stroke-width="0.5"/>
+<text x="98.0" y="136" font-size="7.3" text-anchor="middle" font-weight="normal" fill="#627880">-1</text>
+<line x1="135.5" y1="18" x2="135.5" y2="126" stroke="#C6D4D3" stroke-width="0.5"/>
+<text x="135.5" y="136" font-size="7.3" text-anchor="middle" font-weight="normal" fill="#627880">-0.5</text>
+<line x1="173.0" y1="18" x2="173.0" y2="126" stroke="#627880" stroke-width="1.0"/>
+<text x="173.0" y="136" font-size="7.3" text-anchor="middle" font-weight="normal" fill="#627880">0</text>
+<line x1="210.5" y1="18" x2="210.5" y2="126" stroke="#C6D4D3" stroke-width="0.5"/>
+<text x="210.5" y="136" font-size="7.3" text-anchor="middle" font-weight="normal" fill="#627880">0.5</text>
+<line x1="248.0" y1="18" x2="248.0" y2="126" stroke="#C6D4D3" stroke-width="0.5"/>
+<text x="248.0" y="136" font-size="7.3" text-anchor="middle" font-weight="normal" fill="#627880">1</text>
+<text x="1" y="31.6" font-size="8.2" text-anchor="start" font-weight="normal" fill="#153743">TUM</text>
+<rect x="62.16694435889934" y="22.0" width="110.83305564110066" height="6" fill="#366891"/>
+<rect x="173" y="30.0" width="44.58623557475488" height="6" fill="#00746A"/>
+<text x="1" y="53.1" font-size="8.2" text-anchor="start" font-weight="normal" fill="#153743">ETH3D</text>
+<rect x="168.87670670907525" y="43.5" width="4.1232932909247495" height="6" fill="#366891"/>
+<rect x="173" y="51.5" width="37.319345960722046" height="6" fill="#00746A"/>
+<text x="1" y="74.6" font-size="8.2" text-anchor="start" font-weight="normal" fill="#153743">Scans</text>
+<rect x="173" y="65.0" width="47.355224268805244" height="6" fill="#366891"/>
+<rect x="173" y="73.0" width="71.51522471769613" height="6" fill="#00746A"/>
+<text x="1" y="96.1" font-size="8.2" text-anchor="start" font-weight="normal" fill="#153743">Corridor</text>
+<rect x="143.35977701698573" y="86.5" width="29.64022298301427" height="6" fill="#366891"/>
+<rect x="173" y="94.5" width="45.637016150141335" height="6" fill="#00746A"/>
+<text x="1" y="117.6" font-size="8.2" text-anchor="start" font-weight="bold" fill="#153743">Public</text>
+<rect x="155.98299405390884" y="108.0" width="17.01700594609116" height="6" fill="#366891"/>
+<rect x="173" y="116.0" width="53.62076123849491" height="6" fill="#00746A"/>
+<line x1="343.0" y1="18" x2="343.0" y2="126" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="343.0" y="136" font-size="7.3" text-anchor="middle" font-weight="normal" fill="#627880">0</text>
+<line x1="395.5" y1="18" x2="395.5" y2="126" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="395.5" y="136" font-size="7.3" text-anchor="middle" font-weight="normal" fill="#627880">10</text>
+<line x1="448.0" y1="18" x2="448.0" y2="126" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="448.0" y="136" font-size="7.3" text-anchor="middle" font-weight="normal" fill="#627880">20</text>
+<line x1="500.5" y1="18" x2="500.5" y2="126" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="500.5" y="136" font-size="7.3" text-anchor="middle" font-weight="normal" fill="#627880">30</text>
+<text x="278" y="31.6" font-size="8" text-anchor="start" font-weight="normal" fill="#153743">Input</text>
+<line x1="427.0906196714981" y1="29.0" x2="479.5135073578024" y2="29.0" stroke="#abc0c1" stroke-width="2.0"/>
+<circle cx="427.0906196714981" cy="29.0" r="3.5" fill="#00746A"/>
+<circle cx="479.5135073578024" cy="29.0" r="3.5" fill="#AB4828"/>
+<text x="278" y="53.1" font-size="8" text-anchor="start" font-weight="normal" fill="#153743">Joint</text>
+<line x1="459.0964286060139" y1="50.5" x2="478.9675622659592" y2="50.5" stroke="#abc0c1" stroke-width="2.0"/>
+<circle cx="459.0964286060139" cy="50.5" r="3.5" fill="#00746A"/>
+<circle cx="478.9675622659592" cy="50.5" r="3.5" fill="#AB4828"/>
+<text x="278" y="74.6" font-size="8" text-anchor="start" font-weight="normal" fill="#153743">Checked J</text>
+<line x1="427.6853127071458" y1="72.0" x2="464.80107407352534" y2="72.0" stroke="#abc0c1" stroke-width="2.0"/>
+<circle cx="427.6853127071458" cy="72.0" r="3.5" fill="#00746A"/>
+<circle cx="464.80107407352534" cy="72.0" r="3.5" fill="#AB4828"/>
+<text x="278" y="96.1" font-size="8" text-anchor="start" font-weight="normal" fill="#153743">Unpaired</text>
+<line x1="441.8441425949613" y1="93.5" x2="476.89945100455463" y2="93.5" stroke="#abc0c1" stroke-width="2.0"/>
+<circle cx="441.8441425949613" cy="93.5" r="3.5" fill="#00746A"/>
+<circle cx="476.89945100455463" cy="93.5" r="3.5" fill="#AB4828"/>
+<text x="278" y="117.6" font-size="8" text-anchor="start" font-weight="normal" fill="#153743">Checked U</text>
+<line x1="426.40174613702385" y1="115.0" x2="469.2907135782171" y2="115.0" stroke="#abc0c1" stroke-width="2.0"/>
+<circle cx="426.40174613702385" cy="115.0" r="3.5" fill="#00746A"/>
+<circle cx="469.2907135782171" cy="115.0" r="3.5" fill="#AB4828"/>
+<rect x="58" y="148" width="8" height="8" fill="#366891"/>
+<text x="71" y="155" font-size="7.8" text-anchor="start" font-weight="normal" fill="#153743">Camera</text>
+<rect x="148" y="148" width="8" height="8" fill="#00746A"/>
+<text x="161" y="155" font-size="7.8" text-anchor="start" font-weight="normal" fill="#153743">Surface</text>
+<rect x="340" y="148" width="8" height="8" fill="#00746A"/>
+<text x="353" y="155" font-size="7.8" text-anchor="start" font-weight="normal" fill="#153743">Natural</text>
+<rect x="429" y="148" width="8" height="8" fill="#AB4828"/>
+<text x="442" y="155" font-size="7.8" text-anchor="start" font-weight="normal" fill="#153743">Perturbed</text>
+</g></svg>

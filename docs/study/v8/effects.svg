@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="516pt" height="130pt" viewBox="0 0 516 130">
+<g font-family="DejaVu Sans" fill="#153743">
+<text x="1" y="11" font-size="9" text-anchor="start" font-weight="bold" fill="#00746A">Difference in 10 cm accuracy (percentage points)</text>
+<line x1="136.6" y1="23" x2="136.6" y2="108" stroke="#C6D4D3" stroke-width="0.42"/>
+<text x="136.6" y="121" font-size="7.6" text-anchor="middle" font-weight="normal" fill="#627880">-0.02</text>
+<line x1="201" y1="23" x2="201" y2="108" stroke="#153743" stroke-width="0.8"/>
+<text x="201" y="121" font-size="7.6" text-anchor="middle" font-weight="normal" fill="#627880">0.00</text>
+<line x1="265.4" y1="23" x2="265.4" y2="108" stroke="#C6D4D3" stroke-width="0.42"/>
+<text x="265.4" y="121" font-size="7.6" text-anchor="middle" font-weight="normal" fill="#627880">0.02</text>
+<line x1="329.8" y1="23" x2="329.8" y2="108" stroke="#C6D4D3" stroke-width="0.42"/>
+<text x="329.8" y="121" font-size="7.6" text-anchor="middle" font-weight="normal" fill="#627880">0.04</text>
+<line x1="394.2" y1="23" x2="394.2" y2="108" stroke="#C6D4D3" stroke-width="0.42"/>
+<text x="394.2" y="121" font-size="7.6" text-anchor="middle" font-weight="normal" fill="#627880">0.06</text>
+<text x="1" y="39" font-size="8.1" text-anchor="start" font-weight="bold" fill="#153743">Joint minus Gated pooling</text>
+<line x1="201.4932481346699" y1="36" x2="300.7957101853084" y2="36" stroke="#AACDC3" stroke-width="6"/>
+<circle cx="267.35709607449996" cy="36" r="3.5" fill="#00746A"/>
+<text x="513" y="39" font-size="8.3" text-anchor="end" font-weight="bold" fill="#00746A">+0.02061</text>
+<text x="1" y="68" font-size="8.1" text-anchor="start" font-weight="bold" fill="#153743">Joint minus Plain attention</text>
+<line x1="198.7801964873451" y1="65" x2="204.16960541494217" y2="65" stroke="#AACDC3" stroke-width="6"/>
+<circle cx="201.96364131334462" cy="65" r="3.5" fill="#00746A"/>
+<text x="513" y="68" font-size="8.3" text-anchor="end" font-weight="bold" fill="#00746A">+0.00030</text>
+<text x="1" y="97" font-size="8.1" text-anchor="start" font-weight="bold" fill="#153743">Joint minus External solve</text>
+<line x1="313.90115270920876" y1="94" x2="416.823646755191" y2="94" stroke="#AACDC3" stroke-width="6"/>
+<circle cx="349.62894443266885" cy="94" r="3.5" fill="#00746A"/>
+<text x="513" y="97" font-size="8.3" text-anchor="end" font-weight="bold" fill="#00746A">+0.04616</text>
+</g></svg>

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="516pt" height="153pt" viewBox="0 0 516 153">
+<g font-family="DejaVu Sans" fill="#153743">
+<text x="1" y="10" font-size="9" text-anchor="start" font-weight="bold" fill="#00746A">A   Per-pair speed ratio</text>
+<text x="263" y="10" font-size="9" text-anchor="start" font-weight="bold" fill="#00746A">B   Accuracy at 10 cm across seven pairs</text>
+<line x1="23" y1="118.0" x2="238" y2="118.0" stroke="#C6D4D3" stroke-width="0.42"/>
+<text x="15" y="120.5" font-size="7.0" text-anchor="end" font-weight="normal" fill="#627880">0</text>
+<line x1="23" y1="90.0" x2="238" y2="90.0" stroke="#C6D4D3" stroke-width="0.42"/>
+<text x="15" y="92.5" font-size="7.0" text-anchor="end" font-weight="normal" fill="#627880">5</text>
+<line x1="23" y1="62.0" x2="238" y2="62.0" stroke="#627880" stroke-width="0.9"/>
+<text x="15" y="64.5" font-size="7.0" text-anchor="end" font-weight="normal" fill="#627880">10</text>
+<line x1="23" y1="34.0" x2="238" y2="34.0" stroke="#C6D4D3" stroke-width="0.42"/>
+<text x="15" y="36.5" font-size="7.0" text-anchor="end" font-weight="normal" fill="#627880">15</text>
+<rect x="28.0" y="37.621358653192814" width="17" height="80.37864134680719" fill="#00746A"/>
+<text x="36.5" y="33.621358653192814" font-size="7.2" text-anchor="middle" font-weight="normal" fill="#153743">14.4</text>
+<text x="36.5" y="129" font-size="7.3" text-anchor="middle" font-weight="normal" fill="#627880">P0</text>
+<rect x="54.5" y="51.52538365597162" width="17" height="66.47461634402838" fill="#627880"/>
+<text x="63.0" y="47.52538365597162" font-size="7.2" text-anchor="middle" font-weight="normal" fill="#153743">11.9</text>
+<text x="63.0" y="129" font-size="7.3" text-anchor="middle" font-weight="normal" fill="#627880">P1</text>
+<rect x="81.0" y="66.80546770149842" width="17" height="51.194532298501585" fill="#AB4828"/>
+<text x="89.5" y="58.0" font-size="7.2" text-anchor="middle" font-weight="normal" fill="#153743">9.1</text>
+<text x="89.5" y="129" font-size="7.3" text-anchor="middle" font-weight="normal" fill="#627880">P2</text>
+<rect x="107.5" y="54.83672657425465" width="17" height="63.16327342574535" fill="#00746A"/>
+<text x="116.0" y="50.83672657425465" font-size="7.2" text-anchor="middle" font-weight="normal" fill="#153743">11.3</text>
+<text x="116.0" y="129" font-size="7.3" text-anchor="middle" font-weight="normal" fill="#627880">P3</text>
+<rect x="134.0" y="53.89280636373542" width="17" height="64.10719363626458" fill="#00746A"/>
+<text x="142.5" y="49.89280636373542" font-size="7.2" text-anchor="middle" font-weight="normal" fill="#153743">11.4</text>
+<text x="142.5" y="129" font-size="7.3" text-anchor="middle" font-weight="normal" fill="#627880">P4</text>
+<rect x="160.5" y="48.40319233191367" width="17" height="69.59680766808633" fill="#00746A"/>
+<text x="169.0" y="44.40319233191367" font-size="7.2" text-anchor="middle" font-weight="normal" fill="#153743">12.4</text>
+<text x="169.0" y="129" font-size="7.3" text-anchor="middle" font-weight="normal" fill="#627880">P5</text>
+<rect x="187.0" y="45.85491345714895" width="17" height="72.14508654285105" fill="#00746A"/>
+<text x="195.5" y="41.85491345714895" font-size="7.2" text-anchor="middle" font-weight="normal" fill="#153743">12.9</text>
+<text x="195.5" y="129" font-size="7.3" text-anchor="middle" font-weight="normal" fill="#627880">P6</text>
+<rect x="213.5" y="57.67952912286345" width="17" height="60.32047087713655" fill="#00746A"/>
+<text x="222.0" y="53.67952912286345" font-size="7.2" text-anchor="middle" font-weight="normal" fill="#153743">10.8</text>
+<text x="222.0" y="129" font-size="7.3" text-anchor="middle" font-weight="normal" fill="#627880">P7</text>
+<rect x="23" y="139" width="8" height="8" fill="#00746A"/>
+<text x="35" y="146" font-size="7.6" text-anchor="start" font-weight="normal" fill="#153743">At least 10×</text>
+<rect x="121" y="139" width="8" height="8" fill="#AB4828"/>
+<text x="133" y="146" font-size="7.6" text-anchor="start" font-weight="normal" fill="#153743">Below 10×</text>
+<text x="265" y="32.6" font-size="8.0" text-anchor="start" font-weight="normal" fill="#153743">desk</text>
+<rect x="300" y="24" width="113.07189376723113" height="6" fill="#AB4828"/>
+<text x="417.07189376723113" y="29.5" font-size="7.1" text-anchor="start" font-weight="normal" fill="#AB4828">61.45</text>
+<rect x="300" y="32" width="158.78932364947173" height="6" fill="#00746A"/>
+<text x="462.7893236494717" y="37.5" font-size="7.1" text-anchor="start" font-weight="normal" fill="#00746A">86.30</text>
+<text x="265" y="57.6" font-size="8.0" text-anchor="start" font-weight="normal" fill="#153743">desk2</text>
+<rect x="300" y="49" width="90.3102350518601" height="6" fill="#AB4828"/>
+<text x="394.3102350518601" y="54.5" font-size="7.1" text-anchor="start" font-weight="normal" fill="#AB4828">49.08</text>
+<rect x="300" y="57" width="139.5518056250886" height="6" fill="#00746A"/>
+<text x="443.5518056250886" y="62.5" font-size="7.1" text-anchor="start" font-weight="normal" fill="#00746A">75.84</text>
+<text x="265" y="82.6" font-size="8.0" text-anchor="start" font-weight="normal" fill="#153743">xyz</text>
+<rect x="300" y="74" width="151.81752267471524" height="6" fill="#AB4828"/>
+<text x="455.81752267471524" y="79.5" font-size="7.1" text-anchor="start" font-weight="normal" fill="#AB4828">82.51</text>
+<rect x="300" y="82" width="171.63605404901148" height="6" fill="#00746A"/>
+<text x="475.6360540490115" y="87.5" font-size="7.1" text-anchor="start" font-weight="normal" fill="#00746A">93.28</text>
+<text x="265" y="107.6" font-size="8.0" text-anchor="start" font-weight="normal" fill="#153743">room</text>
+<rect x="300" y="99" width="130.55387258672152" height="6" fill="#AB4828"/>
+<text x="434.5538725867215" y="104.5" font-size="7.1" text-anchor="start" font-weight="normal" fill="#AB4828">70.95</text>
+<rect x="300" y="107" width="143.655727153636" height="6" fill="#00746A"/>
+<text x="447.655727153636" y="112.5" font-size="7.1" text-anchor="start" font-weight="normal" fill="#00746A">78.07</text>
+<line x1="300" y1="118" x2="484" y2="118" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="300.0" y="129" font-size="7.2" text-anchor="middle" font-weight="normal" fill="#627880">0</text>
+<text x="346.0" y="129" font-size="7.2" text-anchor="middle" font-weight="normal" fill="#627880">25</text>
+<text x="392.0" y="129" font-size="7.2" text-anchor="middle" font-weight="normal" fill="#627880">50</text>
+<text x="438.0" y="129" font-size="7.2" text-anchor="middle" font-weight="normal" fill="#627880">75</text>
+<text x="484.0" y="129" font-size="7.2" text-anchor="middle" font-weight="normal" fill="#627880">100</text>
+<rect x="299" y="139" width="8" height="8" fill="#AB4828"/>
+<text x="311" y="146" font-size="7.6" text-anchor="start" font-weight="normal" fill="#153743">GOFusion</text>
+<rect x="382" y="139" width="8" height="8" fill="#00746A"/>
+<text x="394" y="146" font-size="7.6" text-anchor="start" font-weight="normal" fill="#153743">SplatGain</text>
+</g></svg>

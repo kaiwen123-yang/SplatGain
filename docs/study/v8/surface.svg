@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="516pt" height="158pt" viewBox="0 0 516 158">
+<g font-family="DejaVu Sans" fill="#153743">
+<text x="1" y="10" font-size="9" text-anchor="start" font-weight="bold" fill="#00746A">A   Surface F1 at 5 cm (%)</text>
+<text x="264" y="10" font-size="9" text-anchor="start" font-weight="bold" fill="#00746A">B   Repeated foreground per 1,000 cells</text>
+<rect x="5" y="99" width="242" height="17" fill="#e9f2f0"/>
+<line x1="43.0" y1="18" x2="43.0" y2="118" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="43.0" y="128" font-size="7.4" text-anchor="middle" font-weight="normal" fill="#627880">45</text>
+<line x1="110.0" y1="18" x2="110.0" y2="118" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="110.0" y="128" font-size="7.4" text-anchor="middle" font-weight="normal" fill="#627880">55</text>
+<line x1="177.0" y1="18" x2="177.0" y2="118" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="177.0" y="128" font-size="7.4" text-anchor="middle" font-weight="normal" fill="#627880">65</text>
+<line x1="244.0" y1="18" x2="244.0" y2="118" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="244.0" y="128" font-size="7.4" text-anchor="middle" font-weight="normal" fill="#627880">75</text>
+<text x="6" y="30.7" font-size="8" text-anchor="start" font-weight="normal" fill="#153743">desk</text>
+<line x1="122.24211322088553" y1="28" x2="223.39870053186053" y2="28" stroke="#9bb0b5" stroke-width="1.5"/>
+<circle cx="122.24211322088553" cy="26.3" r="3.5" fill="#AB4828"/>
+<circle cx="223.39870053186053" cy="29.7" r="3.5" fill="#00746A"/>
+<text x="6" y="50.7" font-size="8" text-anchor="start" font-weight="normal" fill="#153743">desk2</text>
+<line x1="83.83313919891069" y1="48" x2="178.6629186407748" y2="48" stroke="#9bb0b5" stroke-width="1.5"/>
+<circle cx="83.83313919891069" cy="46.3" r="3.5" fill="#AB4828"/>
+<circle cx="178.6629186407748" cy="49.7" r="3.5" fill="#00746A"/>
+<text x="6" y="70.7" font-size="8" text-anchor="start" font-weight="normal" fill="#153743">xyz</text>
+<line x1="201.06447533880115" y1="68" x2="217.9616815104943" y2="68" stroke="#9bb0b5" stroke-width="1.5"/>
+<circle cx="201.06447533880115" cy="66.3" r="3.5" fill="#AB4828"/>
+<circle cx="217.9616815104943" cy="69.7" r="3.5" fill="#00746A"/>
+<text x="6" y="90.7" font-size="8" text-anchor="start" font-weight="normal" fill="#153743">room</text>
+<line x1="148.4812235559237" y1="88" x2="171.507273695506" y2="88" stroke="#9bb0b5" stroke-width="1.5"/>
+<circle cx="148.4812235559237" cy="86.3" r="3.5" fill="#AB4828"/>
+<circle cx="171.507273695506" cy="89.7" r="3.5" fill="#00746A"/>
+<text x="6" y="110.7" font-size="8" text-anchor="start" font-weight="bold" fill="#153743">Mean</text>
+<line x1="138.90523782863028" y1="108" x2="197.88264359465887" y2="108" stroke="#9bb0b5" stroke-width="1.5"/>
+<circle cx="138.90523782863028" cy="106.3" r="3.5" fill="#AB4828"/>
+<circle cx="197.88264359465887" cy="109.7" r="3.5" fill="#00746A"/>
+<rect x="268" y="99" width="242" height="17" fill="#e9f2f0"/>
+<line x1="306.0" y1="18" x2="306.0" y2="118" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="306.0" y="128" font-size="7.4" text-anchor="middle" font-weight="normal" fill="#627880">0</text>
+<line x1="373.0" y1="18" x2="373.0" y2="118" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="373.0" y="128" font-size="7.4" text-anchor="middle" font-weight="normal" fill="#627880">4</text>
+<line x1="440.0" y1="18" x2="440.0" y2="118" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="440.0" y="128" font-size="7.4" text-anchor="middle" font-weight="normal" fill="#627880">8</text>
+<line x1="507.0" y1="18" x2="507.0" y2="118" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="507.0" y="128" font-size="7.4" text-anchor="middle" font-weight="normal" fill="#627880">12</text>
+<text x="269" y="30.7" font-size="8" text-anchor="start" font-weight="normal" fill="#153743">desk</text>
+<line x1="337.74454957945994" y1="28" x2="320.21167183119377" y2="28" stroke="#9bb0b5" stroke-width="1.5"/>
+<circle cx="337.74454957945994" cy="26.3" r="3.5" fill="#AB4828"/>
+<circle cx="320.21167183119377" cy="29.7" r="3.5" fill="#00746A"/>
+<text x="269" y="50.7" font-size="8" text-anchor="start" font-weight="normal" fill="#153743">desk2</text>
+<line x1="364.05873337709636" y1="48" x2="330.495952799424" y2="48" stroke="#9bb0b5" stroke-width="1.5"/>
+<circle cx="364.05873337709636" cy="46.3" r="3.5" fill="#AB4828"/>
+<circle cx="330.495952799424" cy="49.7" r="3.5" fill="#00746A"/>
+<text x="269" y="70.7" font-size="8" text-anchor="start" font-weight="normal" fill="#153743">xyz</text>
+<line x1="435.893109341244" y1="68" x2="502.59497630026124" y2="68" stroke="#9bb0b5" stroke-width="1.5"/>
+<circle cx="435.893109341244" cy="66.3" r="3.5" fill="#AB4828"/>
+<circle cx="502.59497630026124" cy="69.7" r="3.5" fill="#00746A"/>
+<text x="269" y="90.7" font-size="8" text-anchor="start" font-weight="normal" fill="#153743">room</text>
+<line x1="318.2635399041492" y1="88" x2="316.81111241807594" y2="88" stroke="#9bb0b5" stroke-width="1.5"/>
+<circle cx="318.2635399041492" cy="86.3" r="3.5" fill="#AB4828"/>
+<circle cx="316.81111241807594" cy="89.7" r="3.5" fill="#00746A"/>
+<text x="269" y="110.7" font-size="8" text-anchor="start" font-weight="bold" fill="#153743">Mean</text>
+<line x1="363.98998305048735" y1="108" x2="367.5284283372387" y2="108" stroke="#9bb0b5" stroke-width="1.5"/>
+<circle cx="363.98998305048735" cy="106.3" r="3.5" fill="#AB4828"/>
+<circle cx="367.5284283372387" cy="109.7" r="3.5" fill="#00746A"/>
+<circle cx="8" cy="146" r="3.5" fill="#AB4828"/>
+<text x="17" y="149" font-size="8.0" text-anchor="start" font-weight="normal" fill="#153743">GOFusion</text>
+<circle cx="103" cy="146" r="3.5" fill="#00746A"/>
+<text x="112" y="149" font-size="8.0" text-anchor="start" font-weight="normal" fill="#153743">SplatGain</text>
+<text x="512" y="149" font-size="7.8" text-anchor="end" font-weight="normal" fill="#627880">Expected depth   /   20 mm grid   /   eight paired runs</text>
+</g></svg>

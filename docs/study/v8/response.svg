@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="516pt" height="149pt" viewBox="0 0 516 149">
+<g font-family="DejaVu Sans" fill="#153743">
+<text x="1" y="10" font-size="9" text-anchor="start" font-weight="bold" fill="#00746A">A   Other trained models (pp)</text>
+<line x1="76.57142857142857" y1="20" x2="76.57142857142857" y2="112" stroke="#C6D4D3" stroke-width="0.6"/>
+<text x="76.57142857142857" y="124" font-size="7.7" text-anchor="middle" font-weight="normal" fill="#627880">-0.003</text>
+<line x1="152.0" y1="20" x2="152.0" y2="112" stroke="#627880" stroke-width="0.9"/>
+<text x="152.0" y="124" font-size="7.7" text-anchor="middle" font-weight="normal" fill="#627880">0</text>
+<line x1="227.42857142857144" y1="20" x2="227.42857142857144" y2="112" stroke="#C6D4D3" stroke-width="0.6"/>
+<text x="227.42857142857144" y="124" font-size="7.7" text-anchor="middle" font-weight="normal" fill="#627880">0.003</text>
+<text x="1" y="31.4" font-size="7.5" text-anchor="start" font-weight="normal" fill="#153743">Attention</text>
+<line x1="130.7047948947121" y1="29" x2="167.06075834406" y2="29" stroke="#AB4828" stroke-width="1.6"/>
+<circle cx="140.23340638028054" cy="29" r="3.3" fill="#AB4828"/>
+<text x="1" y="50.4" font-size="7.5" text-anchor="start" font-weight="normal" fill="#153743">Bias</text>
+<line x1="131.07860756116378" y1="48" x2="168.80057793706806" y2="48" stroke="#AB4828" stroke-width="1.6"/>
+<circle cx="140.54273437122976" cy="48" r="3.3" fill="#AB4828"/>
+<text x="1" y="69.4" font-size="7.5" text-anchor="start" font-weight="normal" fill="#153743">Unsigned</text>
+<line x1="96.08400182495038" y1="67" x2="169.09047162943233" y2="67" stroke="#AB4828" stroke-width="1.6"/>
+<circle cx="120.22211553165971" cy="67" r="3.3" fill="#AB4828"/>
+<text x="1" y="88.4" font-size="7.5" text-anchor="start" font-weight="normal" fill="#153743">Permuted</text>
+<line x1="123.62380725938547" y1="86" x2="158.50004475547297" y2="86" stroke="#AB4828" stroke-width="1.6"/>
+<circle cx="135.18403668318274" cy="86" r="3.3" fill="#AB4828"/>
+<text x="1" y="107.4" font-size="7.5" text-anchor="start" font-weight="normal" fill="#153743">External</text>
+<line x1="78.40777862997257" y1="105" x2="147.75932840376737" y2="105" stroke="#AB4828" stroke-width="1.6"/>
+<circle cx="118.59587478140858" cy="105" r="3.3" fill="#AB4828"/>
+<text x="268" y="10" font-size="9" text-anchor="start" font-weight="bold" fill="#00746A">B   Starting point and ablations (pp)</text>
+<line x1="337.7692307692308" y1="20" x2="337.7692307692308" y2="112" stroke="#C6D4D3" stroke-width="0.6"/>
+<text x="337.7692307692308" y="124" font-size="7.7" text-anchor="middle" font-weight="normal" fill="#627880">-0.06</text>
+<line x1="419.0" y1="20" x2="419.0" y2="112" stroke="#627880" stroke-width="0.9"/>
+<text x="419.0" y="124" font-size="7.7" text-anchor="middle" font-weight="normal" fill="#627880">0</text>
+<line x1="500.2307692307692" y1="20" x2="500.2307692307692" y2="112" stroke="#C6D4D3" stroke-width="0.6"/>
+<text x="500.2307692307692" y="124" font-size="7.7" text-anchor="middle" font-weight="normal" fill="#627880">0.06</text>
+<text x="268" y="31.4" font-size="7.5" text-anchor="start" font-weight="normal" fill="#153743">Parent</text>
+<line x1="341.680330982646" y1="29" x2="402.1477124813912" y2="29" stroke="#AB4828" stroke-width="1.6"/>
+<circle cx="367.1758675824933" cy="29" r="3.3" fill="#AB4828"/>
+<text x="268" y="50.4" font-size="7.5" text-anchor="start" font-weight="normal" fill="#153743">Pool</text>
+<line x1="439.5918150736478" y1="48" x2="491.3684849212871" y2="48" stroke="#00746A" stroke-width="1.6"/>
+<circle cx="467.002790023691" cy="48" r="3.3" fill="#00746A"/>
+<text x="268" y="69.4" font-size="7.5" text-anchor="start" font-weight="normal" fill="#153743">No feedback</text>
+<line x1="353.158144087149" y1="67" x2="408.1990677248575" y2="67" stroke="#AB4828" stroke-width="1.6"/>
+<circle cx="393.3982223729624" cy="67" r="3.3" fill="#AB4828"/>
+<text x="268" y="88.4" font-size="7.5" text-anchor="start" font-weight="normal" fill="#153743">No profile</text>
+<line x1="362.877359865085" y1="86" x2="414.9819832285111" y2="86" stroke="#AB4828" stroke-width="1.6"/>
+<circle cx="404.64290548459456" cy="86" r="3.3" fill="#AB4828"/>
+<text x="268" y="107.4" font-size="7.5" text-anchor="start" font-weight="normal" fill="#153743">No pairs</text>
+<line x1="418.7408983765383" y1="105" x2="420.68587945239466" y2="105" stroke="#00746A" stroke-width="1.6"/>
+<circle cx="419.3320417016772" cy="105" r="3.3" fill="#00746A"/>
+<text x="1" y="143" font-size="8.0" text-anchor="start" font-weight="normal" fill="#627880">Difference in percentage points between signed transport and each control. The horizontal scales differ.</text>
+</g></svg>

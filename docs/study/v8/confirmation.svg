@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="516pt" height="153pt" viewBox="0 0 516 153">
+<g font-family="DejaVu Sans" fill="#153743">
+<text x="1" y="10" font-size="9" text-anchor="start" font-weight="bold" fill="#00746A">A   Per-pair speed ratio</text>
+<text x="263" y="10" font-size="9" text-anchor="start" font-weight="bold" fill="#00746A">B   Accuracy at 10 cm across five pairs</text>
+<line x1="23" y1="118.0" x2="238" y2="118.0" stroke="#C6D4D3" stroke-width="0.42"/>
+<text x="15" y="120.5" font-size="7.0" text-anchor="end" font-weight="normal" fill="#627880">0</text>
+<line x1="23" y1="90.0" x2="238" y2="90.0" stroke="#C6D4D3" stroke-width="0.42"/>
+<text x="15" y="92.5" font-size="7.0" text-anchor="end" font-weight="normal" fill="#627880">5</text>
+<line x1="23" y1="62.0" x2="238" y2="62.0" stroke="#627880" stroke-width="0.9"/>
+<text x="15" y="64.5" font-size="7.0" text-anchor="end" font-weight="normal" fill="#627880">10</text>
+<line x1="23" y1="34.0" x2="238" y2="34.0" stroke="#C6D4D3" stroke-width="0.42"/>
+<text x="15" y="36.5" font-size="7.0" text-anchor="end" font-weight="normal" fill="#627880">15</text>
+<rect x="28.0" y="50.174663023405316" width="17" height="67.82533697659468" fill="#a4aeb5"/>
+<text x="36.5" y="46.174663023405316" font-size="7.2" text-anchor="middle" font-weight="normal" fill="#153743">12.1</text>
+<text x="36.5" y="129" font-size="7.3" text-anchor="middle" font-weight="normal" fill="#627880">P0</text>
+<rect x="54.5" y="31.828707888254655" width="17" height="86.17129211174534" fill="#00746A"/>
+<text x="63.0" y="27.828707888254655" font-size="7.2" text-anchor="middle" font-weight="normal" fill="#153743">15.4</text>
+<text x="63.0" y="129" font-size="7.3" text-anchor="middle" font-weight="normal" fill="#627880">P1</text>
+<rect x="81.0" y="69.34783142630519" width="17" height="48.65216857369481" fill="#a4aeb5"/>
+<text x="89.5" y="65.34783142630519" font-size="7.2" text-anchor="middle" font-weight="normal" fill="#153743">8.7</text>
+<text x="89.5" y="129" font-size="7.3" text-anchor="middle" font-weight="normal" fill="#627880">P2</text>
+<rect x="107.5" y="57.54367795075531" width="17" height="60.45632204924469" fill="#a4aeb5"/>
+<text x="116.0" y="53.54367795075531" font-size="7.2" text-anchor="middle" font-weight="normal" fill="#153743">10.8</text>
+<text x="116.0" y="129" font-size="7.3" text-anchor="middle" font-weight="normal" fill="#627880">P3</text>
+<rect x="134.0" y="27.310366846723895" width="17" height="90.6896331532761" fill="#00746A"/>
+<text x="142.5" y="23.310366846723895" font-size="7.2" text-anchor="middle" font-weight="normal" fill="#153743">16.2</text>
+<text x="142.5" y="129" font-size="7.3" text-anchor="middle" font-weight="normal" fill="#627880">P4</text>
+<rect x="160.5" y="56.6466133614637" width="17" height="61.3533866385363" fill="#00746A"/>
+<text x="169.0" y="52.6466133614637" font-size="7.2" text-anchor="middle" font-weight="normal" fill="#153743">11.0</text>
+<text x="169.0" y="129" font-size="7.3" text-anchor="middle" font-weight="normal" fill="#627880">P5</text>
+<rect x="187.0" y="62.891343685022534" width="17" height="55.108656314977466" fill="#00746A"/>
+<text x="195.5" y="58.891343685022534" font-size="7.2" text-anchor="middle" font-weight="normal" fill="#153743">9.8</text>
+<text x="195.5" y="129" font-size="7.3" text-anchor="middle" font-weight="normal" fill="#627880">P6</text>
+<rect x="213.5" y="48.797682941234626" width="17" height="69.20231705876537" fill="#00746A"/>
+<text x="222.0" y="44.797682941234626" font-size="7.2" text-anchor="middle" font-weight="normal" fill="#153743">12.4</text>
+<text x="222.0" y="129" font-size="7.3" text-anchor="middle" font-weight="normal" fill="#627880">P7</text>
+<rect x="23" y="139" width="8" height="8" fill="#00746A"/>
+<text x="35" y="146" font-size="7.6" text-anchor="start" font-weight="normal" fill="#153743">No GPU overlap seen</text>
+<rect x="147" y="139" width="8" height="8" fill="#a4aeb5"/>
+<text x="159" y="146" font-size="7.6" text-anchor="start" font-weight="normal" fill="#153743">Overlap</text>
+<text x="265" y="32.6" font-size="8.0" text-anchor="start" font-weight="normal" fill="#153743">desk</text>
+<rect x="300" y="24" width="112.91144217822773" height="6" fill="#AB4828"/>
+<text x="416.91144217822773" y="29.5" font-size="7.1" text-anchor="start" font-weight="normal" fill="#AB4828">61.36</text>
+<rect x="300" y="32" width="158.42752805066573" height="6" fill="#00746A"/>
+<text x="462.4275280506657" y="37.5" font-size="7.1" text-anchor="start" font-weight="normal" fill="#00746A">86.10</text>
+<text x="265" y="57.6" font-size="8.0" text-anchor="start" font-weight="normal" fill="#153743">desk2</text>
+<rect x="300" y="49" width="90.51754866752134" height="6" fill="#AB4828"/>
+<text x="394.51754866752134" y="54.5" font-size="7.1" text-anchor="start" font-weight="normal" fill="#AB4828">49.19</text>
+<rect x="300" y="57" width="140.35010681244012" height="6" fill="#00746A"/>
+<text x="444.3501068124401" y="62.5" font-size="7.1" text-anchor="start" font-weight="normal" fill="#00746A">76.28</text>
+<text x="265" y="82.6" font-size="8.0" text-anchor="start" font-weight="normal" fill="#153743">xyz</text>
+<rect x="300" y="74" width="152.21136355196813" height="6" fill="#AB4828"/>
+<text x="456.21136355196813" y="79.5" font-size="7.1" text-anchor="start" font-weight="normal" fill="#AB4828">82.72</text>
+<rect x="300" y="82" width="170.01198106346385" height="6" fill="#00746A"/>
+<text x="474.01198106346385" y="87.5" font-size="7.1" text-anchor="start" font-weight="normal" fill="#00746A">92.40</text>
+<text x="265" y="107.6" font-size="8.0" text-anchor="start" font-weight="normal" fill="#153743">room</text>
+<rect x="300" y="99" width="130.45232505465526" height="6" fill="#AB4828"/>
+<text x="434.45232505465526" y="104.5" font-size="7.1" text-anchor="start" font-weight="normal" fill="#AB4828">70.90</text>
+<rect x="300" y="107" width="143.5988247829224" height="6" fill="#00746A"/>
+<text x="447.5988247829224" y="112.5" font-size="7.1" text-anchor="start" font-weight="normal" fill="#00746A">78.04</text>
+<line x1="300" y1="118" x2="484" y2="118" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="300.0" y="129" font-size="7.2" text-anchor="middle" font-weight="normal" fill="#627880">0</text>
+<text x="346.0" y="129" font-size="7.2" text-anchor="middle" font-weight="normal" fill="#627880">25</text>
+<text x="392.0" y="129" font-size="7.2" text-anchor="middle" font-weight="normal" fill="#627880">50</text>
+<text x="438.0" y="129" font-size="7.2" text-anchor="middle" font-weight="normal" fill="#627880">75</text>
+<text x="484.0" y="129" font-size="7.2" text-anchor="middle" font-weight="normal" fill="#627880">100</text>
+<rect x="299" y="139" width="8" height="8" fill="#AB4828"/>
+<text x="311" y="146" font-size="7.6" text-anchor="start" font-weight="normal" fill="#153743">GOFusion</text>
+<rect x="382" y="139" width="8" height="8" fill="#00746A"/>
+<text x="394" y="146" font-size="7.6" text-anchor="start" font-weight="normal" fill="#153743">SplatGain</text>
+</g></svg>

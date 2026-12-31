@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="516pt" height="142pt" viewBox="0 0 516 142">
+<g font-family="DejaVu Sans" fill="#153743">
+<text x="1" y="10" font-size="9" text-anchor="start" font-weight="bold" fill="#00746A">A   Three-pixel profiles</text>
+<text x="1" y="23" font-size="7.5" text-anchor="start" font-weight="normal" fill="#627880">Original</text>
+<text x="101" y="23" font-size="7.5" text-anchor="start" font-weight="normal" fill="#627880">Edited</text>
+<text x="1" y="39" font-size="7.3" text-anchor="start" font-weight="normal" fill="#153743">Clean</text>
+<text x="71" y="39" font-size="7.8" text-anchor="end" font-weight="normal" fill="#627880">38.634</text>
+<line x1="77" y1="36" x2="94" y2="36" stroke="#627880" stroke-width="0.55"/>
+<circle cx="94" cy="36" r="1.65" fill="#00746A"/>
+<text x="101" y="39" font-size="7.8" text-anchor="start" font-weight="bold" fill="#00746A">52.997</text>
+<line x1="1" y1="45" x2="152" y2="45" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="1" y="60" font-size="7.3" text-anchor="start" font-weight="normal" fill="#153743">Noisy</text>
+<text x="71" y="60" font-size="7.8" text-anchor="end" font-weight="normal" fill="#627880">21.249</text>
+<line x1="77" y1="57" x2="94" y2="57" stroke="#627880" stroke-width="0.55"/>
+<circle cx="94" cy="57" r="1.65" fill="#00746A"/>
+<text x="101" y="60" font-size="7.8" text-anchor="start" font-weight="bold" fill="#00746A">22.695</text>
+<line x1="1" y1="66" x2="152" y2="66" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="1" y="81" font-size="7.3" text-anchor="start" font-weight="normal" fill="#153743">TUM</text>
+<text x="71" y="81" font-size="7.8" text-anchor="end" font-weight="normal" fill="#627880">0.680</text>
+<line x1="77" y1="78" x2="94" y2="78" stroke="#627880" stroke-width="0.55"/>
+<circle cx="94" cy="78" r="1.65" fill="#00746A"/>
+<text x="101" y="81" font-size="7.8" text-anchor="start" font-weight="bold" fill="#00746A">0.894</text>
+<line x1="1" y1="87" x2="152" y2="87" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="1" y="102" font-size="7.3" text-anchor="start" font-weight="normal" fill="#153743">Hall</text>
+<text x="71" y="102" font-size="7.8" text-anchor="end" font-weight="normal" fill="#627880">0.0578</text>
+<line x1="77" y1="99" x2="94" y2="99" stroke="#627880" stroke-width="0.55"/>
+<circle cx="94" cy="99" r="1.65" fill="#00746A"/>
+<text x="101" y="102" font-size="7.8" text-anchor="start" font-weight="bold" fill="#00746A">0.0581</text>
+<line x1="1" y1="108" x2="152" y2="108" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="174" y="10" font-size="9" text-anchor="start" font-weight="bold" fill="#00746A">B   Seven-pixel profiles</text>
+<text x="174" y="23" font-size="7.5" text-anchor="start" font-weight="normal" fill="#627880">Original</text>
+<text x="274" y="23" font-size="7.5" text-anchor="start" font-weight="normal" fill="#627880">Edited</text>
+<text x="174" y="39" font-size="7.3" text-anchor="start" font-weight="normal" fill="#153743">Clean</text>
+<text x="244" y="39" font-size="7.8" text-anchor="end" font-weight="normal" fill="#627880">60.482</text>
+<line x1="250" y1="36" x2="267" y2="36" stroke="#627880" stroke-width="0.55"/>
+<circle cx="267" cy="36" r="1.65" fill="#00746A"/>
+<text x="274" y="39" font-size="7.8" text-anchor="start" font-weight="bold" fill="#00746A">72.196</text>
+<line x1="174" y1="45" x2="325" y2="45" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="174" y="60" font-size="7.3" text-anchor="start" font-weight="normal" fill="#153743">Noisy</text>
+<text x="244" y="60" font-size="7.8" text-anchor="end" font-weight="normal" fill="#627880">48.007</text>
+<line x1="250" y1="57" x2="267" y2="57" stroke="#627880" stroke-width="0.55"/>
+<circle cx="267" cy="57" r="1.65" fill="#00746A"/>
+<text x="274" y="60" font-size="7.8" text-anchor="start" font-weight="bold" fill="#00746A">49.184</text>
+<line x1="174" y1="66" x2="325" y2="66" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="174" y="81" font-size="7.3" text-anchor="start" font-weight="normal" fill="#153743">TUM</text>
+<text x="244" y="81" font-size="7.8" text-anchor="end" font-weight="normal" fill="#627880">2.716</text>
+<line x1="250" y1="78" x2="267" y2="78" stroke="#627880" stroke-width="0.55"/>
+<circle cx="267" cy="78" r="1.65" fill="#00746A"/>
+<text x="274" y="81" font-size="7.8" text-anchor="start" font-weight="bold" fill="#00746A">3.710</text>
+<line x1="174" y1="87" x2="325" y2="87" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="174" y="102" font-size="7.3" text-anchor="start" font-weight="normal" fill="#153743">Hall</text>
+<text x="244" y="102" font-size="7.8" text-anchor="end" font-weight="normal" fill="#627880">0.1509</text>
+<line x1="250" y1="99" x2="267" y2="99" stroke="#627880" stroke-width="0.55"/>
+<circle cx="267" cy="99" r="1.65" fill="#00746A"/>
+<text x="274" y="102" font-size="7.8" text-anchor="start" font-weight="bold" fill="#00746A">0.1514</text>
+<line x1="174" y1="108" x2="325" y2="108" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="347" y="10" font-size="9" text-anchor="start" font-weight="bold" fill="#00746A">C   Too near</text>
+<text x="347" y="23" font-size="7.5" text-anchor="start" font-weight="normal" fill="#627880">Original</text>
+<text x="447" y="23" font-size="7.5" text-anchor="start" font-weight="normal" fill="#627880">Edited</text>
+<text x="347" y="39" font-size="7.3" text-anchor="start" font-weight="normal" fill="#153743">Clean</text>
+<text x="417" y="39" font-size="7.8" text-anchor="end" font-weight="normal" fill="#627880">0.223</text>
+<line x1="423" y1="36" x2="440" y2="36" stroke="#627880" stroke-width="0.55"/>
+<circle cx="440" cy="36" r="1.65" fill="#AB4828"/>
+<text x="447" y="39" font-size="7.8" text-anchor="start" font-weight="bold" fill="#AB4828">0.243</text>
+<line x1="347" y1="45" x2="498" y2="45" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="347" y="60" font-size="7.3" text-anchor="start" font-weight="normal" fill="#153743">Noisy</text>
+<text x="417" y="60" font-size="7.8" text-anchor="end" font-weight="normal" fill="#627880">0.663</text>
+<line x1="423" y1="57" x2="440" y2="57" stroke="#627880" stroke-width="0.55"/>
+<circle cx="440" cy="57" r="1.65" fill="#AB4828"/>
+<text x="447" y="60" font-size="7.8" text-anchor="start" font-weight="bold" fill="#AB4828">0.700</text>
+<line x1="347" y1="66" x2="498" y2="66" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="347" y="81" font-size="7.3" text-anchor="start" font-weight="normal" fill="#153743">TUM</text>
+<text x="417" y="81" font-size="7.8" text-anchor="end" font-weight="normal" fill="#627880">4.037</text>
+<line x1="423" y1="78" x2="440" y2="78" stroke="#627880" stroke-width="0.55"/>
+<circle cx="440" cy="78" r="1.65" fill="#AB4828"/>
+<text x="447" y="81" font-size="7.8" text-anchor="start" font-weight="bold" fill="#AB4828">4.208</text>
+<line x1="347" y1="87" x2="498" y2="87" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="347" y="102" font-size="7.3" text-anchor="start" font-weight="normal" fill="#153743">Hall</text>
+<text x="417" y="102" font-size="7.8" text-anchor="end" font-weight="normal" fill="#627880">30.2620</text>
+<line x1="423" y1="99" x2="440" y2="99" stroke="#627880" stroke-width="0.55"/>
+<circle cx="440" cy="99" r="1.65" fill="#AB4828"/>
+<text x="447" y="102" font-size="7.8" text-anchor="start" font-weight="bold" fill="#AB4828">30.2733</text>
+<line x1="347" y1="108" x2="498" y2="108" stroke="#C6D4D3" stroke-width="0.55"/>
+<text x="1" y="128" font-size="8.0" text-anchor="start" font-weight="normal" fill="#627880">Each row averages three model seeds within each trajectory, then averages trajectories. All values are percentages.</text>
+</g></svg>
