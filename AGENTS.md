@@ -2,32 +2,10 @@
 
 ## 新对话从这里开始
 
-- [第 42 节](docs/V9.md)是论文 PDF 之后的新分析。五组计时没有一张整图可以在 xyz 追平外部过近，room 的 LPIPS 同样存在严格差距。
+- [本轮回执](results/v9/final_receipts.csv)和[接续说明](docs/V8_RUN.md)为最新状态。132 项均已查明，无待续训练。先查实时状态，不重复启动。
 
-- [离线交互页](results/v8/index.html)从去段检验查看双曝光净增益。单条冷启与额外的共享逐段实验分开读，选择器不修改地图。
-
-- [跨平台复算](docs/V8_RUN.md)保留原始表与网页的字节判据。合并 PSNR 的末位问题与深度边界单像素问题分别核对。
-
-- [已发布的工作稿](docs/study/v8/README.md)对应源提交 a36d21e8。证据版本与文稿版本不同，请按 PDF 内链接读原表。
-
-- [6 页工作稿与 38 页附录](docs/study/v8/README.md)固定证据在 434d9033。第 36、37 页比较主计时、删段、单段、逐条交图、流水与联合判据。
-
-- [第 41 节](docs/V9.md)重算 450 项去段与聚合结果。只有 complete 才要求同轮所有程序无已知并用。不能用 profile 对外的全部增益解释校正本身。
-
-- [第 40 节](docs/V9.md)逐段交付与流水均已完成。八个进程都有其他显卡客户端。逐段 7.594 倍，预读 10.959 倍，八项同过各 2/8。
-
-- [第 39 节](docs/V9.md)是每条独立冷进程的非并用组，4.191 倍。跨批次 57 个无已知 GPU 干扰的组合，满足全部成本与八项均值为零。
-
-- [第 38 节](docs/V9.md)的双曝光 profile 为 8.646 倍，0/5 组达到十倍。原 v8 ahead 的 12.428 倍和本次同名程序不同。
-
-- [公开示例](docs/V8_COLOR.md)补双曝光入口。网页上的单录像共享结果只属于 v9_shared_clip，不能当作独占比较。
-
-- [六页工作稿与方法附录](docs/study/v8/README.md)的引用和图来自固定证据提交。build.py 会核对来源表和印刷单元格。保留研究草稿身份。
-
-- 共享单录像结果见第 36 节，总时间比 4.255。v9_series 等待终图后才启动下一段，仅额外的 ahead 保持流水。均不代替无并用主组。
-
-- 2027-01-01 起从[科学审查](docs/V9_REVIEW.md)和[唯一规划](docs/IROS_SYSTEM.md)进入。历史实验与原始证据保持可回查。
-
+- [工作稿与 38 页附录](docs/study/v8/README.md)的源提交是 a36d21e8，证据版本 434d9033。第 42 节为之后补充的整图选择界限。新工作从[当前任务](docs/IROS_SYSTEM.md)开始，保留原三项和独立工程验收。
+- [第 38 至 42 节](docs/V9.md)区分批处理、单条启动、等待与跨录像预读。去段比较用 complete 确保同轮所有程序未见设备并用。PSNR 跨平台精确复算见[说明](docs/V8_RUN.md)。
 - 先读[唯一规划页首](docs/IROS_SYSTEM.md)、[三项验收原文](docs/IROS_SYSTEM.md#research-tests)、[科学审查](docs/V9_REVIEW.md)和[北京时间日志](logs/2027-01-01.md)。建图质量优先，单板工程独立验收。
 - [新房间](docs/V9_OFFICE_RESULTS.md)、原 11 个物体和前瞻六段均已评分，不再用于选模型。不要更改冻结清单中的原程序。用 v9_office_account --check 复核一处浮点边界。原 v9_office_check 只用 --sealed。
 - 在 D57 的 v8 检出根执行 source experiments/v8_env.sh，再运行 python -B -m experiments.v9_overview。先查[任务说明](docs/V8_RUN.md)。本轮各组成功子回执、失败及接续都保留，不要重复启动。

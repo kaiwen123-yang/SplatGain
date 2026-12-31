@@ -1,5 +1,11 @@
 # D57 的 v8、v9 队列与验收
 
+## 本轮完成状态
+
+[全量回执统计](../results/v9/final_receipts.csv)由 D57 执行 `python -B -m experiments.v9_overview --full --csv` 产生。132 条队列记录，123 条正常验收，1 条构建，8 条早期失败或阻断保留并有对应接续，现无等待或未处置失败。合计 3,125 份成功子回执、26,068 项声明输出、128,137,406,862 个逻辑字节，150 个模型终点。程序另计 16,897 条封图记录和 1,120 条计时地图核验，不宜合并为独立样本。v9_series、v9_clip、v9_shared_clip 与 v9_clock 均完成，不要按下方说明重复启动。
+
+[最后一批缓存](../results/v9/storage_recent.csv)在四组原始表和读回表均与 GitHub 一致后，核对退出码、内容、权限、传感器标识、占用与依赖。440 个只读输入路径对应 8 份内容，归并相同文件后节省 4,333,830,912 字节，所有路径保留。与 [初次](../results/v8/storage.csv)、[录制](../results/v8/storage_timed.csv)、[后续](../results/v8/storage_followup.csv)、[客厅](../results/v8/storage_icl.csv)、[办公室](../results/v9/office_storage.csv)、[颜色](../results/v9/storage_color.csv)累计 109,890,818,616 字节。该数为逻辑去重与传输包合计，不是磁盘净增量。源码、终点、优化器、原始输入及声明输出均保留。修改归并文件前必须在新目录建立独立副本。
+
 ## 2027 年 1 月 1 日开始读取 v9
 
 在本轮 D57 检出根执行下列只读检查。v9 沿用 v8 的 SG_RUN、原生库和 tmux 会话前缀。新入口兼容第 28 节前景复画导入失败与修复，旧入口被办公室登记固定，仍保存当时的检查规则。
@@ -22,7 +28,7 @@ tail -n 8 "$SG_RUN"/log/v9_shared_clip_time_*.log
 ### 单组回执与终图
 
 ```bash
-for tag in v9_clock v9_clip v9_shared_clip v9_office_score v9_trim v9_order v9_certificate
+for tag in v9_clock v9_clip v9_shared_clip v9_series v9_office_score v9_trim v9_order v9_certificate
 do
   if test -f "$SG_RUN/receipts/$tag.exit"
   then
