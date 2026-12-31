@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- [第 69、70 节](docs/V8.md)显示修复方程残差不改变主要结论。protected_public 只导出 TUM 训练的 odds 11。原始 joint 11 权重和命令另保留。
+
 - 第 67 节的 10.316 倍仅两对无 GPU 重叠，第一对不足十倍。第 68 节 depth_modes 不改文件。不能把换读法的几何归给学习，也须对外部同时换读法。
 
 - 第 66 节，stable_maps 在 deployment 验收后重建 44 份走廊图并对回原值；异常组合来自 residual_write，不许根据评价分数选点。
