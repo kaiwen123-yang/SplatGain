@@ -2,6 +2,23 @@
 
 面向机器人重访的自研 RGB-D 三维高斯建图。目标是让交付的地图更准确，细结构保留得更好，并在同一台 Jetson Orin NX 上控制计算和存储开销。GOFusion 只作为独立外部系统。
 
+**[当前科研判断](docs/V9_REVIEW.md) · [唯一研究规划](docs/IROS_SYSTEM.md) · [中文交互复查页](results/v8/index.html) · [新办公室录像](https://github.com/kaiwen123-yang/SplatGain/releases/tag/iros-v9-office-20270101) · [当日日志](logs/2027-01-01.md)**
+
+## 当前研究 · 2027-01-01
+
+四段真实办公室录像上，七对无已知 GPU 并用的工作站批次，保留全部 418 次写入。制图时间中位数从 86.341 秒降到 6.947 秒，约 12.43 倍。按同一批地图、20 mm 网格测量，5 cm 可见表面 F1 从 59.30% 提高到 69.91%。峰值显存增加 110 MiB，SSIM 下降。该时钟包含独立录像之间的流水准备，单路在线和同板验收仍缺。
+
+**新合成办公室暴露了不足。** 固定 640 宽和双方读法，10 cm 八组胜，九项综合通过 0/8。写入深度加噪后，2 cm 从领先 13.71 点反转到落后 10.03 点。单侧压低旧面覆盖会增加缺口。增加窄前景会带来新的过近。学习交互的独立贡献仍然不明确。
+
+- [早期提交、Release 和 v7 核验](docs/V8_REVIEW.md) · [v8 完整实验](docs/V8.md) · [v9 推导和实图](docs/V9.md) · [新房间冻结与结果](docs/V9_OFFICE_RESULTS.md)
+- [108 份推理权重及校验](docs/V8_WEIGHTS.md) · [公开推理与重读](docs/V8_COLOR.md) · [D57 的实际回执](docs/V8_RUN.md) · [12 月 31 日实验记录](logs/2026-12-31.md)
+- [中文视频，先看 02:44 的文件柜](https://github.com/kaiwen123-yang/SplatGain/releases/download/iros-v9-office-20270101/SplatGain-v9-office-depth.mp4) · [TUM 81 个视角](results/v8/VIDEO.md) · [早期的四段重访](results/reel/README.md)
+
+克隆后在浏览器打开 `results/v8/index.html`，可切换同视角的写入噪声、网格、相机和前景层。仅复核已公开统计使用 `python -B -m experiments.v9_verify`。完整历史对象检查加 `--history`，需要完整 Git 历史。
+
+<details>
+<summary>12 月 31 日上半程的历史入口</summary>
+
 **[逐位置对照](results/v7/positions.html) · [唯一研究规划](docs/IROS_SYSTEM.md) · [30 日进展](logs/2026-12-30.md) · [逐项核验](results/v7/evidence.html)　·　[历史和科学复核](docs/V3AF_REVIEW.md)　·　[27 日日志](logs/2026-12-27.md) · [28 日日志](logs/2026-12-28.md)　·　[本轮 4 分 10 秒实测影片](results/reel/README.md)　·　[169 秒早期对照](results/v3y/README.md)**
 
 ## 当前研究 · 2026-12-31
@@ -13,6 +30,8 @@
 v8 的 TUM 模型在 D57 上有完整四段批处理超过十倍的实测。它仍有峰值显存、错误近面和跨场景反例。实物支撑面和长走廊的离线实验另以自己的地图计算。
 
 **[科学审查](docs/V8_REVIEW.md) · [v8 真实表面与联合更新](docs/V8.md) · [当日日志](logs/2026-12-31.md)**　以重访时的几何、外观和旧面损伤决定取舍。保留原始基线，固定输入后再区分相机、实际写图和读出规则。
+
+</details>
 
 ## 12 月 30 日的比较
 

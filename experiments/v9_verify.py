@@ -31,6 +31,10 @@ def programs(all_history=False,online=False):
     for test in ("order","clock","clip"):
         if (ROOT/f"results/v9/{test}_summary.csv").is_file():
             yield ("-m",f"experiments.v9_{test}_check","--check")
+    if (ROOT/"results/v9/shared_clip_summary.csv").is_file():
+        yield ("-m","experiments.v9_clip_check","--shared","--check")
+    if (ROOT/"docs/study/v8/facts.py").is_file():
+        yield ("docs/study/v8/facts.py",)
     if (ROOT/"docs/study/v8/charts.py").is_file():
         yield ("docs/study/v8/charts.py","--check")
     if all_history:

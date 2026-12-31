@@ -12,18 +12,27 @@ KEYS=("ok10","ok2","miss","close","distant","psnr","ssim","lpips")
 READS=("expected","band_ray")
 
 
-def verify():
-    rows=table(HERE/"clip.csv")
+def verify(name="clip"):
+    assert name in ("clip","shared_clip")
+    rows=table(HERE/(name+".csv"))
     clocks=index(rows,"scene arm rep",[TUM,ARMS,REPS])
-    scores=index(table(HERE/"clip_read.csv"),"scene arm rep reader",[TUM,ARMS,REPS,READS])
-    batches=index(table(HERE/"clock.csv"),"scene arm rep")
+    scores=index(table(HERE/(name+"_read.csv")),"scene arm rep reader",[TUM,ARMS,REPS,READS])
+    batches=index(table(HERE/"clock.csv"),"scene arm rep")if name=="clip"else None
+    predecessor=index(table(HERE.parent/"v7/stream_serial.csv"),"scene")
     expected=[(s,k)for i,s in enumerate(TUM)for k in (ARMS if i%2==0 else ARMS[::-1])]
     assert [(r["scene"],r["arm"])for r in rows]==expected+expected[::-1]
     for (s,a,j),v in clocks.items():
-        original=batches[s,a,"0"]
+        original=batches[s,a,"0"]if batches is not None else predecessor[s,]
         assert int(v["position"])==(expected if j=="0"else expected[::-1]).index((s,a))
         assert int(v["writes"])==int(original["writes"])
-        assert v["camera"]==original["camera"] and v["adjusted_camera"]==original["adjusted_camera"]
+        assert v["camera"]==original["camera"] and v["sensor"]==predecessor[s,]["sensor"]
+        if name=="clip":
+            assert v["adjusted_camera"]==original["adjusted_camera"]
+        else:
+            assert v["adjusted_camera"]==clocks[s,a,"0"]["adjusted_camera"]
+            assert (v["camera"]!=v["adjusted_camera"])==(a=="profile")
+            assert all(0<=float(v[k])<=98304 for k in ("dispatcher_mib","start_other_mib","peak_other_mib"))
+            assert max(int(v[k])for k in ("unknown","foreign"))<=int(v["samples"])
         assert len(v["map_id"])==len(v["sensor"])==64 and v["sensor"]==clocks[s,"go","0"]["sensor"]
         assert 0.<=float(v["motion_s"])<float(v["process_s"])
         assert (float(v["motion_s"])>0.)==(a=="profile")
@@ -59,12 +68,12 @@ def individual(raw,scores):
                      **{k:value(x,k)-value(y,k)for k in (*KEYS,"r3","r7")})
 
 
-def summary(raw,scores):
+def summary(raw,scores,shared=False):
     for a in ARMS[1:]:
-        for scope in ("all","clear"):
+        for scope in (("shared",)if shared else ("all","clear")):
             for site in ("all",*TUM):
                 group=[(s,j)for s,j in product(TUM if site=="all"else (site,),REPS)
-                        if scope=="all"or matched(raw,a,s,j)]
+                        if scope!="clear"or matched(raw,a,s,j)]
                 if not group:
                     continue
                 def totals(k):
@@ -89,7 +98,9 @@ if __name__=="__main__":
         raise RuntimeError("enable assertions")
     p=argparse.ArgumentParser()
     p.add_argument("--check",action="store_true")
+    p.add_argument("--shared",action="store_true")
     a=p.parse_args()
-    clocks,metrics=verify()
-    emit("clip_pairs",individual(clocks,metrics),a.check)
-    emit("clip_summary",summary(clocks,metrics),a.check)
+    name="shared_clip"if a.shared else"clip"
+    clocks,metrics=verify(name)
+    emit(name+"_pairs",individual(clocks,metrics),a.check)
+    emit(name+"_summary",summary(clocks,metrics,a.shared),a.check)

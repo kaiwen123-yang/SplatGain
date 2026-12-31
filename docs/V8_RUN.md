@@ -1,4 +1,49 @@
-# D57 的 v8 队列与验收
+# D57 的 v8、v9 队列与验收
+
+## 2027 年 1 月 1 日开始读取 v9
+
+在本轮 D57 检出根执行下列只读检查。v9 沿用 v8 的 SG_RUN、原生库和 tmux 会话前缀。新入口兼容第 28 节前景复画导入失败与修复，旧入口被办公室登记固定，仍保存当时的检查规则。
+
+```bash
+git status --short --branch
+source experiments/v8_env.sh
+python -B -m experiments.v9_overview
+tmux list-sessions -F '#{session_name}' | grep '^sg8-'
+tail -n 8 "$SG_RUN"/log/v9_clock_time_*.log
+tail -n 8 "$SG_RUN"/log/v9_shared_clip_time_*.log
+```
+
+- v9_clock 是 8 轮、每轮 7 个四录像进程，共 56 次。看到 admit 是请求 GPU，不代表已启动。看到 checked 表示本项有退出值和输出身份。训练或其他工作可以在计时开始后加入，仍以实际 foreign 和 unknown 采样分组。不要结束其它 GPU 进程来制造空闲。
+- v9_clip 是 24 个逐录像进程，在 v9_clock 完整签收后才启动。v9_shared_clip 单列另一种共享负载，未在每条命令前等设备空闲。其调度进程占用、其他进程占用和整卡能量单独记录。两组的时间、进程与来源分别读，不得变成一组 48 次干净配对。
+- v9_office_score 和 v9_trim 在等待一个共享设备的非计时窗口提前完成全部计算。原来的接续命令在 v9_clock 成功后通过已有子回执再次核对。先看 advance_v9_office_score.txt、advance_v9_trim.txt、同名顶层 JSON 和各自的 25、31 个成功子任务。顶层退出码产生的时间可能晚于实际开封和制图时间。没有另一次评分或重新挑选模型。
+- v9_trim_boundary 首次导入的 LAYER 与 LAYERS 名称不符，没有产生试验文件。v9_trim_edges 已分别回读第一和第三折，原始四行在两种减法顺序下的过近计数各相差 1。源程序仍按原规则计总数。v9_office_account 也保留室内公开数据上的对应单像素案例。原样运行 v9_office_check 的计分验证会停在这条恒等式，核对原登记用 --sealed，复算原结果用 v9_office_account --check。
+- 所有原生测时目录作为已签收文件只读使用。coarse.bin 和 fine.bin 中有经过 SHA-256、权限、大小和占用检查后归并的硬链接。需要修改输入时，在新的任务目录生成独立文件。原始观测、权重、优化器和恢复依赖不删除。
+
+### 单组回执与终图
+
+```bash
+for tag in v9_clock v9_clip v9_shared_clip v9_office_score v9_trim v9_order v9_certificate
+do
+  if test -f "$SG_RUN/receipts/$tag.exit"
+  then
+    printf '%s ' "$tag"
+    cat "$SG_RUN/receipts/$tag.exit"
+  fi
+  if test -f "$SG_RUN/log/$tag.out"
+  then
+    tail -n 4 "$SG_RUN/log/$tag.out"
+  fi
+done
+python -B -m experiments.v9_overview --full --csv
+```
+
+完整检查会读原文件与对应提交的程序。在测速时避免反复做大规模磁盘扫描。用 `python -B -m experiments.v9_verify` 从已同步到 Git 的数据复算，无需接触私人材料。加 `--history` 连同入场时的全部 Git 对象重读。加 `--github` 使用已授权的 GitHub CLI 核对三批推理权重清单。在环境不具备模型或设备时，只报告离线核对。
+
+### 后继关系
+
+[原队列](../experiments/v4_queue.py)要求所有父回执摘要匹配才会使用已完成的子结果。[tmux 会话](../experiments/v8_tmux.sh)保存真实退出码。[组间接续](../experiments/v8_after.sh)检查上游退出和会话是否存在。[非计时工作](../experiments/v9_between.py)仅在可用的非计时阶段执行指定复核。依赖检查不设置最长训练时间。不要从本文直接重复启动历史组，也不要使用同名空文件代替成功。
+
+## v8 的历史操作说明
 
 [主规划](IROS_SYSTEM.md) · [研究记录](V8.md) · [实验台账](../logs/2026-12-31.md) · [公开复跑](V8_REPLAY.md)
 
