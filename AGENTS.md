@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- [已知姿态合成数据](docs/V8_ICL.md) icl_data 对每组输入独立签收，icl_go 与自研后继分别依赖它。GOFusion 的 valid、实际文件与原相机均需核对。
+
 - [ICL 坐标核对](docs/V8_ICL.md)只用写入帧，OBJ X 轴与图像纵轴是两项不同变换。先核对 icl_source、icl_calibration 和轨迹编号。
 
 - [第 97 节](docs/V8.md) factor 已读回。相机约束有效，普通注意力与外置解仍有优势，11 号只测深是单种子。v8_factor_check --check 可离线核验。
