@@ -14,7 +14,7 @@ import sys
 CODE=Path(__file__).resolve().parents[1]
 TIMED={"budget","equity","complete","flow","deployment","validation","color_clock"}
 REGISTRY={"ray_learn":(12,1440),"refit":(12,480),"contact_fit":(18,360),"shared_fit":(24,360),
-          "residual_fit":(24,480),"joint_pose":(21,480)}
+          "residual_fit":(24,480),"joint_pose":(21,480),"contrast_fit":(27,480)}
 RESUMED={"prospective_data":"source_resume","prospective_input":"transfer_input",
          "prospective_maps":"transfer_maps","icl_strong":"icl_strong2","icl_geometry":"icl_geometry2",
          "read_cost":"read_resume"}

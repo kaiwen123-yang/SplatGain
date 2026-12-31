@@ -22,6 +22,9 @@ class ConstrainedSolver(RaySolver):
         self.records=[]
         self.steps=5
 
+    def relation(self,ans):
+        return 2.*torch.tanh(20.*ans.odds)
+
     def forward(self,x,r,j,b,variant="live",return_state=False,graph=None):
         assert graph is None and x.shape[-1]==WIDTH+12
         extra=x[...,WIDTH:]
@@ -58,7 +61,7 @@ class ConstrainedSolver(RaySolver):
                               steps=self.steps,movable=variant!="fixed")
                     influence=2.*torch.tanh(5.*ans.cross)
                     if self.mode=="odds":
-                        influence=2.*torch.tanh(20.*ans.odds)
+                        influence=self.relation(ans)
                     if variant=="transpose":
                         influence=influence.transpose(-1,-2).contiguous()
                     sixth=ans.pressure

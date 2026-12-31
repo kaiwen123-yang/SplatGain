@@ -68,9 +68,7 @@ class Attention(nn.Module):
         self.out = nn.Linear(width, width)
         self.ff = nn.Sequential(nn.LayerNorm(width), nn.Linear(width, 4*width), nn.GELU(), nn.Linear(4*width, width))
 
-    def forward(self, x, kind, influence):
-        batch, points, width = x.shape
-        q, k, v = self.proj(self.norm(x)).view(batch, points, 3, self.heads, -1).permute(2, 0, 3, 1, 4).unbind(0)
+    def attend(self, q, k, v, kind, influence):
         if kind == "pool":
             weights = k.float().mean(-1, keepdim=True).softmax(-2).to(v.dtype)
             context = (weights * v).sum(-2, keepdim=True)
@@ -80,6 +78,12 @@ class Attention(nn.Module):
             if kind == "joint" and influence is not None:
                 bias = (self.scale[None, :, None, None] * influence[:, None]).to(q.dtype)
             y = F.scaled_dot_product_attention(q, k, v, attn_mask=bias)
+        return y
+
+    def forward(self, x, kind, influence):
+        batch, points, width = x.shape
+        q, k, v = self.proj(self.norm(x)).view(batch, points, 3, self.heads, -1).permute(2, 0, 3, 1, 4).unbind(0)
+        y = self.attend(q, k, v, kind, influence)
         x = x + self.out(y.transpose(1, 2).reshape(batch, points, width))
         return x + self.ff(x)
 
