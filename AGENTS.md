@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- 新办公室结果已冻结，按 [正式读回](docs/V9_OFFICE_RESULTS.md)运行 v9_office_account --check。早先 v9_office_check 不带 --sealed 会依原设计拦一处相差 1 的边界，勿覆盖原表。
+
 - 办公室主表第 26 节存在一条计数恒等式相差一。保持原登记及原始读回，核对单独的 v9_office_boundary。
 
 - 第 25 节记载调度变更。office_score、trim 提前执行在原 tmux 的 readback 窗口，首看 advance 日志和实际回执。420 条已结束的颜色时钟缓存合并后只读。

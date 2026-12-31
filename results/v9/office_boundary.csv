@@ -1,0 +1,2 @@
+path,sensor,width,views,valid,base_close,base_alt,close,alt,base_ok,ok,alternate_add,alternate_remove,direct_add,direct_remove,base_disagree,go_disagree
+3,noise,160,31,9523200,184522,184522,204495,204494,9298612,8634559,175741,155769,175742,155769,0,1

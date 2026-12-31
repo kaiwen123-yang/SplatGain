@@ -1,0 +1,2 @@
+view,row,col,truth_hex,base_hex,go_hex,diff_hex,limit_hex
+1,414,176,0x1.3cccccccccccdp+1,0x1.32e9040000000p+1,0x1.3000000000000p+1,-0x1.99999999999a0p-4,0x1.3000000000000p+1
