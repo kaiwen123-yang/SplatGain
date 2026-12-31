@@ -38,7 +38,7 @@ footer{background:#e2e9e6;padding:25px 6vw 48px;color:#445f67;font-size:13px}.fo
 </style>
 </head>
 <body><header><div>
-<nav><strong>SPLATGAIN　/　V8</strong><a href="#cost">原始交付</a><a href="#corridor">真实重访</a><a href="#object">物体细节</a><a href="#ablate">模型归因</a><a href="#retained">22 段对照</a><a href="#pictures">实图</a><a href="#files">复核</a></nav>
+<nav><strong>SPLATGAIN　/　V8</strong><a href="#cost">原始交付</a><a href="#readout">冻结读图</a><a href="#corridor">真实重访</a><a href="#object">物体细节</a><a href="#ablate">模型归因</a><a href="#retained">22 段对照</a><a href="#pictures">实图</a><a href="#files">复核</a></nav>
 <div class="hero"><div><div class="tag">RGB-D　·　3D GAUSSIAN SPLATTING　/　研究工作稿</div>
 <h1>机器人再次经过这里，<br>哪些表面真的画对了？</h1>
 <p class="intro">同一条射线的误差可能来自相机、已有高斯或缺失的物体。我们让它们竞争同一份解释，再把每个决定写进文件，用另外的视角读回。这里把速度、细结构和真实重访分别核算。</p>
@@ -47,18 +47,26 @@ footer{background:#e2e9e6;padding:25px 6vw 48px;color:#445f67;font-size:13px}.fo
 <main>
 <div class="claims">
 <article><div class="tag">01　/　联合更新</div><b>19 / 22 段改善</b><p>同一份保护后的出发图，10 cm 平均增加 0.643 个百分点。换成普通注意力也能达到相近结果。</p></article>
-<article><div class="tag">02　/　完整工作站批次</div><b>11.13 倍　·　85.20%</b><p>四段 TUM，all 相对全留外部。10 cm 命中更高，但显存、输入分辨率和过近仍有代价。</p></article>
+<article><div class="tag">02　/　完整工作站批次</div><b>12.89 倍　·　83.20%</b><p>同分辨率，八对补测中五对无 GPU 重叠。逐对 9.84 至 16.19 倍，峰值显存 964 对 1,004 MiB。</p></article>
 <article><div class="tag">03　/　重访与薄面</div><b>38.25%　·　固定相机</b><p>私人走廊的一种离线写图需要 2,304 步。物体轮廓验证另见下方。两者没有沿用左侧速度。</p></article>
 </div>
 <section id="cost"><div class="tag">01　/　完整进程</div><h2>更快的完整批次，仍有资源代价</h2>
 <p class="sub">从原始 RGB-D 到四张地图和轨迹，包含进程启动、跟踪、模型装载和写盘。每批 418 次写入，交付后用 81 个不同视角读回。时间取中位数之比，几何和外观按段与轮次等权。每轮只计一次四段时钟。</p>
-<div class="box"><div class="controls"><label>实验 <select id="budget"><option value="budget">完整与限额</option><option value="equity">降低显存</option><option value="complete">近面保护和修色</option><option value="flow" selected>流水与无网络对照</option></select></label>
+<div class="box"><div class="controls"><label>实验 <select id="budget"><option value="budget">完整与限额</option><option value="equity">降低显存</option><option value="complete">近面保护和修色</option><option value="flow">流水与无网络对照</option><option value="deployment">受限求解与外置控制</option><option value="validation" selected>补测八对 · 主比较</option></select></label>
 <label><input type="checkbox" id="quiet" checked> 只看双方无 GPU 争用的配对</label></div>
 <div class="row"><div><h3>每批交付时间　秒</h3><div id="times"></div></div><div><h3>峰值进程树显存　MiB</h3><div id="memory"></div></div></div>
 <div class="scroll" id="speedtable"></div><p class="stat" id="speednote"></p>
-<p class="note">↑ 越大越好，↓ 越小越好。漏面、过近和过远各自计错。GOFusion 使用全部准入帧，coarse 与 selected 后端宽 160。all 用全部 640 宽图，short 选 24 幅补充观察，detail 最多 16 幅。保护组都用 160 宽图，同一网络对每段 16 幅预测。guard 只加几何保护，joint 加一次测深加权修色，unit 加一次等权修色。流水组使用专用修色算子，untouched 保留提名、几何保护和测深修色，去掉学习更新。每批各有独立的外部时钟。</p>
-<details><summary>查看每轮原始时钟、主存和争用采样</summary><div class="scroll" id="walltable"></div><p class="note">GPU 能量来自卡上计量器，CPU 时间为核秒。即使未观察到外部 GPU 进程，仍有共享 CPU 和存储影响。</p></details>
-<div class="footlinks"><a href="budget.csv">首批进程</a><a href="budget_score.csv">对应地图</a><a href="equity.csv">低显存进程</a><a href="equity_score.csv">对应地图</a><a href="complete.csv">保护与修色进程</a><a href="complete_score.csv">对应地图</a><a href="flow.csv">流水进程</a><a href="flow_score.csv">对应地图</a></div>
+<p class="note">↑ 越大越好，↓ 越小越好。漏面、过近和过远各自计错。GOFusion 使用全部准入帧，coarse 与 selected 后端宽 160。all 用全部 640 宽图，short 选 24 幅补充观察，detail 最多 16 幅。保护组都用 160 宽图，同一网络对每段 16 幅预测。guard 只加几何保护，joint 加一次测深加权修色，unit 加一次等权修色。流水组使用专用修色算子，untouched 保留提名、几何保护和测深修色，去掉学习更新。受限求解和八对补测均用 160 宽，先做保护、修色，再由 odds 修改地图。outer 为外置解，none 跳过学习。每批时间比只用与该方法同轮的有效外部数据。</p>
+<details><summary>查看每轮原始时钟、主存和争用采样</summary><div class="scroll" id="walltable"></div><p class="note">GPU 能量来自卡上计量器，CPU 时间为核秒。其它 CPU 用量由容器增量减去进程树核秒，再除以墙钟时间估算。即使未观察到外部 GPU 进程，仍有共享 CPU 和存储影响。</p></details>
+<div class="footlinks"><a href="budget.csv">首批进程</a><a href="budget_score.csv">对应地图</a><a href="equity.csv">低显存进程</a><a href="equity_score.csv">对应地图</a><a href="complete.csv">保护与修色进程</a><a href="complete_score.csv">对应地图</a><a href="flow.csv">流水进程</a><a href="flow_score.csv">对应地图</a><a href="deployment.csv">受限求解</a><a href="deployment_score.csv">对应地图</a><a href="validation.csv">补测八对</a><a href="validation_score.csv">对应地图</a></div>
+</div></section>
+<section id="readout"><div class="tag">01 B　/　两边换成同一种深度读法</div><h2>同一份文件，读法不同，差距也不同</h2>
+<p class="sub">原始覆盖、颜色、层切换和相机都不变。左列和右列对同一组文件做两遍读取，不能把这部分改善算作制图训练的收益。四轮时钟中的读图不计入建图时间。</p>
+<div class="box"><div class="controls"><label>第二次读取<select id="depthrule"></select></label>
+<label>指标<select id="depthmetric"><option value="ok10_pct">10 cm 命中 ↑</option><option value="ok2_pct">2 cm 命中 ↑</option><option value="close_pct">过近 ↓</option><option value="distant_pct">过远 ↓</option></select></label></div>
+<p class="stat" id="depthnote"></p><div id="depthtable" class="scroll"></div>
+<p class="note">前两行是四段四轮，两套方法都来自 deployment 计时组。走廊按三折像素合计，慢速 2,304 步另计。3 px 是仅在物体标注区域计算的中心与两侧同时命中，分母随对象组变化。各行的覆盖和 RGB 一致。额外算法的读图速度尚未计入系统成本。</p>
+<div class="footlinks"><a href="depth_summary.csv">读法汇总</a><a href="depth_modes.csv">全部计数</a><a href="depth_audit.csv">原图核验</a><a href="VIDEO.md">影片说明</a><a href="https://github.com/kaiwen123-yang/SplatGain/releases/download/iros-v8-film-20261231/SplatGain-v8-fr1-review.mp4">下载实图视频</a></div>
 </div></section>
 <section id="corridor"><div class="tag">02　/　单场地，三次轮换</div><h2>走廊的首要错误是画得过近</h2>
 <p class="sub">每一折用另两圈的观察建图。1,158 幅图包含 6 次失跟，共 182,225,898 个有效测量。这里的比例衡量重访时深度是否一致，不能换算成正确面积。三折来自同一物理地点。</p>
@@ -132,12 +140,25 @@ function bars(id,items,k,units,digits){
 function clock(){
  const id=$('budget').value, quiet=$('quiet').checked,t=(quiet?db.panels:db.allpanels)[id];
  bars('times',t,'seconds','s',2);bars('memory',t,'peak','',0);
- table('speedtable',['方法','批数','时间比','地图 MB',...headers],t.map(r=>[pretty(r.arm),r.n,fmt(r.speed,2)+'×',fmt(r.bytes/1e6,2),...r.values.map((v,i)=>fmt(v,i>5?4:3))]),id==='complete'||id==='flow'?1:3);
- const v=t[id==='complete'||id==='flow'?1:3],rows=db.timing[id].filter(q=>q.arm===v.arm&&(!quiet||q.quiet));
+ table('speedtable',['方法','批数','时间比','地图 MB',...headers],t.map(r=>[pretty(r.arm),r.n,fmt(r.speed,2)+'×',fmt(r.bytes/1e6,2),...r.values.map((v,i)=>fmt(v,i>5?4:3))]),id==='budget'||id==='equity'?3:1);
+ const v=t[id==='budget'||id==='equity'?3:1],rows=db.timing[id].filter(q=>q.arm===v.arm&&(!quiet||q.quiet));
  $('speednote').innerHTML='<b>'+pretty(v.arm)+' 的逐轮时间比　'+rows.map(r=>fmt(r.speed,2)+'×').join('　')+'</b><br>相对同批外部，平均 10 cm 命中 '+sign(v.values[0]-t[0].values[0],2)+' 点，过近 '+sign(v.values[2]-t[0].values[2],2)+' 点，峰值显存 '+sign(v.peak-t[0].peak,0)+' MiB。';
- table('walltable',['方法','轮次','秒','峰值 MiB','主存 MiB','CPU 核秒','整卡 J','外部采样','未知采样','同轮配对'],db.timing[id].map(r=>[pretty(r.arm),r.rep,fmt(r.process_s),r.peak,fmt(r.host_bytes/1048576,1),fmt(r.cpu_s,1),r.gpu_j===null?'—':fmt(r.gpu_j,1),r.foreign,r.unknown,r.quiet?'可比较':'有干扰']));
+ table('walltable',['方法','轮次','秒','峰值 MiB','主存 MiB','CPU 核秒','估算其它 CPU','整卡 J','外部采样','未知采样','同轮配对'],db.timing[id].map(r=>[pretty(r.arm),r.rep,fmt(r.process_s),r.peak,fmt(r.host_bytes/1048576,1),fmt(r.cpu_s,1),r.other===null?'—':fmt(r.other,1),r.gpu_j===null?'—':fmt(r.gpu_j,1),r.foreign,r.unknown,r.quiet?'可比较':'有干扰']));
 }
 const bandNames=['10 cm 以内','过近','过远','漏面'], colors=['#146e64','#b45032','#3977a3','#77498e'];
+const readnames={expected:"原期望深度",ray:"沿射线求期望",median:"中位贡献",median_ray:"中位贡献沿射线",peak:"贡献最大点",band:"14 cm 分段中心",band_ray:"14 cm 分段射线",thin_ray:"5.5 cm 分段射线",tempered:"减弱遮挡权重的分段射线"};
+const readfiles={timed_go:'GOFusion · 16 张',timed_odds:'odds · 16 张',public:'公开 · 22 段',objects:'物体 · 专用 8 段',corridor_initial:'走廊 · 原单图',corridor_dual:'走廊 · 双组',corridor_odds:'走廊 · odds 11',corridor_polished:'走廊 · 2,304 步'};
+opts('depthrule',Object.entries(readnames));$('depthrule').value='band_ray';
+function readout(){
+ const m=$('depthrule').value,k=$('depthmetric').value;
+ const val=(g,a)=>db.depth.find(v=>v.group===g&&v.method===a);
+ const gap=a=>val('timed_odds',a)[k]-val('timed_go',a)[k];
+ $('depthnote').innerHTML='<b>'+ $('depthmetric').selectedOptions[0].text+'　自研减外部</b>　原期望 '+sign(gap('expected'),3)+' 点，'+readnames[m]+' '+sign(gap(m),3)+' 点。';
+ const hits=q=>q.obj3_n?integer(q.obj3_hit)+' / '+integer(q.obj3_n):'—';
+ table('depthtable',['同一批图','原期望 %','第二次 %','差值（点）','原 3 px','新 3 px','10 cm 改好','10 cm 改坏'],Object.entries(readfiles).map(([g,n])=>{
+  const a=val(g,'expected'),b=val(g,m);
+  return [n,fmt(a[k],3),fmt(b[k],3),sign(b[k]-a[k],3),hits(a),hits(b),integer(b.gain),integer(b.harm)]}),1);
+}
 let step=2304;
 function line(x1,y1,x2,y2,color){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+color+'" stroke-width="1"/>'}
 function label(x,y,txt,anchor='middle',color='#465d67',size=14){return '<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+color+'" text-anchor="'+anchor+'">'+txt+'</text>'}
@@ -217,7 +238,7 @@ function gallery(){
  $('viewbars').innerHTML=svg(990,224,p);
 }
 opts('objectarm',Object.entries(arms));$('objectarm').value='joint_11__plain4';
-for(const [ids,fun]of [[['budget','quiet'],clock],[['cam','family'],corridor],[['cohort'],cohort],[['site','objectarm'],object],[['model','metric'],delta],[['rival','measure'],compareProtected]]){
+for(const [ids,fun]of [[['budget','quiet'],clock],[['depthrule','depthmetric'],readout],[['cam','family'],corridor],[['cohort'],cohort],[['site','objectarm'],object],[['model','metric'],delta],[['rival','measure'],compareProtected]]){
  for(const id of ids)$(id).addEventListener('change',fun);fun()
 }
 gallery();

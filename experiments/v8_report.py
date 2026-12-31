@@ -15,9 +15,10 @@ INTERNAL = ("cubicle_frame","kitchen_mantis","office_ship","outdoor_mouse")
 ROOT = HERE.parents[1]
 DRAFT = ROOT/"docs/study/v8"
 STANDARD = ("ok10_pct", "ok2_pct", "close_pct", "distant_pct", "miss_pct", "psnr", "ssim", "lpips")
-TESTS = ("budget","equity","complete","flow")
+TESTS = ("budget","equity","complete","flow","deployment","validation")
 ACTORS = (("go","coarse","short","all"), ("go","selected","capped","detail"),
-          ("go","joint","guard","unit"),("go","joint","unit","untouched"))
+          ("go","joint","guard","unit"),("go","joint","unit","untouched"),
+          ("go","odds","outer","none"),("go","odds"))
 
 
 def read(name):
@@ -25,12 +26,15 @@ def read(name):
 
 
 def costs(tag, arms):
-    _, data, rows = process_data(tag,arms)
+    reps=tuple(map(str,range(8 if tag=="validation"else 4)))
+    clocks, data, rows = process_data(tag,arms,reps)
     lines = []
     for r in rows:
         t = next(v for v in rows if v["arm"]=="go" and v["rep"]==r["rep"])
         valid = not any(y[k] for y in (t,r)for k in ("foreign","unknown"))
-        lines.append(dict(**r, quiet=valid, speed=t["process_s"]/r["process_s"]))
+        c=clocks["1_desk",r["arm"],r["rep"]].get("group_usage_usec")
+        other=None if not c else (float(c)/1.e6-r["cpu_s"])/r["process_s"]
+        lines.append(dict(**r, quiet=valid, speed=t["process_s"]/r["process_s"],other=other))
     return lines
 
 
@@ -126,7 +130,9 @@ def protected():
 def collect():
     examples = verify_examples()
     clocks={name:costs(name,tags)for name,tags in zip(TESTS,ACTORS,strict=True)}
-    return dict(protected=protected(),timing=clocks, panels={name:summarize(rows)for name,rows in clocks.items()},
+    modes=[dict(group=v["group"],method=v["method"],**{k:float(x) for k,x in v.items()
+            if k not in ("group","method")}) for v in read("depth_summary")]
+    return dict(depth=modes,protected=protected(),timing=clocks, panels={name:summarize(rows)for name,rows in clocks.items()},
                 allpanels={name:summarize(rows,False)for name,rows in clocks.items()},
                 actors=attribution(),corridor=corridor(),objects=objects(),
                 cases=[{k:(x if k in ("label","scene") else int(x)) for k,x in r.items() if k!="sha256"}
