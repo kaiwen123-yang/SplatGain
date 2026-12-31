@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- v8 实图复核入口 results/v8/figures/README.md。81 对图取自 budget 第 0 轮，与最初 12 部历史片子不同。用 v8_examples_check 核对六个示例和误差计数。
+
 - 第 32 节 contact_maps 的 separate 是 outline24_near，8 个片段共 240 张新图，wide 有更高覆盖与运算。先查 contact_fit、contact_maps 实际回执。
 
 - 第 31 节 contact_fit 18 份训练从随机初始化开始，不能与 TUM 的 ray_learn 或 refit 混看。监督三点按方向，实图按中心去重，候选覆盖先查 contact_data。
