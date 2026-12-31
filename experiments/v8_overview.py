@@ -12,7 +12,7 @@ import subprocess
 import sys
 
 CODE=Path(__file__).resolve().parents[1]
-TIMED={"budget","equity","complete","flow","deployment","validation","color_clock","context_clock","prefetch_clock"}
+TIMED={"budget","equity","complete","flow","deployment","validation","color_clock","context_clock","prefetch_clock","v9_clock"}
 REGISTRY={"ray_learn":(12,1440),"refit":(12,480),"contact_fit":(18,360),"shared_fit":(24,360),
           "residual_fit":(24,480),"joint_pose":(21,480),"contrast_fit":(27,480),
           "v9_partition_train":(12,600)}
@@ -57,10 +57,12 @@ def process_maps(root,name,full):
     from splatgain.v7_stream import checked_stream
     with within(root,"results/"+name+".csv").open()as f:
         rows=list(csv.DictReader(f))
-    count={"color_clock":160,"context_clock":192,"prefetch_clock":160}.get(name,64)
+    count={"color_clock":160,"context_clock":192,"prefetch_clock":160,"v9_clock":224}.get(name,64)
     assert len(rows)==count and len({(r["rep"],r["arm"],r["scene"]) for r in rows})==count
     if name=="color_clock":
         assert {x["arm"] for x in rows}=={"go","odds","flat","luma","vector"}
+    if name=="v9_clock":
+        assert {x["arm"] for x in rows}=={"go","profile","ahead","quick","balanced","original","image"}
     if name=="prefetch_clock":
         assert {x["arm"] for x in rows}=={"go","serial","sparse","ahead","moderate"}
     if name=="context_clock":
@@ -83,6 +85,11 @@ def process_maps(root,name,full):
                 # The canonical digest covers payload bytes. The 16-byte header is checked separately.
                 assert checked_stream(directory/"tracker/mav0/coarse.bin",row["writes"])==record["sensor"]
                 assert digest(directory/"tracker/registration.csv")==record["registration"]
+                if name=="v9_clock" and r["arm"]!="original":
+                    revised=directory/"revised/mav0"
+                    assert digest(revised/"gt_trajectory.csv")==record["adjusted_camera"]==row["adjusted_camera"]
+                    assert digest(revised/"rgb.npy")==record["original_rgb"]
+                    assert checked_stream(revised/"coarse.bin",row["writes"])==record["adjusted_sensor"]==row["adjusted_sensor"]
         assert path.stat().st_size==row["size"] and path.resolve().is_relative_to(root)
         if full:
             assert digest(path)==row["map_id"]

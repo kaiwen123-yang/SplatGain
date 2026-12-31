@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- v9_clock 主对照是 profile 对 GOFusion，ahead 是本轮 profile 提前准备，和第 140 节的 v8 ahead 含义不同。初始与修正后相机摘要分列。
+
 - 第 20 节的 v9_native 是 CPU 与张量参考的相机核对。原轨迹边界和修正后摄像机分开报，新增 motion 入口是可选项。
 
 - v9 的参数清单见 results/v9/partition_weights.csv，42,989,678 参数与 v8 旧 42,620,266 参数不可混载。
