@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- [合成制图](docs/V8_ICL.md) icl_fields 和 icl_dense 对应物理归属图和完整原生图两类，外部单独准入。防止把完整重建的位姿输入当成稀疏归属图自身的几何收益。
+
 - [已知姿态合成数据](docs/V8_ICL.md) icl_data 对每组输入独立签收，icl_go 与自研后继分别依赖它。GOFusion 的 valid、实际文件与原相机均需核对。
 
 - [ICL 坐标核对](docs/V8_ICL.md)只用写入帧，OBJ X 轴与图像纵轴是两项不同变换。先核对 icl_source、icl_calibration 和轨迹编号。
