@@ -7,7 +7,7 @@
   #text(font:sans,weight:"bold",size:9.5pt,fill:teal)[An empirical study of speed, surface recovery and damage on revisits]
 ]
 #note[
-  *Abstract.* A robot revisiting an object should preserve its boundary and the free space behind it. We study how camera error, an inaccurate Gaussian and a missing surface compete to explain the same RGB-D observation. SplatGain builds two layers of anisotropic Gaussians and learns edits with a six-block Transformer. Across four TUM recordings, a version with shape correction, directional colour and one-recording prefetch improves 10 cm accuracy from 66.00% to 83.37% over retained-frame GOFusion. The ratio of median workstation times is 12.43× in seven screened pairs. Visible-surface F1 within 5 cm rises from 59.30% to 69.91% on those same files. GPU memory and SSIM remain limitations. A new synthetic room exposes a reversal of 2 cm accuracy when depth noise is added. Foreground edits can restore a thin object while blocking its background. Ordinary attention and analytical controls still challenge the specific learned interaction.
+  *Abstract.* A robot revisiting an object should preserve its boundary and the free space behind it. We study how camera error, an inaccurate Gaussian and a missing surface compete to explain the same RGB-D observation. SplatGain builds two layers of anisotropic Gaussians and learns edits with a six-block Transformer. Across four TUM recordings, a version with shape correction, directional colour and one-recording prefetch improves 10 cm accuracy from 66.00% to 83.37% over retained-frame GOFusion. The ratio of median workstation times is 12.43× in seven screened pairs. Visible-surface F1 within 5 cm rises from 59.30% to 69.91% on those same files. Peak GPU memory rises and SSIM falls. With two-exposure pose refinement a new batch comparison yields 8.65×. A fresh process for each recording gives 4.19× by total time. A new synthetic room exposes a reversal of 2 cm accuracy when depth noise is added. Foreground edits can restore a thin object while blocking its background. Ordinary attention and analytical controls still challenge the specific learned interaction.
 ]
 #grid(columns:(1fr,1fr),gutter:7pt,
   [#image("../../../results/v8/figures/matched_surface.png",width:100%)],
@@ -22,7 +22,7 @@
   #topic[Three empirical questions]
   We ask if a shared pose and map solve improves the delivered map beyond simpler networks, if a complete system improves geometry and appearance under measured resource limits, and if a revisit clears false surfaces while retaining thin structures.
 
-  The same configuration must support a system claim. We distinguish the fast TUM deployment, the offline corridor fit and the object experiment throughout. The measurements support a workstation throughput result. They leave single-board operation and deployment on an independently revisited physical site open.
+  The same configuration must support a system claim. We distinguish the fast TUM deployment, the offline corridor fit and the object experiment throughout. The measurements support a workload-specific throughput result. They leave single-board operation and deployment on an independently revisited physical site open.
 ]
 #endline[*Reading guide.* Pages 2–15 establish earlier controls. Pages 16–24 test colour, resolution and support. Page 25 pairs timing and 3D metrics. The final experiments test camera error, thin surfaces and transfer. #link(repo+"/releases/tag/iros-v8-film-20261231")[Video of Fig. 1] · #evidence("film_views.csv","Per-view counts")]
 #pagebreak()
@@ -1006,7 +1006,69 @@ Across the four noisy living-room paths the physical Order intervention improves
 #caption(20)[Profile against GOFusion. Each bar is a fresh process. Labels average the two individual ratios. On desk both trials pass all eight quality tests, but use 50 MiB more GPU memory. On room, Profile saves 2 MiB and loses on missing depth and LPIPS. No pair satisfies every resource and quality condition.]
 #endline[#recent("shared_clip.csv","All 24 processes") · #recent("shared_clip_read.csv","48 reads") · #recent("shared_clip_pairs.csv","Pairing") · #recent("shared_clip_summary.csv","Aggregate cost") · #recent("native.csv","CPU accuracy")]
 #pagebreak()
-#title("35")[What the experiments establish]
+#title("35")[Do the camera gains survive a complete rerun?]
+#note[*Eight rounds with seven programs.* Every run starts from the original RGB-D data and writes a fresh set of four map files. The primary comparison places GOFusion and Profile next to each other in the execution order. Rounds 0, 1 and 3 have at least one observed overlapping GPU client in the pair. The five remaining rounds are free of observed GPU overlap across all seven programs. CPU load can still vary.]
+#head(26)[Screened pairs from 56 processes. Time is the median over four-recording batches. Ratio divides the external median by the row median. GPU is peak process memory in MiB. Joint counts the 20 paired recordings on which all eight image and depth tests pass. Each method uses its own actual file and expected depth.]
+#matrix((1.24fr,.90fr,.84fr,.86fr,.86fr,.84fr,.83fr,.87fr,.89fr,.86fr,.84fr),
+ ("Program","Time s","Ratio","GPU","10 cm","2 cm","Near","PSNR","SSIM","LPIPS","Joint"),
+ (("GOFusion","92.589","1.000","1,004","65.96","21.97","6.85","14.84",".5523",".4517","—"),
+ ("Original","9.865","9.386","966","83.37","43.02","5.34","15.18",".5501",".4206","5/20"),
+ ("Profile","10.709","8.646","1,130","85.23","44.34","5.81","15.22",".5540",".4199","5/20"),
+ ("Ahead","10.488","8.828","1,166","85.23","44.34","5.81","15.22",".5540",".4199","5/20"),
+ ("Quick","10.259","9.026","1,082","85.10","44.21","5.54","15.24",".5536",".4204","2/20"),
+ ("Image","10.237","9.045","1,186","84.85","43.58","5.95","15.47",".5587",".4243","5/20"),
+ ("Balanced","10.199","9.078","1,170","85.11","44.14","5.43","15.32",".5554",".4192","6/20")),size:7.45pt)
+#v(5pt)
+#twin[
+  #topic[One adjustment changes more than the pose]
+  The same tracker supplies the original observations in every program. Profile uses the CPU implementation on page 35 and refits the colours after moving the cameras. Ahead here adds pipelining of the next recording to Profile. The earlier Ahead on page 25 uses the original trajectory. Quick takes three motion steps with wider spacing. Image uses the photometric residual and the depth visibility check. Balanced assigns a quarter weight to geometry and takes four steps.
+
+  The five Profile ratios span 8.04–9.07, with a median of 8.94. None reaches 10×. Omitting one round leaves ratios of medians between 8.52 and 8.94. Including every round gives 8.73×. Both individual ratios above ten occur when there is GPU overlap.
+
+  Relative to Original, both depth thresholds improve, but the near error rate rises and the missing rate goes from .163% to .195%. Comparing only against GOFusion would conceal this cost.
+
+  #topic[What does Profile itself add?]
+  On the five common rounds, Profile raises accuracy within 2 cm over Original by 1.326 percentage points. Removing room reduces the gain to 0.015 points. Removing desk reverses all three mean colour comparisons against Original. Near errors rise under every omission. We keep the original choice of method.
+][
+  #topic[Which resources and scenes improve?]
+  The external and Profile maps occupy 14.032 and 13.949 MB. Host peaks are 2,550 and 2,201 MiB. CPU use drops from 200.49 to 58.08 core seconds. The device energy counter falls from 8,353 to 977 J, excluding the host. Peak GPU memory rises by 126 MiB.
+
+  Profile beats the control on all eight means. Only desk clears all tests on each run. On desk2, lower PSNR and SSIM persist. On xyz, the near error rate increases by .58 percentage points. On room, the missing fraction and LPIPS worsen.
+
+  Even with the trajectory fixed, the compact writer changes from 11.51× in the earlier study to 9.39× on this draw. A system can reduce several components of the cost without meeting an absolute speed target across repeated sessions. None of these timings establishes a guaranteed frame deadline.
+
+  #topic[Which gains survive an omitted recording?]
+  With each recording omitted in turn, we average the other three equally or pool their valid pixels. The gains over GOFusion remain at least 12.56 points at 10 cm and 17.23 points at 2 cm. After omitting desk, SSIM falls by .00363 with equal weights. With view weighting, both SSIM and LPIPS worsen. These are sensitivity checks within one environment.
+]
+#endline[#recent("clock_pairs.csv","56 processes") · #recent("clock_score.csv","Per-map results") · #recent("clock_profiles.csv","Recording failures") · #recent("clock_stability.csv","Sensitivity") · #recent("clock_summary.csv","Costs") · #recent("recording_sensitivity.csv","Omissions")]
+#pagebreak()
+#title("36")[Which resource tests pass on the same run?]
+#note[*Check the intersection.* We pair each candidate with GOFusion in its own round. We test a speed ratio of at least ten, no increase in peak GPU memory, peak host memory or total map bytes, and all eight mean quality criteria. The two batch experiments share recordings, and multiple methods share their control. Screening removes pairs with any observed or unclassified GPU overlap. These counts describe repeated runs within one environment.]
+#head(27)[The two four-recording experiments on pages 25 and 36. Mean quality compares the four-recording averages within each pair. Budget combines speed, the two memory limits and map size. Joint requires both. The final column requires all four recordings to pass all quality tests individually, irrespective of speed.]
+#matrix((1.7fr,1fr,1fr,1fr,1.2fr,1fr,1.3fr),
+ ("Pairs","Count","≥10×","Budget","Mean quality","Joint","Every clip"),
+ (("All rounds","80","38","11","48","0","0"),
+  ("Screened","57","22","9","32","0","0")))
+#v(8pt)
+#twin[
+  #topic[Checking the single-recording result]
+  We repeat the single-recording experiment with admission restricted to an idle device. Across 22,951 samples in 24 cold processes we observe no other GPU client. The host remains shared. Every file is reopened with the same two readers. Both SplatGain variants retain every scheduled write.
+
+  GOFusion takes 198.825 seconds over eight cold launches. The original compact writer takes 44.388 seconds, a ratio of 4.48×. Profile takes 47.441 seconds, a ratio of 4.19×. Its individual ratios have median 3.48× and span 3.11–5.99×. These values include starting the runtime for each recording.
+
+  With expected depth, Profile increases mean accuracy within 10 cm from 65.89% to 85.23% and within 2 cm from 22.05% to 44.34%. The colour comparison is 14.84 versus 15.22 dB, .552 versus .554 SSIM and .452 versus .420 LPIPS. Only one pair passes all eight tests. It costs 50 MiB more on the GPU. Taking a single peak over the campaign reverses the sign of that memory difference.
+][
+  #topic[Reusing one process]
+  In two more rounds we let each program handle four recordings. We reverse the order for the second round. GOFusion, Original and Profile must finish a map before loading the next recording. A fourth program may prepare the next input while writing the current map. It uses the same two-exposure correction as Profile.
+
+  Each external call retains its own executable launch. Over the two rounds GOFusion takes 178.148 seconds. Original takes 21.633 seconds. Profile takes 23.460 seconds with the barrier and 16.257 seconds without it. Removing the barrier changes the ratio from 7.59× to 10.96×. Peak GPU memory rises from 1,084 to 1,168 MiB, compared with 1,004 MiB for GOFusion. Both versions of Profile pass all quality tests on two of eight maps.
+
+  #topic[Limits of this comparison]
+  All eight processes encounter other GPU clients. We keep them outside the table above. Input preparation can overlap between recordings here. A robot waiting to acquire its next view faces a different constraint. The cost of accepting each frame, maintaining the map and serving a pose under sustained input remains unmeasured on the target board.
+]
+#endline[#recent("clip_summary.csv","Single launches") · #recent("series_summary.csv","Sequential delivery") · #recent("joint_summary.csv","Joint thresholds") · #recent("joint_budget.csv","Pairwise results")]
+#pagebreak()
+#title("37")[What the experiments establish]
 #twin[
   #topic[Relation to earlier work]
   Gaussian splatting represents a scene with projected anisotropic primitives \[1\]. Gaussian SLAM \[2\] and surface-aligned splatting \[3\] make explicit how tracking and surface orientation affect geometry. We use GOFusion \[4\] as an external process. Its workstation results, outdoor flight setup and lower-resolution onboard demonstration have different resource boundaries.
@@ -1019,7 +1081,7 @@ Across the four noisy living-room paths the physical Order intervention improves
   The reported operating point uses an NVIDIA RTX PRO 6000 Blackwell workstation with a 25-core quota. A single Jetson Orin NX still needs paired testing of memory headroom, energy, pose drift, latency, queue growth and repeated passages at several speeds. We make no navigation safety claim.
 
   #topic[Conclusion]
-  Separating competing surfaces and charging for collateral damage improves measurable aspects of the map. Neither an attention bias nor a signed value update gives a robust advantage over the strongest matched controls. The practical test is whether a robot can retain thin structures without displacing the adjoining free space across repeated observations.
+  Separating competing surfaces and charging for collateral damage improves measurable aspects of the map. Neither an attention bias nor a signed value update gives a robust advantage over the strongest matched controls. Across the 57 screened method–round comparisons in our two recent batch experiments, none combines a tenfold reduction, a matched memory and storage budget and all eight non-inferior means. The practical test remains preserving both thin structures and their adjacent free space across repeated observations.
 ][
   #topic[References and data]
   #small([

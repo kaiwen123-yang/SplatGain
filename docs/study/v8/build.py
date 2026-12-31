@@ -36,6 +36,8 @@ HEADINGS = ("Camera and surface competition", "What a conflicting ray", "Which o
             "When the optical order",
             "When can a message change",
             "What if the program receives",
+            "Do the camera gains survive",
+            "Which resource tests pass",
             "What the experiments establish")
 
 
@@ -47,7 +49,7 @@ def validate(raw,brief=False):
     import pymupdf
     doc = pymupdf.open(stream=raw,filetype="pdf")
     headings = BRIEF if brief else HEADINGS
-    assert len(doc)==len(headings)==(6 if brief else 36)
+    assert len(doc)==len(headings)==(6 if brief else 38)
     links=set()
     for i,(page,heading) in enumerate(zip(doc,headings,strict=True),1):
         text = " ".join(page.get_text().split())

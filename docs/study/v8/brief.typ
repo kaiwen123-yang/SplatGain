@@ -58,7 +58,7 @@
 ]
 #v(2pt)
 #cols[
-  *Abstract—*A robot can repair depth in one view while writing a false surface in another. We evaluate an RGB-D Gaussian mapper that lets camera motion, old surfaces and new geometry compete for the same rays. Across four TUM recordings, accuracy within 10 cm increases from 66.00% for retained-frame GOFusion to 83.37%. At a 20 mm evaluation grid, visible-surface F1 within 5 cm increases from 59.30% to 69.91%. Repeated false foreground falls on all four recordings, although one comparison reverses on a coarser grid. Seven paired workstation batches yield a ratio of median times of 12.43×. Peak GPU memory rises and SSIM falls. On six other recordings an earlier model gains depth accuracy but loses on appearance. We also test learned foreground edits. More thin profiles survive in all 15 development conditions, at the cost of more near errors. Ordinary attention remains a competitive control.
+  *Abstract—*A robot can repair depth in one view while writing a false surface in another. We evaluate an RGB-D Gaussian mapper that lets camera motion, old surfaces and new geometry compete for the same rays. Across four TUM recordings, accuracy within 10 cm increases from 66.00% for retained-frame GOFusion to 83.37%. At a 20 mm evaluation grid, visible-surface F1 within 5 cm increases from 59.30% to 69.91%. Repeated false foreground falls on all four recordings, although one comparison reverses on a coarser grid. Seven screened workstation batches give 12.43× by median times, with higher GPU memory and lower SSIM. A two-exposure update gives 8.65× in a later test and 4.19× by total time on singly launched recordings. On six other recordings an earlier model gains depth accuracy but loses on appearance. We also test learned foreground edits. More thin profiles survive in all 15 development conditions, at the cost of more near errors. Ordinary attention remains a competitive control.
 
   #sect[I. Introduction]
   When a robot maps a chair, a depth measurement can disagree with the map because the camera moved, a surface is misplaced, or a thin structure is missing. These explanations call for different changes. Moving the camera shifts all associated points. Thickening a leg can cover real free space. Keeping a weak foreground contribution can produce an apparent surface between two valid depths.
@@ -73,7 +73,7 @@
 ]
 #cols[
   #subhead[A. Contributions]
-  We give a bounded update for competing observations, test its camera and surface outputs separately, and evaluate delivered files from new views. Our comparisons use the same input schedule on each side. We also examine spatially deduplicated surfaces, errors persisting across observations, and centre-and-flank tests on narrow objects.
+  We test a bounded update for competing observations. We separate camera and surface changes and render the delivered maps from other views. Our comparisons use the same input schedule on each side. We also examine spatially deduplicated surfaces, errors persisting across observations, and centre-and-flank tests on narrow objects.
 ][
   #subhead[B. Scope]
   We distinguish performance of the complete mapper from the isolated contribution of its learned interaction. The primary system uses a fixed estimated trajectory after tracking. A separate study commits one motion per source camera. It carries its own reconstruction and cost. The evidence concerns map quality on a workstation.
@@ -230,7 +230,7 @@ In the ICL-NUIM living room #cit(14), optimal reference-based switching between 
   #subhead[B. Practical limits]
   In the earlier directional implementation, repeated false foreground at 20 mm increases from 3.55 to 3.67 per thousand. The reduction in Table III is specific to its maps. #evidence("color_surface_summary.csv","Earlier comparison")
 
-  A further eight-pair test gives each process one recording. With a two-exposure camera update we obtain 85.23% within 10 cm and 4.26× by total time. This shared-device workload includes repeated startup. No pair reaches 10×. A Jetson Orin NX still requires matched energy, latency, memory, thermal and backlog tests.
+  For the two-exposure update, #recent("clip_summary.csv","separate processes") give 4.19× on eight pairs without observed GPU overlap. The #recent("clock_summary.csv","four-recording batch") gives 8.65×. Of #recent("joint_summary.csv","57 screened comparisons"), none combines 10× with non-inferior mean quality, memory and storage. #recent("recording_sensitivity.csv","Omitting room") cuts the 2 cm gain over our original mapper from 1.326 to .015 points. Jetson tests remain open.
 
   #subhead[C. Conclusion]
   A faster mapper can recover more observed surface while leaving persistent false foreground, losing fine support, or degrading colour in another environment. Holding both the reader and input schedule fixed is necessary to identify the source of a gain. The contribution of the learned interaction remains a testable hypothesis.

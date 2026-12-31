@@ -7,7 +7,7 @@
 #let sans = "DejaVu Sans"
 #let roman = "Libertinus Serif"
 #let repo = "https://github.com/kaiwen123-yang/SplatGain"
-#let frame = "5c5e8e90f24e0c55125e55be26c8f0789a6a73de"
+#let frame = "434d90330f930f36904c8ef5d4e6a442a16afd2a"
 #let evidence(file,label) = link(repo+"/blob/"+frame+"/results/v8/"+file)[#label]
 #let recent(file,label) = link(repo+"/blob/"+frame+"/results/v9/"+file)[#label]
 #let reference(id,label) = link("https://arxiv.org/abs/"+id)[#label]
