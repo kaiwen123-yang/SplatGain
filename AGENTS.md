@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- v8 的 v8_check 已覆盖 polish，见第 39 节。推理复跑读 V8_REPLAY，NPZ 只对应 TUM 渲染监督联合 11 号，须先执行 v8_release_check。此文件不含物体、私人走廊或后续 shared 系列。
+
 - 第 38 节 shared_maps 需要先验 shared_fit 的 24 个模型。每个片段有 37 份图，原组与额外 24 次迭代都要从文件重读；同一相机共享量仅是模型内部修正。
 
 - 第 37 节 shared_fit 用按实际相机和点编号形成的图。piece、pose、surface、wrong 含义分开。先验按重复出现累积，8 步是近似，必须看解的残差和实图。

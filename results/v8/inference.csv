@@ -1,0 +1,2 @@
+model,seed,parameters,arrays,size,file,sha256,source,pretrain,scene_steps
+joint,11,42611050,100,170472342,SplatGain-v8-joint11.npz,606de19b752c01d2b1fce6c3fc03d0b79571ebfe4b461be8e42248f4619c9c82,868587a2b2adae0f54a91aa7a4eb3364a262d86bf0caee749ad44919b0a88493,1440,480

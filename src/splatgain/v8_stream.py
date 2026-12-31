@@ -108,11 +108,15 @@ def pipeline(folders, destination, native, weights, checksum, kind, mode, limit,
         if mode == "expose":
             from .v7_service import initialize
             initialize()
-        if digest(weights) != checksum:
-            raise ValueError("unexpected model")
         with torch.device("meta"):
             model = RenderedEditor(kind)
-        model.load_state_dict(torch.load(weights, weights_only=True, map_location="cpu", mmap=True), assign=True)
+        if weights.suffix == ".npz":
+            from .v8_weights import load_weights
+            load_weights(model, weights, checksum)
+        else:
+            if digest(weights) != checksum:
+                raise ValueError("unexpected model")
+            model.load_state_dict(torch.load(weights, weights_only=True, map_location="cpu", mmap=True), assign=True)
         if lean:
             for layer in model.modules():
                 if isinstance(layer, torch.nn.Linear):

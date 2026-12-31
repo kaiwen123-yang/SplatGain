@@ -127,9 +127,31 @@ def check_fit(name="fit"):
     report(rows, ("method",))
 
 
+def check_polish():
+    rows = table(HERE/"polish_quality.csv")
+    bands = table(HERE/"polish_bands.csv")
+    steps = ("24","96","288","768","2304")
+    terms = ("start",*("n"+s for s in steps))
+    arms = ("map","separate",*terms,*(x+"_mix_rgb" for x in terms))
+    starts = ("joint_11","pool_11","plain_11","outer_11")
+    cost = index(table(HERE/"polish_cost.csv"), "initial fold step", [starts,FOLDS,steps])
+    before = index(table(HERE/"rendered_panel.csv"), "scene arm")
+    assert (len(rows),len(bands))==(336,2352)
+    for start in starts:
+        full = check([v for v in rows if v["initial"]==start],
+                     [v for v in bands if v["initial"]==start],arms)
+        for n in FOLDS:
+            for k in (*GEO[:6],"sse"):
+                assert full[n,"x1","start_mix_rgb"][k]==before["lap"+n,start][k]
+            t=[float(cost[start,n,s]["fit_s"])for s in steps]
+            assert t==sorted(set(t))
+    print("checked",len(cost),"post-fit files and",len(rows),"readouts")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("enable assertions")
     audit()
     check_fit()
     check_fit("horizon")
+    check_polish()
