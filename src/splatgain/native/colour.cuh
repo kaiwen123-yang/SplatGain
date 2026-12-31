@@ -6,6 +6,10 @@
 namespace sg {
 constexpr int TILE=8, COLS=W/TILE, ROWS=H/TILE, AREA=COLS*ROWS, VIEWS=6;
 static_assert(W%TILE==0&&H%TILE==0);
+// A 640 x 480 view has 4,800 tiles. Sorting the original 12 region bits
+// aliases the last ones with the first ones, even in a one-image batch.
+constexpr int KEY_BITS=(VIEWS*AREA<=4096)?44:48;
+static_assert(VIEWS*AREA<=(1<<(KEY_BITS-32)));
 struct Projected {
     float x,y,depth,A,B,C;
     int4 cells;
@@ -13,10 +17,10 @@ struct Projected {
 
 // For two equal tangent scales the covariance is s^2 (I - .96 nn^T).
 // Evaluate its 2 x 2 projection directly. Integer coordinates refer to pixel centres.
-template<int Divisor=16>
+template<int Divisor=VARIANCE_DIVISOR>
 __global__ void footprint(const Gaussian *field,const Cam *poses,Projected *projected,
                           int *count,KMat K,int n,int total) {
-    static_assert(Divisor==16||Divisor==1,"unknown pixel variance");
+    static_assert(Divisor==16||Divisor==4||Divisor==1,"unknown pixel variance");
     int k=blockIdx.x*BLOCK+threadIdx.x;
     if(k>=total)return;
     const Gaussian &g=field[k%n];
@@ -132,11 +136,12 @@ __global__ void get_prior(const Gaussian *g,float3 *p,int n){
 }
 
 // Reuse the exact projection, clipping, radix ordering and binning for all ray objectives.
-template<int Divisor=16,class Begin,class Consumer,class End>
+template<int Divisor=VARIANCE_DIVISOR,class Begin,class Consumer,class End>
 inline void visit_views(Buffer<Gaussian> &field,const Cam *poses,int frames,KMat K,int steps,
                         Begin begin,Consumer consume,End finish){
     int n=static_cast<int>(field.count);
     // At most n * batch * AREA intersections, including worst-case huge projected splats.
+    ensure(n>0 && int64_t(n)*AREA<=INT_MAX,"field too large for the tile index");
     int batch=std::min({VIEWS,frames,INT_MAX/(n*AREA)});
     ensure(batch>=1,"field too large for the tile index");
     Buffer<Projected> proj(n*batch);
@@ -166,9 +171,9 @@ inline void visit_views(Buffer<Gaussian> &field,const Cam *poses,int frames,KMat
             }
             enumerate<<<blocks(points),BLOCK>>>(proj.ptr,offsets.ptr,key.ptr,index.ptr,n,points);
             size_t bytes=0;
-            CUDA(cub::DeviceRadixSort::SortPairs(nullptr,bytes,key.ptr,ordered.ptr,index.ptr,sorted.ptr,sz,0,44));
+            CUDA(cub::DeviceRadixSort::SortPairs(nullptr,bytes,key.ptr,ordered.ptr,index.ptr,sorted.ptr,sz,0,KEY_BITS));
             if(bytes>workspace.count)workspace.reset(bytes);
-            CUDA(cub::DeviceRadixSort::SortPairs(workspace.ptr,bytes,key.ptr,ordered.ptr,index.ptr,sorted.ptr,sz,0,44));
+            CUDA(cub::DeviceRadixSort::SortPairs(workspace.ptr,bytes,key.ptr,ordered.ptr,index.ptr,sorted.ptr,sz,0,KEY_BITS));
             ranges.zero();
             segments<<<blocks(sz),BLOCK>>>(ordered.ptr,sz,ranges.ptr);
             consume(proj.ptr,sorted.ptr,ranges.ptr,start,m);

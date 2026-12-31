@@ -27,7 +27,7 @@ HD float radial_response(const Projected &p,int x,int y){
     // Log width scales only the physical covariance, not the additive pixel floor.
     float dx=x-p.x,dy=y-p.y;
     float rx=p.A*dx+p.B*dy,ry=p.B*dx+p.C*dy;
-    return fmaxf(0.f,dx*rx+dy*ry-(.09f/16.f)*(square(rx)+square(ry)));
+    return fmaxf(0.f,dx*rx+dy*ry-(.09f/VARIANCE_DIVISOR)*(square(rx)+square(ry)));
 }
 
 HD float3 local_step(const Optical& o,int mask,float rate){

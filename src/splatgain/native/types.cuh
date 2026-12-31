@@ -11,7 +11,14 @@
 #include <vector>
 
 namespace sg {
-constexpr int W=160, H=120, PIXELS=W*H, MAX_VIEWS=48, BLOCK=128;
+#ifdef SG_GRID_WIDTH
+static_assert(SG_GRID_WIDTH==160 || SG_GRID_WIDTH==320 || SG_GRID_WIDTH==640);
+constexpr int W=SG_GRID_WIDTH;
+#else
+constexpr int W=160;
+#endif
+constexpr int H=(3*W)/4, PIXELS=W*H, MAX_VIEWS=48, BLOCK=128;
+constexpr int VARIANCE_DIVISOR=(640/W)*(640/W);
 struct KMat { float fx=131.25f,fy=131.25f,cx=79.625f,cy=59.625f; };
 struct Cam {
     float a[9];
