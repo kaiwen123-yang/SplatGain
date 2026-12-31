@@ -60,10 +60,10 @@ def observe(x, t, k, z, rgb, labels, count=8):
                       (support * diff).sum(1, keepdim=True) / denom], dim=1)
 
 
-def evidence(g, t, k, z, rgb, labels, count=8):
+def evidence(g, t, k, z, rgb, labels, count=8, *, max_rows=32768):
     assert g.ndim == 2 and g.shape[1] == 14 and labels.numel() == len(t) == len(z) == len(rgb)
     assert torch.bincount(labels.long(), minlength=2).min() >= count
-    block = min(32768, max(256, 2_000_000 // len(t)))
+    block = min(max_rows, max(256, 2_000_000 // len(t)))
     out = torch.cat([observe(v, t, k, z, rgb, labels, count) for v in g[:, :3].split(block)])
     assert out.shape == (len(g), 14) and torch.isfinite(out).all()
     assert torch.equal(out[:, 9:12].sum(1), out[:, 12])

@@ -10,7 +10,7 @@ import time
 from .v7_stream import prep, digest
 
 
-def infer_pair(src, dest, model, limit, cap, policy, width):
+def infer_pair(src, dest, model, limit, cap, policy, width, lean=False, ratio=1.65):
     import numpy as np
     import torch
     from .v7_service import unpack_stream
@@ -42,20 +42,31 @@ def infer_pair(src, dest, model, limit, cap, policy, width):
     mm = torch.where((raw >= 1500) & (raw <= 40000), (raw * .2).round(), 0.).int()
     labels = tensor(np.arange(len(t)) >= len(t)//2, torch.long)
     old = tensor(unpack((dest/"seed.sg16").read_bytes()))
-    new = proposals(t, k, mm, rgb, int(1.65*len(old)))
+    new = proposals(t, k, mm, rgb, int(ratio*len(old)))
     ready = stamp()
-    evidence_all = evidence(torch.cat([old, new]), t, k, mm, rgb, labels, count=min(8, len(t)//2))
-    views = stamp()
-    ea, eb = evidence_all.split((len(old),len(new)))
-    features = pack(old, new, ea, eb, t, k, mm, rgb, cap=cap, tile=4 if width == 160 else 8)
+    tile = 4 if width == 160 else 8
+    if lean:
+        from .v8_sparse import attach
+        del raw
+        features = pack(old, new, None, None, t, k, mm, rgb, cap=cap, tile=tile)
+        views = stamp()
+        attach((old, new), features, t, k, mm, rgb, labels)
+        if policy == "learned":
+            del rgb, mm
+        torch.cuda.empty_cache()
+    else:
+        evidence_all = evidence(torch.cat([old, new]), t, k, mm, rgb, labels, count=min(8, len(t)//2))
+        views = stamp()
+        ea, eb = evidence_all.split((len(old),len(new)))
+        features = pack(old, new, ea, eb, t, k, mm, rgb, cap=cap, tile=tile)
     arranged = stamp()
     with torch.no_grad():
-        output, _, _ = model((old, new), features)
+        output, _, _ = model((old, new), features, chunk=12 if lean else 144)
     learned = stamp()
     if policy == "expose":
         from .v8_exposure import gather, revise
         ids = tensor(np.linspace(0, len(t)-1, min(32, len(t))).round().astype(int), torch.long)
-        impact, _ = gather(output, t, k, mm, rgb, ids)
+        impact, _ = gather(output, t, k, mm, rgb, ids, batch=1 if lean else 4)
         output[1] = revise(output[1], impact, "combined")
     adjusted = stamp()
     # Deployment quantizes once, after the update, using the new field bounds.
@@ -67,16 +78,18 @@ def infer_pair(src, dest, model, limit, cap, policy, width):
         stream.write(second)
     receipt = dict(frames=n, detail=len(t), width=width, total_old=len(old), total_new=len(new), groups=len(features["x"]),
                    size=file.stat().st_size, field=digest(file), inputs_s=ready-start,
-                   support_s=views-ready, pairing_s=arranged-views, solver_s=learned-arranged,
+                   support_s=arranged-views if lean else views-ready,
+                   pairing_s=views-ready if lean else arranged-views, solver_s=learned-arranged,
                    correction_s=adjusted-learned, pack_s=time.perf_counter()-adjusted)
     return receipt
 
 
-def pipeline(folders, destination, native, weights, checksum, kind, mode, limit, cap, threads, width):
+def pipeline(folders, destination, native, weights, checksum, kind, mode, limit, cap, threads, width,
+             lean=False, ratio=1.65):
     os.umask(0o077)
     if not folders or len(set(folders)) != len(folders):
         raise ValueError("expected distinct RGB-D sequences")
-    if limit < 0 or (0 < limit < 8) or cap < 0:
+    if limit < 0 or (0 < limit < 8) or cap < 0 or not .1 <= ratio <= 3.:
         raise ValueError("invalid view or group limit")
     for f in folders:
         if not all((f/p).is_file() for p in ("rgb.txt", "depth.txt")):
@@ -100,6 +113,10 @@ def pipeline(folders, destination, native, weights, checksum, kind, mode, limit,
         with torch.device("meta"):
             model = RenderedEditor(kind)
         model.load_state_dict(torch.load(weights, weights_only=True, map_location="cpu", mmap=True), assign=True)
+        if lean:
+            for layer in model.modules():
+                if isinstance(layer, torch.nn.Linear):
+                    layer.bfloat16()
         model.cuda().eval()
         torch.cuda.synchronize()
         load_s = time.perf_counter()-tic
@@ -107,7 +124,9 @@ def pipeline(folders, destination, native, weights, checksum, kind, mode, limit,
             path, data = j.result()
             dest = destination/f"{i:04d}"
             begin = time.perf_counter()
-            result = infer_pair(path, dest, model, limit, cap, mode, width)
+            result = infer_pair(path, dest, model, limit, cap, mode, width, lean, ratio)
+            if lean:
+                torch.cuda.empty_cache()
             assert data["writes"] == data["scheduled"] == result["frames"]
             row = dict(index=i, **data, **result, mapping_s=time.perf_counter()-begin,
                        ready_s=time.perf_counter()-tic)
@@ -115,6 +134,7 @@ def pipeline(folders, destination, native, weights, checksum, kind, mode, limit,
             records.append(row)
     summary = dict(records=records, load_s=load_s, model=checksum, kind=kind, mode=mode,
                    tracker=digest(native/"track"), seed=digest(native/"seed.so"), limit=limit, cap=cap,
+                   lean=lean, ratio=ratio,
                    allocated=torch.cuda.max_memory_allocated(), reserved=torch.cuda.max_memory_reserved())
     (destination/"session.json").write_text(json.dumps(summary, allow_nan=False))
 
@@ -132,8 +152,11 @@ def main():
     parser.add_argument("--cap", type=int, default=0)
     parser.add_argument("--threads", type=int, default=20)
     parser.add_argument("--width", type=int, choices=(160,640), default=640)
+    parser.add_argument("--lean", action="store_true")
+    parser.add_argument("--ratio", type=float, default=1.65)
     p = parser.parse_args()
-    pipeline(p.input, p.destination, p.native, p.weights, p.sha256, p.kind, p.mode, p.limit, p.cap, p.threads, p.width)
+    pipeline(p.input, p.destination, p.native, p.weights, p.sha256, p.kind, p.mode,
+             p.limit, p.cap, p.threads, p.width, p.lean, p.ratio)
 
 
 if __name__ == "__main__":

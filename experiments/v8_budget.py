@@ -11,6 +11,7 @@ from experiments.v7_service_clock import profile, TRACKER, SEED
 
 V7 = Path(os.environ["SG_V7"])
 OUT = ROOT/"budget"
+RESULT = "budget"
 TUM = cold.TUM
 MODES = {"coarse": (160, 0, 4, "learned"), "short": (640, 24, 12, "expose"),
          "all": (640, 0, 0, "learned")}
@@ -135,7 +136,7 @@ def measure():
                 entries += rows
     finally:
         nv.nvmlShutdown()
-    save("budget",entries)
+    save(RESULT,entries)
 
 
 def score(s):
@@ -148,7 +149,7 @@ def score(s):
     from experiments.v3h_render import scene
     with torch.inference_mode():
         fields = [r for r in maps(s,False) if r[0] in ("compact","separate")]
-        for row in read(ROOT/"results/budget.csv"):
+        for row in read(ROOT/f"results/{RESULT}.csv"):
             if row["scene"] != s:
                 continue
             a = row["arm"]
@@ -159,7 +160,7 @@ def score(s):
         rows = panel(s,fields)
         assert len(rows) == len(ORDER)*len(REPS)+2
         validate(s,rows)
-        save("budget_score_"+s,rows)
+        save(RESULT+"_score_"+s,rows)
 
 
 def launch():

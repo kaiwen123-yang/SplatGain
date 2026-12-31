@@ -73,7 +73,10 @@ def pack(g0, g1, e0, e1, t, k, z, rgb, *, tile=8, cap=0):
     """A group contains rays from the same camera. Padded rays are never introduced."""
     n, h, w = z.shape
     fx, fy, cx, cy = k
-    f0, f1 = descriptor(g0, e0), descriptor(g1, e1)
+    if (e0 is None) != (e1 is None):
+        raise ValueError("defer either both evidence streams or neither")
+    if e0 is not None:
+        f0, f1 = descriptor(g0, e0), descriptor(g1, e1)
     bundles = []
     gen = torch.Generator(device=z.device).manual_seed(529)
     for i in range(n):
@@ -101,9 +104,10 @@ def pack(g0, g1, e0, e1, t, k, z, rgb, *, tile=8, cap=0):
         # The normal satisfies n dot ray = 1. The twist uses 4 cm and .02 rad units.
         normal = torch.cat([slope, 1. - (slope*ray[:, :2]).sum(1, keepdim=True)], 1)
         jac = torch.cat([normal*.04, torch.linalg.cross(ray*d0[:, None], normal)*.02], 1)/.06
-        f = torch.cat([f0[a], f1[b], d0[:, None]/4., col,
-                       (p[a, :2]-q[b, :2])/tile, slope*.5], 1)
-        assert f.shape[1] == WIDTH
+        f = torch.cat([d0[:, None]/4., col, (p[a, :2]-q[b, :2])/tile, slope*.5], 1)
+        if e0 is not None:
+            f = torch.cat([f0[a], f1[b], f], 1)
+            assert f.shape[1] == WIDTH
         bundle = dict(x=f, r=((obs-d0)/.06).clamp(-10, 10), j=jac,
                       b=((d1-d0)/.06).clamp(-10, 10), ids=torch.stack([a, b], 1),
                       direction=ray @ t[i, :3, :3].T, camera=torch.full_like(a, i))
