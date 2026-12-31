@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- 办公室 424 份文件清单在 v9_office_seal 生成。V9_OFFICE.md 及登记的程序保持原样，结果更新到 V9.md 和单独的结果页。
+
 - v9 12 份权重公开并逐件验算。办公室的主项与扩展组见[预登记](docs/V9_OFFICE.md)，须等全体地图和程序清单发布回读后再开封。
 
 - v9_clock 主对照是 profile 对 GOFusion，ahead 是本轮 profile 提前准备，和第 140 节的 v8 ahead 含义不同。初始与修正后相机摘要分列。

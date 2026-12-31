@@ -139,6 +139,9 @@ def check(root,name,group,full):
             assert v["kind"]==f.parent.parent.name
             pairs=(("model.pt","net"),("optimizer.pt","optimizer"))if "optimizer"in v else (
                 ("net.pt","net"),("state.pt","state"))
+            if name=="v9_partition_train":
+                # The optimizer, RNGs and step are stored together in this family.
+                pairs=(("model.pt","net"),("state.pt","optimizer"))
             for key,col in pairs:
                 assert outputs[(f.parent/key).relative_to(root).as_posix()]==v[col]
             models+=1
