@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- 第 32 节 contact_maps 的 separate 是 outline24_near，8 个片段共 240 张新图，wide 有更高覆盖与运算。先查 contact_fit、contact_maps 实际回执。
+
 - 第 31 节 contact_fit 18 份训练从随机初始化开始，不能与 TUM 的 ray_learn 或 refit 混看。监督三点按方向，实图按中心去重，候选覆盖先查 contact_data。
 
 - 第 30 节 contact_data 的 20 个训练物体才有监督。内部四物体和原四段只读写入，均不属于新正式留出。方向归一是可选控制，早期算子未改默认。
