@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- [影片及逐帧计数](docs/V9_OFFICE_RESULTS.md)用 2 cm 色标，另列 10 cm 命中。v9_movie_check 复核 232 对同视角条件。
+
 - v9_office_movie 重画的是已冻结办公室 mass 与 GOFusion。颜色和深度的展示都还原原始图行序，数值保持原投影约定。不混用旧 TUM 影片。
 
 - 新办公室结果已冻结，按 [正式读回](docs/V9_OFFICE_RESULTS.md)运行 v9_office_account --check。早先 v9_office_check 不带 --sealed 会依原设计拦一处相差 1 的边界，勿覆盖原表。
