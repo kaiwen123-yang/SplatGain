@@ -64,12 +64,7 @@ def field(s,w,identity_only=False):
 
 
 @torch.inference_mode()
-def learn(s,w,publish=True,prefix=None):
-    init()
-    (t,c,z,k),pair,identity=field(s,w)
-    if prefix:
-        assert not publish
-        t,c,z=t[:prefix],c[:prefix],z[:prefix]
+def estimate(pair,t,c,z,k):
     n,h,w=z.shape
     assert tuple(c.shape)==(n,h,w,3)
     stats=torch.zeros((4,op.CELLS,4),device="cuda",dtype=torch.double)
@@ -89,6 +84,18 @@ def learn(s,w,publish=True,prefix=None):
     assert tuple(learned)==op.MODES
     torch.cuda.synchronize()
     elapsed=time.perf_counter()-tick
+    return learned,stats,elapsed
+
+
+@torch.inference_mode()
+def learn(s,w,publish=True,prefix=None):
+    init()
+    (t,c,z,k),pair,identity=field(s,w)
+    if prefix:
+        assert not publish
+        t,c,z=t[:prefix],c[:prefix],z[:prefix]
+    n,h,w=z.shape
+    learned,stats,elapsed=estimate(pair,t,c,z,k)
     unseen=stats[1]+stats[2]
     rows=[]
     path=HOME/f"{s}_{w}"

@@ -112,20 +112,8 @@ def constructor(t,c,z,k,w,delta,lib):
 
 
 @torch.no_grad()
-def build(args,w,delta,publish=True,lib=None,prefix=None):
-    assert (args,w,delta)in TASKS
-    if publish:
-        assert lib is None and prefix is None
-    init()
-    verify()
-    t,c,z,k=get_inputs(args,w)
-    if prefix:
-        t,c,z=t[:prefix],c[:prefix],z[:prefix]
-    start,t,identity=constructor(t,c,z,k,w,delta,lib or binary(w))
-    if not prefix:
-        source=(baseline.DEST/key(*args) if w==160 else HOME/"high"/key(*args,str(w)))
-        info=json.loads((source/"receipt.json").read_text())
-        assert identity==info["sensor"] and info["report"]["valid"]==1
+def bundle(start,t,c,z,k):
+    """Same guard, colour, neural edit and directional fit for each calibrated stream."""
     guarded,p=condition(start,c,z,k,t,NATIVE/"guard.so",threads=3)
     fields=tuple(gpu(decode(g)) for g in guarded)
     colours=transport(fields,gpu(t),k,gpu(z.astype("f")*.2),gpu(c,torch.uint8),NATIVE/"adjoint.so",
@@ -144,6 +132,25 @@ def build(args,w,delta,publish=True,lib=None,prefix=None):
     after,_=read_colour(directional)
     before=parts(field)
     assert all(np.array_equal(v[:,:11],q[:,:11])for v,q in zip(before,after,strict=True))
+    return (base,field,directional),before,p,net
+
+
+@torch.no_grad()
+def build(args,w,delta,publish=True,lib=None,prefix=None):
+    assert (args,w,delta)in TASKS
+    if publish:
+        assert lib is None and prefix is None
+    init()
+    verify()
+    t,c,z,k=get_inputs(args,w)
+    if prefix:
+        t,c,z=t[:prefix],c[:prefix],z[:prefix]
+    start,t,identity=constructor(t,c,z,k,w,delta,lib or binary(w))
+    if not prefix:
+        source=(baseline.DEST/key(*args) if w==160 else HOME/"high"/key(*args,str(w)))
+        info=json.loads((source/"receipt.json").read_text())
+        assert identity==info["sensor"] and info["report"]["valid"]==1
+    (base,field,directional),before,p,net=bundle(start,t,c,z,k)
     rows=[]
     index=[]
     tag=title(args,w,delta)
