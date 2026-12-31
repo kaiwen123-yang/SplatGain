@@ -18,7 +18,7 @@ v8_icl_strong_check v8_reflow_check v8_grid_check v8_read_cost_check v8_composit
 v8_real_grid_check v8_layers_check v8_support_check v8_contrast_check v8_context_clock_check
 v8_address_check v8_prefetch_clock_check v9_witness_check v9_shifts_check v9_repose_check v9_strips_check
 v9_peaks_check v9_motion_check v9_surface_check v9_partition_maps_check v9_office_account
-v9_trim_check v9_movie_panels v9_certificate_check v9_joint_outcomes v8_report""".split()
+v9_trim_check v9_movie_panels v9_certificate_check v9_joint_outcomes v9_recording_sensitivity v8_report""".split()
 
 
 def programs(all_history=False,online=False):
