@@ -38,7 +38,7 @@ footer{background:#e2e9e6;padding:25px 6vw 48px;color:#445f67;font-size:13px}.fo
 </style>
 </head>
 <body><header><div>
-<nav><strong>SPLATGAIN　/　V8</strong><a href="#cost">原始交付</a><a href="#corridor">真实重访</a><a href="#object">物体细节</a><a href="#ablate">模型归因</a><a href="#pictures">实图</a><a href="#files">复核</a></nav>
+<nav><strong>SPLATGAIN　/　V8</strong><a href="#cost">原始交付</a><a href="#corridor">真实重访</a><a href="#object">物体细节</a><a href="#ablate">模型归因</a><a href="#retained">22 段对照</a><a href="#pictures">实图</a><a href="#files">复核</a></nav>
 <div class="hero"><div><div class="tag">RGB-D　·　3D GAUSSIAN SPLATTING　/　研究工作稿</div>
 <h1>机器人再次经过这里，<br>哪些表面真的画对了？</h1>
 <p class="intro">同一条射线的误差可能来自相机、已有高斯或缺失的物体。我们让它们竞争同一份解释，再把每个决定写进文件，用另外的视角读回。这里把速度、细结构和真实重访分别核算。</p>
@@ -46,7 +46,7 @@ footer{background:#e2e9e6;padding:25px 6vw 48px;color:#445f67;font-size:13px}.fo
 <figure><img alt="真实桌面参考、两个系统的渲染和误差图" src="figures/gain.png"><figcaption>desk2 第 15 个评分视角。第一排从左至右为参考、GOFusion、SplatGain。<a href="#pictures">查看负例与色标</a></figcaption></figure></div></div></header>
 <main>
 <div class="claims">
-<article><div class="tag">01　/　联合更新</div><b>改对位置很重要</b><p>在物体上打乱修改位置会明显退步。关掉成对偏置或换成普通注意力，许多终图差别很小。</p></article>
+<article><div class="tag">01　/　联合更新</div><b>19 / 22 段改善</b><p>同一份保护后的出发图，10 cm 平均增加 0.643 个百分点。换成普通注意力也能达到相近结果。</p></article>
 <article><div class="tag">02　/　完整工作站批次</div><b>11.13 倍　·　85.20%</b><p>四段 TUM，all 相对全留外部。10 cm 命中更高，但显存、输入分辨率和过近仍有代价。</p></article>
 <article><div class="tag">03　/　重访与薄面</div><b>38.25%　·　固定相机</b><p>私人走廊的一种离线写图需要 2,304 步。物体轮廓验证另见下方。两者没有沿用左侧速度。</p></article>
 </div>
@@ -84,6 +84,12 @@ footer{background:#e2e9e6;padding:25px 6vw 48px;color:#445f67;font-size:13px}.fo
 <div class="scroll"><div class="chart" id="delta"></div></div><div id="effects" class="scroll"></div>
 <p id="caveat" class="note"></p><div class="footlinks"><a href="sensitivity.csv">全部去除结果</a><a href="ray_panel.csv">点级监督终图</a><a href="rendered_panel.csv">渲染监督终图</a><a href="../../docs/V7_HELD.md">此前正式留出</a></div></div>
 </section>
+<section id="retained"><div class="tag">04 B　/　相同的保护起点</div><h2>把已能修好的部分交给几何规则，网络还贡献多少？</h2>
+<p class="sub">22 个公开开发段使用相同的自由空间保护和一次写入侧修色。比较有方向的受限更新 odds 与指定对照。点开对照，可以看到训练适配、成对项、外置解和原始紧凑地图各自改变了哪些片段。单场地走廊另算。</p>
+<div class="box"><div class="controls"><label>对照<select id="rival"></select></label><label>指标<select id="measure"></select></label></div>
+<div id="protectednote" class="stat"></div><div class="scroll"><div class="chart" id="protectedchart"></div></div>
+<div class="scroll" id="protectedtable"></div><p class="note">柱长是 odds 相对所选对照的差异。向右为改进，向左为退步。每段先合并 3 个种子，公开段等权，走廊按三折有效像素合计几何与 PSNR，SSIM 和 LPIPS 按图数合并。原 compact 仅为历史对照。过近下降同时可能出现过远上升。</p>
+<div class="footlinks"><a href="residual_score.csv">全部读图</a><a href="protected_effects.csv">去一段与分域</a><a href="residual_fit.csv">训练终点</a><a href="residual_write.csv">动作与求解精度</a><a href="isolate_score.csv">保护前后的同源比较</a></div></div></section>
 <section id="pictures"><div class="tag">05　/　同一时钟的真实画面</div><h2>从桌面的修复看到窗框的损失</h2>
 <p class="sub">第一轮 81 个视角有 77 个净改善、4 个净损伤。按净增数除以有效读数选择极值，再取每段的下中位数。这里不按肉眼挑图。</p>
 <div class="box"><div id="gallery" class="controls"></div><div class="case">
@@ -173,6 +179,29 @@ function delta(){
  table('effects',['对手','全体均值差','胜 / 负','去一片段最小','最大','去一类最小','最大'],rows.map(r=>[dict[r.opponent],sign(r.mean,6),r.wins+' / '+r.losses,sign(r.omit_min,6),sign(r.omit_max,6),sign(r.drop_domain_min,6),sign(r.drop_domain_max,6)]));
  $('caveat').textContent='圆点为联合减对手的均值，线段是去一片段范围，绿色方向有利。当前单位为'+($('metric').value==='psnr'?' dB。':'百分点。')+(rows[0].lower?'过近越低越好。':'数值越高越好。')+'每个种子在同一组相机和候选上配对。';
 }
+const alternatives={separate:'保护后不再编辑',prior_joint:'旧联合权重',plain:'普通注意力',outer:'外置求解',pool:'同起点池化',pool_native:'池化权重起步',joint:'仅收紧端点',quadratic:'原二次求解',unprotected:'取消训练损伤项',compact:'原紧凑单图'};
+opts('rival',Object.entries(alternatives));
+opts('measure',headers.map((h,i)=>[String(i),h]));
+function compareProtected(){
+ const k=Number($('measure').value),a=$('rival').value,t=db.protected;
+ const entries=Object.entries(t.scenes), direction=[2,3,4,7].includes(k)?-1:1;
+ const score=entries.map(([s,q])=>[s,(q.odds[k]-q[a][k])*direction]);
+ const avg=v=>v.reduce((s,x)=>s+x,0)/v.length;
+ const dx=score.map(q=>q[1]),p=k<5?' 个百分点':(k===5?' dB':'');
+ const m=Math.max(...dx.map(Math.abs),.00000001), scale=300/m;
+ const trim=dx.map((v,i)=>avg(dx.filter((q,j)=>j!==i)));
+ const d=m<.02?6:4;
+ $('protectednote').innerHTML='<b>'+headers[k]+'　净改善 '+sign(avg(dx),d)+p+'</b>　'+dx.filter(x=>x>0).length+' 段改善，'+dx.filter(x=>x<0).length+' 段退步。去掉任一段后的净改善均值范围 '+sign(Math.min(...trim),d)+' 至 '+sign(Math.max(...trim),d)+'。';
+ let chart=label(260,20,'退步','middle','#a34229')+label(880,20,'改进','middle','#006d61')+label(570,20,'0')+line(570,32,570,575,'#6c8187');
+ score.forEach(([s,v],i)=>{
+  const y=44+i*24,dv=v*scale,color=v>=0?'#16776a':'#ab5031';
+  if(i%2===0)chart+='<rect x="0" y="'+(y-16)+'" width="980" height="23" fill="#cbdada" opacity=".14"/>';
+  chart+=label(5,y,s,'start','#173541')+'<rect x="'+(570+Math.min(0,dv))+'" y="'+(y-12)+'" height="13" width="'+Math.abs(dv)+'" rx="2" fill="'+color+'"/>'+label(570+dv+(v>=0?7:-7),y,sign(v,d),v>=0?'start':'end',color,13);
+ });
+ $('protectedchart').innerHTML=svg(980,580,chart);
+ const view=(msg,q)=>[msg,...q.map((x,i)=>fmt(x,i>4?5:4))];
+ table('protectedtable',['范围与方法',...headers],[...['odds',a].map(m=>view('公开 · '+(alternatives[m]||m),headers.map((_,j)=>avg(entries.map(([s,q])=>q[m][j]))))),...['odds',a].map(m=>view('走廊 · '+(alternatives[m]||m),t.revisit[m]))],0);
+}
 let chosen='gain';
 function gallery(){
  const t=db.cases.find(r=>r.label===chosen);
@@ -188,7 +217,7 @@ function gallery(){
  $('viewbars').innerHTML=svg(990,224,p);
 }
 opts('objectarm',Object.entries(arms));$('objectarm').value='joint_11__plain4';
-for(const [ids,fun]of [[['budget','quiet'],clock],[['cam','family'],corridor],[['cohort'],cohort],[['site','objectarm'],object],[['model','metric'],delta]]){
+for(const [ids,fun]of [[['budget','quiet'],clock],[['cam','family'],corridor],[['cohort'],cohort],[['site','objectarm'],object],[['model','metric'],delta],[['rival','measure'],compareProtected]]){
  for(const id of ids)$(id).addEventListener('change',fun);fun()
 }
 gallery();

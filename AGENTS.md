@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- [第 65 节](docs/V8.md)含 1,300 张实际对照和[22 段交互](results/v8/index.html#retained)。保护后对原地不动有增益，普通注意力可复现。走廊有 48 个组次的一阶残差过大，3 px 严格物体未解。
+
 - [第 64 节](docs/V8.md)的 deployment 只在 residual_maps、训练和构造成功后执行。检查 odds、outer、none 与 go 的本次实图及容器负载。原生缓冲节约只属子程序。
 
 - 第 62 至 63 节新增 compact_seed 的可选原生构造。peak_allocated 只计初图显存缓冲，不代替 NVML 进程树峰值。保留旧版生成和重放方式。

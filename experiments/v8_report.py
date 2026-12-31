@@ -110,10 +110,23 @@ def attribution():
     return a
 
 
+def protected():
+    from experiments.v8_residual_check import audit,SEEDS,label,revisit,domain
+    data,_,_,scenes=audit()
+    methods=("odds","separate","prior_joint","plain","outer","pool","pool_native","joint",
+             "quadratic","unprotected","compact")
+    public=sorted((s for s in scenes if domain(s)!="corridor"),key=lambda s:(domain(s),s))
+    def line(s,m):
+        rows=[data[s,label(m,n)]if s else revisit(data,label(m,n))for n in SEEDS]
+        return [round(mean(float(x[k])for x in rows),9)for k in STANDARD]
+    sets={s:{m:line(s,m)for m in methods}for s in public}
+    return dict(scenes=sets,domains={s:domain(s)for s in public},revisit={m:line(None,m)for m in methods})
+
+
 def collect():
     examples = verify_examples()
     clocks={name:costs(name,tags)for name,tags in zip(TESTS,ACTORS,strict=True)}
-    return dict(timing=clocks, panels={name:summarize(rows)for name,rows in clocks.items()},
+    return dict(protected=protected(),timing=clocks, panels={name:summarize(rows)for name,rows in clocks.items()},
                 allpanels={name:summarize(rows,False)for name,rows in clocks.items()},
                 actors=attribution(),corridor=corridor(),objects=objects(),
                 cases=[{k:(x if k in ("label","scene") else int(x)) for k,x in r.items() if k!="sha256"}
