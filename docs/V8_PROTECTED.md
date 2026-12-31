@@ -1,6 +1,6 @@
 # SplatGain v8　保护后的联合更新复跑
 
-[实验说明](V8.md) · [模型清单](../results/v8/protected_inference.csv) · [两次原始输入](../results/v8/protected_replay.csv) · [重新评分](../results/v8/protected_read.csv) · [早一版 joint 11](V8_REPLAY.md)
+[预发布页](https://github.com/kaiwen123-yang/SplatGain/releases/tag/iros-v8-protected-20261231) · [下载 odds 11](https://github.com/kaiwen123-yang/SplatGain/releases/download/iros-v8-protected-20261231/SplatGain-v8-odds11.npz) · [实验说明](V8.md) · [模型清单](../results/v8/protected_inference.csv) · [两次原始输入](../results/v8/protected_replay.csv) · [重新评分](../results/v8/protected_read.csv) · [早一版 joint 11](V8_REPLAY.md)
 
 此处为 odds 11。原有 joint 11 使用较早的结构和不同的写图顺序。请按各自页面选择权重和入口。两种模型都只使用 J. Sturm、N. Engelhard、F. Endres、W. Burgard 和 D. Cremers 的 [TUM RGB-D Benchmark](https://cvg.cit.tum.de/data/datasets/rgbd-dataset) 的三个训练序列，即 freiburg2_xyz、freiburg2_desk 和 freiburg3_long_office_household。原始数据见[论文](https://cvg.cit.tum.de/_media/spezial/bib/sturm12iros.pdf)，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 署名。训练使用抽样、调整分辨率、相机估计、从 RGB-D 构造高斯和监督信号。发布的网络不含图像、相机、地图、路径、训练状态或优化器。物体、ETH3D 和走廊没有进入该模型的训练。
 

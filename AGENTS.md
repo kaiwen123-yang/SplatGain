@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- [第 73 至 74 节](docs/V8.md)的同图数据含两个系统，不可单方面替换读法。film 使用 deployment 第 0 轮公开 81 视角。组 clock 与回放耗时分开。
+
 - 新的[保护后模型复跑](docs/V8_PROTECTED.md)为 odds 11，先看 protected_inference 和 protected_read。旧的 V8_REPLAY 使用 joint 11。两者不可互换。
 
 - 第 71 节 validation 是附加八对冷启动，用 deployment 的相同 11 号，不增加独立场景。先看两组各自争用，再比各自时间与地图。
