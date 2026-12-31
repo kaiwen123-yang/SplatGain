@@ -166,7 +166,32 @@ def collect():
                      ("group","condition","source","target","metric"))
     factor=numbers(read("factor_summary"),("group","condition","model"))
     assert (len(spatial),len(exchange),len(factor))==(68,80,220)
-    return dict(spatial=spatial,exchange=exchange,factor=factor,
+    # Keep historical series separate from later operations on the same scenes.
+    def select(name,columns):
+        pick=set(columns.split())
+        raw=read(name)
+        assert pick<=set(raw[0])
+        return numbers([{k:v for k,v in r.items()if k in pick}for r in raw],
+             ("group","arm","width","reader","method","spacing","model","target","seed","scene","mm","condition","stage"))
+    latest=dict(
+        clocks=select("color_summary","group target arm pairs seconds speed over10 mib host_mib bytes gpu_j all_pass ok10_pct ok2_pct close_pct miss_pct distant_pct psnr ssim lpips"),
+        figures=select("color_surface_summary","group arm mm method precision5 recall5 f5 f2 recall2 far_front_per_k"),
+        playback=select("read_summary","target arm group pairs after_init_ms repeat_median_ms repeat_p95_ms"),
+        grid=select("grid_summary","group width reader spacing model points bytes ok10 ok2 close miss r3_pct r7_pct psnr ssim lpips"),
+        real=select("real_grid_summary","group width reader arm segments mean_bytes mean_points ok10 ok2 close miss r3 r7 psnr ssim lpips"),
+        limit=select("layer_summary","group width arm reader ok10 ok2 close miss r3 r7 either2 either10 r3_centre r3_all3 r3_possible r7_possible"),
+        light=select("unranged_summary","group width arm psnr known_psnr ssim lpips"),
+        edits=select("support_field_summary","group width reader arm ok10 ok2 close miss r3 r7 psnr ssim lpips area"),
+        models=select("contrast_summary","group arm seed ok10_pct ok2_pct close_pct miss_pct r3 r7 psnr ssim lpips"),
+        attention=select("attention_summary","group stage rows avg_tv output_rel switched_pct"),
+        again=select("reflow_summary","group condition model ok10_pct ok2_pct close_pct miss_pct sparse10 sparse2 psnr ssim lpips"))
+    latest["effects"]=numbers(read("contrast_effect"),("group","reference","metric"))
+    latest["contact"]=numbers(read("address_contact"),("group","subset"))
+    latest["second"]=numbers(read("context_summary"),("group","target","arm"))
+    latest["times"]=numbers(read("context_pairs"),("arm","rep"))
+    latest["tangent"]=select("context_structure","scene arm group r3 r7 ok10_pct ok2_pct close_pct miss_pct psnr ssim lpips")
+    assert len(latest["contact"])==9 and len(latest["times"])==48
+    return dict(latest=latest,spatial=spatial,exchange=exchange,factor=factor,
                 depth=modes,transfer=prospective(),protected=protected(),timing=clocks,
                 panels={name:summarize(rows)for name,rows in clocks.items()},
                 allpanels={name:summarize(rows,False)for name,rows in clocks.items()},

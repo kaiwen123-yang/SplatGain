@@ -35,24 +35,90 @@ footer{background:#e2e9e6;padding:25px 6vw 48px;color:#445f67;font-size:13px}.fo
 @media print{body{background:white}header,footer{background:white;color:var(--ink)}nav,.controls{display:none}.hero figcaption,.intro,header .tag{color:var(--ink)}.box,.claims article{box-shadow:none}main{width:100%}section{break-before:page}.row{grid-template-columns:1fr}.scroll{overflow:visible}.scroll table{font-size:10px}td,th{padding:3px}.claims{margin-top:0}}
 .hero>*,.row>*,.claims>*,.controls>*{min-width:0}
 @media(max-width:850px){.hero,.row,.claims{grid-template-columns:minmax(0,1fr)}header .hero img{max-width:100%}.controls label{display:block;max-width:100%}label select{max-width:calc(100% - 10px)}.bb span{flex-basis:71px}.bb b{flex-basis:78px}}
+.numbers strong{overflow-wrap:anywhere}
+#learnfacts strong{font-size:clamp(15px,1.29vw,19px)}
+#limits h3,#transport h3{margin-top:22px}
+#funnel .bb span{flex-basis:90px}
+#funnel .bb:last-child .track i{background:var(--orange)!important}
 </style>
 </head>
 <body><header><div>
-<nav><strong>SPLATGAIN　/　V8</strong><a href="#cost">原始交付</a><a href="#readout">冻结读图</a><a href="#new">新六段</a><a href="#surface">三维表面</a><a href="#corridor">真实重访</a><a href="#object">物体细节</a><a href="#ablate">模型归因</a><a href="#retained">22 段对照</a><a href="#moving">相机贡献</a><a href="#pictures">实图</a><a href="#files">复核</a></nav>
-<div class="hero"><div><div class="tag">RGB-D　·　3D GAUSSIAN SPLATTING　/　研究工作稿</div>
+<nav><strong>SPLATGAIN　/　V8</strong><a href="#refitclock">整段复测</a><a href="#finalclock">方向版</a><a href="#grids">分辨率</a><a href="#limits">细结构</a><a href="#transport">新训练</a><a href="#cost">早期交付</a><a href="#readout">冻结读图</a><a href="#new">新六段</a><a href="#surface">三维表面</a><a href="#corridor">真实重访</a><a href="#object">物体细节</a><a href="#moving">相机贡献</a><a href="#pictures">实图</a><a href="#files">复核</a></nav>
+<div class="hero"><div><div class="tag">RGB-D　·　3DGS　/　研究工作稿</div>
 <h1>机器人再次经过这里，<br>哪些表面真的画对了？</h1>
 <p class="intro">同一条射线的误差可能来自相机、已有高斯或缺失的物体。我们让它们竞争同一份解释，再把每个决定写进文件，用另外的视角读回。这里把速度、细结构和真实重访分别核算。</p>
 <a href="https://github.com/kaiwen123-yang/SplatGain/releases/tag/iros-v8-protected-20261231">下载保护后模型 ↗</a>　<a href="https://github.com/kaiwen123-yang/SplatGain/releases/tag/iros-v8-film-20261231">查看 81 个视角的视频 ↗</a></div>
 <figure><img alt="真实桌面参考、两个系统的渲染和误差图" src="figures/matched_surface.png"><figcaption>部署组 desk2 第 15 个评分视角。第一排从左至右为参考、GOFusion、SplatGain。<a href="VIDEO.md">看同一段的反例与色标</a></figcaption></figure></div></div></header>
 <main>
 <div class="claims">
-<article><div class="tag">01　/　联合更新</div><b>19 / 22 段改善</b><p>同一份保护后的出发图，10 cm 平均增加 0.643 个百分点。换成普通注意力也能达到相近结果。</p></article>
-<article><div class="tag">02　/　完整工作站批次</div><b>12.89 倍　·　83.20%</b><p>同分辨率，八对补测中五对无 GPU 重叠。逐对 9.84 至 16.19 倍。显存峰值 964 对 1,004 MiB，CPU 负载不同。</p></article>
+<article><div class="tag">01　/　联合更新</div><b>差距小于 0.001 点</b><p>同输入续训 27 个网络。22 段的 10 cm 命中比普通注意力低 0.000468 个百分点，移除一段可以反向。</p></article>
+<article><div class="tag">02　/　完整工作站批次</div><b>8.88 倍　·　83.37%</b><p>改几何并重新着色的版本，五对中一对达到十倍。更早的方向颜色版中位数之比 10.44 倍。均有逐段反例。</p></article>
 <article><div class="tag">03　/　新六段首评</div><b>47.99% 对 33.02%</b><p>原期望读法六段的 10 cm 都高于外部。两段没有完整写入，三个外观指标的均值都退步。</p></article>
 </div>
-<section id="cost"><div class="tag">01　/　完整进程</div><h2>更快的完整批次，仍有资源代价</h2>
+<section id="refitclock"><div class="tag">第 137 节　/　改图后重估颜色</div>
+<h2>重画薄结构以后，能否仍然达到十倍？</h2>
+<p class="sub">每次都从原始观测重新跟踪与建图。每轮 418 帧写入，最后用未参加写入的 81 个视角查看。横条表示两种程序的整批制图时间，速度比只用同一轮的 GOFusion 作分子。相比方向颜色版，新方案要付出改形状和估计缺测颜色的成本。</p>
+<div class="box">
+<div class="controls"><label>交付方法 <select id="secondmodel"><option value="mass">椭圆和峰值 · 主项</option><option value="vector">原方向版 · 复跑</option><option value="context">仅加缺测颜色</option><option value="mild">四分之一支撑修正</option><option value="lean">椭圆与亮度方向</option></select></label>
+<label>轮次 <select id="secondgroup"><option value="paired">双方未见 GPU 重叠</option><option value="complete">六种程序均未见重叠</option><option value="all">全部批次</option></select></label></div>
+<div id="secondfacts" class="numbers"></div>
+<div class="row"><div><h3>交付时间中位数</h3><div id="secondbars"></div></div><div><h3>同一批次的峰值显存</h3><div id="secondmem"></div></div></div>
+<div id="secondtable" class="scroll"></div>
+<div class="controls"><label>同批质量分解 <select id="secondscene"><option value="all">四段均值</option><option value="1_desk">desk</option><option value="1_desk2">desk2</option><option value="1_xyz">xyz</option><option value="1_room">room</option></select></label></div>
+<div class="scroll" id="secondquality"></div>
+<p id="secondnote" class="stat"></p>
+<div class="footlinks"><a href="context_pairs.csv">48 个批次</a><a href="context_clock.csv">逐文件</a><a href="context_profiles.csv">全部分段</a><a href="context_structure.csv">薄结构</a></div>
+</div></section>
+<section id="finalclock"><div class="tag">工作站　/　方向颜色与真实交付</div><h2>从一批 RGB-D 到一张能重新打开的地图</h2>
+<p class="sub">第 106 节按同一批四段实测。每轮共 418 次写入，均用 81 个相机读回。选择一种表示，所有数字随实际交付文件一起切换。颜色方向版用每点 9 个额外字节表示三个通道，亮度版只用 3 个。</p>
+<div class="box">
+<div class="controls"><label>构图版本 <select id="spectrum"><option value="vector">方向颜色 · 主比较</option><option value="luma">亮度方向</option><option value="flat">仅常数重估</option><option value="odds">保护后直接写图</option></select></label>
+<label>制图配对 <select id="screener"><option value="paired">双方均未见 GPU 重叠</option><option value="complete">同轮所有程序均未见重叠</option><option value="all">全部批次</option></select></label></div>
+<div class="numbers" id="fastfacts"></div>
+<div class="row"><div><h3>制图时间中位数</h3><div id="deliverytime"></div></div><div><h3>热读一次 RGB 和深度到主存</h3><div id="playbacktime"></div></div></div>
+<div class="scroll" id="deliverytable"></div>
+<p id="playbacknote" class="stat"></p><p class="note">时间比取两组时间中位数相除。八项指两个深度容差、过近、过远、漏面、PSNR、SSIM 与 LPIPS。存储只含地图，峰值是进程树采样最大值。整卡能量不含主机。热读是制图之外的独立测试，两组耗时不能直接相加。未测 NX。</p>
+<div class="footlinks"><a href="color_clock.csv">制图时钟</a><a href="color_clock_score.csv">160 张文件</a><a href="color_surface_summary.csv">对应表面</a><a href="read_summary.csv">独立读图</a><a href="../../docs/V8_COLOR.md">原始录像复跑</a></div>
+</div></section>
+<section id="grids"><div class="tag">同输入　/　TUM 与 ICL-NUIM</div><h2>只看整体深度，可能错过最薄的物体</h2>
+<p class="sub">同一档宽度两侧使用同一批输入与相机。切换到分段射线时，两边都在渲染权重最大的深度段中估计物理交点。颜色保持不变。3 px 和 7 px 要求中间和两侧都命中，且两边的背景都比中心远至少约 10 cm。</p>
+<div class="box">
+<div class="controls"><label>输入来源 <select id="domain8"><option value="intact">合成客厅 · 八组</option><option value="clean">客厅 · 干净深度</option><option value="noise">客厅 · 带噪深度</option><option value="common">真实 fr1 · 固定三段</option><option value="paired">真实 fr1 · 本档可配对</option></select></label><label>输入宽度 <select id="width8"><option>640</option><option>320</option><option>160</option></select></label><label>共用读法 <select id="reader8"><option value="band_ray">分段射线</option><option value="expected">期望深度</option></select></label></div>
+<div class="row"><div><h3>10 cm 整体命中</h3><div id="wholebars"></div></div><div><h3>3 px 三点合格</h3><div id="thinbars"></div></div></div>
+<div class="scroll" id="gridtable"></div>
+<p class="stat" id="gridnote"></p>
+<p class="note">base 是神经更新前的图，odds 是保护后的网络结果。真实组的 mean 和 fit 另外存储未测距颜色。对照的两次记录先合到对应序列。真实 desk2 在 640 宽两轮均返回 77/78，保留失败。三档的同三段均为 desk、xyz 和 room。各图的 MB 不含权重和优化器。</p>
+<div class="footlinks"><a href="real_grid_read.csv">真实逐图</a><a href="grid_read.csv">合成逐图</a><a href="../../docs/V8_ICL.md">深度和姿态核验</a><a href="grid_balance.csv">异常求解</a></div>
+</div></section>
+<section id="limits"><div class="tag">结构诊断　/　支持面、缺色与细节</div><h2>没有候选的位置，选择器再准也无解</h2>
+<div class="box">
+<div class="controls"><label>场地 <select id="supportset"><option value="intact">客厅 · 全部八组</option><option value="clean">客厅 · 干净深度</option><option value="noise">客厅 · 带噪深度</option><option value="fr1">真实 fr1 · 四段</option><option value="corridor">私人走廊 · 三折</option></select></label><label>宽度 <select id="supportwidth"><option>640</option><option>320</option><option>160</option></select></label><label>读法 <select id="supportray"><option value="band_ray">分段射线</option><option value="expected">期望深度</option></select></label></div>
+<div class="numbers" id="recoverfacts"></div>
+<div id="funnel"></div>
+<p class="note" id="supportlimit"></p>
+<h3>写入空隙证据后，位置、形状和透明度各自改变了什么</h3>
+<div class="scroll" id="rewritetable"></div>
+<p class="note">同一图保留点数、文件长度、颜色系数和相机。面积以原图为 100%。仅补峰值、仅缩小支撑面、等面积各向同性、定向椭圆和移动中心分别保留，用于查找假前景和漏面的取舍。</p>
+<h3>把未测出距离的颜色另行表示</h3>
+<div id="lightcontext" class="stat"></div><div class="scroll" id="lighttable"></div>
+<div class="footlinks"><a href="layer_summary.csv">选层上限</a><a href="support_field_summary.csv">椭圆对照</a><a href="unranged_summary.csv">未测距颜色</a><a href="composite_regions.csv">误差分区</a></div>
+</div></section>
+<section id="transport"><div class="tag">第一项创新　/　候选之间如何传递信息</div><h2>能改变地图的网络，是否需要这项联合关系？</h2>
+<p class="sub">每个种子从相同前序权重续训 480 步，全部 27 个模型都进入实图验证。这里比较同一批位置和容量下的重读。右侧的区间是每次去掉一段所得的变化范围。</p>
+<div class="box">
+<div class="controls"><label>验证域 <select id="learnset"><option value="public">22 个公开开发片段</option><option value="fr1">其中四段 fr1</option><option value="corridor">单处走廊三折</option></select></label><label>对照 <select id="learnref"></select></label><label>测量 <select id="learnmetric"><option value="ok10_pct">10 cm 命中</option><option value="ok2_pct">2 cm 命中</option><option value="close_pct">过近</option><option value="miss_pct">漏面</option><option value="r3">3 px</option><option value="r7">7 px</option><option value="psnr">PSNR</option><option value="ssim">SSIM</option><option value="lpips">LPIPS</option></select></label></div>
+<div class="numbers" id="learnfacts"></div>
+<div class="scroll" id="learntable"></div><p class="stat" id="learnnote"></p>
+<h3>网络真正触及了哪些位置</h3><div id="reachtable" class="scroll"></div>
+<p class="note">11 号种子，先给原有高斯着上二值标记，再按修改前的相机和透射权重投影。实质变化指位置或任一轴的改量超过 1 mm，或不透明度改变超过 0.01。触及并不表示问题已修复。<a href="address_contact.csv">检查接触统计</a></p>
+<h3>从相机动作到完整重新构图</h3>
+<div class="controls"><label>输入 <select id="refcondition"><option value="natural">原始输入</option><option value="offset">已知扰动</option></select></label></div>
+<div class="scroll" id="reflowtable"></div><p class="note">相机试验只取可作对应的 TUM 七段。低密度归属图和完整融合的差值要在各自输入行内比较。目标改变不等于重新构图的收益。</p>
+<div class="footlinks"><a href="contrast_summary.csv">逐种子</a><a href="contrast_effect.csv">逐对差值</a><a href="contrast_score.csv">1,250 行评分</a><a href="attention_summary.csv">偏置原始作用</a><a href="reflow_summary.csv">完整重建</a></div>
+</div></section>
+<section id="cost"><div class="tag">较早批次　/　尚未加入方向颜色</div><h2>更快的完整批次，仍有资源代价</h2>
 <p class="sub">从原始 RGB-D 到四张地图和轨迹，包含进程启动、跟踪、模型装载和写盘。每批 418 次写入，交付后用 81 个不同视角读回。时间取中位数之比，几何和外观按段与轮次等权。每轮只计一次四段时钟。</p>
-<div class="box"><div class="controls"><label>实验 <select id="budget"><option value="budget">完整与限额</option><option value="equity">降低显存</option><option value="complete">近面保护和修色</option><option value="flow">流水与无网络对照</option><option value="deployment">受限求解与外置控制</option><option value="validation" selected>补测八对 · 主比较</option></select></label>
+<div class="box"><div class="controls"><label>实验 <select id="budget"><option value="budget">完整与限额</option><option value="equity">降低显存</option><option value="complete">近面保护和修色</option><option value="flow">流水与无网络对照</option><option value="deployment">受限求解与外置控制</option><option value="validation" selected>早期八对 · 原保护版</option></select></label>
 <label><input type="checkbox" id="quiet" checked> 只看双方无 GPU 争用的配对</label></div>
 <div class="row"><div><h3>每批交付时间　秒</h3><div id="times"></div></div><div><h3>峰值进程树显存　MiB</h3><div id="memory"></div></div></div>
 <div class="scroll" id="speedtable"></div><p class="stat" id="speednote"></p>
@@ -148,8 +214,8 @@ footer{background:#e2e9e6;padding:25px 6vw 48px;color:#445f67;font-size:13px}.fo
 </div></section>
 <section id="files"><div class="tag">06　/　可追溯性</div><h2>复核入口</h2>
 <div class="row"><div class="box"><h3>研究与代码</h3>
-<a href="../../docs/IROS_SYSTEM.md">唯一规划与验收原文</a><br><a href="../../docs/V8_REVIEW.md">早期版本、Release 和文献</a><br><a href="../../docs/V8.md">公式、训练协议与结果</a><br><a href="../../docs/V8_PROTECTED.md">保护后原始 RGB-D 独立复跑</a><br><a href="../../docs/V8_WEIGHTS.md">69 个模型与回读凭据</a><br><a href="../../docs/study/v8/SOURCES.md">论文主张与 19 个来源</a><br><a href="history.csv">冻结版本的文件统计</a>
-</div><div class="box"><h3>证据边界</h3>单台 D57 工作站的离线验证。未验收 NX、硬件同步、在线轨迹精度和真实导航效果。正式 11 对象沿用旧登记，未作为 v8 的训练或选型材料。三个公开域和一条私人走廊分别报告。<div class="footlinks"><a href="../../logs/2026-12-31.md">当日记录</a><a href="https://github.com/kaiwen123-yang/SplatGain">GitHub 仓库</a></div></div></div>
+<a href="../../docs/IROS_SYSTEM.md">唯一规划与验收原文</a><br><a href="../../docs/V8_REVIEW.md">早期版本、Release 和文献</a><br><a href="../../docs/V8.md">公式、训练协议与结果</a><br><a href="../../docs/V8_PROTECTED.md">保护后原始 RGB-D 独立复跑</a><br><a href="../../docs/V8_COLOR.md">方向颜色原始录像复跑</a><br><a href="../../docs/V8_WEIGHTS.md">96 个模型与回读凭据</a><br><a href="../../docs/study/v8/SOURCES.md">论文主张与原始来源</a><br><a href="history.csv">冻结版本的文件统计</a>
+</div><div class="box"><h3>证据边界</h3>单台 D57 工作站的离线验证。未验收 NX、硬件同步、在线轨迹精度和真实导航效果。正式 11 对象沿用旧登记，未作为 v8 的训练或选型材料。三个公开域和一条私人走廊分别报告。<div class="footlinks"><a href="../../logs/2026-12-31.md">12 月 31 日</a><a href="../../logs/2027-01-01.md">1 月 1 日</a><a href="https://github.com/kaiwen123-yang/SplatGain">GitHub 仓库</a></div></div></div>
 </section></main>
 <footer><div>图像来自 J. Sturm 等人的 <a href="https://cvg.cit.tum.de/data/datasets/rgbd-dataset">TUM RGB-D Benchmark</a> 及由这些公开数据计算的渲染与误差图，按 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 署名。私人走廊只展示汇总数字。网页不发送查询，不要求登录。</div></footer>
 <script id="metrics" type="application/json">%%EVIDENCE%%</script>
@@ -321,6 +387,86 @@ function gallery(){
  db.views.forEach((v,i)=>{const x=45+i*11.55,h=Math.abs(v)*3,fill=v>=0?'#157567':'#b14e2f';p+='<rect x="'+x+'" y="'+(v>=0?158-h:158)+'" width="8.5" height="'+h+'" fill="'+fill+'" opacity="'+(i===focus?1:.58)+'"><title>'+sign(v,2)+' 点</title></rect>';if(i===focus)p+='<path d="M'+(x-2)+' 8h12l-6 9z" fill="#172f39"/>'});
  [[0,14,'desk'],[14,29,'desk2'],[29,48,'xyz'],[48,81,'room']].forEach(([a,b,name])=>{p+=label(44+11.55*(a+b)/2,214,name)+line(42+11.55*a,27,42+11.55*a,189,'#bccbca')});
  $('viewbars').innerHTML=svg(990,224,p);
+}
+const live=db.latest;
+const fmtR=(q,n=3)=>q===null||q===undefined?'—':fmt(q,n);
+const asNums=(x,ks,n=3)=>ks.map(k=>fmtR(x[k],n));
+function delivery(){
+ const m=$('spectrum').value, scope=$('screener').value;
+ const rows=live.clocks.filter(x=>x.target===m&&x.group===scope);
+ const p=live.playback.filter(x=>x.target===m&&x.group===(scope==='all'?'all':'paired'));
+ const u=rows[1],a=rows[0];
+ boxes('fastfacts',[['时间中位数之比',fmt(u.speed,3)+' ×'],['实际达到 10 倍',integer(u.over10)+' / '+u.pairs+' 轮'],['八项同段均不差',u.all_pass+' / '+(u.pairs*4)+' 次']]);
+ bars('deliverytime',rows,'seconds','s',2);
+ bars('playbacktime',p,'repeat_median_ms','ms',3);
+ table('deliverytable',['方法','峰值 MiB','地图 MB','整卡 J',...headers],rows.map(x=>[pretty(x.arm),fmt(x.mib,0),fmt(x.bytes/1e6,3),fmt(x.gpu_j,0),...asNums(x,['ok10_pct','ok2_pct','close_pct','distant_pct','miss_pct','psnr','ssim','lpips'],4)]),1);
+ $('playbacknote').innerHTML='制图峰值显存差 '+sign(u.mib-a.mib,0)+' MiB。独立读图采用 '+p[1].pairs+' 个配对，热读 P95 为 '+fmt(p[1].repeat_p95_ms)+' ms，外部为 '+fmt(p[0].repeat_p95_ms)+' ms。';
+}
+function gridStudy(){
+ const g=$('domain8').value,w=$('width8').value,k=$('reader8').value,real=['common','paired'].includes(g);
+ const r=(real?live.real:live.grid).filter(x=>x.group===g&&x.width===w&&x.reader===k&&(real||x.spacing!=='3')).map(v=>real?v:{...v,arm:v.model,mean_bytes:v.bytes,mean_points:v.points,r3:v.r3_pct,r7:v.r7_pct});
+ r.sort((a,b)=>Number(b.arm==='go')-Number(a.arm==='go'));
+ const u=r.find(x=>x.arm==='vector'),a=r[0],b=[a,u];
+ bars('wholebars',b,'ok10','%',2);bars('thinbars',b,'r3','%',3);
+ table('gridtable',['方法','万点 / 图','MB / 图','10 cm ↑','2 cm ↑','过近 ↓','漏面 ↓','3 px ↑','7 px ↑','PSNR ↑','SSIM ↑','LPIPS ↓'],r.map(v=>[pretty(v.arm),fmt(v.mean_points/1e4,2),fmt(v.mean_bytes/1e6,2),...asNums(v,['ok10','ok2','close','miss','r3','r7','psnr','ssim','lpips'],4)]),r.indexOf(u));
+ $('gridnote').textContent=(real?u.segments+' 段真实录像。':'同一合成房间的 '+(g==='intact'?8:4)+' 组输入。')+'方向版相对外部的 10 cm 差 '+sign(u.ok10-a.ok10,3)+' 点，3 px 差 '+sign(u.r3-a.r3,3)+' 点，PSNR 差 '+sign(u.psnr-a.psnr,3)+' dB。';
+}
+function limitStudy(){
+ const g=$('supportset').value,k=$('supportray').value;
+ const width=$('supportwidth');width.disabled=g==='corridor';
+ if(width.disabled)width.value='160';
+ const w=width.value;
+ const b=live.limit.find(x=>x.group===g&&x.width===w&&x.reader===k&&x.arm==='supplement');
+ const p=live.edits.filter(x=>x.group===g&&x.width===w&&x.reader===k);
+ const labels={unchanged:'原始图',normal:'移中心',peak:'补峰值',tensor:'定向椭圆',mass:'椭圆与峰值',isotropic:'等面积与位移',full:'椭圆、峰值与位移',rolled:'错开完整参数'};
+ boxes('recoverfacts',[['当前 3 px 合格',fmt(b.r3)+'%'],['已有两层任选的上界',fmt(b.r3_possible)+'%'],['两层均无法拼出的中心',fmt(100-b.r3_possible)+'%']]);
+ const eligible=[['中心可中',b.r3_centre],['三处可中',b.r3_all3],['起伏可保',b.r3_possible],['实际交付',b.r3]].map(([arm,score])=>({arm,score}));
+ bars('funnel',eligible,'score','%',3);
+ $('supportlimit').textContent='前三行允许查阅参考深度并为相邻中心分别选择，对应每个中心独立的宽松上限。它不能用于写图。该界只限制从两个固定深度中选一个，改变点的几何或连续求值可以突破它。';
+ table('rewritetable',['干预','切向面积 %','10 cm ↑','2 cm ↑','过近 ↓','漏面 ↓','3 px ↑','7 px ↑','PSNR ↑','SSIM ↑','LPIPS ↓'],p.map(v=>[labels[v.arm],fmt(v.area*100,2),...asNums(v,['ok10','ok2','close','miss','r3','r7','psnr','ssim','lpips'],4)]),p.findIndex(v=>v.arm==='mass'));
+ const l=live.light.filter(v=>v.group===g&&v.width===(g==='fr1'?'160':w));
+ const a=l.find(v=>v.arm==='mix'),u=l.find(v=>v.arm==='fit');
+ $('lightcontext').textContent=(g==='fr1'?'真实 fr1 颜色对照另用第 106 节的 160 宽文件，不随上方宽度变化。':'此处固定原始的两层几何与相机。')+'光学求解后全图变化 '+sign(u.psnr-a.psnr,3)+' dB，有效测深区为 '+sign(u.known_psnr-a.known_psnr,3)+' dB。所有自研行共用同一份深度。';
+ const desc={mix:'原始图',constant:'缺测常色',mean:'同向均色',fit:'光学求解',cross:'两半互验',measured:'仅测深有效处',opposite:'方向反置',go:'GOFusion'};
+ table('lighttable',['颜色来源','全幅 PSNR','测深有效处 PSNR','SSIM','LPIPS'],l.map(x=>[desc[x.arm],...asNums(x,['psnr','known_psnr','ssim','lpips'],4)]),l.indexOf(u));
+}
+function second(){
+ const m=$('secondmodel').value,group=$('secondgroup').value,scene=$('secondscene').value;
+ const results=live.second.filter(x=>x.target===m&&x.group===group);
+ const u=results[1];
+ boxes('secondfacts',[['两组时间中位数之比',fmt(u.speed,3)+' ×'],['逐对大于等于 10 倍',u.over10+' / '+u.pairs],['八项质量同时通过',u.all_pass+' / '+u.pairs*4]]);
+ bars('secondbars',results,'seconds','s',3);bars('secondmem',results,'mib','MiB',0);
+ table('secondtable',['方法','地图 MB','主存 MiB','整卡 J',...headers],results.map(x=>[pretty(x.arm),fmt(x.bytes/1e6,3),fmt(x.host_mib,0),fmt(x.gpu_j,0),...asNums(x,['ok10_pct','ok2_pct','close_pct','distant_pct','miss_pct','psnr','ssim','lpips'],4)]),1);
+ const rows=live.tangent.filter(x=>x.scene===scene&&x.group===(group==='all'?'all':'clear'));
+ table('secondquality',['方法','3 px ↑','7 px ↑','10 cm ↑','2 cm ↑','过近 ↓','漏面 ↓','PSNR ↑','SSIM ↑','LPIPS ↓'],rows.map(x=>[pretty(x.arm),...asNums(x,['r3','r7','ok10_pct','ok2_pct','close_pct','miss_pct','psnr','ssim','lpips'],4)]),rows.findIndex(x=>x.arm===m));
+ $('secondnote').textContent='上表使用 '+u.pairs+' 个配对，逐对速度比 '+fmt(u.min_ratio,2)+' 至 '+fmt(u.max_ratio,2)+' 倍。下表只比较六种方法共同的'+(group==='all'?'八轮。':'四轮无观测重叠数据。')+'三点按原期望深度统计，不能套用分段射线的数字。';
+}
+function reach(){
+ const group=$('learnset').value;
+ const rows=live.contact.filter(r=>r.group===group);
+ const labels={selected:'被模型选中的点',visible_change:'相对底图有实质变化',message_change:'关闭成对传递时有实质变化'};
+ table('reachtable',['旧图光学权重至少 0.01','有效像素 %','原失败处 %','边缘 %','3 px 中心 %','7 px 中心 %'],rows.map(x=>[labels[x.subset],...asNums(x,['valid','failed','edge','r3_n','r7_n'],2)]),2);
+}
+for(const id of ['secondmodel','secondgroup','secondscene'])$(id).addEventListener('change',second);
+second();$('learnset').addEventListener('change',reach);reach();
+const modelLabels={signed:'有向传递',parent:'续训前',plain:'普通注意力',outer:'外置求解',pool:'池化',absolute:'绝对值',shuffled:'错开关系',bias:'原先偏置',no_shape:'无三点监督',bias_base:'偏置无三点监督',nobias:'关闭成对传递',transpose:'转置关系',mute:'停止中途反馈',misplace:'错置动作',newonly:'只改新面',oldonly:'只改原面',separate:'起点未编辑'};
+function learning(){
+ const group=$('learnset').value,ref=$('learnref').value,t=$('learnmetric').value;
+ const d=live.effects.find(v=>v.group===group&&v.reference===ref&&v.metric===t);
+ const rows=live.models.filter(v=>v.group===group&&v.seed==='all'&&modelLabels[v.arm]);
+ const order=['signed',ref,'parent','bias','plain','outer','pool'];
+ rows.sort((a,b)=>(order.indexOf(a.arm)<0?99:order.indexOf(a.arm))-(order.indexOf(b.arm)<0?99:order.indexOf(b.arm)));
+ boxes('learnfacts',[['有向传递减去对照',sign(d.delta,6)],['改善 / 退步',d.wins+' / '+d.losses],['去掉一个片段的均值差',sign(d.omit_low,5)+' 至 '+sign(d.omit_high,5)]]);
+ table('learntable',['方法','10 cm ↑','2 cm ↑','过近 ↓','漏面 ↓','3 px ↑','7 px ↑','PSNR ↑','SSIM ↑','LPIPS ↓'],rows.map(x=>[modelLabels[x.arm],...asNums(x,['ok10_pct','ok2_pct','close_pct','miss_pct','r3','r7','psnr','ssim','lpips'],5)]),0);
+ const tv=live.attention.find(v=>v.group===(group==='corridor'?'corridor':'public')&&v.stage==='all');
+ $('learnnote').textContent='三个种子的单独均值差从 '+sign(d.seed_low,6)+' 到 '+sign(d.seed_high,6)+'。逐段等权，深度与三点列为百分数。原偏置机制在'+(group==='corridor'?'三折':'全部公开组')+'的平均注意力总变差为 '+fmt(tv.avg_tv,6)+'。删段范围只反映对单段的敏感度。';
+ const choices={separate:'原始轨迹',direct:'独立解析',full_joint:'联合消元',checked_joint:'联合再筛',full_plain:'普通注意力',full_outer:'外置求解',full_pool:'池化',geometry:'仅测深'};
+ const set=live.again.filter(v=>v.group==='TUM'&&v.condition===$('refcondition').value&&choices[v.model]);
+ table('reflowtable',['相机来源','稀疏 10 cm','完整 10 cm','完整 2 cm','过近','漏面','PSNR'],set.map(x=>[choices[x.model],...asNums(x,['sparse10','ok10_pct','ok2_pct','close_pct','miss_pct','psnr'],4)]),set.findIndex(v=>v.model==='full_joint'));
+}
+opts('learnref',Object.entries(modelLabels).filter(p=>p[0]!=='signed'));$('learnref').value='plain';
+for(const [controls,fn]of [[['spectrum','screener'],delivery],[['domain8','width8','reader8'],gridStudy],[['supportset','supportwidth','supportray'],limitStudy],[['learnset','learnref','learnmetric','refcondition'],learning]]){
+ for(const key of controls)$(key).addEventListener('change',fn);fn()
 }
 opts('objectarm',Object.entries(arms));$('objectarm').value='joint_11__plain4';
 for(const [ids,fun]of [[['budget','quiet'],clock],[['surfset','surfgrid','surfmode'],surfaces],[['motiongroup','motioncase','motionmetric'],moving],[['subset','alignment','newmode'],fresh],[['depthrule','depthmetric'],readout],[['cam','family'],corridor],[['cohort'],cohort],[['site','objectarm'],object],[['model','metric'],delta],[['rival','measure'],compareProtected]]){

@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- [离线中文结果页](results/v8/index.html)已含第 106 至 139 节的主要对照。python -B -m experiments.v8_report --check 只核对已冻结的脚本与输入。
+
 - [v9 观察核查](docs/V9.md)只在冻结后评价实际三点的可见性，不可把查询条件传给模型。两组重复不等于两个独立场地。
 
 - [办公室预登记](docs/V9_OFFICE.md)和[数据入口](experiments/v9_office_source.py)。v9_office_source 的原始 PNG 允许传输校验。查询图像的内容在另行签收前封存。
