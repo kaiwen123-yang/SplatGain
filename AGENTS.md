@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- v8 第 15、16 节区分原 ray_learn 与实际渲染训练 refit。exposed 190 张图已计分。refit 使用同训练序列内部监督，held_write 不属于正式留出，需核对新权重、优化器和实际交付。
+
 - v8 第 13 节的 342 份实图均已读。相机响应和写图分开，三折是单地点。第 14 节 exposed 取最多 32 个写入相机，第一组字节锁定。先查两批 19 个终点。
 
 - v8 第 12 节核对 ray_learn 已完成的 12 组，ray_fields 分开检查 build 和 score。只在应用分支对 separate 用 vs_fix / vs_break，自身 compact 比较用 gained / harmed。走廊旧单图 map 与 compact 有差。

@@ -67,7 +67,29 @@ def check(rows, s, names, prior):
         assert all(math.isfinite(float(v)) for k,v in r.items() if k not in ("scene", "arm") and v)
 
 
+def exposure():
+    base = {r["scene"]:r for r in table(ROOT/"v6/direct_pair.csv") if r["arm"] == "compact"}
+    data = index(table(HERE/"exposure_map.csv"), "scene arm")
+    src = index(table(HERE/"exposure_source.csv"), "scene arm step")
+    assert len(src) == 133 and len(data) == 228
+    fields = ("analytic", "joint_11", "plain_11", "pool_11", "outer_11")
+    arms = ("compact", "separate", "remove", "shape", "geometry", "combined", "twice",
+            *(a+"_adjusted" for a in fields))
+    for s in base:
+        check(data, s, arms, base[s])
+        for arm, step in (("separate", "1"), ("separate", "2"), *((k, "1") for k in fields)):
+            a = src[s, arm, step]
+            assert int(a["used"]) == min(32, int(a["frames"]))
+            assert int(a["old_ok"]) <= int(a["valid"])
+            assert int(a["fixed"]) <= int(a["new_ok"])
+            assert int(a["broken"]) <= int(a["old_ok"])
+        for k in ("ok2", "ok10", "miss", "close", "distant", "obj3_hit", "obj7_hit"):
+            assert data[s, "geometry"][k] == data[s, "combined"][k]
+    print("verified 133 source readouts and 228 scored rows")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("enable assertions")
     audit()
+    exposure()

@@ -99,7 +99,7 @@ class RaySolver(nn.Module):
             nn.init.normal_(h[-1].weight, std=.004)
             nn.init.zeros_(h[-1].bias)
 
-    def forward(self, x, r, j, b, variant="live"):
+    def forward(self, x, r, j, b, variant="live", return_state=False):
         z = self.input(torch.cat((x, r[..., None], j, b[..., None]), -1))
         influence = None
         mid = len(self.blocks)//2
@@ -133,4 +133,5 @@ class RaySolver(nn.Module):
                     signals = signals.roll(1, 1)
                     influence = influence.roll(1, 1).roll(1, 2)
                 z = z + self.feedback(signals)
-        return answer, self.support(z).float()
+        result = answer, self.support(z).float()
+        return (*result, z) if return_state else result
