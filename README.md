@@ -6,6 +6,8 @@
 
 ## 当前研究 · 2026-12-31
 
+**[中文交互复查页](results/v8/index.html)**　克隆后用浏览器直接打开。可切换原始或低显存对照、是否排除 GPU 干扰、读图相机、迭代步数、模型、物体和同一批终图。包含退步视角与逐表入口。无需服务器。
+
 [v8 研究预发布](https://github.com/kaiwen123-yang/SplatGain/releases/tag/iros-v8-20261231) · [独立推理与重读](docs/V8_REPLAY.md) · [真实交付图片与反例](results/v8/figures/README.md) · [统计表](results/v8/)
 
 v8 的 TUM 模型在 D57 上有完整四段批处理超过十倍的实测。它仍有峰值显存、错误近面和跨场景反例。实物支撑面和长走廊的离线实验另以自己的地图计算。

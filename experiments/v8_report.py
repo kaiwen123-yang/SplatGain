@@ -1,0 +1,141 @@
+"""Build the offline review from the same aggregates as the numerical checks."""
+from statistics import mean,median
+from math import log10
+import hashlib
+import json
+import argparse
+
+from experiments.v8_check import HERE, table
+from experiments.v8_cost_check import load as process_data
+from experiments.v8_examples_check import verify as verify_examples
+
+
+SCANS = ("vista","vista_new","vista_b3","office")
+INTERNAL = ("cubicle_frame","kitchen_mantis","office_ship","outdoor_mouse")
+ROOT = HERE.parents[1]
+DRAFT = ROOT/"docs/study/v8"
+STANDARD = ("ok10_pct", "ok2_pct", "close_pct", "distant_pct", "miss_pct", "psnr", "ssim", "lpips")
+TESTS = ("budget","equity")
+ACTORS = (("go","coarse","short","all"), ("go","selected","capped","detail"))
+
+
+def read(name):
+    return table(HERE/(name+".csv"))
+
+
+def costs(tag, arms):
+    _, data, rows = process_data(tag,arms)
+    lines = []
+    for r in rows:
+        t = next(v for v in rows if v["arm"]=="go" and v["rep"]==r["rep"])
+        valid = not any(y[k] for y in (t,r)for k in ("foreign","unknown"))
+        lines.append(dict(**r, quiet=valid, speed=t["process_s"]/r["process_s"]))
+    return lines
+
+
+def summarize(rows, quiet=True):
+    out = []
+    for arm in dict.fromkeys(v["arm"]for v in rows):
+        group = [v for v in rows if v["arm"]==arm and (v["quiet"] or not quiet)]
+        ref = [v for v in rows if v["arm"]=="go" and v["rep"] in [t["rep"] for t in group]]
+        wall = median(v["process_s"]for v in group)
+        out.append(dict(arm=arm,n=len(group), seconds=wall, speed=median(v["process_s"]for v in ref)/wall,
+                        peak=max(v["peak_mib"] for v in group), bytes=median(v["field_bytes"]for v in group),
+                        values=[mean(v[k]for v in group) for k in STANDARD]))
+    return out
+
+
+def corridor():
+    out = []
+    for camera in ("x1","previous"):
+        for source,label,k,names in (("horizon_quality","base","method",["small_pose"]),
+                        ("horizon_quality","local","method",["local","local_pose","small","small_pose"]),
+                        ("polish_quality","after","initial",["joint_11","pool_11","plain_11","outer_11"])):
+            rows=read(source)
+            for variant in names:
+                chosen = [v for v in rows if v["camera"]==camera and v[k]==variant]
+                arms = ("map","separate") if label=="base" else (("start_mix_rgb",) if label=="after" else ()) + tuple(
+                    f"n{j}_mix_rgb"for j in (24,96,288,768,2304))
+                for arm in arms:
+                    picked = [v for v in chosen if v["arm"]==arm]
+                    assert {q["fold"]for q in picked}=={"1","2","3"} and len(picked)==3
+                    def s(key):
+                        return sum(int(q[key]) for q in picked)
+                    values = [100*s(field)/s("valid") for field in ("ok10","ok2","close","distant","miss")]
+                    values.append(10*log10(255**2*s("channels")/s("sse")))
+                    name = arm if label=="base" else variant
+                    position = arm.split("_")[0]
+                    out.append(dict(camera=camera, key=name, step=int(position[1:]) if position.startswith("n") else 0,
+                             gains=s("gain"), harms=s("harm"), scores=values, correct=s("ok10"),
+                             folds=[100*int(v["ok10"])/int(v["valid"]) for v in sorted(picked,key=lambda x:x["fold"])]))
+    return out
+
+
+def counts(label, rows):
+    assert len({v["scene"]for v in rows})==len(rows)>0
+    def s(k):return sum(int(v[k])for v in rows)
+    return dict(key=label, values=[mean(float(v[k])for v in rows)for k in STANDARD],
+                n3=s("obj3_n"), h3=s("obj3_hit"), n7=s("obj7_n"), h7=s("obj7_hit"),
+                gain=s("gained"), harm=s("harmed"))
+
+
+def objects():
+    tables = {"old":read("plane_map"),"internal":read("support_read"),
+              "contact":read("contact_read"),"color":read("color_read"),"shared":read("shared_read")}
+    options = [("old","compact"),("old","color_near"),("old","range24_near"),("old","outline24_near"),
+               ("contact","joint_11"),("color","joint_11__plain4"),("color","joint_11__anchor4"),
+               ("color","pool_11__plain4"),("color","outer_11__plain4"),("color","unprotected_11__plain4"),
+               ("shared","shared_11"),("shared","longer")]
+    out = {}
+    for cohort,scenes in (("old",SCANS),("internal",INTERNAL)):
+        out[cohort] = {}
+        for sub in ("all",*scenes):
+            rows = []
+            for sheet,key in options:
+                t = tables[cohort if sheet=="old" else sheet]
+                picked = [q for q in t if q["arm"]==key and q["scene"]in scenes and (sub=="all" or sub==q["scene"])]
+                assert len(picked)==(4 if sub=="all" else 1)
+                rows.append(counts(key, picked))
+            out[cohort][sub] = rows
+    return out
+
+
+def attribution():
+    a = []
+    for v in read("sensitivity"):
+        if v["metric"] in ("ok10_pct","ok2_pct","close_pct","psnr"):
+            a.append({k:(x if k in ("stage","opponent","metric") else float(x))
+                      for k,x in v.items()if k not in ("least_without","most_without")})
+    return a
+
+
+def collect():
+    examples = verify_examples()
+    clocks={name:costs(name,tags)for name,tags in zip(TESTS,ACTORS,strict=True)}
+    return dict(timing=clocks, panels={name:summarize(rows)for name,rows in clocks.items()},
+                allpanels={name:summarize(rows,False)for name,rows in clocks.items()},
+                actors=attribution(),corridor=corridor(),objects=objects(),
+                cases=[{k:(x if k in ("label","scene") else int(x)) for k,x in r.items() if k!="sha256"}
+                       for r in read("examples")],views=[100*(int(v["fixed"])-int(v["broken"]))/int(v["valid"])for v in examples])
+
+
+def build(check):
+    obj=collect()
+    data=json.dumps(obj,ensure_ascii=False,separators=(",",":"),allow_nan=False)
+    template=(DRAFT/"review.template.html").read_text(encoding="utf8")
+    assert template.count("%%EVIDENCE%%")==1
+    payload=template.replace("%%EVIDENCE%%",data.replace("</","<\\/")).encode()
+    file=HERE/"index.html"
+    if check:
+        assert file.read_bytes()==payload
+    else:
+        file.write_bytes(payload)
+    print("review",len(payload),hashlib.sha256(payload).hexdigest())
+
+
+if __name__=="__main__":
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--check",action="store_true")
+    if not __debug__:
+        raise RuntimeError("enable assertions")
+    build(parser.parse_args().check)

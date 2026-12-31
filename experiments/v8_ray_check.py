@@ -256,6 +256,27 @@ def additional():
     print("checked six additional sequences against original external maps")
 
 
+def camera():
+    prior={r["scene"]:r for r in table(ROOT/"v6/direct_pair.csv") if r["arm"]=="compact"}
+    modes=("natural","offset")
+    methods=("raw","analytic","pose_only","map_only","reversed","shared","plain","pool","outer","wrong")
+    costs=index(table(HERE/"pose_write.csv"),"scene mode arm",[prior.keys(),modes,methods])
+    results=index(table(HERE/"pose_read.csv"),"scene arm")
+    arms=[mode+"__"+a for mode,a in product(modes,methods)]
+    for s in prior:
+        check(results,s,["compact","separate",*arms],prior[s])
+        for tag in modes:
+            ref=costs[s,tag,"raw"]
+            for k in methods:
+                r=costs[s,tag,k]
+                assert r["output_bytes"]==ref["output_bytes"] and r["active"]==r["live"]
+                assert all(math.isfinite(float(x)) for key,x in r.items() if key not in ("arm","scene","mode"))
+            if tag=="offset":
+                assert abs(float(ref["translation_mm"])-20.)<.001 and abs(float(ref["rotation_mrad"])-10.)<.001
+            assert costs[s,tag,"pose_only"]["translation_mm"]==costs[s,tag,"shared"]["translation_mm"]
+    print("checked",len(costs),"pose traces and",len(results),"paired readouts")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("enable assertions")
@@ -269,3 +290,4 @@ if __name__ == "__main__":
     color()
     shared()
     additional()
+    camera()

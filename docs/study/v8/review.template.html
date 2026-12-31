@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SplatGain v8 · 机器人重访与三维高斯建图</title>
+<style>
+:root{--ink:#132e39;--teal:#006d61;--muted:#526871;--paper:#f4f5f1;--line:#d3dcd9;--orange:#a34229;--pale:#e6f2ed}
+*{box-sizing:border-box}body{margin:0;font:15px/1.7 "Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--paper);font-variant-numeric:tabular-nums}
+html{scroll-behavior:smooth}header{background:#0b2a35;color:#f6faf9;padding:0 6vw 38px}main,header>div,footer>div{max-width:1220px;margin:auto}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:14px 23px;padding:23px 0 18px;border-bottom:1px solid #49636a}
+nav strong{margin-right:auto;letter-spacing:.1em}nav a,header a{color:#d9f3ed}a{color:#006659;text-underline-offset:4px}
+nav a{text-decoration:none;font-size:14px}.hero{display:grid;grid-template-columns:1.25fr .95fr;align-items:center;gap:5%;padding:36px 0 16px}
+h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(29px,3.55vw,51px);font-weight:650;line-height:1.3;letter-spacing:-.04em}h2{font-size:clamp(23px,2.3vw,32px);line-height:1.4;letter-spacing:-.03em}
+h3{font-size:18px;line-height:1.5}.intro{font-size:16px;line-height:1.85;max-width:650px;color:#d4e6e7}
+.tag{color:var(--teal);font-weight:700;letter-spacing:.1em;font-size:12px;margin-bottom:9px}
+header .tag{color:#7ddac1}.hero img{width:100%;display:block;border-radius:5px}.hero figure{margin:0}.hero figcaption{color:#c5ddde;font-size:12px;margin-top:8px}
+main{width:89%;padding-bottom:50px}.claims{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:-23px;position:relative}
+.claims article{background:white;border:1px solid var(--line);border-radius:9px;padding:22px 23px 18px;box-shadow:0 8px 18px #18363b09}
+.claims b{font-size:25px;display:block;line-height:1.3;margin-bottom:9px}.claims p,small,.note{font-size:13.5px;color:var(--muted)}
+section{margin-top:44px;scroll-margin-top:12px;border-top:1px solid #acbfbd;padding-top:28px}
+.sub{color:var(--muted);max-width:930px}.box{padding:23px 24px;background:#fff;border:1px solid var(--line);border-radius:10px}
+.controls{display:flex;flex-wrap:wrap;gap:12px 19px;align-items:center;margin:14px 0 20px}label{font-size:14px;color:var(--muted)}
+select,button{cursor:pointer;background:#fff;border:1px solid #b4c5c0;font:inherit;color:var(--ink);border-radius:6px;padding:7px 10px;max-width:100%}
+label select{margin-left:4px}button:hover,select:hover{border-color:#007967}button[aria-pressed="true"]{color:#fff;background:var(--teal);border-color:var(--teal)}
+input{accent-color:var(--teal)}.scroll{overflow-x:auto}.scroll table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap;font-size:14px}td,th{padding:9px 11px;border-bottom:1px solid #e0e6e3}td:first-child,th:first-child{text-align:left}
+th{font-size:12px;color:var(--muted);background:#f3f6f5}td:first-child{font-weight:600}tr.em td{background:var(--pale)}.good{color:#006e5d}.bad{color:#a64226}.row{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:14px 0}
+.bb{display:flex;align-items:center;gap:12px;margin:11px 0}.bb span{flex:0 0 91px}.bb b{flex:0 0 89px;text-align:right}.track{flex:1;background:#ecf1f0;height:13px;border-radius:2px;overflow:hidden}.track i{display:block;height:100%;background:#007768}
+.stat{border-left:3px solid var(--teal);padding:11px 16px;margin:18px 0 14px;background:#edf6f2}.stat b{font-size:18px}
+.strip{display:flex;height:37px;border-radius:4px;overflow:hidden;margin:6px 0 12px}.strip span{display:grid;align-items:center;text-align:center;font-size:13px;color:white;white-space:nowrap;overflow:hidden}
+.legend{display:flex;gap:11px 22px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:13px 0 10px}.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px}
+svg{display:block;width:100%;height:auto;overflow:visible}.chart{min-width:430px}.numbers{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0 18px}.numbers div{padding:12px;background:#f1f5f3;border-radius:4px}.numbers strong{font-size:22px;display:block}
+.case{max-width:970px;margin:0 auto}.case img{display:block;width:100%;height:auto}.casecap{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:13px;color:var(--muted);margin:8px 0}.footlinks{margin-top:12px;font-size:13px;display:flex;gap:10px 18px;flex-wrap:wrap}
+footer{background:#e2e9e6;padding:25px 6vw 48px;color:#445f67;font-size:13px}.footlinks a{white-space:normal}.tiny{font-size:12px}details{margin-top:17px}summary{cursor:pointer;color:var(--teal);font-weight:bold}
+@media(max-width:850px){.hero,.row,.claims{grid-template-columns:1fr}.hero{gap:14px}.hero figure{max-width:550px}.box{padding:15px}.numbers{grid-template-columns:1fr}.claims{gap:9px}.claims article{padding:17px}.claims b{font-size:22px}.controls{gap:9px}.casecap{font-size:11px}section{margin-top:26px}}
+@media print{body{background:white}header,footer{background:white;color:var(--ink)}nav,.controls{display:none}.hero figcaption,.intro,header .tag{color:var(--ink)}.box,.claims article{box-shadow:none}main{width:100%}section{break-before:page}.row{grid-template-columns:1fr}.scroll{overflow:visible}.scroll table{font-size:10px}td,th{padding:3px}.claims{margin-top:0}}
+.hero>*,.row>*,.claims>*,.controls>*{min-width:0}
+@media(max-width:850px){.hero,.row,.claims{grid-template-columns:minmax(0,1fr)}header .hero img{max-width:100%}.controls label{display:block;max-width:100%}label select{max-width:calc(100% - 10px)}.bb span{flex-basis:71px}.bb b{flex-basis:78px}}
+</style>
+</head>
+<body><header><div>
+<nav><strong>SPLATGAIN　/　V8</strong><a href="#cost">原始交付</a><a href="#corridor">真实重访</a><a href="#object">物体细节</a><a href="#ablate">模型归因</a><a href="#pictures">实图</a><a href="#files">复核</a></nav>
+<div class="hero"><div><div class="tag">RGB-D　·　3D GAUSSIAN SPLATTING　/　研究工作稿</div>
+<h1>机器人再次经过这里，<br>哪些表面真的画对了？</h1>
+<p class="intro">同一条射线的误差可能来自相机、已有高斯或缺失的物体。我们让它们竞争同一份解释，再把每个决定写进文件，用另外的视角读回。这里把速度、细结构和真实重访分别核算。</p>
+<a href="https://github.com/kaiwen123-yang/SplatGain/releases/tag/iros-v8-20261231">下载公开推理权重 ↗</a></div>
+<figure><img alt="真实桌面参考、两个系统的渲染和误差图" src="figures/gain.png"><figcaption>desk2 第 15 个评分视角。第一排从左至右为参考、GOFusion、SplatGain。<a href="#pictures">查看负例与色标</a></figcaption></figure></div></div></header>
+<main>
+<div class="claims">
+<article><div class="tag">01　/　联合更新</div><b>改对位置很重要</b><p>在物体上打乱修改位置会明显退步。关掉成对偏置或换成普通注意力，许多终图差别很小。</p></article>
+<article><div class="tag">02　/　完整工作站批次</div><b>11.13 倍　·　85.20%</b><p>四段 TUM，all 相对全留外部。10 cm 命中更高，但显存、输入分辨率和过近仍有代价。</p></article>
+<article><div class="tag">03　/　重访与薄面</div><b>38.25%　·　固定相机</b><p>私人走廊的一种离线写图需要 2,304 步。物体轮廓验证另见下方。两者没有沿用左侧速度。</p></article>
+</div>
+<section id="cost"><div class="tag">01　/　完整进程</div><h2>更快的完整批次，仍有资源代价</h2>
+<p class="sub">从原始 RGB-D 到四张地图和轨迹，包含进程启动、跟踪、模型装载和写盘。每批 418 次写入，交付后用 81 个不同视角读回。时间取中位数之比，几何和外观按段与轮次等权。每轮只计一次四段时钟。</p>
+<div class="box"><div class="controls"><label>实验 <select id="budget"><option value="budget">完整与限额</option><option value="equity">降低显存</option></select></label>
+<label><input type="checkbox" id="quiet" checked> 只看双方无 GPU 争用的配对</label></div>
+<div class="row"><div><h3>每批交付时间　秒</h3><div id="times"></div></div><div><h3>峰值进程树显存　MiB</h3><div id="memory"></div></div></div>
+<div class="scroll" id="speedtable"></div><p class="stat" id="speednote"></p>
+<p class="note">↑ 越大越好，↓ 越小越好。漏面、过近和过远各自计错。external 按全留 GOFusion，coarse 与 selected 后端宽 160。all 用全部 640 宽图，short 选 24 幅补充观察，detail 最多 16 幅。两次试验的时钟和外部分母各自独立。</p>
+<details><summary>查看每轮原始时钟、主存和争用采样</summary><div class="scroll" id="walltable"></div><p class="note">GPU 能量来自卡上计量器，CPU 时间为核秒。即使未观察到外部 GPU 进程，仍有共享 CPU 和存储影响。</p></details>
+<div class="footlinks"><a href="budget.csv">首批进程</a><a href="budget_score.csv">对应地图</a><a href="equity.csv">低显存进程</a><a href="equity_score.csv">对应地图</a></div>
+</div></section>
+<section id="corridor"><div class="tag">02　/　单场地，三次轮换</div><h2>走廊的首要错误是画得过近</h2>
+<p class="sub">每一折用另两圈的观察建图。1,158 幅图包含 6 次失跟，共 182,225,898 个有效测量。这里的比例衡量重访时深度是否一致，不能换算成正确面积。三折来自同一物理地点。</p>
+<div class="box"><div class="controls"><label>读图相机<select id="cam"><option value="x1">原离线 X1</option><option value="previous">前帧校正</option></select></label>
+<label>更新方案<select id="family"><option value="small_pose">小步长和写入相机修订</option><option value="small">小步长，固定写入相机</option><option value="local_pose">逐点更新及相机修订</option><option value="local">逐点更新</option><option value="joint_11">联合 11 号起点</option><option value="plain_11">普通注意力起点</option><option value="pool_11">池化起点</option><option value="outer_11">外解起点</option></select></label></div>
+<div class="row"><div class="scroll"><h3>10 cm 命中率随更新步数的变化</h3><div class="chart" id="curve"></div></div><div><h3>比较同一种读图相机</h3>
+<div class="controls" id="steps"></div><div class="legend" id="leg"></div><div id="bands"></div></div></div>
+<div id="gains" class="numbers"></div><div id="corrtable" class="scroll"></div>
+<p class="note">横轴按各次保存的顺序排列，间隔不代表时间。增损相对于同一读图相机的旧单组。原双组使用原颜色规则，后续更新使用两组颜色的固定混合。前帧修正本身也有代价。高斯数量和文件相同不代表写入帧数、计算量相同。</p>
+<div class="footlinks"><a href="horizon_quality.csv">位姿与求解</a><a href="horizon_bands.csv">距离分层</a><a href="polish_quality.csv">相同修订预算</a><a href="../../docs/V7_CORRIDOR.md">原始采集复核</a></div>
+</div></section><section id="object"><div class="tag">03　/　真实物体开发检验</div><h2>中心正确时，两侧背景还在吗？</h2>
+<p class="sub">要求中心与前后两个邻点各自的深度误差都不超过 10 cm，且预测中心比两侧分别近超过 10 cm。3 px 和 7 px 是原图上的偏移量。中心可有多个方向，命中只算一次。</p>
+<div class="box"><div class="controls"><label>数据组<select id="cohort"><option value="old">原开发四段</option><option value="internal">另四个内部物体</option></select></label>
+<label>物体<select id="site"></select></label><label>写入方法<select id="objectarm"></select></label></div>
+<div id="objnums" class="numbers"></div><div id="objecttable" class="scroll"></div>
+<p class="stat" id="objectnote"></p><p class="note">内部四物体与原四段分母不同。这里沿用已有相机和相对平移假设。联合与共享图使用不同训练过程。四遍修色只改 RGB，额外计算不进入前面的快速时钟。</p>
+<details><summary>展开本对象的其他控制</summary><div class="scroll" id="detailtable"></div></details>
+<div class="footlinks"><a href="plane_map.csv">原四段轮廓</a><a href="support_read.csv">另四个物体</a><a href="contact_read.csv">网络写入</a><a href="color_read.csv">锁定几何修色</a><a href="shared_read.csv">共享变量</a></div>
+</div></section>
+<section id="ablate"><div class="tag">04　/　机制检验</div><h2>网络改图有效，成对注意力的独立证据仍弱</h2>
+<p class="sub">同种子配对，先在每个片段内平均，再给 16 个公开开发片段同等权重。区间是逐个去掉一个片段后的均值范围。它反映结论敏感性，不能当成统计置信区间。</p>
+<div class="box"><div class="controls"><label>训练方式<select id="model"><option value="rendered">渲染后的整图监督</option><option value="ray">点级监督</option></select></label><label>比较指标<select id="metric"><option value="ok10_pct">10 cm 命中 ↑</option><option value="ok2_pct">2 cm 命中 ↑</option><option value="close_pct">过近 ↓</option><option value="psnr">PSNR ↑</option></select></label></div>
+<div class="scroll"><div class="chart" id="delta"></div></div><div id="effects" class="scroll"></div>
+<p id="caveat" class="note"></p><div class="footlinks"><a href="sensitivity.csv">全部去除结果</a><a href="ray_panel.csv">点级监督终图</a><a href="rendered_panel.csv">渲染监督终图</a><a href="../../docs/V7_HELD.md">此前正式留出</a></div></div>
+</section>
+<section id="pictures"><div class="tag">05　/　同一时钟的真实画面</div><h2>从桌面的修复看到窗框的损失</h2>
+<p class="sub">第一轮 81 个视角有 77 个净改善、4 个净损伤。按净增数除以有效读数选择极值，再取每段的下中位数。这里不按肉眼挑图。</p>
+<div class="box"><div id="gallery" class="controls"></div><div class="case">
+<div class="casecap"><span>参考颜色</span><span>GOFusion</span><span>SplatGain · all</span></div>
+<img id="sample" width="970" height="485" src="figures/gain.png" alt="同一时刻的颜色及深度误差对照">
+<div class="casecap"><span>绿为修好，红为损伤</span><span>外部误差</span><span>自研误差</span></div></div>
+<div class="legend"><span><i style="background:#5b7f82"></i>命中</span><span><i style="background:#d85e31"></i>过近</span><span><i style="background:#4f88c5"></i>过远</span><span><i style="background:#8948a2"></i>漏面</span><span><i style="background:#e8ecf0"></i>参考未知</span></div>
+<div class="stat" id="caseinfo"></div><div class="scroll"><div id="viewbars" class="chart"></div></div>
+<p class="note">每根柱是一台评分相机的十厘米命中率差，单位为百分点。保留所有困难视角。画面是缩小示例，分数来自原分辨率图。</p>
+<div class="footlinks"><a href="figures/README.md">图注与署名</a><a href="public_views.csv">全部视角</a><a href="examples.csv">图像校验值</a><a href="../reel/README.md">旧版复查影片</a></div>
+</div></section>
+<section id="files"><div class="tag">06　/　可追溯性</div><h2>复核入口</h2>
+<div class="row"><div class="box"><h3>研究与代码</h3>
+<a href="../../docs/IROS_SYSTEM.md">唯一规划与验收原文</a><br><a href="../../docs/V8_REVIEW.md">早期版本、Release 和文献</a><br><a href="../../docs/V8.md">公式、训练协议与结果</a><br><a href="../../docs/V8_REPLAY.md">原始 RGB-D 独立复跑</a><br><a href="history.csv">冻结版本的文件统计</a>
+</div><div class="box"><h3>证据边界</h3>单台 D57 工作站的离线验证。未验收 NX、硬件同步、在线轨迹精度和真实导航效果。正式 11 对象沿用旧登记，未作为 v8 的训练或选型材料。三个公开域和一条私人走廊分别报告。<div class="footlinks"><a href="../../logs/2026-12-31.md">当日记录</a><a href="https://github.com/kaiwen123-yang/SplatGain">GitHub 仓库</a></div></div></div>
+</section></main>
+<footer><div>图像来自 J. Sturm 等人的 <a href="https://cvg.cit.tum.de/data/datasets/rgbd-dataset">TUM RGB-D Benchmark</a> 及由这些公开数据计算的渲染与误差图，按 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 署名。私人走廊只展示汇总数字。网页不发送查询，不要求登录。</div></footer>
+<script id="metrics" type="application/json">%%EVIDENCE%%</script>
+<script>
+'use strict';
+const db=JSON.parse(document.getElementById('metrics').textContent);
+const $=k=>document.getElementById(k), fmt=(x,n=3)=>Number(x).toFixed(n), integer=x=>x.toLocaleString('zh-CN');
+const sign=(x,n=4)=>(x>0?'+':'')+fmt(x,n), pretty=x=>x==='go'?'GOFusion':x;
+const headers=['10 cm % ↑','2 cm % ↑','过近 % ↓','过远 % ↓','漏面 % ↓','PSNR ↑','SSIM ↑','LPIPS ↓'];
+function table(id,head,body,hi=-1){
+ $(id).innerHTML='<table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+body.map((row,i)=>'<tr'+(hi===i?' class="em"':'')+'>'+row.map(k=>'<td>'+k+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
+function buttons(id,items,which,fn){
+ $(id).replaceChildren();
+ items.forEach(([k,label])=>{let b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',k===which);b.onclick=()=>fn(k);$(id).append(b)});
+}
+function opts(id,items){
+ const e=$(id);e.replaceChildren();items.forEach(([k,v])=>e.add(new Option(v,k)));
+}
+function boxes(id,arr){$(id).innerHTML=arr.map(([h,v])=>'<div><small>'+h+'</small><strong>'+v+'</strong></div>').join('')}
+function bars(id,items,k,units,digits){
+ let mx=Math.max(...items.map(v=>v[k]));
+ $(id).innerHTML=items.map(v=>'<div class="bb"><span>'+pretty(v.arm)+'</span><div class="track"><i style="width:'+100*v[k]/mx+'%;background:'+(v.arm==='go'?'#a45133':'#007568')+'"></i></div><b>'+fmt(v[k],digits)+' '+units+'</b></div>').join('');
+}
+function clock(){
+ const id=$('budget').value, quiet=$('quiet').checked,t=(quiet?db.panels:db.allpanels)[id];
+ bars('times',t,'seconds','s',2);bars('memory',t,'peak','',0);
+ table('speedtable',['方法','批数','时间比','地图 MB',...headers],t.map(r=>[pretty(r.arm),r.n,fmt(r.speed,2)+'×',fmt(r.bytes/1e6,2),...r.values.map((v,i)=>fmt(v,i>5?4:3))]),3);
+ const v=t[3],rows=db.timing[id].filter(q=>q.arm===v.arm&&(!quiet||q.quiet));
+ $('speednote').innerHTML='<b>'+pretty(v.arm)+' 的逐轮时间比　'+rows.map(r=>fmt(r.speed,2)+'×').join('　')+'</b><br>相对同批外部，平均 10 cm 命中 '+sign(v.values[0]-t[0].values[0],2)+' 点，过近 '+sign(v.values[2]-t[0].values[2],2)+' 点，峰值显存 '+sign(v.peak-t[0].peak,0)+' MiB。';
+ table('walltable',['方法','轮次','秒','峰值 MiB','主存 MiB','CPU 核秒','整卡 J','外部采样','未知采样','同轮配对'],db.timing[id].map(r=>[pretty(r.arm),r.rep,fmt(r.process_s),r.peak,fmt(r.host_bytes/1048576,1),fmt(r.cpu_s,1),r.gpu_j===null?'—':fmt(r.gpu_j,1),r.foreign,r.unknown,r.quiet?'可比较':'有干扰']));
+}
+const bandNames=['10 cm 以内','过近','过远','漏面'], colors=['#146e64','#b45032','#3977a3','#77498e'];
+let step=2304;
+function line(x1,y1,x2,y2,color){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+color+'" stroke-width="1"/>'}
+function label(x,y,txt,anchor='middle',color='#465d67',size=14){return '<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+color+'" text-anchor="'+anchor+'">'+txt+'</text>'}
+function svg(w,h,body){return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" role="img">'+body+'</svg>'}
+function corridor(){
+ let rows=db.corridor.filter(q=>q.camera===$('cam').value), old=rows.find(q=>q.key==='map'), first=rows.find(q=>q.key==='separate');
+ let runs=rows.filter(r=>r.key===$('family').value), target=runs.find(r=>r.step===step)||runs.at(-1);
+ step=target.step;buttons('steps',runs.map(v=>[v.step,v.step?v.step+' 步':'起点']),step,t=>{step=t;corridor()});
+ let p='',X=i=>78+398*i/(runs.length-1),Y=v=>224-9.4*(v-21);
+ for(let a of [22,26,30,34,38,42])p+=line(51,Y(a),503,Y(a),'#dfe7e4')+label(41,Y(a)+5,a+'%','end','#566f72',13);
+ p+=line(51,Y(old.scores[0]),503,Y(old.scores[0]),'#b45032')+label(496,Y(old.scores[0])+15,'旧单组','end','#a34229',12);
+ p+='<polyline points="'+runs.map((v,i)=>X(i)+','+Y(v.scores[0])).join(' ')+'" stroke="#006d61" fill="none" stroke-width="3"/>';
+ runs.forEach((v,i)=>{let x=X(i),y=Y(v.scores[0]);p+='<circle r="'+(v===target?7:4)+'" cx="'+x+'" cy="'+y+'" fill="#006d61"/>'+label(x,y-13,fmt(v.scores[0],2),'middle','#004f47',14)+label(x,247,v.step||'起点')});
+ $('curve').innerHTML=svg(520,261,p);
+ $('leg').innerHTML=colors.map((c,i)=>'<span><i style="background:'+c+'"></i>'+bandNames[i]+'</span>').join('');
+ $('bands').innerHTML=[old,first,target].map((q,j)=>'<small>'+['旧单组','原双组','所选地图'][j]+'</small><div class="strip">'+[0,2,3,4].map((k,i)=>'<span style="width:'+q.scores[k]+'%;background:'+colors[i]+'">'+(q.scores[k]>9?fmt(q.scores[k],1)+'%':'')+'</span>').join('')+'</div>').join('');
+ boxes('gains',[['修好 / 同相机原图',integer(target.gains)],['改坏 / 同相机原图',integer(target.harms)],['净增有效读数',integer(target.gains-target.harms)]]);
+ table('corrtable',['条件',...headers.slice(0,6),'第一折 %','第二折 %','第三折 %'],[old,first,target].map((q,i)=>[['旧单组','原双组','所选地图'][i],...q.scores.map(v=>fmt(v)),...q.folds.map(v=>fmt(v,2))]),2);
+}
+const arms={'compact':'原始单组','color_near':'颜色辅助提名','range24_near':'深度监督 · 24 步','outline24_near':'轮廓监督 · 24 步','joint_11':'联合 · 11','joint_11__plain4':'联合 · 11 ＋ 等权修色四遍','joint_11__anchor4':'联合 · 11 ＋ 测深加权四遍','pool_11__plain4':'池化 · 11 ＋ 等权修色四遍','outer_11__plain4':'外解 · 11 ＋ 等权修色四遍','unprotected_11__plain4':'无损伤代价 ＋ 等权修色四遍','shared_11':'共享变量 · 11','longer':'共享变量 · 11 ＋ 24 次求解'};
+function object(){
+ const rows=db.objects[$('cohort').value][$('site').value], a=rows.find(q=>q.key===$('objectarm').value), ref=rows[0];
+ const list=[ref,rows[3],a].filter((v,i,t)=>t.indexOf(v)===i);
+ boxes('objnums',[['3 px　中心和两侧',integer(a.h3)+' / '+integer(a.n3)],['7 px　中心和两侧',integer(a.h7)+' / '+integer(a.n7)],['相对原始单组净变化',integer(a.gain-a.harm)]]);
+ function put(id,data){table(id,['方法','3 px','7 px','改对','损坏',...headers],data.map(x=>[arms[x.key],x.h3,x.h7,integer(x.gain),integer(x.harm),...x.values.map((v,i)=>fmt(v,i>5?4:3))]),data.indexOf(a))}
+ put('objecttable',list);put('detailtable',rows);
+ $('objectnote').textContent='相对原始单组，10 cm '+sign(a.values[0]-ref.values[0],3)+' 点，2 cm '+sign(a.values[1]-ref.values[1],3)+' 点，PSNR '+sign(a.values[5]-ref.values[5],3)+' dB。百分比对所选对象等权，命中与增损按计数合并。';
+}
+function cohort(){opts('site',Object.keys(db.objects[$('cohort').value]).map(k=>[k,k==='all'?'四个对象等权':k]));object()}
+function delta(){
+ const rows=db.actors.filter(q=>q.stage===$('model').value&&q.metric===$('metric').value);
+ const dict={pool:'门控池化',plain:'普通注意力',outer:'外置求解'};
+ const span=Math.max(.00001,...rows.flatMap(r=>[Math.abs(r.omit_min),Math.abs(r.omit_max)]))*1.12;
+ const X=v=>510+330*v/span;
+ let body=line(510,15,510,181,'#97a6a4')+label(510,207,'0')+label(180,207,fmt(-span,4))+label(840,207,fmt(span,4));
+ rows.forEach((r,i)=>{let y=40+i*56,good=r.lower?r.mean<0:r.mean>0,c=good?'#006d61':'#a44529';
+ body+=label(7,y+6,'联合 − '+dict[r.opponent],'start','#193943',16)+'<path stroke="#acc4c0" stroke-width="9" stroke-linecap="round" d="M '+X(r.omit_min)+' '+y+' H '+X(r.omit_max)+'"/><circle r="7" cx="'+X(r.mean)+'" cy="'+y+'" fill="'+c+'"/>'+label(984,y+6,sign(r.mean,5),'end',c,16)});
+ $('delta').innerHTML=svg(990,222,body);
+ table('effects',['对手','全体均值差','胜 / 负','去一片段最小','最大','去一类最小','最大'],rows.map(r=>[dict[r.opponent],sign(r.mean,6),r.wins+' / '+r.losses,sign(r.omit_min,6),sign(r.omit_max,6),sign(r.drop_domain_min,6),sign(r.drop_domain_max,6)]));
+ $('caveat').textContent='圆点为联合减对手的均值，线段是去一片段范围，绿色方向有利。当前单位为'+($('metric').value==='psnr'?' dB。':'百分点。')+(rows[0].lower?'过近越低越好。':'数值越高越好。')+'每个种子在同一组相机和候选上配对。';
+}
+let chosen='gain';
+function gallery(){
+ const t=db.cases.find(r=>r.label===chosen);
+ const names={gain:'最大改善',loss:'最大损失','1_desk':'desk 中位','1_desk2':'desk2 中位','1_xyz':'xyz 中位','1_room':'room 中位'};
+ buttons('gallery',db.cases.map(v=>[v.label,names[v.label]]),chosen,x=>{chosen=x;gallery()});
+ $('sample').src='figures/'+chosen+'.png';
+ $('sample').alt=t.scene+' 第 '+t.position+' 个查询的颜色及误差对照';
+ $('caseinfo').innerHTML='<b>'+t.scene+'　·　第 '+t.position+' 个评分视角　'+fmt(100*t.go_ok/t.valid,2)+'% → '+fmt(100*t.all_ok/t.valid,2)+'%</b><br>有效读数 '+integer(t.valid)+'，修好 '+integer(t.fixed)+'，损伤 '+integer(t.broken)+'，净变 '+integer(t.fixed-t.broken)+'。';
+ let start=({ '1_desk':0,'1_desk2':14,'1_xyz':29,'1_room':48})[t.scene], focus=start+t.position-1;
+ let p=line(39,158,987,158,'#98abaa')+label(32,162,'0','end')+label(32,40,'40','end')+line(39,38,987,38,'#dbe5e3');
+ db.views.forEach((v,i)=>{const x=45+i*11.55,h=Math.abs(v)*3,fill=v>=0?'#157567':'#b14e2f';p+='<rect x="'+x+'" y="'+(v>=0?158-h:158)+'" width="8.5" height="'+h+'" fill="'+fill+'" opacity="'+(i===focus?1:.58)+'"><title>'+sign(v,2)+' 点</title></rect>';if(i===focus)p+='<path d="M'+(x-2)+' 8h12l-6 9z" fill="#172f39"/>'});
+ [[0,14,'desk'],[14,29,'desk2'],[29,48,'xyz'],[48,81,'room']].forEach(([a,b,name])=>{p+=label(44+11.55*(a+b)/2,214,name)+line(42+11.55*a,27,42+11.55*a,189,'#bccbca')});
+ $('viewbars').innerHTML=svg(990,224,p);
+}
+opts('objectarm',Object.entries(arms));$('objectarm').value='joint_11__plain4';
+for(const [ids,fun]of [[['budget','quiet'],clock],[['cam','family'],corridor],[['cohort'],cohort],[['site','objectarm'],object],[['model','metric'],delta]]){
+ for(const id of ids)$(id).addEventListener('change',fun);fun()
+}
+gallery();
+document.documentElement.dataset.ready='yes';
+</script></body></html>
