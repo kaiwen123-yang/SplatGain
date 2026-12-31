@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- [六段登记](docs/V8_TRANSFER.md)的 prospective_input 和 prospective_maps 只做登记和制图。实际查询评分必须持有新的完整清单提交并现场重验，不能凭源文件已取得就执行。
+
 - 第 76 节 opacity 的 bounded 与 permuted 改变量逐编码相同。原位写入与实际重读分别验收，不用六段新登记观测训练或校准。
 
 - [六段前瞻登记](docs/V8_TRANSFER.md)必须在评分前核实两条 GitHub 引用、制图清单、关键模型和真实文件。执行 prospective_data 仅取得来源。严禁拿本批数据调整主版本。
