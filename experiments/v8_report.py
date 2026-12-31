@@ -205,6 +205,12 @@ def collect():
     latest["officeLayers"]=recent("office_layers","reader group method")
     latest["nearBias"]=recent("movie_bias","sensor arm path")
     latest["clip"]=recent("shared_clip_summary","target group site arm reader")
+    latest["isolated"]=recent("clip_summary","target group site arm reader")
+    latest["joint"]=recent("joint_summary","phase method scope")
+    assert len(latest["isolated"])==80 and len(latest["joint"])==20
+    latest["clock9"]=recent("clock_summary","group target arm")
+    latest["deltas9"]=recent("clock_profiles","group arm scene")
+    assert len(latest["clock9"])==36 and len(latest["deltas9"])==48
     latest["order"]=recent("order_summary","group arm source")
     latest["trim"]=recent("trim_summary","group policy foreground")
     latest["plates"]=recent("movie_panels","path position sensor file sha256")

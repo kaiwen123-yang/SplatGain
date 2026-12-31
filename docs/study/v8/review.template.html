@@ -47,7 +47,7 @@ footer{background:#e2e9e6;padding:25px 6vw 48px;color:#445f67;font-size:13px}.fo
 </style>
 </head>
 <body><header><div>
-<nav id="top"><strong>SPLATGAIN　/　V8 + V9</strong><a href="#newroom">新办公室</a><a href="#timedmaps">速度与表面</a><a href="#coldstart">单条录像</a><a href="#physical">偏差</a><a href="#separatepose">相机</a><a href="#thintrade">薄结构</a><a href="#new">六段迁移</a><a href="#corridor">真实重访</a><a href="#pictures">实图</a><a href="#files">复算</a></nav>
+<nav id="top"><strong>SPLATGAIN　/　V8 + V9</strong><a href="#newroom">新办公室</a><a href="#motionclock">最新测时</a><a href="#timedmaps">三维表面</a><a href="#coldstart">单条录像</a><a href="#physical">偏差</a><a href="#separatepose">相机</a><a href="#thintrade">薄结构</a><a href="#new">六段迁移</a><a href="#corridor">真实重访</a><a href="#pictures">实图</a><a href="#files">复算</a></nav>
 <div class="hero"><div><div class="tag">RGB-D　·　3DGS　/　研究工作稿</div>
 <h1>机器人再次经过这里，<br>哪些表面真的画对了？</h1>
 <p class="intro">同一条射线的误差可能来自相机、已有高斯或缺失的物体。我们让它们竞争同一份解释，再把每个决定写进文件，用另外的视角读回。这里把速度、细结构和真实重访分别核算。</p>
@@ -55,10 +55,22 @@ footer{background:#e2e9e6;padding:25px 6vw 48px;color:#445f67;font-size:13px}.fo
 <figure><img alt="真实桌面参考、两个系统的渲染和误差图" src="figures/matched_surface.png"><figcaption>部署组 desk2 第 15 个评分视角。第一排从左至右为参考、GOFusion、SplatGain。<a href="VIDEO.md">看同一段的反例与色标</a></figcaption></figure></div></div></header>
 <main>
 <div class="claims">
-<article><div class="tag">01　/　联合更新</div><b>差距小于 0.001 点</b><p>同输入续训 27 个网络。22 段的 10 cm 命中比普通注意力低 0.000468 个百分点，移除一段可以反向。</p></article>
-<article><div class="tag">02　/　工作站四段制图</div><b>四段 12.43 倍</b><p>七对中六对达到十倍，显存和 SSIM 仍有差距。另测单录像冷启动，双曝光版在共享设备上仅 4.26 倍。</p></article>
+<article><div class="tag">01　/　联合更新</div><b>仅 0.205% 改变</b><p>对照关闭协方差偏置，239,334 个重复候选中只有 491 个改变动作或使用的旋转。前景层的作用仍可由解析对照复现大部分。</p></article>
+<article><div class="tag">02　/　工作站四段制图</div><b>双曝光 8.65 倍</b><p>四段流水较早达到 12.43 倍。单录像冷启动实测 4.19 倍。最近两轮的同图质量、资源和十倍条件尚无同时达标的配对。</p></article>
 <article><div class="tag">03　/　窄结构与重访</div><b>8 组主比较均未全过</b><p>新办公室 10 cm 八组获胜，加噪后 2 cm 四组失利。另有 15 个开发条件保留更多窄结构，也都增加了过近。</p></article>
 </div>
+<section id="motionclock"><div class="tag">最新完整批次　/　v9 第 38 节</div>
+<h2>把双曝光相机求解算进制图，还能达到十倍吗？</h2>
+<p class="sub">七种程序逆序轮换，每次从原始 TUM 输入重做四段，共 56 个进程。跟踪保留同一组 418 次写入。双曝光方案会在构图前进一步校正相机与颜色。下表使用实际交付的 81 个评价时刻，原始期望深度。总时间包含启动和退出。</p>
+<div class="box">
+<div class="controls"><label>对照方法 <select id="motionCandidate"></select></label><label>准入筛选 <select id="motionFilter"><option value="paired">双方未见其它 GPU 进程</option><option value="all">全部八轮</option></select></label></div>
+<div class="numbers" id="motionClockFacts"></div><div class="scroll" id="motionClockTable"></div>
+<div class="stat" id="motionClockNote"></div>
+<h3>每段录像有哪些指标变差？</h3>
+<p class="note">数值是自研减外部。绿色方向有利，棕色方向不利。每轮同时检查八项，最后一列统计同轮全部通过的次数。</p>
+<div class="scroll" id="motionClockFailures"></div>
+<p id="wholeTest" class="stat"></p>
+<div class="footlinks"><a href="../v9/joint_budget.csv">速度、资源和质量交集</a><a href="../v9/clock_pairs.csv">56 个进程</a><a href="../v9/clock.csv">224 份交付</a><a href="../v9/clock_profiles.csv">逐段变化</a><a href="../v9/clock_stability.csv">去一轮检查</a><a href="#coldstart">单录像冷启动</a></div></div></section>
 <section id="newroom"><div class="tag">首次留出　/　ICL-NUIM · Office Room</div>
 <h2>同一间办公室，改变写入噪声后，2 cm 的排序反了</h2>
 <p class="sub">4 条轨迹，574 次写入，116 个评价相机。只更换写入的深度版本，保留颜色、查询和给定姿态。登记的主比较为 640 宽、共同分段射线。下面可切换同一视角的成对画面。采用新房间评分前的模型，未按图像挑选参数。</p>
@@ -102,15 +114,15 @@ footer{background:#e2e9e6;padding:25px 6vw 48px;color:#445f67;font-size:13px}.fo
 <div class="footlinks"><a href="prefetch_pairs.csv">40 个进程</a><a href="prefetch_summary.csv">全部日程</a><a href="../v9/surface.csv">256 条三维计数</a><a href="../v9/surface_effect.csv">去一段复核</a></div></div></section>
 <section id="coldstart"><div class="tag">不同调用方式　/　真实计时文件分开读</div>
 <h2>只收到一条录像，还能快十倍吗？</h2>
-<p class="sub">上方是 v8 将四条独立录像交给一个进程。这里改用新进程逐条处理，每个方法各 8 次，第二次完全反转顺序。这是共享 GPU 实验，所有 21,364 个采样均有额外进程。另计调度器 550 MiB。总耗时相除含每次启动和退出，无跨录像预备。</p>
+<p class="sub">上方是 v8 将四条独立录像交给一个进程。这里改用新进程逐条处理，每个方法各 8 次，第二次完全反转顺序。按空闲准入的 22,951 个采样均未观察到并用。另一个共享实验的 21,364 个采样均有额外进程，另计调度器 550 MiB。总耗时相除含每次启动和退出，无跨录像预备。</p>
 <div class="box"><div class="controls">
-<label>原始输入之后 <select id="clipProgram"><option value="profile">双曝光修正</option><option value="original">保留原跟踪</option></select></label>
+<label>设备环境 <select id="clipLoad"><option value="clear">空闲时准入</option><option value="shared">共享环境</option></select></label><label>原始输入之后 <select id="clipProgram"><option value="profile">双曝光修正</option><option value="original">保留原跟踪</option></select></label>
 <label>片段 <select id="clipScene"><option value="all">全部单段合计</option><option value="1_desk">desk</option><option value="1_desk2">desk2</option><option value="1_xyz">xyz</option><option value="1_room">room</option></select></label>
 <label>比较读法 <select id="clipReader"><option value="expected">期望深度</option><option value="band_ray">分段射线</option></select></label></div>
 <div id="clipFacts" class="numbers"></div><div class="row"><div><h3>按调用累加的时间</h3><div id="clipTime"></div></div><div><h3>计时进程树的最高显存</h3><div id="clipSpace"></div></div></div>
 <div class="scroll" id="clipTable"></div><div class="stat" id="clipNote"></div>
 <p class="note">方法只见一条完整录像，仍可用整段信息校正时间和相机。它不代表逐帧的实时处理。相机修正、资源和图像质量均对应所选的同一份文件。</p>
-<div class="footlinks"><a href="../v9/shared_clip.csv">24 个进程</a><a href="../v9/shared_clip_read.csv">质量计数</a><a href="../v9/shared_clip_summary.csv">总工作量</a><a href="../v9/shared_clip_pairs.csv">逐一核对</a></div>
+<div class="footlinks"><a href="../v9/clip.csv">空闲准入 24 个进程</a><a href="../v9/clip_read.csv">各自读图</a><a href="../v9/shared_clip.csv">共享环境 24 个进程</a><a href="../v9/shared_clip_read.csv">质量计数</a><a href="../v9/shared_clip_summary.csv">总工作量</a><a href="../v9/shared_clip_pairs.csv">逐一核对</a></div>
 </div></section>
 <section id="physical"><div class="tag">误差方向　/　v9 第 24 至 31 节</div>
 <h2>把表面向后移，什么时候会改错？</h2>
@@ -570,9 +582,27 @@ function showOffice(){
 }
 $('toggleOffice').onclick=()=>{$('obsCondition').value=$('obsCondition').value==='noise'?'clean':'noise';showOffice()};
 attach(['obsPath','obsCondition','roomWidth','roomRay'],showOffice);
+const clockLabels={profile:'双曝光 · 主项',original:'原始跟踪',ahead:'双曝光并预备下一段',quick:'减少步数',image:'仅光度',balanced:'低几何权重',go:'GOFusion'};
+opts('motionCandidate',Object.entries(clockLabels).filter(q=>q[0]!=='go'));
+function motionClock(){
+ const t=$('motionCandidate').value,group=$('motionFilter').value;
+ const rows=live.clock9.filter(v=>v.target===t&&v.group===group);
+ const [g,u]=rows;
+ const stats=['ok10_pct','ok2_pct','close_pct','distant_pct','miss_pct','psnr','ssim','lpips'];
+ boxes('motionClockFacts',[['整批时间中位数相除',fmt(u.speed,3)+' 倍'],['至少十倍',u.over10+' / '+u.pairs],['逐段八项同时通过',u.all_pass+' / '+u.pairs*4]]);
+ table('motionClockTable',['程序','秒 ↓','显存 MiB ↓',...headers],rows.map(v=>[clockLabels[v.arm],fmt(v.seconds,3),fmt(v.mib,0),...asNums(v,stats,4)]),1);
+ $('motionClockNote').textContent='速度比逐对为 '+fmt(u.min_ratio,3)+' 到 '+fmt(u.max_ratio,3)+'，中位数 '+fmt(u.median_ratio,3)+'。峰值显存差 '+sign(u.mib-g.mib,0)+' MiB。'+(group==='all'?'包含其它 GPU 进程加入的轮次，不能当作独占测量。':'排除已知 GPU 并用，CPU 与磁盘仍共享。');
+ const joint=live.joint.filter(v=>v.scope===group);
+ const total=k=>joint.reduce((a,b)=>a+b[k],0);
+ $('wholeTest').innerHTML='把 v8 第 140 节和本次采用相同规则复算。'+total('pairs')+' 个方法与轮次组合里，'+total('ten')+' 个达到十倍，'+total('budget')+' 个还满足显存、主存和文件大小约束。'+total('mean_pass')+' 个满足八项质量均值。两者交集为 <b>'+total('together_mean')+'</b>。这些组合共享对照，不能当作独立样本。';
+ const details=live.deltas9.filter(v=>v.arm===t&&v.group===group);
+ table('motionClockFailures',['片段',...headers,'全过'],details.map(v=>[v.scene.slice(2),...stats.map((k,i)=>'<span class="'+(v[k]*([2,3,4,7].includes(i)?-1:1)>=0?'good':'bad')+'">'+sign(v[k],4)+'</span>'),v.all_pass+' / '+v.pairs]));
+}
+attach(['motionCandidate','motionFilter'],motionClock);
 function renderClip(){
  const target=$('clipProgram').value,site=$('clipScene').value,reader=$('clipReader').value;
- const rows=live.clip.filter(v=>v.target===target&&v.site===site&&v.reader===reader);
+ const regime=$('clipLoad').value;
+ const rows=(regime==='clear'?live.isolated:live.clip).filter(v=>v.group===regime&&v.target===target&&v.site===site&&v.reader===reader);
  const u=rows.find(v=>v.arm===target), g=rows.find(v=>v.arm==='go');
  const names={profile:'双曝光',original:'原跟踪',go:'GOFusion'};
  boxes('clipFacts',[['按总时间相除',fmt(u.speed,3)+' 倍'],['达到十倍',u.over10+' / '+u.pairs],['八项同时合格',u.passes+' / '+u.pairs]]);
@@ -592,7 +622,7 @@ function displayOrder(){
  const t=live.trim.filter(v=>v.group===k&&v.foreground==='plain'&&labels[v.policy]);
  table('trimTable',metricHead,t.map(v=>[labels[v.policy],...asNums(v,metricCols,5)]),t.findIndex(v=>v.policy==='paired'));
 }
-attach(['clipProgram','clipScene','clipReader'],renderClip);
+attach(['clipLoad','clipProgram','clipScene','clipReader'],renderClip);
 opts('orderAction',Object.entries(actions9));attach(['orderGroup','orderAction'],displayOrder);
 $('orderSwitch').onclick=()=>{$('orderGroup').value=$('orderGroup').value==='fr1'?'noise':'fr1';displayOrder()};
 function delivery(){
