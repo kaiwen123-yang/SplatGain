@@ -93,18 +93,20 @@ def reference_input(s):
     return None,None,(525.,525.,319.5,239.5),t,None
 
 
-def queue():
+def queue(group="prospective_input"):
     items=read(ROOT/"results/prospective_data.csv")
     assert [r["scene"]for r in items]==list(SCENES)
     jobs={s:(set(),"v8_prospective_input",[s],[f"prospective/inputs/{s}/seal.json",
             f"prospective/inputs/{s}/front.log"])for s in SCENES}
-    run("prospective_input",jobs,3)
+    run(group,jobs,3)
     save("prospective_input",[get(s)for s in SCENES])
 
 
 if __name__=="__main__":
     os.umask(0o077)
-    if sys.argv[1:]:
+    if sys.argv[1:]==["--resume"]:
+        queue("transfer_input")
+    elif sys.argv[1:]:
         prepare(sys.argv[1])
     else:
         queue()

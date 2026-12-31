@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- 六段新录制以 source_resume、transfer_input、transfer_maps 为当前入口。prospective_data 有三条线路切换中断，prospective_input 和 prospective_maps 是旧上游阻断，不重复启动。见[恢复说明](docs/V8_RUN.md)。
+
 - [第 77 节](docs/V8.md)的 rangefit 从已优化终图重新初始化，是额外开销，不能用原始工作站时钟。X1、previous 分开复算。同圈以外不做轨迹平滑。
 
 - 新版[实图视频](results/v8/VIDEO.md)只使用部署第 0 轮，原始期望和两边共同改变的分段读出分列。不要套用早期 all 画面或所有轮次的平均。

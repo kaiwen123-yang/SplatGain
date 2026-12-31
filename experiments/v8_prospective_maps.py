@@ -2,7 +2,6 @@
 from concurrent.futures import Future
 import json
 import os
-from pathlib import Path
 import struct
 import sys
 from unittest.mock import patch
@@ -21,7 +20,7 @@ from experiments.v8_condition_color import paint
 from experiments.v8_protected_release import NAME as BUNDLE,audit
 from experiments.v8_residual_map import OLD,CURRENT,light,require_models
 from experiments.v8_refit import load as prior
-from experiments.v8_residual_train import load,SEEDS,METHODS
+from experiments.v8_residual_train import load
 from experiments.v8_optimize import serialize
 from experiments import v7_external
 from splatgain.v7_stream import digest
@@ -149,7 +148,7 @@ def manifest():
     return rows
 
 
-def queue():
+def queue(group="prospective_maps"):
     verify()
     require_models()
     bundle,=read(ROOT/"results/protected_inference.csv")
@@ -165,7 +164,7 @@ def queue():
         outputs.extend([f"prospective/inputs/{s}/seed.sg16",f"prospective/maps/{s}/sealed.json",
                         f"results/prospective_detail_{s}.csv"])
         jobs["map_"+s]=(set(),"v8_prospective_maps",["make",s],outputs)
-    run("prospective_maps",jobs,3)
+    run(group,jobs,3)
     save("prospective_manifest",manifest())
     save("prospective_control",[json.loads((GO/"runs"/s/"receipt.json").read_text())for s in ready])
     save("prospective_detail",[r for s in ready for r in read(ROOT/f"results/prospective_detail_{s}.csv")])
@@ -175,6 +174,8 @@ if __name__=="__main__":
     os.umask(0o077)
     if not sys.argv[1:]:
         queue()
+    elif sys.argv[1:]==["--resume"]:
+        queue("transfer_maps")
     else:
         job,scene=sys.argv[1:]
         assert scene in SCENES

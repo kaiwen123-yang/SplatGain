@@ -15,6 +15,9 @@ CODE=Path(__file__).resolve().parents[1]
 TIMED={"budget","equity","complete","flow","deployment","validation"}
 REGISTRY={"ray_learn":(12,1440),"refit":(12,480),"contact_fit":(18,360),"shared_fit":(24,360),
           "residual_fit":(24,480)}
+RESUMED={"prospective_data":"source_resume","prospective_input":"transfer_input",
+         "prospective_maps":"transfer_maps"}
+PAUSED={"1_floor","1_plant","2_pioneer_360"}
 
 
 def digest(path):
@@ -157,6 +160,20 @@ def overview(root,full,running):
                 lines=(root/"log/rebuild.out").read_text().splitlines()
                 assert all(any(q.startswith(digest(f)+" ")and q.endswith("/"+f.name)for q in lines) for f in files)
                 state="build"
+            elif exits[name]!=0:
+                if name in all_groups and all_groups[name].get("done"):
+                    # Verify the successful components, without mutating the historical failure ledger.
+                    values,done=check(root,name,dict(done=all_groups[name]["done"],failed={}),full)
+                    children.difference_update(done)
+                follow=RESUMED.get(name)
+                if exits.get(follow)==0 and follow in all_groups:
+                    if name=="prospective_data":
+                        assert set(all_groups[name]["failed"])==set(all_groups[follow]["done"])==PAUSED
+                        assert not set(all_groups[name]["done"])&PAUSED
+                        state="interrupted_then_resumed"
+                    else:
+                        assert name not in all_groups and all_groups[follow]["done"]
+                        state="blocked_then_resumed"
         rows.append(dict(queue=name,state=state,**values))
     assert rows and all(any(c.startswith(r+"_")for r in running) for c in children), "unassigned child receipt"
     return rows
@@ -168,10 +185,19 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--full",action="store_true",help="read every declared byte and main source at its recorded commit")
     parser.add_argument("--csv",action="store_true",help="print aggregate counts only")
+    parser.add_argument("--strict-history",action="store_true",help="also fail on a documented past interruption")
     args=parser.parse_args()
     root=Path(os.environ["SG_RUN"])
     rows=overview(root,args.full,live())
-    failures=len(list((root/"log").glob("*.failure")))
+    failures=sorted((root/"log").glob("*.failure"))
+    recovered=set()
+    if any(v["state"]=="interrupted_then_resumed"for v in rows):
+        for k in PAUSED:
+            f,=(root/"log").glob(f"prospective_data_{k}_*.failure")
+            record=load(f)
+            assert record["exit"]==-2 and record["inputs"]["command"][-2:]==["experiments.v8_prospective",k]
+            assert record["log_sha"]==digest(f.with_suffix(".log"))
+            recovered.add(f)
     if args.csv:
         writer=csv.DictWriter(sys.stdout,fieldnames=list(rows[0]),lineterminator="\n")
         writer.writeheader()
@@ -180,9 +206,10 @@ def main():
         for v in rows:
             print(v["queue"],v["state"],*[str(k)+"="+str(val)for k,val in list(v.items())[2:]if val])
         print("mode", "full"if args.full else "metadata",dict(Counter(t["state"]for t in rows)),
-              "failure logs",failures)
+              "failure logs",len(failures),"resumed",len(recovered))
         print("sums", {k:sum(v[k] for v in rows) for k in list(rows[0])[2:]})
-    if failures or any(v["state"]in ("failed","missing")for v in rows):
+    if set(failures)-recovered or (failures and args.strict_history)or any(
+            v["state"]in ("failed","missing")for v in rows):
         raise SystemExit(1)
 
 
