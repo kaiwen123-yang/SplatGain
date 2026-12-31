@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- 第 87 节 joint_truth 的七条原开发轨迹上，joint 相对较早 A 的误差都增加，不能用干预恢复取代运动捕捉评估。exchange 使用两个真实终点的相机与表面分离归因。
+
 - 第 86 节 joint_truth 用原开发七段的 A 组锚定 B 组，检查实际记录的轨迹。与新六段 transfer_pose 和受控偏差响应不是同一指标。
 
 - 论文主图用 results/v8/figures/matched_surface.png 和 matched_chair.png，实际口径为 deployment 第 0 轮。v8_film_check 分别对回统计和图像。
