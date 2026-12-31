@@ -200,6 +200,14 @@ def collect():
     latest["poses"]=recent("motion_error","method clock")
     latest["sections"]=recent("partition_summary","group reader method")
     latest["counts"]=recent("partition_changes","group other")
+    latest["room"]=recent("office_summary","width sensor arm reader")
+    latest["roomPass"]=recent("office_decisions","path width reader sensor")
+    latest["officeLayers"]=recent("office_layers","reader group method")
+    latest["nearBias"]=recent("movie_bias","sensor arm path")
+    latest["plates"]=recent("movie_panels","path position sensor file sha256")
+    assert all(hashlib.sha256((HERE.parent/"v9"/"frames"/v["file"]).read_bytes()).hexdigest()==v["sha256"]
+               for v in latest["plates"])
+    assert len(latest["plates"])==8 and len(latest["roomPass"])==32
     assert len(latest["profile"])==288 and len(latest["sections"])==170 and len(latest["reobserved"])==80
     return dict(latest=latest,spatial=spatial,exchange=exchange,factor=factor,
                 depth=modes,transfer=prospective(),protected=protected(),timing=clocks,

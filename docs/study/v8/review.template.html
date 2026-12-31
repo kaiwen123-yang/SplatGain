@@ -47,7 +47,7 @@ footer{background:#e2e9e6;padding:25px 6vw 48px;color:#445f67;font-size:13px}.fo
 </style>
 </head>
 <body><header><div>
-<nav id="top"><strong>SPLATGAIN　/　V8 + V9</strong><a href="#timedmaps">速度与表面</a><a href="#separatepose">相机</a><a href="#thintrade">薄结构</a><a href="#new">六段迁移</a><a href="#corridor">真实重访</a><a href="#pictures">实图</a><a href="#files">复算</a></nav>
+<nav id="top"><strong>SPLATGAIN　/　V8 + V9</strong><a href="#newroom">新办公室</a><a href="#timedmaps">速度与表面</a><a href="#separatepose">相机</a><a href="#thintrade">薄结构</a><a href="#new">六段迁移</a><a href="#corridor">真实重访</a><a href="#pictures">实图</a><a href="#files">复算</a></nav>
 <div class="hero"><div><div class="tag">RGB-D　·　3DGS　/　研究工作稿</div>
 <h1>机器人再次经过这里，<br>哪些表面真的画对了？</h1>
 <p class="intro">同一条射线的误差可能来自相机、已有高斯或缺失的物体。我们让它们竞争同一份解释，再把每个决定写进文件，用另外的视角读回。这里把速度、细结构和真实重访分别核算。</p>
@@ -57,8 +57,33 @@ footer{background:#e2e9e6;padding:25px 6vw 48px;color:#445f67;font-size:13px}.fo
 <div class="claims">
 <article><div class="tag">01　/　联合更新</div><b>差距小于 0.001 点</b><p>同输入续训 27 个网络。22 段的 10 cm 命中比普通注意力低 0.000468 个百分点，移除一段可以反向。</p></article>
 <article><div class="tag">02　/　工作站四段制图</div><b>12.43 倍　·　83.37%</b><p>七对中六对达到十倍。20 mm 网格下 5 cm 表面 F1 提高 10.61 点，显存高 110 MiB，SSIM 略低。</p></article>
-<article><div class="tag">03　/　窄结构与重访</div><b>15 组都多留了细节</b><p>恢复更多窄结构的同时，过近也全部增加。真实走廊的细节改善仍然很小，三次轮换只代表一个场地。</p></article>
+<article><div class="tag">03　/　窄结构与重访</div><b>8 组主比较均未全过</b><p>新办公室 10 cm 八组获胜，加噪后 2 cm 四组失利。另有 15 个开发条件保留更多窄结构，也都增加了过近。</p></article>
 </div>
+<section id="newroom"><div class="tag">首次留出　/　ICL-NUIM · Office Room</div>
+<h2>同一间办公室，改变写入噪声后，2 cm 的排序反了</h2>
+<p class="sub">4 条轨迹，574 次写入，116 个评价相机。只更换写入的深度版本，保留颜色、查询和给定姿态。登记的主比较为 640 宽、共同分段射线。下面可切换同一视角的成对画面。采用新房间评分前的模型，未按图像挑选参数。</p>
+<div class="box">
+<div class="controls"><label>轨迹与代表视角 <select id="obsPath"><option value="3">3 · 文件柜与墙，第 10 张</option><option value="2">2 · 细支架，第 9 张</option><option value="1">1 · 第 7 张</option><option value="0">0 · 天花板，第 26 张</option></select></label>
+<label>写入条件 <select id="obsCondition"><option value="noise">仅深度加噪</option><option value="clean">干净写入</option></select></label>
+<button id="toggleOffice" type="button">切换同视角的另一组</button>
+<a href="https://github.com/kaiwen123-yang/SplatGain/releases/download/iros-v9-office-20270101/SplatGain-v9-office-depth.mp4">全部 232 张对照视频 ↗</a></div>
+<div id="officeInfo" class="numbers"></div>
+<div class="case"><a id="roomFull"><img width="1920" height="1080" id="roomView" alt="两种方法估计深度与各自色彩图的同视角复查"></a>
+<p id="obsTime" class="note"></p></div>
+<div class="row"><div><h3>2 cm 到 10 cm 之间的过近像素</h3><div id="orbias"></div>
+<p class="note">按四条轨迹等权。这里的像素在 10 cm 计为正确，2 cm 已经失败。方向朝向相机。改变上方写入条件会同时切换下方各表。</p></div>
+<div><h3>各条轨迹的 2 cm 命中率差</h3><div class="scroll" id="orbarchart"></div></div></div>
+<h3>查看主比较和另外的输入条件</h3>
+<div class="controls"><label>分辨率 <select id="roomWidth"><option value="640">640 × 480 · 主项</option><option value="160">160 × 120</option></select></label>
+<label>深度读出 <select id="roomRay"><option value="band_ray">共同分段射线</option><option value="expected">各层期望</option></select></label></div>
+<div id="officeTests" class="stat" aria-live="polite"></div>
+<div class="scroll" id="roomTable"></div>
+<h3 style="margin-top:21px">同一份 640 宽底图，加一层前景后怎样？</h3>
+<p class="note">下面固定分段射线和 .70 门槛。三种子在每条轨迹内先平均，增加的地图文件单独计费。此表不随上方的分辨率与读法改变。</p>
+<div class="scroll" id="roomExtra"></div>
+<div class="footlinks"><a href="../v9/office_seal.csv">开封前 424 份文件</a><a href="../v9/office_decisions.csv">逐条件验收</a><a href="../v9/movie_views.csv">逐视角像素</a><a href="../v9/office_layer_effect.csv">配对比较</a><a href="../../docs/V9_OFFICE_RESULTS.md">原始结果与浮点边界</a></div>
+<p class="note">图像源为 A. Handa 等人的 <a href="https://www.doc.ic.ac.uk/~ahanda/VaFRIC/office_room.html">ICL-NUIM</a>。场景作者 Jaime Vives Piqueres，按 <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> 署名。同步还原正向行序并加入渲染、缩放和误差图。镜头按视角差异的四个极值展示，验收始终覆盖全部轨迹。</p>
+</div></section>
 <section id="timedmaps"><div class="tag">实测一　/　v8 第 140 节 · v9 第 14 节</div>
 <h2>在同一批计时文件上检查三维表面</h2>
 <p class="sub">四条 TUM fr1 轨迹来自同一办公环境。每次从原始输入重新跟踪，418 次写入、81 个评价视角。每轮先确认文件与原计数一致，再在地图坐标中去除重复观测。速度表示从启动到地图文件交付，三维读回单独做。</p>
@@ -258,7 +283,7 @@ footer{background:#e2e9e6;padding:25px 6vw 48px;color:#445f67;font-size:13px}.fo
 </div><div class="box"><h3>证据边界</h3>单台 D57 工作站的离线验证。未验收 NX、硬件同步、在线轨迹精度和真实导航效果。正式 11 对象沿用旧登记，未作为 v8 的训练或选型材料。三个公开域和一条私人走廊分别报告。<div class="footlinks"><a href="../../logs/2026-12-31.md">12 月 31 日</a><a href="../../logs/2027-01-01.md">1 月 1 日</a><a href="https://github.com/kaiwen123-yang/SplatGain">GitHub 仓库</a></div></div></div>
 </section></main>
 <a class="toplink" href="#top" aria-label="回到目录" title="回到目录">↑</a>
-<footer><div>图像来自 J. Sturm 等人的 <a href="https://cvg.cit.tum.de/data/datasets/rgbd-dataset">TUM RGB-D Benchmark</a> 及由这些公开数据计算的渲染与误差图，按 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 署名。私人走廊只展示汇总数字。网页不发送查询，不要求登录。</div></footer>
+<footer><div>实录图像来自 J. Sturm 等人的 <a href="https://cvg.cit.tum.de/data/datasets/rgbd-dataset">TUM RGB-D Benchmark</a> 及由这些公开数据计算的渲染与误差图，按 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 署名。私人走廊只展示汇总数字。网页不发送查询，不要求登录。</div></footer>
 <script id="metrics" type="application/json">%%EVIDENCE%%</script>
 <script>
 'use strict';
@@ -492,6 +517,37 @@ function thinPanel(){
  $('thinNote').textContent='所选干预平均激活 '+integer(Math.round(q.active))+' 个格，其中 '+integer(Math.round(q.adjusted))+' 格修订旧点。固定条件模型权重、仅关闭协方差偏置，'+integer(v.slots)+' 个重复格中有 '+integer(v.either)+' 个动作或有效相机转动发生改变。'+(group==='corridor'?'这里使用另一份底图，不能与较早的 31.48% 混报。':'');
 }
 opts('thinModel',Object.entries(thinNames));attach(['thinSet','thinPower','thinModel'],thinPanel);
+function showOffice(){
+ const scene=$('obsPath').value,sensor=$('obsCondition').value,w=$('roomWidth').value,r=$('roomRay').value;
+ const sample=live.plates.find(v=>v.path===scene&&v.sensor===sensor);
+ const seconds=sample.seconds,mm=Math.floor(seconds/60),ss=(seconds%60).toFixed(2).padStart(5,'0');
+ const name='../v9/frames/'+sample.file;
+ $('roomView').src=name;$('roomFull').href=name;
+ $('obsTime').textContent='视频位置 '+String(mm).padStart(2,'0')+':'+ss+'，点击画面打开原帧。下排用 2 cm 判断，左下绿色仅自研正确，红色仅外部正确。橙色过近，蓝色过远，紫色缺失。';
+ boxes('officeInfo',[['当前视角 · GOFusion · 2 cm',fmt(sample.go_ok2,2)+'%'],['当前视角 · 自研 · 2 cm',fmt(sample.mass_ok2,2)+'%'],['自研减外部 · 10 cm',sign(sample.mass_ok10-sample.go_ok10,2)+' 点']]);
+ const current=live.nearBias.filter(t=>t.sensor===sensor);
+ bars('orbias',current.filter(t=>t.path==='all').map(t=>({...t,arm:t.arm==='mass'?'SplatGain':'go'})),'near_band','%',3);
+ let figure='';
+ const chartX=d=>225+d*8;
+ for(let i of [-20,-10,0,10,20])figure+=line(chartX(i),10,chartX(i),115,i===0?'#49616a':'#d3dbd9')+label(chartX(i),132,i,'middle','#41545d',12);
+ for(let i=0;i<4;i++){
+  const v=current.filter(e=>e.path===String(i)),diff=v.find(e=>e.arm==='mass').ok2-v.find(e=>e.arm==='go').ok2;
+  const color=diff>=0?'#006d61':'#b45032',y=25+i*25;
+  figure+=label(1,y+4,'轨迹 '+i,'start','#425965',12)+line(chartX(0),y,chartX(diff),y,color,8)+label(chartX(diff)+(diff>0?6:-6),y+4,sign(diff,2),diff>0?'start':'end',color,12);
+ }
+ $('orbarchart').innerHTML='<div class="chart">'+svg(450,140,figure)+'</div><div class="note">自研减去外部，单位为百分点。固定 640 宽与共同分段射线。</div>';
+ const labels={go:'GOFusion',mass:'自研 · 主项',mild:'支撑修订 ¼',context:'背景补全',vector:'方向颜色',odds:'网络编辑',base:'起点'};
+ const rows=live.room.filter(v=>v.width===w&&v.reader===r&&v.sensor===sensor).sort((a,b)=>Object.keys(labels).indexOf(a.arm)-Object.keys(labels).indexOf(b.arm));
+ const tests=live.roomPass.filter(v=>v.width===w&&v.reader===r&&v.sensor===sensor);
+ const sum=k=>tests.reduce((s,v)=>s+v[k],0);
+ $('officeTests').innerHTML='所选条件，主方法对 GOFusion。10 cm 胜 <b>'+sum('ok10')+'/4</b>，2 cm 胜 <b>'+sum('ok2')+'/4</b>，九项同时通过 <b>'+sum('all_pass')+'/4</b>。共同的四条轨迹属于一个合成房间。';
+ table('roomTable',metricHead,rows.map(t=>[labels[t.arm],...asNums(t,metricCols,4)]),1);
+ const list=['empty','conditional','analytic','plain','outer','pool','mute','equal'];
+ const extra=list.map(key=>live.officeLayers.find(v=>v.reader==='core'&&v.group===sensor&&v.method===key));
+ table('roomExtra',metricHead,extra.map(v=>[thinNames[v.method],...asNums(v,metricCols,4)]),1);
+}
+$('toggleOffice').onclick=()=>{$('obsCondition').value=$('obsCondition').value==='noise'?'clean':'noise';showOffice()};
+attach(['obsPath','obsCondition','roomWidth','roomRay'],showOffice);
 function delivery(){
  const m=$('spectrum').value, scope=$('screener').value;
  const rows=live.clocks.filter(x=>x.target===m&&x.group===scope);

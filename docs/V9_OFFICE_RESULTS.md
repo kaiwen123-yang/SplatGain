@@ -66,3 +66,5 @@
 干净条件的 2 cm 逐视角自研 115 胜 1 负，加噪 23 胜 93 负。四条轨迹先分开算再等权，自研干净时过近 2 cm 为 3.273%、过远 .813%，加噪为 38.200% 和 1.258%。噪声组过近 10 cm 仅 1.259%，约 **36.94%** 的参考读数落在比测量近超过 2 cm、至多 10 cm 的区间。外部对应为 18.077% − 1.588% = 16.489%。这说明宽容差会放过大面积朝相机偏的深度。原因仍可能包括测量噪声、输入采样、几何拟合及透明度合成，影片不能单独决定归因。
 
 图像和轨迹来自 A. Handa、T. Whelan、J. McDonald、A. J. Davison 的 [ICL-NUIM](https://www.doc.ic.ac.uk/~ahanda/VaFRIC/office_room.html)，办公室场景作者 Jaime Vives Piqueres，按 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) 署名。参考图和重新渲染的图在计算后同步还原图像行序、缩放、叠加统计和误差色标。
+
+[在离线页面直接切换同视角的两种输入](../results/v8/index.html#newroom) · [时间与图片摘要](../results/v9/movie_panels.csv) · [2 至 10 cm 之间的偏差](../results/v9/movie_bias.csv)。四个代表视角取自两类输入下差值的最大与最小处，另取各自同相机的另一组画面。图片用于说明现象，未用于选模型或汇总成绩。
