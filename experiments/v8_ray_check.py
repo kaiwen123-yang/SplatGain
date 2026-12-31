@@ -214,6 +214,32 @@ def color():
     print("checked",len(labels)*len(scenes),"geometry-locked recolorings")
 
 
+def shared():
+    kinds = ("shared","piece","pose","surface","wrong","pool","plain","outer")
+    fit = index(table(HERE/"shared_fit.csv"),"kind seed epoch",
+                [kinds,SEEDS,tuple(map(str,range(1,19)))])
+    scenes = {r["scene"]for r in table(HERE/"contact_read.csv")}
+    arms = [*(f"{k}_{n}" for n in SEEDS for k in kinds),"nobias","fixed","swap","mute",
+            "misplace","independent","newonly","oldonly","use_piece","use_camera",
+            "use_pieces_map","use_wrong","longer"]
+    writes = index(table(HERE/"shared_write.csv"), "scene arm",[scenes,arms])
+    panels = index(table(HERE/"shared_read.csv"),"scene arm")
+    old = index(table(HERE/"contact_read.csv"),"scene arm")
+    for s in scenes:
+        check(panels,s,["compact","separate",*arms],old[s,"compact"])
+        for key in ("valid","ok2","ok10","miss","sse","obj3_hit","obj7_hit"):
+            assert panels[s,"separate"][key]==old[s,"separate"][key]
+        for a in arms:
+            r=writes[s,a]
+            assert int(r["steps"])==(24 if a=="longer" else 8)
+            assert 0<int(r["cameras"])<=int(r["groups"])
+            assert all(0<=float(r["residual_"+u])<1. for u in ("1","2"))
+        assert writes[s,"fixed"]["twist_2"] == "0.0"
+    for (_,_,epoch),r in fit.items():
+        assert int(r["step"])==20*int(epoch) and int(r["parameters"])==42611050
+    print("checked",len(fit),"periods and",len(writes),"shared-solver fields")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("enable assertions")
@@ -225,3 +251,4 @@ if __name__ == "__main__":
     transfer()
     contact()
     color()
+    shared()
