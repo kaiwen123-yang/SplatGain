@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- 办公室视频复核入口 v9_movie_panels，来自同一发布文件的按时刻解码。三维分数只有原 640 宽未压缩数据参与。
+
 - [第 29 至 30 节](docs/V9.md)分开核对旧高斯衰减和合成方向偏差。v9_order 的替代读法与改写实际坐标须分别报告。
 
 - 运行端改用 python -B -m experiments.v9_overview，新入口核对 v9_trim_boundary 的导入失败和 v9_trim_edges 的实际接续，旧版总台账保持原文。
