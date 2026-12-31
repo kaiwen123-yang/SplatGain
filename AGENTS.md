@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- [第 64 节](docs/V8.md)的 deployment 只在 residual_maps、训练和构造成功后执行。检查 odds、outer、none 与 go 的本次实图及容器负载。原生缓冲节约只属子程序。
+
 - 第 62 至 63 节新增 compact_seed 的可选原生构造。peak_allocated 只计初图显存缓冲，不代替 NVML 进程树峰值。保留旧版生成和重放方式。
 
 - 第 61 节的 residual_maps 先查 residual_fit 24 份权重与优化器。separate 已经保护和修色，shape 和 identity 各有单独作用。私有折只读汇总。

@@ -84,3 +84,5 @@ if __name__ == "__main__":
         report("complete", arms=("go","joint","guard","unit"))
     if (HERE/"flow.csv").exists():
         report("flow", arms=("go","joint","unit","untouched"))
+    if (HERE/"deployment.csv").exists():
+        report("deployment", arms=("go","odds","outer","none"))

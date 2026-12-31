@@ -50,7 +50,7 @@ def selected(poses,c,z,ix,device,labels=None):
 
 
 @torch.no_grad()
-def condition(old,c,z,k,poses,library,*,device="cuda",threads=3,new=None,labels=None):
+def condition(old,c,z,k,poses,library,*,device="cuda",threads=3,new=None,labels=None,group=True):
     """Input depths are in 1/5000 m. Construct all choices before any extra camera is opened."""
     if not (len(c)==len(z)==len(poses)>=8 and z.dtype==np.uint16 and c.dtype==np.uint8):
         raise ValueError("expected at least eight aligned writing frames")
@@ -59,6 +59,8 @@ def condition(old,c,z,k,poses,library,*,device="cuda",threads=3,new=None,labels=
     if new is None:
         new=proposals(t,k,d,rgb,int(.65*len(old))).cpu().numpy()
     base,raw=guard((old,new),k,poses,z,c,library,threads)
+    if not group:
+        return base,None
     pair=tuple(torch.as_tensor(decode(a),device=device)for a in base)
     packet=pack(*pair,None,None,t,k,d,rgb,cap=8,tile=4)
     attach(pair,packet,t,k,d,rgb,tag)
