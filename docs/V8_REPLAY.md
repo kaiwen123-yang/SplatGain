@@ -1,5 +1,9 @@
 # SplatGain v8　从 TUM RGB-D 重建并重读一张地图
 
+[下载权重](https://github.com/kaiwen123-yang/SplatGain/releases/download/iros-v8-20261231/SplatGain-v8-joint11.npz) · [预发布页](https://github.com/kaiwen123-yang/SplatGain/releases/tag/iros-v8-20261231) · [对应源码](https://github.com/kaiwen123-yang/SplatGain/tree/b79b1f857b389ad0211f6cd3de514b6dc128a795)
+
+发布时以 170,472,342 字节、100 个数组、清单摘要和公开状态下的实际下载回读一致为准。若只做验证，无需安装训练环境。Python 3.11 及以上和 NumPy 可运行 `python -B -m experiments.v8_release_check 文件路径`。
+
 这是 2026 年 12 月 31 日的研究预发布流程。[权重清单](../results/v8/inference.csv) · [原始重建复查](../results/v8/inference_read.csv) · [冷启动和限制](V8.md) · [逐视角正反例](../results/v8/figures/README.md)
 
 导出的是第 16 至 19 节的 joint 11，经过 1,440 次公开窗口训练和 480 次可微渲染更新。参数共 42,611,050 个，存为 100 个 float32 数组。不含推理代码、相机、传感器数据、优化器或地图。与后续物体支撑面训练和按相机编号共享的模型不同。权重只来自 TUM 的 freiburg2_xyz、freiburg2_desk 和 freiburg3_long_office_household 对应的拟合窗口。训练对象和 VisTa3D 留出组均不进入这个导出。来源为 J. Sturm、N. Engelhard、F. Endres、W. Burgard、D. Cremers，[TUM RGB-D Benchmark](https://cvg.cit.tum.de/data/datasets/rgbd-dataset)，[原文](https://cvg.cit.tum.de/_media/spezial/bib/sturm12iros.pdf)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。对配准图像做了抽帧、下采样、射线构造与模型训练。
