@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- [第 23 节](docs/V9.md)固定开封提交 38d9ecaf4cbdb8350e1ea572763fa5e75708ee0f。v9_office_score 接在 v9_clock 之后，查 open、opening.json 和每个末端统计，勿按运行时间重复启动。
+
 - 办公室四表已封存，对照 v9_office_check --sealed。原登记固定，下一步只让核验过提交标识的 v9_office_score 解码，没有据此调整模型。
 
 - 第 22 节给出 v9_partition_maps 全量结论。3 与 7 px 同升，过近全降级，条件消息尚无独立优势。
