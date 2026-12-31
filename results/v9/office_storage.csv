@@ -1,0 +1,9 @@
+task,file,transport_bytes,retained,commit
+clean0,traj0_frei_png.tar.gz,504943631,452,e8f30c82e1943da22f1a2cae92dd7820ea5dd3b0
+clean1,traj1_frei_png.tar.gz,237882629,292,e8f30c82e1943da22f1a2cae92dd7820ea5dd3b0
+clean2,traj2_frei_png.tar.gz,301828475,264,e8f30c82e1943da22f1a2cae92dd7820ea5dd3b0
+clean3,traj3_frei_png.tar.gz,359817074,372,e8f30c82e1943da22f1a2cae92dd7820ea5dd3b0
+noise0,traj0n_frei_png.tar.gz,925675886,188,e8f30c82e1943da22f1a2cae92dd7820ea5dd3b0
+noise1,traj1n_frei_png.tar.gz,537116532,121,e8f30c82e1943da22f1a2cae92dd7820ea5dd3b0
+noise2,traj2n_frei_png.tar.gz,541154482,110,e8f30c82e1943da22f1a2cae92dd7820ea5dd3b0
+noise3,traj3n_frei_png.tar.gz,751751600,155,e8f30c82e1943da22f1a2cae92dd7820ea5dd3b0
