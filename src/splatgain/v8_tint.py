@@ -17,7 +17,7 @@ def raster(g, coeff, view, K, h, w):
 
 def correct(clouds, t, k, z, rgb, *, step=4, anchored=True, mode="near", batch=4):
     """One global update per pass, with the same masks throughout each linear solve."""
-    assert len(clouds)==3
+    assert len(clouds)==(2 if mode=="pair" else 3)
     intrinsic = t.new_tensor([[k[0],0,k[2]+.5],[0,k[1],k[3]+.5],[0,0,1.]])
     inv = torch.linalg.inv(t)
     h,w = z.shape[1:]
@@ -30,7 +30,15 @@ def correct(clouds, t, k, z, rgb, *, step=4, anchored=True, mode="near", batch=4
         for i in range(0,len(t),batch):
             ix = slice(i,i+batch)
             fields = [raster(g,a,inv[ix],intrinsic,h,w) for g,a in zip(clouds,coeff,strict=True)]
-            depth,c = resolve(*fields,mode)
+            if mode=="pair":
+                z0, c0, a0 = fields[0]
+                z1, c1, a1 = fields[1]
+                active = a1 >= .5
+                depth = torch.where(active,z1,torch.where(a0>=.5,z0,0.))
+                clear = (c1-.05*(1.-a1[...,None]))/a1[...,None].clamp_min(.5)
+                c = torch.where(active[...,None],torch.lerp(c0,clear,.35),c0)
+            else:
+                depth,c = resolve(*fields,mode)
             with torch.no_grad():
                 e = rgb[ix].float()/255.-c[...,:3]
                 d = z[ix].float()*.001

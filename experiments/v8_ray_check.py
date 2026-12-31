@@ -277,6 +277,26 @@ def camera():
     print("checked",len(costs),"pose traces and",len(results),"paired readouts")
 
 
+def clearance():
+    priors = {r["scene"]:r for r in table(ROOT/"v6/direct_pair.csv")if r["arm"]=="compact"and r["scene"].startswith("1_")}
+    variants = ("base","move","clear","edge","guard","firm","hybrid","paint","tint")
+    modes=("coarse","short","all","capped","detail")
+    records=index(table(HERE/"clearance_cost.csv"),"scene method arm", [priors,modes,variants])
+    panel=index(table(HERE/"clearance_score.csv"),"scene arm")
+    starts={name:index(table(HERE/f"{name}_score.csv"),"scene arm") for name in ("budget","equity")}
+    for s,base in priors.items():
+        check(panel,s,["compact","separate",*(f"{m}__{k}"for m in modes for k in variants)],base)
+        for m in modes:
+            tag,rep=("budget","0")if m in modes[:3]else ("equity","2")
+            ref=starts[tag][s,m+"_"+rep]
+            assert len({records[s,m,k]["size"]for k in variants})==1
+            assert panel[s,m+"__base"]["sse"]==ref["sse"]
+            for a in ("base","paint"):
+                assert all(panel[s,m+"__"+a][k]==ref[k]for k in
+                           ("ok2","ok10","miss","close","distant","r3_hit","r7_hit"))
+    print("checked",len(records),"native measurements and",len(panel),"readouts")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("enable assertions")
@@ -291,3 +311,4 @@ if __name__ == "__main__":
     shared()
     additional()
     camera()
+    clearance()
