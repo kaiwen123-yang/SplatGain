@@ -115,7 +115,7 @@ def build(s,publish=True):
     return info
 
 
-def camera_read(s):
+def camera_read(s, *, root=DEST, labels=LABELS, group="admission"):
     t,times,ref=tracks(s)
     previous=[i for i in range(0,len(t),2)if times[i]in ref]
     active=[i for i in range(1,len(t),2)if times[i]in ref and i>previous[0]]
@@ -127,23 +127,23 @@ def camera_read(s):
     query={"first":t[previous[0]]@np.linalg.inv(older[0])@y,"rigid":global_rigid@y,"local":local@y}
     output=[]
     for mode in MODES:
-        path=DEST/s/mode/"trajectory.npz"
-        task=json.loads((ROOT/f"receipts/admission_make_{s}.json").read_text())
+        path=root/s/mode/"trajectory.npz"
+        task=json.loads((ROOT/f"receipts/{group}_make_{s}.json").read_text())
         assert sha(path)==task["outputs"][path.relative_to(ROOT).as_posix()]
         with np.load(path,allow_pickle=False)as rec:
-            assert tuple(rec.files)==LABELS
-            for k in LABELS:
+            assert tuple(rec.files)==labels
+            for k in labels:
                 row=dict(scene=s,condition=mode,arm=k,pairs=len(active))
                 for code,view in query.items():
                     dt,dw=difference(view,rec[k][np.array(active)//2].astype("d"))
                     row[code+"_mm"]=rms(dt)*1000.
                     row[code+"_deg"]=rms(dw)
                 output.append(row)
-    save("admission_truth_"+s,output)
+    save(group+"_truth_"+s,output)
 
 
 @torch.inference_mode()
-def grade(s):
+def grade(s, *, root=DEST, labels=LABELS, group="admission"):
     from experiments import v8_panel,v7_unseal
     init()
     if s in SITES:
@@ -155,9 +155,9 @@ def grade(s):
     for m in MODES:
         ref=sealed(EARLY/s/m,"separate")
         fields=[compact,("separate",tuple(gpu(v)for v in parts(ref)),"mix_rgb")]
-        fields.extend((k,tuple(gpu(v)for v in parts(buf)),"mix_rgb")for k,buf in reopen(DEST/s/m,LABELS))
+        fields.extend((k,tuple(gpu(v)for v in parts(buf)),"mix_rgb")for k,buf in reopen(root/s/m,labels))
         if s in SITES:
-            temp=DEST/"audit"/s/m
+            temp=root/"audit"/s/m
             (temp/"results").mkdir(parents=True,exist_ok=False)
             with recorded(),patch.multiple(v7_unseal,HERE=V7/"fresh",DEST=temp),patch.object(v8_panel,"probes",v7_unseal.probes):
                 rows=v8_panel.score(s,fields)
@@ -169,9 +169,9 @@ def grade(s):
         for v in rows[:2]:
             assert all(v[k]==int(original[m,v["arm"]][k])for k in ("valid","views","lost","ok10","ok2","close","miss","distant","sse"))
         out.extend(dict(condition=m,**r)for r in rows)
-    save("admission_score_"+s,out)
+    save(group+"_score_"+s,out)
     if s in SET:
-        camera_read(s)
+        camera_read(s,root=root,labels=labels,group=group)
 
 
 def queue():

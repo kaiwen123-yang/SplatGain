@@ -47,7 +47,12 @@ class SourceSolver(ConstrainedSolver):
                         remaining=ans.stationarity
                     else:
                         steps=0 if self.policy=="single"else self.cycles
-                        ans=solve(r,j,w,lam,mu,prior,D,lo,hi,steps=steps,movable=variant!="fixed")
+                        if "reference_factor" in packet:
+                            from .v8_reference_factor import centered
+                            ans=centered(r,j,w,lam,mu,prior,D,lo,hi,packet["reference_factor"],
+                                         steps=steps,movable=variant!="fixed")
+                        else:
+                            ans=solve(r,j,w,lam,mu,prior,D,lo,hi,steps=steps,movable=variant!="fixed")
                         off=ans.cross-torch.diag_embed(ans.cross.diagonal(dim1=-2,dim2=-1))
                         bias=3.*torch.tanh(12.*off)
                         last=ans.leave_out
