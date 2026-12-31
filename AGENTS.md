@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- 共享单录像结果见第 36 节，总时间比 4.255。v9_series 等待终图后才启动下一段，仅额外的 ahead 保持流水。均不代替无并用主组。
+
 - 2027-01-01 起从[科学审查](docs/V9_REVIEW.md)和[唯一规划](docs/IROS_SYSTEM.md)进入。历史实验与原始证据保持可回查。
 
 - 先读[唯一规划页首](docs/IROS_SYSTEM.md)、[三项验收原文](docs/IROS_SYSTEM.md#research-tests)、[科学审查](docs/V9_REVIEW.md)和[北京时间日志](logs/2027-01-01.md)。建图质量优先，单板工程独立验收。

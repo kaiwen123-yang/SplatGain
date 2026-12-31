@@ -12,7 +12,7 @@ import sys
 import time
 
 ROOT=Path(os.environ["SG_RUN"])
-ALLOW={"v9_trim_boundary","v9_order","v9_certificate","v9_shared_clip"}
+ALLOW={"v9_trim_boundary","v9_order","v9_certificate","v9_shared_clip","v9_series"}
 
 
 def interval():
