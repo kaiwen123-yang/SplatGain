@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- [两部影片](results/v8/VIDEO.md)的来源和时刻不同。tour 逐帧连续渲染展示验证组 1，film 逐实测位置展示 deployment 0。v8_tour_check 和 v8_film_check 分开使用。
+
 - [第 100 节](docs/V8.md) radiance 在公开 22 段的 PSNR 和 SSIM 都改善，LPIPS 一个反例。只改光学量，速度必须查独立完整进程。
 
 - [连续重绘](docs/V8.md)第 99 节使用 validation 编号 1 的地图和共同估计路径，插值只作展示。它和 deployment 0 的逐观测影片分别验收。
