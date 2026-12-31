@@ -197,6 +197,9 @@ def grade(s,w,payloads=None,limit=None):
 
 def queue():
     assert (ROOT/"receipts/layers.exit").read_text().strip()=="0"
+    for name in ("support_field","support_field_read"):
+        if (ROOT/f"results/{name}.csv").exists():
+            raise FileExistsError("existing field aggregate")
     jobs={"module":(set(),"v8_support_field",["module"],["support_field/tangent.so","support_field/module.json"])}
     for s,w in CASES:
         tag=f"{s}_{w}"
@@ -209,7 +212,8 @@ def queue():
         jobs["read_"+tag]=(upstream,"v8_support_field",["grade",s,str(w)],[f"results/support_read_{tag}.csv"])
     run("support_field",jobs,4)
     for a in ("support_field","support_read"):
-        save(a,[r for s,w in CASES for r in read(ROOT/f"results/{a}_{s}_{w}.csv")])
+        name="support_field_read" if a=="support_read" else a
+        save(name,[r for s,w in CASES for r in read(ROOT/f"results/{a}_{s}_{w}.csv")])
 
 
 if __name__=="__main__":
