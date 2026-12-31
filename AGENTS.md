@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- 12 月 31 日从[唯一规划](docs/IROS_SYSTEM.md)、[全程审查](docs/V8_REVIEW.md)与[v8 实验](docs/V8.md)接续。v7 固定 b8bde65，SG_V7 是旧根，v8 的 SG_RUN 单独建立。保留原第 4 节、v3 基准及 v7 的 11 对象既有比较。走廊按另外两圈写入，每折独立，不跨折传模型或数据。只推无私有内容的汇总，切勿公开轨迹、私有摘要、图像或可逆地图。先核对实际回执再继续。
+
 - 从[走廊结论](docs/V7_CORRIDOR.md)与[第 119 至 120 节](docs/V7.md)复核走廊，执行 python -B -m experiments.v7_cr_map_check。本轮另两圈观测建图，X1 固定相机与前帧校正分别读。cr_pair、cr_local 使用当前观测的分支只作诊断。cr_field 和 cr_banks 先制图封存再评分，后者同容量不等于同耗时。未通过综合替换条件。
 
 - [走廊审计](docs/V7.md)第 119 节。先用 v7_cr_check 检查 5 张统计表，带 --live 只在设置 SG_RUN 的 D57 运行。cr_transfer 的密集重投影要读原始帧，oracle 和事后条件分组使用查询深度。不得当作独立地图或选点信号。
