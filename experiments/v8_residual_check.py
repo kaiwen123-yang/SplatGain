@@ -3,6 +3,7 @@ import argparse
 import csv
 import io
 import math
+from experiments.v9_psnr import pooled_psnr
 from itertools import product
 from statistics import mean,median
 from experiments.v8_check import HERE,ROOT,table,index
@@ -97,7 +98,7 @@ def revisit(rows,arm):
         return sum(int(v[key])for v in chosen)
     assert total("valid")==182225898 and total("views")==1158 and total("lost")==6
     scores={k+"_pct":100.*total(k)/total("valid")for k in ("ok10","ok2","miss","close","distant")}
-    scores["psnr"]=10*math.log10(255**2*total("channels")/total("sse"))
+    scores["psnr"]=pooled_psnr(total("channels"),total("sse"))
     for k in ("ssim","lpips"):
         scores[k]=sum(float(v[k])*int(v["views"])for v in chosen)/total("views")
     return scores

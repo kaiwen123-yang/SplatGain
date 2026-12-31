@@ -1,6 +1,6 @@
 """Build the offline review from the same aggregates as the numerical checks."""
 from statistics import mean,median
-from math import log10
+from experiments.v9_psnr import pooled_psnr
 import hashlib
 import json
 import argparse
@@ -67,7 +67,7 @@ def corridor():
                     def s(key):
                         return sum(int(q[key]) for q in picked)
                     values = [100*s(field)/s("valid") for field in ("ok10","ok2","close","distant","miss")]
-                    values.append(10*log10(255**2*s("channels")/s("sse")))
+                    values.append(pooled_psnr(s("channels"),s("sse")))
                     name = arm if label=="base" else variant
                     position = arm.split("_")[0]
                     out.append(dict(camera=camera, key=name, step=int(position[1:]) if position.startswith("n") else 0,

@@ -1,6 +1,7 @@
 """Audit frozen camera / surface exchanges and attribute changes to each recorded donor."""
 from itertools import product, combinations
-from math import log10, isclose
+from math import isclose
+from experiments.v9_psnr import pooled_psnr
 from statistics import mean
 import argparse
 
@@ -54,7 +55,7 @@ def score(rows,weighted,metric):
     if metric.endswith("_pct"):
         return 100.*total(metric[:-4])/total("valid")
     if metric=="psnr":
-        return 10*log10(total("channels")*255**2/total("sse"))
+        return pooled_psnr(total("channels"),total("sse"))
     return sum(float(r[metric])*int(r["views"]) for r in rows)/total("views")
 
 

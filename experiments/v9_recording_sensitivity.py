@@ -8,6 +8,7 @@ attribute a four-recording process time to a subset of its output.
 import argparse
 from itertools import product
 from math import isclose, log10
+from experiments.v9_psnr import pooled_psnr
 from statistics import mean
 
 from experiments.v8_color_clock_check import TUM, RUNS, QUALITY, LOWER, screened
@@ -28,7 +29,7 @@ def estimates(rows, pooled):
         if key in ("r3", "r7"):
             return 100 * count(key+"_hit") / count(key+"_n")
         if key == "psnr":
-            return 10 * log10(255 ** 2 * count("channels") / count("sse"))
+            return pooled_psnr(count("channels"), count("sse"))
         if key in ("ssim", "lpips"):
             return sum(int(r["views"]) * float(r[key]) for r in rows) / count("views")
         if key == "edge10_pct":

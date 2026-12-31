@@ -3,7 +3,8 @@ import argparse
 import csv
 import io
 from itertools import product
-from math import log10,isfinite
+from math import isfinite
+from experiments.v9_psnr import pooled_psnr
 
 from experiments.v8_check import HERE,table,index,check,FOLDS,CAMERAS,GEO
 
@@ -54,7 +55,7 @@ def summarize(rows,sub):
         yield dict(mode=mode,camera=c,step=0 if a=="start"else int(a[5:]),
                    **{k:total(k)for k in (*GEO,"sse","channels","fixed","broken")},
                    **{k+"_pct":100.*total(k)/total("valid")for k in GEO[1:6]},
-                   psnr=10*log10(255**2*total("channels")/total("sse")),
+                   psnr=pooled_psnr(total("channels"),total("sse")),
                    **{k+"_10":rate(k)for k in ("near","mid","far","smooth","other")})
 
 

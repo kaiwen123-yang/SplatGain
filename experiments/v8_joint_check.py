@@ -3,7 +3,8 @@ import argparse
 import csv
 import io
 from itertools import product
-from math import log10,isfinite
+from math import isfinite
+from experiments.v9_psnr import pooled_psnr
 from statistics import mean
 
 from experiments.v8_check import HERE,index,table
@@ -67,7 +68,7 @@ def aggregate(scenes,writes,records):
                 if f.endswith("_pct"):
                     return 100.*count(f[:-4])/count("valid")
                 if f=="psnr":
-                    return 10*log10(count("channels")*255**2/count("sse"))
+                    return pooled_psnr(count("channels"),count("sse"))
                 return sum(float(r[f])*int(r["views"])for r in v)/count("views")
             yield dict(group=k,condition=c,arm=a,scenes=len(sites),views=count("views"),valid=count("valid"),
                     fixed=count("vs_fix"),damaged=count("vs_break"),
