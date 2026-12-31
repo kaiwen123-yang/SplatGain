@@ -11,7 +11,7 @@ from .v8_deploy import infer,load,observations,K
 
 
 def process(inputs,dest,native,weights,checksum,direction,identity,channels,batch,
-            *,background=False,support=None,support_sha=None,strength=0.,prefetch=False,compact=False):
+            *,background=False,support=None,support_sha=None,strength=0.,prefetch=False,compact=False,alignment=None):
     if (not inputs or len(set(inputs))!=len(inputs) or channels not in (0,1,3)
             or batch not in (1,2,4) or not direction.is_file()):
         raise ValueError("unexpected directional deployment")
@@ -23,7 +23,13 @@ def process(inputs,dest,native,weights,checksum,direction,identity,channels,batc
     tic=perf_counter()
     rows=[]
     with ThreadPoolExecutor(1)as tracker,ThreadPoolExecutor(1)as builder,ThreadPoolExecutor(1)as stage:
-        jobs=schedule(inputs,dest,native,16,tracker,builder)
+        if alignment is None:
+            jobs=schedule(inputs,dest,native,16,tracker,builder)
+        else:
+            if not (compact or prefetch)or not background:
+                raise ValueError("motion compensation needs the compact writer and angular table")
+            from .v9_pipeline import schedule as aligned_schedule
+            jobs=aligned_schedule(inputs,dest,native,16,tracker,builder,*alignment)
         import torch
         from .v8_direction import native as functions,finish
         torch.backends.cuda.matmul.allow_tf32=False
@@ -53,9 +59,12 @@ def process(inputs,dest,native,weights,checksum,direction,identity,channels,batc
                 planned.packet={name:value.cuda()for name,value in planned.packet.items()}
                 if i+1<len(jobs):
                     ready=stage.submit(prepare,jobs[i+1],dest/f"{i+1:04d}",native)
-            start=planned.times[0]if prefetch else perf_counter()
+            elif alignment is not None:
+                planned=prepare(job,folder,native)
+                planned.packet={name:value.cuda()for name,value in planned.packet.items()}
+            start=planned.times[0]if planned is not None else perf_counter()
             written=infer(folder,native,model,32,4,2,preparation=planned)
-            if prefetch:
+            if planned is not None:
                 planned.packet.clear()
                 written["precompute_s"]=planned.mean_s
             assert metadata["scheduled"]==metadata["writes"]==written["frames"]
@@ -66,10 +75,10 @@ def process(inputs,dest,native,weights,checksum,direction,identity,channels,batc
             torch.cuda.empty_cache()
             begin=perf_counter()
             original=field.read_bytes()
-            stream=planned.stream if prefetch else observations(src)
+            stream=planned.stream if planned is not None else observations(src)
             if background:
                 original=(sparse if prefetch or compact else reshape)(original,stream,K,support,strength)
-                angular=planned.ambient if prefetch else means(stream,K)
+                angular=planned.ambient if planned is not None else means(stream,K)
             tick=perf_counter()
             data=finish(original,stream,K,op,channels,batch)
             elapsed=perf_counter()-tick if background else perf_counter()-begin
@@ -101,6 +110,8 @@ def process(inputs,dest,native,weights,checksum,direction,identity,channels,batc
         record.update(background_bytes=SIZE,strength=strength,support_module=support_sha)
     if prefetch or compact:
         record.update(prefetch=int(prefetch),sparse=True)
+    if alignment is not None:
+        record.update(motion_mode=alignment[0],motion_module=alignment[2],motion_threads=alignment[3])
     (dest/"session.json").write_text(json.dumps(record,allow_nan=False))
 
 
@@ -121,6 +132,13 @@ if __name__=="__main__":
     p.add_argument("--support",type=Path)
     p.add_argument("--support-sha256")
     p.add_argument("--strength",type=float,choices=(0.,.25,1.),default=0.)
+    p.add_argument("--motion",choices=("profile","quick","image","balanced"))
+    p.add_argument("--motion-module",type=Path)
+    p.add_argument("--motion-sha256")
+    p.add_argument("--motion-threads",type=int,default=5)
     a=p.parse_args()
+    if bool(a.motion)!=bool(a.motion_module)or bool(a.motion)!=bool(a.motion_sha256):
+        p.error("supply motion, module and checksum together")
+    alignment=(a.motion,a.motion_module,a.motion_sha256,a.motion_threads)if a.motion else None
     process(a.input,a.destination,a.native,a.weights,a.sha256,a.direction,a.module_sha256,a.channels,a.batch,
-            background=a.background,support=a.support,support_sha=a.support_sha256,strength=a.strength,prefetch=a.prefetch,compact=a.compact)
+            background=a.background,support=a.support,support_sha=a.support_sha256,strength=a.strength,prefetch=a.prefetch,compact=a.compact,alignment=alignment)

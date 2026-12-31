@@ -32,6 +32,8 @@ def prepare(future,folder,native):
     if src!=folder/"tracker/mav0":
         raise ValueError("unmatched recording")
     t0=perf_counter()
+    if "adjusted_camera"in meta:
+        src=folder/"revised/mav0"
     stream=observations(src)
     t,c,z=stream
     if len(t)!=meta["writes"]:
@@ -47,7 +49,11 @@ def prepare(future,folder,native):
     frozen={name:value.cpu()for name,value in packet.items()}
     del packet
     t2=perf_counter()
-    ambient=means(stream,K)
+    if "adjusted_camera"in meta:
+        colour_poses=np.load(src/"rgb.npy",allow_pickle=False)
+        ambient=means((colour_poses,c,z),K)
+    else:
+        ambient=means(stream,K)
     return Prepared(folder,stream,guarded,frozen,(t0,t1,t2),ambient,perf_counter()-t2)
 
 
