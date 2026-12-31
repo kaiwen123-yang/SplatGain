@@ -100,7 +100,7 @@ class RaySolver(nn.Module):
             nn.init.normal_(h[-1].weight, std=.004)
             nn.init.zeros_(h[-1].bias)
 
-    def forward(self, x, r, j, b, variant="live", return_state=False):
+    def forward(self, x, r, j, b, variant="live", return_state=False, graph=None):
         z = self.input(torch.cat((x, r[..., None], j, b[..., None]), -1))
         influence = None
         mid = len(self.blocks)//2
@@ -117,7 +117,11 @@ class RaySolver(nn.Module):
                 mu = .12 + 4.*vals[..., 2]
                 prior = vals[..., 3]
                 D = .15 + 15.*vals[..., 4:].mean(1)
-                answer = eliminate(r, j, b, w, lam, mu, prior, D, variant != "fixed")
+                if graph is None:
+                    answer = eliminate(r, j, b, w, lam, mu, prior, D, variant != "fixed")
+                else:
+                    from .v8_shared import solve
+                    answer = solve(r, j, b, w, lam, mu, prior, D, graph, movable=variant != "fixed")
                 motion = (j @ answer.twist[:, :, None]).squeeze(-1)
                 err = r - motion - answer.old - b*answer.new
                 signals = torch.stack([motion, answer.old, answer.new, answer.force, answer.leverage,

@@ -36,11 +36,15 @@ class RenderedEditor(nn.Module):
 
     def propose(self, packet, variant, chunk):
         entries = []
+        graph = packet.get("graph")
+        if graph is not None:
+            # Each physical camera and Gaussian is shared across all blocks of this item.
+            chunk = len(packet["x"])
         for start in range(0, len(packet["x"]), chunk):
             sel = slice(start, start+chunk)
             x, r, j, b = (packet[k][sel] for k in ("x", "r", "j", "b"))
             with torch.autocast("cuda", dtype=torch.bfloat16, enabled=x.is_cuda):
-                solution, logits, hidden = self.solver(x, r, j, b, variant, return_state=True)
+                solution, logits, hidden = self.solver(x, r, j, b, variant, return_state=True, graph=graph)
                 coeff = self.action(hidden).float().tanh()
             # The predicted pose and compliant old surface enter *before* the candidate response.
             camera = (j*solution.twist[:, None]).sum(-1)
@@ -54,7 +58,8 @@ class RenderedEditor(nn.Module):
             for k, (motion, choice) in enumerate(((old, 1.-u), (residual, u))):
                 a = coeff[..., 6*k:6*k+6]
                 focus = prob[..., k]
-                xyz = packet["direction"][sel] * (.045 * motion * (.50+.50*a[..., 0]) * focus)[..., None]
+                direction = x[..., 7:10] if graph is not None and k == 0 else packet["direction"][sel]
+                xyz = direction * (.045 * motion * (.50+.50*a[..., 0]) * focus)[..., None]
                 shape = .65*a[..., 1:3]
                 alpha = .36*a[..., 3:4] + .16*(choice-.5)[..., None] + .09*(focus-.7)[..., None]
                 src = x[..., 41:44]
