@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- v9_clip 放在 v9_clock 之后，作用是每条录像独立冷启。单段允许整段数据，逐帧流仍待验证。
+
 - v9_order_check --check 仅为开发数据。新房间不重算。第 31 节的噪声客厅改善和 fr1 反例一起读。v9_verify 提供集中复核。
 
 - 网页已纳入办公室对照图，运行 v9_movie_panels --check 和 v8_report --check 复算。v9_movie_panels 不修改原影片或原始成绩。
