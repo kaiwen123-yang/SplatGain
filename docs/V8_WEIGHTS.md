@@ -1,0 +1,52 @@
+# v8 公开权重索引与单项复验
+
+[逐份文件的清单](../results/v8/public_weights.csv) · [校验与导出](../experiments/v8_public_weights.py) · [保护后完整推理](V8_PROTECTED.md) · [早一版联合推理](V8_REPLAY.md)
+
+这里的材料用于检查同一项目中多个对照是否使用了登记的权重。先从清单选定阶段、结构和种子，再用对应的加载类。只需下载要复核的一项。原有两个预发布文件直接引用。其它模型各自保留一份可查验的参数文件，按好坏全部列入。
+
+| 阶段 | 份数 | 每份参数量 | 解释 |
+|---|---:|---:|---|
+| ray_learn |12|42,600,286|原始 64 射线联合消元和对照，1,440 步|
+| refit |12|42,611,050|相同结构的可微渲染续训，480 步|
+| residual_fit |24|42,620,266|在自由空间保护和写入修色后再训练 480 步，包括前瞻六段的主方法 odds 11|
+| joint_pose |21|42,620,266|按来源相机真实反投影的七类干预，另 480 步，不用于前瞻六段|
+
+## 取得一项
+
+在包含该索引的源码检出根执行。使用 Python 3.11 或更高版本及 NumPy。读取清单的 tag 列与 file 列。普通注意力的 11 号只是下载示例，前瞻主比较见单独的[重建方式](V8_PROTECTED.md)。
+
+```bash
+python -B -m experiments.v8_public_weights --list
+mkdir -p work/one-model
+gh release download iros-v8-controls-20261231 --repo kaiwen123-yang/SplatGain \
+  --pattern SplatGain-v8-residual_fit-plain-11.npz --dir work/one-model
+python -B -m experiments.v8_public_weights --check work/one-model/SplatGain-v8-residual_fit-plain-11.npz
+```
+
+完整源码树和 PyTorch 可进一步检验键名、形状及加载规则。以该示例为例，从干净的检出根开始。
+
+```bash
+export PYTHONPATH="$PWD/src:$PWD${PYTHONPATH:+:$PYTHONPATH}"
+python -B - <<'PY'
+from pathlib import Path
+import torch
+from experiments.v8_public_weights import entries, model
+from splatgain.v8_weights import load_weights
+name = "SplatGain-v8-residual_fit-plain-11.npz"
+row, = [r for r in entries() if r["file"] == name]
+key = (row["group"], row["kind"], int(row["seed"]))
+with torch.device("meta"):
+    network = model(key)
+load_weights(network, Path("work/one-model") / name, row["sha256"])
+network.eval()
+print(sum(x.numel() for x in network.parameters()))
+PY
+```
+
+文件内只有按模型原顺序保存的 float32 数组。清单的 sha256 对应公开 NPZ 的全部字节，source 对应原训练终点的全部字节。两种封装的摘要无须相等。公开前逐数组核对原参数与重新解码结果。不使用普通 pickle 反序列化。网络类、输入结构和手工干预方式也决定结果。不能将后两个系列的同名模型互换，不要用单独的参数文件宣称已复现任何一次地图或时间。
+
+## 训练来源和限制
+
+模型只从 freiburg2_xyz、freiburg2_desk、freiburg3_long_office_household 的原有 60 个拟合窗口和 6 个诊断窗口取得学习或内部评测材料。感谢 J. Sturm、N. Engelhard、F. Endres、W. Burgard 和 D. Cremers 的 [TUM RGB-D Benchmark](https://cvg.cit.tum.de/data/datasets/rgbd-dataset)，见[原文](https://cvg.cit.tum.de/_media/spezial/bib/sturm12iros.pdf)及 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。对原始资料做了重采样、三维反投影、数据关联、控制扰动和渲染训练。
+
+未将 VisTa3D、其它受限训练材料、私人走廊或前瞻六段纳入这些权重的训练。这里没有相机表、图片、可逆地图、优化器、设备路径或包含原始数据的存档。实验中还包括 42 个物体与共享变量模型，未纳入本次公开权重。权重存在不能证明模型提升，见[新六段首次分数](V8_TRANSFER.md)。
