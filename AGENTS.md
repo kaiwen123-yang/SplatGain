@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- v8 第 5 节有 exposure 12 份终点，运行 python -B -m experiments.v8_check。移动三折净正，四项合用反例明显。不得把单独颜色与中心改善合在一张图上汇报。
+
 - v8 第一批 reobserve 已完成。v8_batch score 复验已有回执，不重复构图。使用 exposure 的退出码及每个相机的 quality、bands 核对结果。分清 map 和 separate 两种比较。
 
 - v8 建图入口为 v8_env.sh 与 v8_batch build。两种证据流各三折，每折 6 份同容量地图。先核对 reobserve 的退出码、回执与 sealed，再判断是否需要接续。combined 仅指四种几何规则合用。
