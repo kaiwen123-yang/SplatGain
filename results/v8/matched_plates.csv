@@ -1,0 +1,3 @@
+scene,position,method,valid,go_ok10,go_close,go_distant,go_miss,go_sse,odds_ok10,odds_close,odds_distant,odds_miss,odds_sse,fixed,broken,file,sha256
+1_desk2,15,expected,235624,123147,804,111673,0,2641178273,227492,619,7513,0,2461089908,105793,1448,matched_surface.png,5ab03121c3674dfc05a95eced8173fdc105b0c1d63b0f2e3cf1fdc71838b2855
+1_desk2,4,expected,240122,129458,39535,70413,716,2692365423,98989,16568,124565,0,2620720731,32373,62842,matched_chair.png,72d6a70ce9ff4a792732aff778310797e269c1e91b1e2ff97a72aade53aec2cc

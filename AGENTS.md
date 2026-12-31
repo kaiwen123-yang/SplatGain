@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- 论文主图用 results/v8/figures/matched_surface.png 和 matched_chair.png，实际口径为 deployment 第 0 轮。v8_film_check 分别对回统计和图像。
+
 - 新论文 plate 用第 67 节部署第 0 轮的 desk2 第 15 与 4 个查询。旧 gain、loss 为此前第 21 节的高分辨率版，不是同一组。
 
 - [统一权重索引](docs/V8_WEIGHTS.md)按阶段、名称、种子定位。69 份参数，四组可进入发布清单，两份已有预发布。第 85 节仅记录参数核验，不表示真实地图或独立场地数。

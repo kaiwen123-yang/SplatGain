@@ -55,6 +55,14 @@ def check(path=None):
     compare(72,"credit")
     assert not list(sequence)and cursor==int(record["frames"])==1545
     assert cursor/int(record["fps"])==float(record["seconds"])
+    plates=table(HERE/"matched_plates.csv")
+    assert [v["position"]for v in plates]==["15","4"]
+    for plate in plates:
+        row=views["1_desk2",plate["position"],"expected"]
+        assert all(plate[k]==v for k,v in row.items())
+        image=(HERE/"figures"/plate["file"]).read_bytes()
+        assert hashlib.sha256(image).hexdigest()==plate["sha256"]
+        assert int.from_bytes(image[16:20],"big")==1308 and int.from_bytes(image[20:24],"big")==654
     for k in KEYS:
         wins=sum(int(v["fixed"])>int(v["broken"])for (_,_,m),v in views.items()if m==k)
         print(k,wins,"of",sum(COUNTS))

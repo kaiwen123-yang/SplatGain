@@ -23,3 +23,13 @@ room 第 5 个查询有 207,214 个有效测量，外部正确 117,815，自研 
 [desk](1_desk.png) · [desk2](1_desk2.png) · [xyz](1_xyz.png) · [room](1_room.png)
 
 图像来自 J. Sturm、N. Engelhard、F. Endres、W. Burgard、D. Cremers 的 [TUM RGB-D Benchmark](https://cvg.cit.tum.de/data/datasets/rgbd-dataset) 与本项目对这些数据的重建。原始基准见 [2012 论文](https://cvg.cit.tum.de/_media/spezial/bib/sturm12iros.pdf)。按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 署名。作了渲染、误差标色、缩放与并列。没有使用私人走廊或受限场地图像。
+
+## 同分辨率主版本的两张额外图版
+
+与上面六张图的原版分开。以下图片取自[实图影片](../VIDEO.md)同一批公开输入的 deployment 第 0 轮。自研为 odds 11，两边均使用 160×120 写入。布局与颜色含义同前，缩放至每格 432×324。左上为真实观测，中上为 GOFusion，右上为自研。主论文使用这一对。[数据](../matched_plates.csv) · [出图程序](../../../experiments/v8_plate.py)
+
+![desk2 第 15 个评测相机，有利于自研的例子](matched_surface.png)
+
+![desk2 第 4 个评测相机，不利于自研的例子](matched_chair.png)
+
+原期望命中率依次为 52.26% 对 96.55%、53.91% 对 41.22%。两图源自上述 J. Sturm 等人的 [TUM RGB-D](https://cvg.cit.tum.de/data/datasets/rgbd-dataset)，使用同样的 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 署名，包含缩放、实测重绘与误差标色。
