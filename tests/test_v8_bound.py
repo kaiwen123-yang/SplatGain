@@ -57,11 +57,28 @@ class ActiveSet(unittest.TestCase):
             diff[:,col]=0
             torch.testing.assert_close(diff,sol.cross[:,:,col],atol=2.e-8,rtol=2.e-6)
 
+    def test_log_odds_message(self):
+        args=list(fixture())
+        sol=solve(*args,steps=14)
+        self.assertGreater((sol.odds.abs()*(sol.active==0)[:,None,:]).sum().item(),0.)
+        for col in range(args[0].shape[1]):
+            def shift(delta):
+                values=list(args)
+                for index in (6,8,9):
+                    v=args[index].clone()
+                    v[:,col]=(torch.logit(v[:,col])+delta).sigmoid()
+                    values[index]=v
+                return solve(*values,steps=14).force
+            eps=1.e-5
+            diff=args[2]*(shift(eps)-shift(-eps))/(2*eps)
+            diff[:,col]=0
+            torch.testing.assert_close(diff,sol.odds[:,:,col],atol=2.e-8,rtol=2.e-6)
+
     def test_gradients_away_from_kinks(self):
         args=[v.requires_grad_()for v in fixture(groups=1,rays=7)]
         def fun(*a):
             v=solve(*a,steps=12)
-            return torch.cat((v.twist,v.old,v.new,v.force,v.cross.flatten(1),v.pressure),1)
+            return torch.cat((v.twist,v.old,v.new,v.force,v.cross.flatten(1),v.pressure,v.odds.flatten(1)),1)
         self.assertTrue(torch.autograd.gradcheck(fun,tuple(args),fast_mode=True,atol=1.e-5,rtol=2.e-4))
 
     def test_interval_and_fixed_pose(self):

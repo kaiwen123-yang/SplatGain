@@ -14,6 +14,7 @@ class Response(NamedTuple):
     stiffness: torch.Tensor
     active: torch.Tensor
     stationarity: torch.Tensor
+    odds: torch.Tensor
 
 
 def interval(features):
@@ -118,6 +119,11 @@ def solve(r,j,b,w,lam,mu,p,d,lo,hi,cap,*,steps=5,movable=True):
     coeff=s*b
     directed=projection*coeff.unsqueeze(-1)*(coeff*side).unsqueeze(-2)
     directed=directed-torch.diag_embed(directed.diagonal(dim1=-2,dim2=-1))
+    # Shift the candidate prior and both endpoints by the same log-odds amount.
+    # The active coordinate changes at rate v(1-v), preserving the interval order.
+    v=torch.where(side>0,lo,torch.where(side<0,hi,p))
+    odds=projection*coeff.unsqueeze(-1)*(coeff*v*(1.-v)).unsqueeze(-2)
+    odds=odds-torch.diag_embed(odds.diagonal(dim1=-2,dim2=-1))
     gradient=d*x-action(j.transpose(-1,-2),q)
     stationarity=gradient.norm(dim=-1)/(1.+(d*x).norm(dim=-1))
-    return Response(x,q/lam,u,q,directed,leverage,pressure,s,side,stationarity)
+    return Response(x,q/lam,u,q,directed,leverage,pressure,s,side,stationarity,odds)
