@@ -32,7 +32,17 @@ def camera(path, index):
     return np.linalg.inv(t).astype("f")
 
 
-def draw(pair, pose):
+def load_complete(path):
+    """Return the old two-layer representation or the directional extension, without a model."""
+    with Path(path).open("rb") as stream:
+        head=stream.read(8)
+    if head==b"SG8DIR01":
+        from .v8_radiance import unpack
+        return unpack(Path(path).read_bytes())
+    return load(path),None
+
+
+def draw(pair, pose, coeff=None):
     import torch
     from .v7_observe import render
     from .v7_service import initialize
@@ -40,12 +50,18 @@ def draw(pair, pose):
     with torch.inference_mode():
         K = torch.tensor([[525.,0.,320.],[0.,525.,240.],[0.,0.,1.]],device="cuda")
         view = torch.from_numpy(pose[None]).cuda()
-        def one(field):
-            pic,a,_=render(torch.from_numpy(field).cuda(),view,K,480,640)
+        def one(field,layer):
+            g=torch.from_numpy(field).cuda()
+            if coeff is not None and coeff[layer].shape[-1]:
+                from .v8_radiance import appearance
+                codes=torch.from_numpy(coeff[layer].copy()).cuda()
+                centre=torch.linalg.inv(view)[:,:3,3]
+                g[:,11:14]=appearance(g,codes,centre)[0]
+            pic,a,_=render(g,view,K,480,640)
             z = torch.where(a[0,:,:,0]>=.5,pic[0,:,:,3],0.)
             return pic[0,:,:,:3],z,a[0]
-        c0,z0,_=one(pair[0])
-        c1,z1,a1=one(pair[1])
+        c0,z0,_=one(pair[0],0)
+        c1,z1,a1=one(pair[1],1)
         keep = z1>0
         z = torch.where(keep,z1,z0)
         color = torch.where(keep[:,:,None],torch.lerp(c0,(c1-.05*(1.-a1))/a1.clamp_min(.5),.35),c0)
@@ -60,8 +76,8 @@ def main():
     parser.add_argument("--index",type=int,default=0)
     parser.add_argument("--out",required=True,type=Path)
     args=parser.parse_args()
-    pair=load(args.field)
-    rgb,z=draw(pair,camera(args.cameras,args.index))
+    pair,coeff=load_complete(args.field)
+    rgb,z=draw(pair,camera(args.cameras,args.index),coeff)
     assert rgb.shape==(480,640,3) and np.isfinite(z).all() and (z>=0).all()
     args.out.mkdir(parents=True,exist_ok=False)
     Image.fromarray(rgb).save(args.out/"rgb.png")
