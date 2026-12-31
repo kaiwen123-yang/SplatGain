@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- v8 第 13 节的 342 份实图均已读。相机响应和写图分开，三折是单地点。第 14 节 exposed 取最多 32 个写入相机，第一组字节锁定。先查两批 19 个终点。
+
 - v8 第 12 节核对 ray_learn 已完成的 12 组，ray_fields 分开检查 build 和 score。只在应用分支对 separate 用 vs_fix / vs_break，自身 compact 比较用 gained / harmed。走廊旧单图 map 与 compact 有差。
 
 - v8 第 10 至 11 节对应 horizon 和 ray_learn。group_data 85 个任务通过。ray_learn 需检查 12 份模型和优化器以及后续实图，不用训练损失宣布第一项通过。

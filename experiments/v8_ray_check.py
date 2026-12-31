@@ -1,0 +1,73 @@
+"""Independent arithmetic on published aggregates, without access to any query imagery."""
+from itertools import product
+import math
+from experiments.v8_check import ROOT, HERE, table, index
+
+KINDS = ("joint", "plain", "pool", "outer")
+SEEDS = ("11", "29", "47")
+ARMS = ("analytic", *(f"{k}_{n}" for n in SEEDS for k in KINDS), "mute", "fixed", "nobias", "swap", "mismatch")
+LAPS = ("lap1", "lap2", "lap3")
+
+
+def audit():
+    learn = index(table(HERE/"ray_learn.csv"), "kind seed step",
+                  [KINDS, SEEDS, tuple(str(i) for i in range(120, 1441, 120))])
+    trials = index(table(HERE/"ray_check.csv"), "kind seed", [KINDS, SEEDS])
+    for key, r in trials.items():
+        assert all(r[k] == x for k, x in learn[(*key, "1440")].items())
+        assert int(r["parameters"]) == 42600286 and int(r["rows"]) == 8640
+        assert 0 < int(r["chosen"]) <= int(r["comparable"]) == 2621
+        assert 0 < int(r["kept"]) <= int(r["supported"]) == 106263
+        assert 0 < int(r["rejected"]) <= int(r["negative"]) == 3217
+    src = index(table(HERE/"mapping_inputs.csv"), "scene")
+    scenes = tuple(s for s, in src)
+    assert len(scenes) == 19
+    assert all(s in scenes for s in LAPS)
+    made = index(table(HERE/"ray_write.csv"), "scene arm", [scenes, ARMS])
+    for (s, _), r in made.items():
+        record = src[s,]
+        assert int(r["size"]) == 148 + 20*(int(record["old"]) + int(record["new"]))
+        for layer in ("old", "new"):
+            assert 0 <= int(r[layer]) <= int(record["used_" + layer]) <= int(record[layer])
+    raw = table(HERE/"ray_panel.csv")
+    assert len(raw) == 411
+    rows = index(raw, "scene arm")
+    prior = {r["scene"]:r for r in table(ROOT/"v6/direct_pair.csv") if r["arm"] == "compact"}
+    for s in scenes:
+        names = ["compact", "standard", "separate", *ARMS]
+        if s in LAPS:
+            names += ["map", "marginal768", "small2304", "local2304"]
+        check(rows, s, names, prior[s])
+    for kind, seed in product(KINDS, SEEDS):
+        key = kind+"_"+seed
+        print(key, "public mean", round(sum(float(rows[s, key]["ok10_pct"]) for s in scenes if s not in LAPS)/16., 6),
+              "corridor net", sum(int(rows[s, key]["vs_fix"]) - int(rows[s, key]["vs_break"]) for s in LAPS))
+    return rows
+
+
+def check(rows, s, names, prior):
+    assert set(a for site,a in rows if site == s) == set(names)
+    base = rows[s, "compact"]
+    ref = rows[s, "separate"]
+    for k in ("ok2", "ok10", "sse", "miss", "close", "distant", "r3_hit", "r7_hit", "obj3_hit", "obj7_hit"):
+        assert prior[k] == base[k], (s, k)
+    for a in names:
+        r = rows[s, a]
+        for k in ("views", "lost", "channels", "valid", "r3_n", "r7_n", "obj3_n", "obj7_n", "edge"):
+            assert prior[k] == r[k]
+        assert int(r["valid"]) == sum(int(r[k]) for k in ("ok10", "close", "distant", "miss"))
+        assert int(r["net"]) == int(r["gained"])-int(r["harmed"]) == int(r["ok10"])-int(base["ok10"])
+        if a not in ("map", "compact", "marginal768", "small2304", "local2304", "standard"):
+            assert int(r["ok10"]) - int(ref["ok10"]) == int(r["vs_fix"]) - int(r["vs_break"])
+        for k in ("ok10", "ok2", "close", "distant", "miss"):
+            assert abs(float(r[k+"_pct"])-100*int(r[k])/int(r["valid"])) < 1.e-9
+        assert abs(float(r["psnr"])-10*math.log10(255**2*int(r["channels"])/int(r["sse"]))) < 1.e-9
+        for key in ("r3", "r7", "obj3", "obj7"):
+            assert 0 <= int(r[key+"_hit"]) <= int(r[key+"_n"])
+        assert all(math.isfinite(float(v)) for k,v in r.items() if k not in ("scene", "arm") and v)
+
+
+if __name__ == "__main__":
+    if not __debug__:
+        raise RuntimeError("enable assertions")
+    audit()
