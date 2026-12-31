@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- 物理支撑实验第 132 节已收齐。新 27 份参数使用 v8_contrast_weights，原 v8_public_weights 明细 69 份不变。
+
 - 第 131 节 contrast_maps 自动接续。有 49 份每段，不含另读的 compact。support_read 保留旧 88 行，新几何必须读 support_field_read。
 
 - 第 130 节 contrast_fit 为新的 27 组实际续训，必须与原模型、同权重干预和最终建图分别核对。未使用留出或前瞻标签。
