@@ -42,7 +42,7 @@ def request(j, name, order):
             "--kind","joint","--mode",mode,"--limit",str(limit),"--cap",str(cap),"--width",str(width)]
 
 
-def verify(j, name, order, info, energy):
+def verify(j, name, order, info, energy, *, checkpoint="refit/joint/11/model.pt"):
     from experiments.v4_sources import read
     from splatgain.v7_stream import checked_stream
     from experiments.v8_store import parts
@@ -55,7 +55,7 @@ def verify(j, name, order, info, energy):
     else:
         report = json.loads((folder/"session.json").read_text())
         assert report["tracker"] == TRACKER and report["seed"] == SEED
-        assert report["model"] == sha(ROOT/"refit/joint/11/model.pt")
+        assert report["model"] == (sha(ROOT/checkpoint) if checkpoint else "")
         items, load = report["records"], report["load_s"]
         width, limit, cap, mode = MODES[name]
         assert report["limit"] == limit and report["cap"] == cap and report["mode"] == mode
