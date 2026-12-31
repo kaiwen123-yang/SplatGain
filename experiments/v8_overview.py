@@ -40,7 +40,7 @@ def within(root,rel):
 
 @lru_cache(maxsize=None)
 def module_hash(commit,name):
-    assert re.fullmatch(r"[0-9a-f]{40}",commit) and re.fullmatch(r"experiments[.]v8_[a-z0-9_]+",name)
+    assert re.fullmatch(r"[0-9a-f]{40}",commit) and re.fullmatch(r"experiments[.]v[89]_[a-z0-9_]+",name)
     content=subprocess.check_output(["git","show",commit+":"+name.replace(".","/")+".py"],cwd=CODE)
     return hashlib.sha256(content).hexdigest()
 
