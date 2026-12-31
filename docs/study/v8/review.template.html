@@ -47,7 +47,7 @@ footer{background:#e2e9e6;padding:25px 6vw 48px;color:#445f67;font-size:13px}.fo
 </style>
 </head>
 <body><header><div>
-<nav id="top"><strong>SPLATGAIN　/　V8 + V9</strong><a href="#newroom">新办公室</a><a href="#motionclock">最新测时</a><a href="#timedmaps">三维表面</a><a href="#coldstart">单条录像</a><a href="#physical">偏差</a><a href="#separatepose">相机</a><a href="#thintrade">薄结构</a><a href="#new">六段迁移</a><a href="#corridor">真实重访</a><a href="#pictures">实图</a><a href="#files">复算</a></nav>
+<nav id="top"><strong>SPLATGAIN　/　V8 + V9</strong><a href="#newroom">新办公室</a><a href="#motionclock">最新测时</a><a href="#influence">去段检验</a><a href="#timedmaps">三维表面</a><a href="#coldstart">单条录像</a><a href="#physical">偏差</a><a href="#separatepose">相机</a><a href="#thintrade">薄结构</a><a href="#new">六段迁移</a><a href="#corridor">真实重访</a><a href="#pictures">实图</a><a href="#files">复算</a></nav>
 <div class="hero"><div><div class="tag">RGB-D　·　3DGS　/　研究工作稿</div>
 <h1>机器人再次经过这里，<br>哪些表面真的画对了？</h1>
 <p class="intro">同一条射线的误差可能来自相机、已有高斯或缺失的物体。我们让它们竞争同一份解释，再把每个决定写进文件，用另外的视角读回。这里把速度、细结构和真实重访分别核算。</p>
@@ -71,6 +71,19 @@ footer{background:#e2e9e6;padding:25px 6vw 48px;color:#445f67;font-size:13px}.fo
 <div class="scroll" id="motionClockFailures"></div>
 <p id="wholeTest" class="stat"></p>
 <div class="footlinks"><a href="../v9/joint_budget.csv">速度、资源和质量交集</a><a href="../v9/clock_pairs.csv">56 个进程</a><a href="../v9/clock.csv">224 份交付</a><a href="../v9/clock_profiles.csv">逐段变化</a><a href="../v9/clock_stability.csv">去一轮检查</a><a href="#coldstart">单录像冷启动</a></div></div></section>
+<section id="influence"><div class="tag">几何与外观　/　v9 第 41 节</div>
+<h2>去掉一条录像，改善还在吗？</h2>
+<p class="sub">固定七种程序均未观察到 GPU 并用的五轮。只更换汇总分母和参与统计的录像，未重训。四段均来自同一场地，删段后的子集没有单独测时。</p>
+<div class="box">
+<div class="controls"><label>自研方法 <select id="omitArm"></select></label>
+<label>参照 <select id="omitRef"><option value="go">GOFusion</option><option value="original" selected>原始自研</option></select></label>
+<label>汇总方式 <select id="omitScale"><option value="equal">片段等权</option><option value="pooled">按原始分母合并</option></select></label>
+<button id="omitReset" type="button">查看双曝光的净增益</button></div>
+<div class="numbers" id="omitFacts"></div>
+<p class="note">表内为自研方法减参照。深度列单位为百分点。按原始分母合并时，PSNR 先合并所有通道的平方误差，SSIM 和 LPIPS 按评价视角加权。每一行都是重新汇总的八项。</p>
+<div class="scroll" id="omitTable"></div><div class="stat" id="omitNote"></div>
+<div class="footlinks"><a href="../v9/recording_sensitivity.csv">包含所有口径的 450 行对照</a><a href="#motionclock">原始四段时钟</a><a href="../../docs/V9.md">复核方法</a></div>
+</div></section>
 <section id="newroom"><div class="tag">首次留出　/　ICL-NUIM · Office Room</div>
 <h2>同一间办公室，改变写入噪声后，2 cm 的排序反了</h2>
 <p class="sub">4 条轨迹，574 次写入，116 个评价相机。只更换写入的深度版本，保留颜色、查询和给定姿态。登记的主比较为 640 宽、共同分段射线。下面可切换同一视角的成对画面。采用新房间评分前的模型，未按图像挑选参数。</p>
@@ -122,6 +135,11 @@ footer{background:#e2e9e6;padding:25px 6vw 48px;color:#445f67;font-size:13px}.fo
 <div id="clipFacts" class="numbers"></div><div class="row"><div><h3>按调用累加的时间</h3><div id="clipTime"></div></div><div><h3>计时进程树的最高显存</h3><div id="clipSpace"></div></div></div>
 <div class="scroll" id="clipTable"></div><div class="stat" id="clipNote"></div>
 <p class="note">方法只见一条完整录像，仍可用整段信息校正时间和相机。它不代表逐帧的实时处理。相机修正、资源和图像质量均对应所选的同一份文件。</p>
+<h3>同一个进程，能否等上一段交图再读下一段？</h3>
+<p class="note">以下为单独的共享组，所有进程都遇到其它 GPU 客户端。每轮每种程序处理全部四段，第二轮反序。对前三种程序设置逐段交付要求，最后一项允许预读。与上方的单条启动分开。</p>
+<div class="controls"><label>执行顺序 <select id="seriesRound"><option value="all">两轮合计</option><option value="0">第一轮</option><option value="1">第二轮反序</option></select></label><label>重读方法 <select id="seriesRead"><option value="expected">期望深度</option><option value="band_ray">分段射线</option></select></label></div>
+<div id="seriesTable" class="scroll"></div><div id="seriesNote" class="stat"></div>
+<div class="footlinks"><a href="../v9/series.csv">32 张实图</a><a href="../v9/series_read.csv">64 次读回</a><a href="../v9/series_summary.csv">按轮核对</a></div>
 <div class="footlinks"><a href="../v9/clip.csv">空闲准入 24 个进程</a><a href="../v9/clip_read.csv">各自读图</a><a href="../v9/shared_clip.csv">共享环境 24 个进程</a><a href="../v9/shared_clip_read.csv">质量计数</a><a href="../v9/shared_clip_summary.csv">总工作量</a><a href="../v9/shared_clip_pairs.csv">逐一核对</a></div>
 </div></section>
 <section id="physical"><div class="tag">误差方向　/　v9 第 24 至 31 节</div>
@@ -584,6 +602,29 @@ $('toggleOffice').onclick=()=>{$('obsCondition').value=$('obsCondition').value==
 attach(['obsPath','obsCondition','roomWidth','roomRay'],showOffice);
 const clockLabels={profile:'双曝光 · 主项',original:'原始跟踪',ahead:'双曝光并预备下一段',quick:'减少步数',image:'仅光度',balanced:'低几何权重',go:'GOFusion'};
 opts('motionCandidate',Object.entries(clockLabels).filter(q=>q[0]!=='go'));
+opts('omitArm',Object.entries(clockLabels).filter(([k])=>k!=='go'&&k!=='original'));
+function showOmissions(){
+ const t=$('omitArm').value,ref=$('omitRef').value,mode=$('omitScale').value;
+ const rows=live.omit.filter(v=>v.arm===t&&v.reference===ref&&v.measure===mode);
+ const base=rows.find(v=>v.omit==='none'),rest=rows.filter(v=>v.omit!=='none');
+ const stats=['ok10_pct','ok2_pct','close_pct','distant_pct','miss_pct','psnr','ssim','lpips'];
+ boxes('omitFacts',[['全部录像的 2 cm 差',sign(base.ok2_pct,3)+' 点'],['删段后最小 2 cm 差',sign(Math.min(...rest.map(v=>v.ok2_pct)),3)+' 点'],['删段后八项同过',rest.filter(v=>v.passed===8).length+' / 4']]);
+ table('omitTable',['汇总范围',...headers.map(s=>s.replace(' %',' 差')),'通过'],rows.map(v=>[v.omit==='none'?'全部':'去 '+v.omit.slice(2),...stats.map((k,i)=>'<span class="'+(v[k]*([2,3,4,7].includes(i)?-1:1)>=0?'good':'bad')+'">'+sign(v[k],5)+'</span>'),v.passed+' / 8']),0);
+ const desk=rest.find(v=>v.omit==='1_desk'),room=rest.find(v=>v.omit==='1_room');
+ $('omitNote').textContent=clockLabels[t]+' 对 '+clockLabels[ref]+'。去掉 desk 后，PSNR 差 '+sign(desk.psnr,4)+' dB，SSIM 差 '+sign(desk.ssim,5)+'，LPIPS 差 '+sign(desk.lpips,5)+'。去掉 room 后，2 cm 差 '+sign(room.ok2_pct,4)+' 个百分点。';
+}
+attach(['omitArm','omitRef','omitScale'],showOmissions);
+$('omitReset').onclick=()=>{$('omitArm').value='profile';$('omitRef').value='original';$('omitScale').value='equal';showOmissions()};
+function showSeries(){
+ const a=live.series.filter(v=>v.group===$('seriesRound').value&&v.reader===$('seriesRead').value);
+ const names={go:'GOFusion',profile:'双曝光 · 等待',original:'原始 · 等待',ahead:'双曝光 · 预读'};
+ const look=k=>a.find(r=>r.arm===k), u=look('ahead'),v=look('profile'),g=look('go');
+ table('seriesTable',['方法','合计秒 ↓','时间比','显存 MiB ↓','10 cm % ↑','2 cm % ↑','八项同过'],['go','original','profile','ahead'].map(k=>{
+  const r=look(k);return [names[k],fmt(r.seconds,3),fmt(r.ratio,3)+'×',fmt(r.peak_mib,0),fmt(r.ok10,3),fmt(r.ok2,3),k==='go'?'参照':r.passes+' / '+4*r.batches]
+ }),2);
+ $('seriesNote').textContent='从逐段交付到预读，时间比从 '+fmt(v.ratio,3)+' 变为 '+fmt(u.ratio,3)+'。对应的峰值显存相对外部分别为 '+sign(v.peak_mib-g.peak_mib,0)+' 和 '+sign(u.peak_mib-g.peak_mib,0)+' MiB。共享负载会影响测时。';
+}
+attach(['seriesRound','seriesRead'],showSeries);
 function motionClock(){
  const t=$('motionCandidate').value,group=$('motionFilter').value;
  const rows=live.clock9.filter(v=>v.target===t&&v.group===group);

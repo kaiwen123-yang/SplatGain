@@ -208,6 +208,10 @@ def collect():
     latest["isolated"]=recent("clip_summary","target group site arm reader")
     latest["joint"]=recent("joint_summary","phase method scope")
     assert len(latest["isolated"])==80 and len(latest["joint"])==20
+    latest["series"]=recent("series_summary","arm reader group")
+    latest["omit"]=[v for v in recent("recording_sensitivity",
+        "phase arm reference group omit measure failed") if v["phase"]=="v9" and v["group"]=="complete"]
+    assert len(latest["series"])==24 and len(latest["omit"])==110
     latest["clock9"]=recent("clock_summary","group target arm")
     latest["deltas9"]=recent("clock_profiles","group arm scene")
     assert len(latest["clock9"])==36 and len(latest["deltas9"])==48
