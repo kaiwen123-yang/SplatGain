@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- 第 86 节 joint_truth 用原开发七段的 A 组锚定 B 组，检查实际记录的轨迹。与新六段 transfer_pose 和受控偏差响应不是同一指标。
+
 - 论文主图用 results/v8/figures/matched_surface.png 和 matched_chair.png，实际口径为 deployment 第 0 轮。v8_film_check 分别对回统计和图像。
 
 - 新论文 plate 用第 67 节部署第 0 轮的 desk2 第 15 与 4 个查询。旧 gain、loss 为此前第 21 节的高分辨率版，不是同一组。
