@@ -1,0 +1,54 @@
+# 从公开的 RGB-D 录像重建并读取方向颜色
+
+[工作站八轮结果](V8.md)第 106 节 · [模型](https://github.com/kaiwen123-yang/SplatGain/releases/tag/iros-v8-protected-20261231) · [三份实际重建](../results/v8/color_public.csv) · [另 14 个时刻的测量](../results/v8/color_public_score.csv) · [离线核对](../experiments/v8_color_public_check.py)
+
+## 先选正确的版本
+
+从公开的 odds 11 权重出发。新命令在完整保护、初次着色与神经地图更新之后，再以同一份写入流拟合随视角改变的颜色。末端没有额外训练参数。第 106 节的主版本是每色通道单独使用三维斜率的 vector。另有共用一组斜率的 luma、只追加常数校正的 flat。读图程序仍支持[未经这一步追加处理的版本](V8_PROTECTED.md)。新编码要求方向文件头，不能用早期的二层读取器静默丢弃最后几项。
+
+输入为 [TUM RGB-D fr1/desk](https://cvg.cit.tum.de/data/datasets/rgbd-dataset/download) 的已解压数据。彩色与深度以原标定配准，原图 640×480，焦距 525，主点 (319.5,239.5)，深度码除以 5,000 得到米。命令只适用于此处的相机、单位、帧选择和时间配对约定。第一轮计时不含编译、预下载和评分。外部对照独立执行，不是这一命令的依赖。
+
+## 复跑
+
+在 Linux 源码检出根使用新的工作目录。参考环境为 CUDA 12.8、PyTorch 2.8.0+cu128、gsplat 1.5.3、NumPy 2.3.2、SciPy 1.16.3、Python 3.12 与能做 BF16 推理的 NVIDIA 工作站。还需要 Pillow、OpenCV、g++、nvcc、pkg-config、OpenMP、libpng 和 OpenSSL 开发库。新根只放本次构建和输出。以下下载方式用 GitHub CLI，也可从上面的预发布单独下载同名文件并核对摘要。
+
+```bash
+set -euo pipefail
+export PYTHONPATH="$PWD/src:$PWD${PYTHONPATH:+:$PYTHONPATH}"
+export SG_RUN="$PWD/work/direction-demo"
+export RGBD="$PWD/data/rgbd_dataset_freiburg1_desk"
+export SHA=8f0fc69aa22a1fc9f16d6657b20a80f94afdb801851771a9fce758d0ec2953df
+export MODEL="$SG_RUN/SplatGain-v8-odds11.npz"
+mkdir -p "$SG_RUN"
+gh release download iros-v8-protected-20261231 --repo kaiwen123-yang/SplatGain \
+  --pattern SplatGain-v8-odds11.npz --dir "$SG_RUN"
+python -B -m experiments.v8_protected_release --check "$MODEL"
+bash experiments/v8_native_build.sh
+arch=$(nvidia-smi --query-gpu=compute_cap --format=csv,noheader --id=0 | tr -d '.')
+nvcc -arch="sm_$arch" -std=c++17 -O3 -Xcompiler -fPIC -shared \
+  src/splatgain/native/v8_direction.cu -o "$SG_RUN/direction.so"
+module_sha=$(sha256sum "$SG_RUN/direction.so" | cut -d' ' -f1)
+python -B -m splatgain.v8_color_process \
+  --input "$RGBD" --destination "$SG_RUN/vector" \
+  --native "$SG_RUN/compact_native" --weights "$MODEL" --sha256 "$SHA" \
+  --direction "$SG_RUN/direction.so" --module-sha256 "$module_sha" --channels 3 --batch 2
+python -B -m splatgain.v8_read --field "$SG_RUN/vector/0000/field.bin" \
+  --cameras "$SG_RUN/vector/0000/tracker/mav0/gt_trajectory.csv" \
+  --index 0 --out "$SG_RUN/vector-view"
+```
+
+换成 `--channels 1` 或 `--channels 0` 时同时换一个未使用的目标目录。已有同版本构建和下载无需重复。系统按步幅 4 跟踪、8 写入，建图只使用固定的 160×120 测量网格。相机表文件名是沿用的接口，该轨迹来自前端估计。最后一条命令不加载权重或原始图像，输出 rgb.png 和单位为米的 depth_m.npy。它使用一个写入位置自检。正式评分用的另 14 个时刻未参与建图。
+
+## 这次实际重建
+
+| 编码 | 通道参数 | 文件字节 | 10 cm 命中 | 2 cm 命中 | PSNR dB | SSIM | LPIPS |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| flat |0|1,788,597|2,762,563|1,592,979|13.4620|.49923|.47404|
+| luma |1|2,056,857|2,762,563|1,592,980|13.5064|.50131|.47268|
+| vector |3|2,593,377|2,762,563|1,592,979|13.5114|.50166|.47170|
+
+三份文件均为 72 次写入、89,420 颗高斯。独立读取首帧 306,931 个有覆盖像素，和实验读取器比较，RGB 字节与深度完全一致。另 14 个时刻的有效分母为 3,208,480。三条完整进程各自重建，因数值归约和量化，2 cm 命中有一次相差 1。第 100 节的固定几何对照直接读取同一张旧图，不能混用这两个结论。速度看[所有进程实测](../results/v8/color_pairs.csv)。未在目标板上运行。
+
+## 来源
+
+数据由 J. Sturm、N. Engelhard、F. Endres、W. Burgard 和 D. Cremers 提供，见 [TUM RGB-D](https://cvg.cit.tum.de/data/datasets/rgbd-dataset)、[IROS 2012 基准原文](https://cvg.cit.tum.de/_media/spezial/bib/sturm12iros.pdf)及 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。本项目做了抽样、跟踪、训练、地图重建、颜色拟合和评测。训练仅使用另三段 TUM 的原始训练与内部诊断窗口。
