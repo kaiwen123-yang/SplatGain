@@ -2,6 +2,19 @@
 
 [科研验收原文](../../IROS_SYSTEM.md#research-tests) · [科学审查](../../V9_REVIEW.md) · [文献与引用边界](SOURCES.md) · [离线复查](../../../results/v8/index.html) · [全部录像](../../V9_OFFICE_RESULTS.md)
 
+## 已验证的工作稿
+
+[6 页双栏 PDF](https://github.com/kaiwen123-yang/SplatGain/releases/download/iros-v8-study-20270101/SplatGain-IROS-v8-paper.pdf) · [38 页方法与证据 PDF](https://github.com/kaiwen123-yang/SplatGain/releases/download/iros-v8-study-20270101/SplatGain-IROS-v8-study.pdf) · [版本和许可说明](https://github.com/kaiwen123-yang/SplatGain/releases/tag/iros-v8-study-20270101)
+
+[源文件](https://github.com/kaiwen123-yang/SplatGain/tree/a36d21e840152cd5473aae39c2f6f4dfdc58e487/docs/study/v8)与[原始证据](https://github.com/kaiwen123-yang/SplatGain/tree/434d90330f930f36904c8ef5d4e6a442a16afd2a/results)分开固定。两个附件在发布前后各全量回读一次。根据下载内容核对 SHA-256。原始训练和查询数据不在 PDF 中。
+
+| 文件 | 字节 | SHA-256 |
+|---|---:|---|
+| SplatGain-IROS-v8-paper.pdf | 2176742 | `885257d9a8f265ff60a2e44deb92c388d49beb14c8e8fe6d99ac91f27ca819bc` |
+| SplatGain-IROS-v8-study.pdf | 3366492 | `4290012b1dc7a9d439874516fc300401ab1a1a6043af6a7b7352be5fc6140427` |
+
+短稿第 6 页与长稿第 36–37 页讨论了同批总耗时、独立启动、逐段交图、预读与去掉单段的影响。读者可从页尾直接打开对应证据。请保留开发对照、合成新房间与单板实测的区别。
+
 ## 从哪里开始
 
 **短稿**　[Which RGB-D Gaussian Map Updates Survive a Change of View?](brief.typ) 是六页双栏工作稿，供讨论问题、方法、系统和反例。表 I 和 III 使用同一批工作站进程交付的地图。图 1 与表 II 明确保留较早的常色模型。文末另有新合成房间和独立录像的检验。

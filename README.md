@@ -6,7 +6,7 @@
 
 ## 当前研究 · 2027-01-01
 
-[六页研究稿和长版推导](docs/study/v8/README.md) · [近期文献核对](docs/study/v8/SOURCES.md) · [逐地图实验](docs/V9.md) · [数据和验收入口](docs/V8_RUN.md)
+[6 页双栏 PDF](https://github.com/kaiwen123-yang/SplatGain/releases/download/iros-v8-study-20270101/SplatGain-IROS-v8-paper.pdf) · [38 页方法与证据 PDF](https://github.com/kaiwen123-yang/SplatGain/releases/download/iros-v8-study-20270101/SplatGain-IROS-v8-study.pdf) · [源码与校验](docs/study/v8/README.md) · [近期文献核对](docs/study/v8/SOURCES.md) · [逐地图实验](docs/V9.md) · [数据和验收入口](docs/V8_RUN.md)
 
 **完整系统有了质量与速度的实测，稳定同质量十倍仍未通过。** 四段真实办公室录像每轮 418 次写入、81 个评价时刻。先看[第 38 节](docs/V9.md)和[原始时间与质量](results/v9/clock_summary.csv)。
 
@@ -15,8 +15,11 @@
 | v9 双曝光校正，五对无已知 GPU 重叠的工作站批次 | 8.65 倍 | 10 cm 命中从 65.96% 到 85.23%。八项均值有利，逐段同时通过 5/20。峰值显存多 126 MiB。 |
 | v8 提前准备独立录像，七对 | 12.43 倍 | 同文件 20 mm 网格下 5 cm 可见表面 F1 从 59.30% 到 69.91%。显存多 110 MiB，SSIM 下降。 |
 | 每条录像独立冷启动，空闲准入，双曝光 | 4.19 倍 | 24 个进程均未观察到并用。八对总耗时相除，单对最高 5.99 倍。另一次共享 GPU 为 4.26 倍。两者都未验证单路在线和 NX。 |
+| 共享设备，等待每条交付后再开下一条 / 允许跨录像预读 | 7.59 / 10.96 倍 | [时间与重读](results/v9/series_summary.csv)为两轮整批合计，分别多 80 / 164 MiB。两项各有 2/8 同时通过八项。 |
 
-按[交集复算](results/v9/joint_summary.csv)，上述两个四段实验的所有对照方法共 57 个无已知 GPU 干扰的配对，**没有一组同时满足十倍、显存与主存不增加、地图文件不增大、八项质量均值不退步**。
+按[交集复算](results/v9/joint_summary.csv)，前两行四段实验的所有对照方法共 57 个无已知 GPU 干扰的配对，**没有一组同时满足十倍、显存与主存不增加、地图文件不增大、八项质量均值不退步**。
+
+[去掉单条录像](results/v9/recording_sensitivity.csv)后，相对 GOFusion 的两项深度优势仍然存在。与同批原始自研相比，去掉 room 则双曝光的 2 cm 等权增益从 1.326 点变成 .015 点。去掉 desk 后等权外观三项都退步。详情见[第 41 节](docs/V9.md)。
 
 **新合成办公室暴露了不足。** 固定 640 宽和双方读法，10 cm 八组胜，九项综合通过 0/8。写入深度加噪后，2 cm 从领先 13.71 点反转到落后 10.03 点。单侧压低旧面覆盖会增加缺口。增加窄前景会带来新的过近。学习交互的独立贡献仍然不明确。
 
