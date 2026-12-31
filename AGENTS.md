@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- 第 118 节 composite 分解 31 份已交付文件中的颜色误差，不读前瞻六段，不改变几何。
+
 - read_cost 的空标准输出导致文件验收失败。仅 read_resume 的 records、五路重绘与 join 全部通过才算完成。不要重跑读图计时。
 
 - 第 117 节 color_surface 对应第 106 节的 vector 和 GOFusion，不能借用早期 odds 的三维数值。

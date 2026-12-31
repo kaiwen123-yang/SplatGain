@@ -76,7 +76,7 @@ def plain(raw):
     return tuple((gpu(g),torch.empty((len(g),3,0),dtype=torch.int8,device="cuda"))for g in parts(raw))
 
 
-def draw(pair,V,K,h,w,lost,mode="live",centre=None):
+def projected(pair,V,K,h,w,lost,mode="live",centre=None):
     import gsplat
     if centre is None:
         centre=torch.linalg.inv(V)[:,:3,3]
@@ -90,7 +90,11 @@ def draw(pair,V,K,h,w,lost,mode="live",centre=None):
         alpha[lost]=0.
         a=alpha[...,0]
         return torch.where(a>=.5,image[...,3],0.).double(),image[...,:3],a
-    return join(*(project(g,q)for g,q in pair),"mix_rgb")
+    return tuple(project(g,q)for g,q in pair)
+
+
+def draw(pair,V,K,h,w,lost,mode="live",centre=None):
+    return join(*projected(pair,V,K,h,w,lost,mode,centre),"mix_rgb")
 
 
 def source_cost(pair,stream):
