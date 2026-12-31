@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- v8 第 20 节的 boundary_scan 与 boundary_transfer 按 budget 的完成回执串接。第二组等数槽位再分前后层，前半长度向下取整，三次渲染的速度不能从双组继承。
+
 - v8 第 18 至 19 节。refit 和 rendered 已读回，公开段的提升未在私人重访重复。计时看 budget 的独立进程和 budget_score 真实输出。coarse 为 160，short 与 all 有额外高分辨率处理，不能把额外步骤省略或只报模型运行时间。
 
 - v8 的 rendered 自动接续 refit，入口 v8_refit_fields。不用 tmux 数判断成功。先查 refit、rendered 两组退出码、12 份训练终点、19 组制图与 19 组评分，未齐不据部分地图改判。
