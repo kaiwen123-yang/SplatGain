@@ -87,11 +87,12 @@ def tags(base,live,ablation,indices):
 
 
 def coverage(pair,masks,ctx):
-    k,v,_,_,_,_,_,lost=ctx
+    k,v,c,_,_,_,_,lost=ctx
     both=[]
     for g,features in zip(pair,masks,strict=True):
         data=torch.cat([g[:,:11],features],1)
-        image,alpha,_=render(data,v,k[0],480,640)
+        image,alpha,_=render(data,v,k[0],*c.shape[1:3])
+        assert image.shape[:-1]==c.shape[:-1]
         alpha[lost]=0.
         weight=(image[...,:3]-.05*(1.-alpha)).clamp(0.,1.)
         both.append((weight,alpha>=.5))
@@ -155,6 +156,34 @@ def grade(s):
     save("address_coverage_"+s,[dict(scene=s,views=views,**{k:int(v)for k,v in contact.items()})])
 
 
+def resume():
+    from experiments.v8_overview import ADDRESS_FAILED,check
+    rec=ROOT/"receipts"
+    assert (rec/"address.exit").read_text().strip()=="1"
+    previous=json.loads((rec/"address.json").read_text())
+    assert set(previous["failed"])=={"read_"+s for s in ADDRESS_FAILED}
+    assert len(previous["done"])+len(previous["failed"])==2*len(SCENES)
+    check(ROOT.resolve(),"address",dict(done=previous["done"],failed={}),True)
+    jobs={}
+    for s in sorted(ADDRESS_FAILED):
+        failure,=(ROOT/"log").glob("address_read_"+s+"_*.failure")
+        result=json.loads(failure.read_text())
+        log=failure.with_suffix(".log")
+        assert result["exit"]==1 and result["log_sha"]==sha(log)
+        assert "The size of tensor a (640) must match the size of tensor b" in log.read_text()
+        files=[f"results/address_{name}_{s}.csv"for name in ("read","coverage")]
+        assert not any((ROOT/p).exists()for p in files)
+        jobs["read_"+s]=(set(),"v8_address",["grade",s],files)
+    run("address_sizes",jobs,3)
+    combine()
+
+
+def combine():
+    for tag in ("address_write","address_read","address_coverage"):
+        assert not (ROOT/f"results/{tag}.csv").exists()
+        save(tag,[r for s in SCENES for r in read(ROOT/f"results/{tag}_{s}.csv")])
+
+
 def queue():
     assert (ROOT/"receipts/contrast_maps.exit").read_text().strip()=="0"
     assert (ROOT/"receipts/context_clock.exit").read_text().strip()=="0"
@@ -165,14 +194,15 @@ def queue():
         jobs["read_"+s]=(source,"v8_address",["grade",s],[
                       f"results/address_read_{s}.csv",f"results/address_coverage_{s}.csv"])
     run("address",jobs,5)
-    for tag in ("address_write","address_read","address_coverage"):
-        save(tag,[r for s in SCENES for r in read(ROOT/f"results/{tag}_{s}.csv")])
+    combine()
 
 
 if __name__=="__main__":
     os.umask(0o077)
     if len(sys.argv)==1:
         queue()
+    elif sys.argv[1:]==["resume"]:
+        resume()
     else:
         _,cmd,s=sys.argv
         assert s in SCENES

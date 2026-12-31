@@ -17,7 +17,8 @@ REGISTRY={"ray_learn":(12,1440),"refit":(12,480),"contact_fit":(18,360),"shared_
           "residual_fit":(24,480),"joint_pose":(21,480),"contrast_fit":(27,480)}
 RESUMED={"prospective_data":"source_resume","prospective_input":"transfer_input",
          "prospective_maps":"transfer_maps","icl_strong":"icl_strong2","icl_geometry":"icl_geometry2",
-         "read_cost":"read_resume"}
+         "read_cost":"read_resume","address":"address_sizes"}
+ADDRESS_FAILED={"cables_1","cables_2","plant_1","plant_scene_1","sfm_lab_room_2","sfm_garden"}
 PAUSED={"1_floor","1_plant","2_pioneer_360"}
 
 
@@ -173,7 +174,12 @@ def overview(root,full,running):
                     children.difference_update(done)
                 follow=RESUMED.get(name)
                 if exits.get(follow)==0 and follow in all_groups:
-                    if name=="read_cost":
+                    if name=="address":
+                        missing={"read_"+s for s in ADDRESS_FAILED}
+                        assert set(all_groups[name]["failed"])==missing==set(all_groups[follow]["done"])
+                        assert not missing.intersection(all_groups[name]["done"])and len(all_groups[name]["done"])==44
+                        state="dimensions_fixed_then_verified"
+                    elif name=="read_cost":
                         assert set(all_groups[name]["done"])=={"cameras"}
                         assert all_groups[name]["failed"]==dict(clock="",**{a:"blocked"for a in (
                             "go","vector","luma","flat","odds")})
@@ -214,6 +220,14 @@ def main():
             record=load(f)
             assert record["exit"]==-2 and record["inputs"]["command"][-2:]==["experiments.v8_prospective",k]
             assert record["log_sha"]==digest(f.with_suffix(".log"))
+            recovered.add(f)
+    if any(v["state"]=="dimensions_fixed_then_verified"for v in rows):
+        for k in ADDRESS_FAILED:
+            f,=(root/"log").glob("address_read_"+k+"_*.failure")
+            record=load(f)
+            assert record["exit"]==1 and record["inputs"]["command"][-3:]==["experiments.v8_address","grade",k]
+            assert record["log_sha"]==digest(f.with_suffix(".log"))
+            assert "The size of tensor a (640) must match the size of tensor b" in f.with_suffix(".log").read_text()
             recovered.add(f)
     if args.csv:
         writer=csv.DictWriter(sys.stdout,fieldnames=list(rows[0]),lineterminator="\n")
