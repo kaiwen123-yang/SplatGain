@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- V8_COLOR 的 prefetch_replay 已用公开 NPZ 完成 418 次写入、四个独立进程首帧检查和 81 个时刻的实际重读。
+
 - 第 140 节 prefetch_clock 的 12.428 倍指四段独立输入的工作站批处理，峰值显存 1,114 MiB 高于 GOFusion。另查 prefetch_replay 的公开权重复跑。
 
 - v9_office_build 只构造未评分的基准图。所有图片、位姿、模型和提交校验后仍须独立的首次开封步骤。
