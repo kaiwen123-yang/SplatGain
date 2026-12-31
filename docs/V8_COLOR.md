@@ -52,3 +52,24 @@ python -B -m splatgain.v8_read --field "$SG_RUN/vector/0000/field.bin" \
 ## 来源
 
 数据由 J. Sturm、N. Engelhard、F. Endres、W. Burgard 和 D. Cremers 提供，见 [TUM RGB-D](https://cvg.cit.tum.de/data/datasets/rgbd-dataset)、[IROS 2012 基准原文](https://cvg.cit.tum.de/_media/spezial/bib/sturm12iros.pdf)及 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。本项目做了抽样、跟踪、训练、地图重建、颜色拟合和评测。训练仅使用另三段 TUM 的原始训练与内部诊断窗口。
+
+## 包含几何再估和缺测颜色的完整命令
+
+第 140 节以 160 宽有效传感器网格、方向颜色的三组斜率和椭圆支撑代价 1 工作。先完成上方编译、公开 NPZ 检查并设置相同环境。以下示例要求已经准备好四个允许使用的原始 TUM 目录，分别赋给 FR1_DESK、FR1_DESK2、FR1_XYZ、FR1_ROOM。
+
+```bash
+nvcc -arch="sm_$arch" -std=c++17 -O3 -shared -Xcompiler -fPIC \
+  src/splatgain/native/v8_support.cu -o "$SG_RUN/tangent.so"
+tangent_hash=$(sha256sum "$SG_RUN/tangent.so" | cut -d' ' -f1)
+python -B -m splatgain.v8_color_process \
+  --input "$FR1_DESK" "$FR1_DESK2" "$FR1_XYZ" "$FR1_ROOM" \
+  --destination "$SG_RUN/ahead" --native "$SG_RUN/compact_native" \
+  --weights "$MODEL" --sha256 "$SHA" --direction "$SG_RUN/direction.so" \
+  --module-sha256 "$module_sha" --channels 3 --batch 2 --background \
+  --strength 1 --support "$SG_RUN/tangent.so" --support-sha256 "$tangent_hash" --prefetch
+python -B -m splatgain.v8_read --field "$SG_RUN/ahead/0000/field.bin" \
+  --cameras "$SG_RUN/ahead/0000/tracker/mav0/gt_trajectory.csv" \
+  --index 0 --out "$SG_RUN/first-view"
+```
+
+读取仅需要组合文件和给定相机。前缀 18,476 字节是缺测方向均色。后面是两层带方向的三维高斯，读取颜色表不改变米制深度。去掉 --prefetch 为 serial。改用 --compact 为仅稀疏编码。独立复跑更换目标目录，避免改已有结果。四段一次提交的收益依赖可提前处理下一段，单段不保证缩短。公开 NPZ 与正式计时中的模型权重相同，封装和初始化时长可不同。
