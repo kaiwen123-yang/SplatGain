@@ -109,9 +109,29 @@ def rendered():
     print("checked", len(work), "new trained maps and", len(rows), "readouts")
 
 
+def boundary():
+    previous = {r["scene"]:r for r in table(ROOT/"v6/direct_pair.csv") if r["arm"]=="compact"}
+    phases = ("scan","transfer")
+    records = [v for p in phases for v in table(HERE/f"boundary_{p}_build.csv")]
+    arms = ("unchecked", "round", "tiny", "contour")
+    files = index(records, "scene arm", [previous.keys(), arms])
+    rows = index([v for p in phases for v in table(HERE/f"boundary_{p}_map.csv")], "scene arm")
+    sizes = {r["scene"]:int(r["size"]) for r in table(HERE/"ray_write.csv") if r["arm"]=="analytic"}
+    for s, base in previous.items():
+        check(rows, s, ["compact", "separate", *arms, "front", "back", "near", "strict", "uncapped", "merged"], base)
+        for k in arms:
+            r = files[s,k]
+            assert int(r["size"]) == sizes[s]
+            for side in ("fore", "back"):
+                available, stored, seen, many = [int(r[side+"_"+t]) for t in ("available", "stored", "supported", "multi")]
+                assert available >= stored >= seen >= many >= 0
+    print("checked", len(files), "equal-size contour files and", len(rows), "readouts")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("enable assertions")
     audit()
     exposure()
     rendered()
+    boundary()
