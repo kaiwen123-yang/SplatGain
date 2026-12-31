@@ -11,18 +11,18 @@ from .v8_deploy import infer,load,observations,K
 
 
 def process(inputs,dest,native,weights,checksum,direction,identity,channels,batch,
-            *,background=False,support=None,support_sha=None,strength=0.):
+            *,background=False,support=None,support_sha=None,strength=0.,prefetch=False,compact=False):
     if (not inputs or len(set(inputs))!=len(inputs) or channels not in (0,1,3)
             or batch not in (1,2,4) or not direction.is_file()):
         raise ValueError("unexpected directional deployment")
-    if (strength not in (0.,.25,1.) or (strength and not background)
+    if (strength not in (0.,.25,1.) or ((strength or prefetch or compact) and not background)
             or bool(support)!=bool(strength) or bool(support_sha)!=bool(strength)):
         raise ValueError("supply the support module and its digest for a covariance change")
     os.umask(0o077)
     dest.mkdir(parents=True,exist_ok=False)
     tic=perf_counter()
     rows=[]
-    with ThreadPoolExecutor(1)as tracker,ThreadPoolExecutor(1)as builder:
+    with ThreadPoolExecutor(1)as tracker,ThreadPoolExecutor(1)as builder,ThreadPoolExecutor(1)as stage:
         jobs=schedule(inputs,dest,native,16,tracker,builder)
         import torch
         from .v8_direction import native as functions,finish
@@ -35,6 +35,11 @@ def process(inputs,dest,native,weights,checksum,direction,identity,channels,batc
             from .v8_context import means,reshape,SIZE
             if strength and digest(support)!=support_sha:
                 raise ValueError("incorrect support module")
+        if prefetch or compact:
+            from .v8_prefetch import prepare,sparse
+        if prefetch:
+            torch.cuda.init()
+            ready=stage.submit(prepare,jobs[0],dest/"0000",native)
         model=load("odds",weights,checksum)
         torch.cuda.synchronize()
         initial=perf_counter()-tic
@@ -42,8 +47,17 @@ def process(inputs,dest,native,weights,checksum,direction,identity,channels,batc
             src,metadata=job.result()
             folder=dest/f"{i:04d}"
             assert src==folder/"tracker/mav0"
-            start=perf_counter()
-            written=infer(folder,native,model,32,4,2)
+            planned=None
+            if prefetch:
+                planned=ready.result()
+                planned.packet={name:value.cuda()for name,value in planned.packet.items()}
+                if i+1<len(jobs):
+                    ready=stage.submit(prepare,jobs[i+1],dest/f"{i+1:04d}",native)
+            start=planned.times[0]if prefetch else perf_counter()
+            written=infer(folder,native,model,32,4,2,preparation=planned)
+            if prefetch:
+                planned.packet.clear()
+                written["precompute_s"]=planned.mean_s
             assert metadata["scheduled"]==metadata["writes"]==written["frames"]
             # The full first map and its hash are produced within this new, empty destination.
             # No path outside this process is an editable input.
@@ -52,10 +66,10 @@ def process(inputs,dest,native,weights,checksum,direction,identity,channels,batc
             torch.cuda.empty_cache()
             begin=perf_counter()
             original=field.read_bytes()
-            stream=observations(src)
+            stream=planned.stream if prefetch else observations(src)
             if background:
-                original=reshape(original,stream,K,support,strength)
-                angular=means(stream,K)
+                original=(sparse if prefetch or compact else reshape)(original,stream,K,support,strength)
+                angular=planned.ambient if prefetch else means(stream,K)
             tick=perf_counter()
             data=finish(original,stream,K,op,channels,batch)
             elapsed=perf_counter()-tick if background else perf_counter()-begin
@@ -85,6 +99,8 @@ def process(inputs,dest,native,weights,checksum,direction,identity,channels,batc
            allocated=torch.cuda.max_memory_allocated(),reserved=torch.cuda.max_memory_reserved())
     if background:
         record.update(background_bytes=SIZE,strength=strength,support_module=support_sha)
+    if prefetch or compact:
+        record.update(prefetch=int(prefetch),sparse=True)
     (dest/"session.json").write_text(json.dumps(record,allow_nan=False))
 
 
@@ -100,9 +116,11 @@ if __name__=="__main__":
     p.add_argument("--channels",type=int,choices=(0,1,3),required=True)
     p.add_argument("--batch",type=int,choices=(1,2,4),default=2)
     p.add_argument("--background",action="store_true")
+    p.add_argument("--prefetch",action="store_true",help="one look-ahead recording and sparse rotation encoding")
+    p.add_argument("--compact",action="store_true",help="sparse shape encoding, serial preparation")
     p.add_argument("--support",type=Path)
     p.add_argument("--support-sha256")
     p.add_argument("--strength",type=float,choices=(0.,.25,1.),default=0.)
     a=p.parse_args()
     process(a.input,a.destination,a.native,a.weights,a.sha256,a.direction,a.module_sha256,a.channels,a.batch,
-            background=a.background,support=a.support,support_sha=a.support_sha256,strength=a.strength)
+            background=a.background,support=a.support,support_sha=a.support_sha256,strength=a.strength,prefetch=a.prefetch,compact=a.compact)

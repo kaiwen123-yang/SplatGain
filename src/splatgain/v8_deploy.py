@@ -28,7 +28,7 @@ def observations(path):
     return t,x["c"],x["z"]
 
 
-def infer(folder,native,model,chunk,workers,batch,*,intrinsics=K):
+def infer(folder,native,model,chunk,workers,batch,*,intrinsics=K,preparation=None):
     import numpy as np
     import torch
     from .v3x_compact import unpack
@@ -40,14 +40,21 @@ def infer(folder,native,model,chunk,workers,batch,*,intrinsics=K):
     def now():
         torch.cuda.synchronize()
         return perf_counter()
-    start=now()
-    path=folder/"tracker/mav0"
-    t,c,z=observations(path)
-    g=unpack((folder/"seed.sg16").read_bytes())
-    begin=now()
     with torch.no_grad():
-        guarded,packet=condition(g,c,z,intrinsics,t,native/"guard.so",threads=workers,group=model is not None)
-        prepared=now()
+        if preparation is None:
+            start=now()
+            t,c,z=observations(folder/"tracker/mav0")
+            g=unpack((folder/"seed.sg16").read_bytes())
+            begin=now()
+            guarded,packet=condition(g,c,z,intrinsics,t,native/"guard.so",threads=workers,group=model is not None)
+            prepared=now()
+        else:
+            if model is None or preparation.folder!=folder or intrinsics!=K:
+                raise ValueError("a prepared packet must belong to this map and camera")
+            t,c,z=preparation.stream
+            guarded,packet=preparation.guarded,preparation.packet
+            start,begin,prepared=preparation.times
+        correction_begin=prepared if preparation is None else now()
         fields=tuple(torch.as_tensor(decode(v),device="cuda")for v in guarded)
         color=transport(fields,torch.as_tensor(t,device="cuda",dtype=torch.float),intrinsics,
             torch.as_tensor(z.astype("f")*.2,device="cuda"),torch.as_tensor(np.ascontiguousarray(c),device="cuda"),
@@ -78,7 +85,7 @@ def infer(folder,native,model,chunk,workers,batch,*,intrinsics=K):
     return dict(frames=len(t),detail=min(16,len(t)),width=160,groups=groups,total_old=len(fields[0]),
                 total_new=len(fields[1]),field=identity,size=final.stat().st_size,max_error=maximum,
                 inputs_s=begin-start,support_s=prepared-begin,pairing_s=0.,solver_s=solved-corrected,
-                correction_s=corrected-prepared,pack_s=perf_counter()-solved)
+                correction_s=corrected-correction_begin,pack_s=perf_counter()-solved)
 
 
 def load(kind,weights,checksum):

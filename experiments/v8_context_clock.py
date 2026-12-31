@@ -65,7 +65,7 @@ def verify(j,name,order,info,energy):
     return rows
 
 
-def score(s):
+def score(s,target="context_clock"):
     import torch
     from experiments import v8_panel
     from experiments.v3h_render import scene
@@ -77,7 +77,7 @@ def score(s):
     init()
     with torch.inference_mode():
         entries=[v for v in v8_panel.maps(s,False)if v[0]in ("compact","separate")]
-        for rec in read(OUT.parent/"results/context_clock.csv"):
+        for rec in read(OUT.parent/f"results/{target}.csv"):
             if rec["scene"]!=s:
                 continue
             a,j=rec["arm"],rec["rep"]
@@ -112,7 +112,7 @@ def score(s):
             records=v8_panel.score(s,entries)
         assert len(records)==len(ORDER)*len(REPS)+2
         v8_panel.validate(s,records)
-        save("context_clock_score_"+s,records)
+        save(target+"_score_"+s,records)
 
 
 def queue():

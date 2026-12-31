@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- 第 138 节 prefetch_clock 与第 137 节 context_clock 独立计时。新路径只多准备一段，不能把子时钟直接相加。
+
 - 第 137 节新整体进程主项 8.882 倍。address 的六个非 640 尺寸的辅助标记失败仅由 address_sizes 补读。
 
 - V8_WEIGHTS 列出 96 个推理文件。第 135 节的 27 个续训权重另用 v8_contrast_receipts --github 检查，不能替换部署中的 odds 11。
