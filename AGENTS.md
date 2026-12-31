@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- v8 第 12 节核对 ray_learn 已完成的 12 组，ray_fields 分开检查 build 和 score。只在应用分支对 separate 用 vs_fix / vs_break，自身 compact 比较用 gained / harmed。走廊旧单图 map 与 compact 有差。
+
 - v8 第 10 至 11 节对应 horizon 和 ray_learn。group_data 85 个任务通过。ray_learn 需检查 12 份模型和优化器以及后续实图，不用训练损失宣布第一项通过。
 
 - v8 第 9 节为 RaySolver。先检查 group_data 的 85 份回执，特征只读写入，标签只来自 TUM 训练窗口的另外六视角。不得跨折复用私人标签，原 11 个对象不参与。
