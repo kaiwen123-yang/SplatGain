@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- D57 在 v8 根先 source experiments/v8_env.sh，再 python -B -m experiments.v8_overview。完整字节重读 --full 在计时结束后执行。看[运行说明](docs/V8_RUN.md)区分封存、计时、已完成模型和活动会话。
+
 - 第 52 节 isolate 的 separate 只指同阶段同输入未做学习动作。先看 flow 是否验收。检查 raw、guarded 的重复误差，评价其它控制前核对输入是否相同。
 
 - [第 51 节](docs/V8.md)的 flow 独立重建按实际终图对比。untouched 只跳过学习操作。声称网络有用前另查冻结初图和候选后的实图。
