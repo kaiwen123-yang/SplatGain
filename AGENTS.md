@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- [合成清单](docs/V8_ICL.md)的 icl_record 在 D57 锁定 2,432 个实际文件，再启动评价。v8_icl_index_check 核对 19 个程序和 16 个权重。17 个数值超限另查。
+
 - [第 102 节](docs/V8.md) color_clock 是五程序、八轮独立实测，需等 reflow 和 icl_read。看逐进程干扰、实际写入与再读图。v8_overview 已支持这 160 张图。
 
 - [第 101 节](docs/V8.md) direction_check 按 6 段×3 批量×3 通道核验新原生实现。预检只是分项，版本结果和第 100 节分开。
