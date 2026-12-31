@@ -1,5 +1,26 @@
 # v8 公开权重索引与单项复验
 
+目前四个预发布共 **96 份不同的公开推理权重，16,367,473,488 字节**。[初次 69 份](../results/v8/public_receipts.csv)和[续训 27 份](../results/v8/contrast_receipts.csv)分别保持原登记顺序。两批不含私有场景或恢复状态。前者中的 residual_fit / odds / 11 对应第 106 节的网络，后者是第 135 节未通过替换条件的对照，不能互换。
+
+## 2027-01-01 有向响应与结构监督
+
+[参数发布](https://github.com/kaiwen123-yang/SplatGain/releases/tag/iros-v8-contrast-20270101) · [来源、SHA-256 和种子](../results/v8/contrast_weights.csv) · [网络和损失](../src/splatgain/v8_contrast.py) · [评价](../results/v8/contrast_effect.csv)
+
+使用下文相同的 60 个原 TUM 拟合窗口和 6 个内部诊断窗口，从每个种子的 odds 终点继续训练 480 步。九种设置使用同样的状态键和形状，仍须按文件名中的具体结构创建模型。27 份均为 101 个 float32 数组、42,620,266 个参数，文件各 170,509,480 字节。每个附件上传到草稿后逐字节下载并验算，发布后按清单再次逐件核对 GitHub 元数据和标记。导出时在内存中从原参数生成，不保留另一套发布包。
+
+```bash
+python -B -m experiments.v8_contrast_receipts
+python -B -m experiments.v8_contrast_weights --list
+mkdir -p work/one-model
+gh release download iros-v8-contrast-20270101 --repo kaiwen123-yang/SplatGain \
+  --pattern SplatGain-v8-contrast_fit-signed-11.npz --dir work/one-model
+python -B -m experiments.v8_contrast_weights --check work/one-model/SplatGain-v8-contrast_fit-signed-11.npz
+```
+
+在设置好源码路径的 Python 中用 `from experiments.v8_contrast_weights import entries, model` 替换下文旧清单的导入，文件名相应替换，参数载入检查相同。加 `--github` 给 `experiments.v8_contrast_receipts` 可在线检查本批的标签、发布和各附件。
+
+## 2026-12-31 第一批四类实验
+
 [逐份文件的清单](../results/v8/public_weights.csv) · [校验与导出](../experiments/v8_public_weights.py) · [保护后完整推理](V8_PROTECTED.md) · [早一版联合推理](V8_REPLAY.md)
 
 这里的材料用于检查同一项目中多个对照是否使用了登记的权重。先从清单选定阶段、结构和种子，再用对应的加载类。只需下载要复核的一项。原有两个预发布文件直接引用。其它模型各自保留一份可查验的参数文件，按好坏全部列入。
