@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- [第 102 节](docs/V8.md) color_clock 是五程序、八轮独立实测，需等 reflow 和 icl_read。看逐进程干扰、实际写入与再读图。v8_overview 已支持这 160 张图。
+
 - [第 101 节](docs/V8.md) direction_check 按 6 段×3 批量×3 通道核验新原生实现。预检只是分项，版本结果和第 100 节分开。
 
 - [两部影片](results/v8/VIDEO.md)的来源和时刻不同。tour 逐帧连续渲染展示验证组 1，film 逐实测位置展示 deployment 0。v8_tour_check 和 v8_film_check 分开使用。
