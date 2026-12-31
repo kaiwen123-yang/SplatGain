@@ -127,12 +127,48 @@ def protected():
     return dict(scenes=sets,domains={s:domain(s)for s in public},revisit={m:line(None,m)for m in methods})
 
 
+def prospective():
+    """Show the signed result first. Diagnostic cameras are deliberately separate."""
+    from experiments.v8_transfer_check import SITES
+    from experiments.v8_depth_check import MODES
+    rows={(r["scene"],r["camera"],r["arm"]):r for r in read("transfer_read")}
+    depth={(r["scene"],r["method"],r["arm"]):r for r in read("prospective_depth")}
+    trajectories={r["scene"]:r for r in read("transfer_pose")}
+    info={r["scene"]:r for r in read("prospective_query")}
+    out=[]
+    for s in SITES:
+        def metrics(c,m,a):
+            row=rows[s,c,a]
+            x=[float(row[k])for k in STANDARD]
+            if c=="first":
+                v=depth[s,m,a]
+                for j,k in enumerate(STANDARD[:5]):
+                    x[j]=100*int(v[k[:-4]])/int(v["valid"])
+            return x
+        def record(c,m):
+            return [metrics(c,m,a)for a in ("go","odds_11")]
+        out.append(dict(scene=s,**{k:int(info[s][k])for k in ("planned","writes","complete","queries","lost")},
+                        **{k:float(trajectories[s][k])for k in ("first_rms_m","rigid_rms_m","relative_rms_m")},
+                        depth={m:record("first",m)for m in MODES},
+                        poses={c:record(c,"expected")for c in ("rigid","previous","writing")}))
+    return out
+
+
 def collect():
     examples = verify_examples()
     clocks={name:costs(name,tags)for name,tags in zip(TESTS,ACTORS,strict=True)}
     modes=[dict(group=v["group"],method=v["method"],**{k:float(x) for k,x in v.items()
             if k not in ("group","method")}) for v in read("depth_summary")]
-    return dict(depth=modes,protected=protected(),timing=clocks, panels={name:summarize(rows)for name,rows in clocks.items()},
+    def numbers(rows,keys):
+        return [{k:(v if k in keys else round(float(v),9) if v else None) for k,v in r.items()}for r in rows]
+    spatial=numbers(read("surface_summary"),("group","method","mm","arm"))
+    exchange=numbers([r for r in read("exchange_effect") if r["source"]=="raw" and r["target"]=="joint"],
+                     ("group","condition","source","target","metric"))
+    factor=numbers(read("factor_summary"),("group","condition","model"))
+    assert (len(spatial),len(exchange),len(factor))==(68,80,220)
+    return dict(spatial=spatial,exchange=exchange,factor=factor,
+                depth=modes,transfer=prospective(),protected=protected(),timing=clocks,
+                panels={name:summarize(rows)for name,rows in clocks.items()},
                 allpanels={name:summarize(rows,False)for name,rows in clocks.items()},
                 actors=attribution(),corridor=corridor(),objects=objects(),
                 cases=[{k:(x if k in ("label","scene") else int(x)) for k,x in r.items() if k!="sha256"}

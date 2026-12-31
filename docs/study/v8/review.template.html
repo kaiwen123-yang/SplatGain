@@ -38,17 +38,17 @@ footer{background:#e2e9e6;padding:25px 6vw 48px;color:#445f67;font-size:13px}.fo
 </style>
 </head>
 <body><header><div>
-<nav><strong>SPLATGAIN　/　V8</strong><a href="#cost">原始交付</a><a href="#readout">冻结读图</a><a href="#corridor">真实重访</a><a href="#object">物体细节</a><a href="#ablate">模型归因</a><a href="#retained">22 段对照</a><a href="#pictures">实图</a><a href="#files">复核</a></nav>
+<nav><strong>SPLATGAIN　/　V8</strong><a href="#cost">原始交付</a><a href="#readout">冻结读图</a><a href="#new">新六段</a><a href="#surface">三维表面</a><a href="#corridor">真实重访</a><a href="#object">物体细节</a><a href="#ablate">模型归因</a><a href="#retained">22 段对照</a><a href="#moving">相机贡献</a><a href="#pictures">实图</a><a href="#files">复核</a></nav>
 <div class="hero"><div><div class="tag">RGB-D　·　3D GAUSSIAN SPLATTING　/　研究工作稿</div>
 <h1>机器人再次经过这里，<br>哪些表面真的画对了？</h1>
 <p class="intro">同一条射线的误差可能来自相机、已有高斯或缺失的物体。我们让它们竞争同一份解释，再把每个决定写进文件，用另外的视角读回。这里把速度、细结构和真实重访分别核算。</p>
-<a href="https://github.com/kaiwen123-yang/SplatGain/releases/tag/iros-v8-20261231">下载公开推理权重 ↗</a></div>
-<figure><img alt="真实桌面参考、两个系统的渲染和误差图" src="figures/gain.png"><figcaption>desk2 第 15 个评分视角。第一排从左至右为参考、GOFusion、SplatGain。<a href="#pictures">查看负例与色标</a></figcaption></figure></div></div></header>
+<a href="https://github.com/kaiwen123-yang/SplatGain/releases/tag/iros-v8-protected-20261231">下载保护后模型 ↗</a>　<a href="https://github.com/kaiwen123-yang/SplatGain/releases/tag/iros-v8-film-20261231">查看 81 个视角的视频 ↗</a></div>
+<figure><img alt="真实桌面参考、两个系统的渲染和误差图" src="figures/matched_surface.png"><figcaption>部署组 desk2 第 15 个评分视角。第一排从左至右为参考、GOFusion、SplatGain。<a href="VIDEO.md">看同一段的反例与色标</a></figcaption></figure></div></div></header>
 <main>
 <div class="claims">
 <article><div class="tag">01　/　联合更新</div><b>19 / 22 段改善</b><p>同一份保护后的出发图，10 cm 平均增加 0.643 个百分点。换成普通注意力也能达到相近结果。</p></article>
-<article><div class="tag">02　/　完整工作站批次</div><b>12.89 倍　·　83.20%</b><p>同分辨率，八对补测中五对无 GPU 重叠。逐对 9.84 至 16.19 倍，峰值显存 964 对 1,004 MiB。</p></article>
-<article><div class="tag">03　/　重访与薄面</div><b>38.25%　·　固定相机</b><p>私人走廊的一种离线写图需要 2,304 步。物体轮廓验证另见下方。两者没有沿用左侧速度。</p></article>
+<article><div class="tag">02　/　完整工作站批次</div><b>12.89 倍　·　83.20%</b><p>同分辨率，八对补测中五对无 GPU 重叠。逐对 9.84 至 16.19 倍。显存峰值 964 对 1,004 MiB，CPU 负载不同。</p></article>
+<article><div class="tag">03　/　新六段首评</div><b>47.99% 对 33.02%</b><p>原期望读法六段的 10 cm 都高于外部。两段没有完整写入，三个外观指标的均值都退步。</p></article>
 </div>
 <section id="cost"><div class="tag">01　/　完整进程</div><h2>更快的完整批次，仍有资源代价</h2>
 <p class="sub">从原始 RGB-D 到四张地图和轨迹，包含进程启动、跟踪、模型装载和写盘。每批 418 次写入，交付后用 81 个不同视角读回。时间取中位数之比，几何和外观按段与轮次等权。每轮只计一次四段时钟。</p>
@@ -67,6 +67,31 @@ footer{background:#e2e9e6;padding:25px 6vw 48px;color:#445f67;font-size:13px}.fo
 <p class="stat" id="depthnote"></p><div id="depthtable" class="scroll"></div>
 <p class="note">前两行是四段四轮，两套方法都来自 deployment 计时组。走廊按三折像素合计，慢速 2,304 步另计。3 px 是仅在物体标注区域计算的中心与两侧同时命中，分母随对象组变化。各行的覆盖和 RGB 一致。额外算法的读图速度尚未计入系统成本。</p>
 <div class="footlinks"><a href="depth_summary.csv">读法汇总</a><a href="depth_modes.csv">全部计数</a><a href="depth_audit.csv">原图核验</a><a href="VIDEO.md">影片说明</a><a href="https://github.com/kaiwen123-yang/SplatGain/releases/download/iros-v8-film-20261231/SplatGain-v8-fr1-review.mp4">下载实图视频</a></div>
+</div></section>
+<section id="new"><div class="tag">01 C　/　先封存，后评价</div><h2>在六段新录像中，几何优势还在，外观发生逆转</h2>
+<p class="sub">先冻结 234 份实际地图和 36 份权重标识，再回读 169 个预留时刻。默认是首次登记结果。选择其它读图相机时保持同一张地图，诊断依赖参考轨迹。Pioneer 为两段轮式机器人录像。</p>
+<div class="box"><div class="controls"><label>输入<select id="subset"><option value="all">全部六段</option><option value="complete">完整准入四段</option><option value="pioneer">两段 Pioneer</option><option value="partial">两段未完整准入</option></select></label>
+<label>相机<select id="alignment"><option value="first">登记 · 首个传感器对齐</option><option value="rigid">诊断 · 全局刚体对齐</option><option value="previous">诊断 · 之前的参考锚</option><option value="writing">诊断 · 写入相机自身</option></select></label>
+<label>深度<select id="newmode"></select></label></div>
+<p class="stat" id="newnote"></p>
+<div id="newtable" class="scroll"></div>
+<h3>逐段 10 cm 命中与已有相机误差</h3>
+<div id="newdetail" class="scroll"></div>
+<p class="note">首帧与整段对齐误差取与运动捕捉匹配的写入相机中心均方根距离，单位为米。缺少参考位姿的 3 个时刻保留在登记分母内。写入自身的帧数和评价时刻不同，不能替代首次评分。此处没有新增速度数据。</p>
+<div class="footlinks"><a href="../../docs/V8_TRANSFER.md">登记与开封</a><a href="prospective_manifest.csv">实图清单</a><a href="prospective_score.csv">首轮全部评分</a><a href="prospective_effects.csv">配对结果</a><a href="transfer_pose.csv">轨迹误差</a><a href="transfer_read.csv">相机诊断</a></div>
+</div></section>
+<section id="surface"><div class="tag">01 D　/　三维空间复核</div><h2>表面整体更准，重复出现的假前景却可能更多</h2>
+<p class="sub">将同一批评价射线投回地图坐标，各自对测量与读图建立空间格。每格质心只计一次。切换读法不会重做地图。参考来自 RGB-D 和评测位姿，仍会受到遮挡及测量误差影响。</p>
+<div class="box">
+<div class="controls"><label>地图组<select id="surfset"><option value="all">四段八对</option><option value="uncontended">四段无 GPU 重叠五对</option><option value="1_desk">desk</option><option value="1_desk2">desk2</option><option value="1_xyz">xyz</option><option value="1_room">room</option><option value="corridor">走廊 · 固定 X1</option></select></label>
+<label>格宽<select id="surfgrid"><option value="20">20 mm</option><option value="40">40 mm</option></select></label>
+<label>两边读法<select id="surfmode"><option value="expected">期望深度</option><option value="band_ray">分段射线</option></select></label></div>
+<div class="numbers" id="surfstats"></div>
+<div class="scroll" id="surftable"></div>
+<p class="note" id="surfexplain"></p>
+<div class="row"><div><h3>5 cm 表面 F1 ↑</h3><div id="surff"></div></div><div><h3>每千格重复假前景 ↓</h3><div id="surfd"></div></div></div>
+<p class="note">精度、完整率均按 5 cm 欧氏最近邻。这里的重复假前景要求同一预测格在两个序号至少差三的评价图像上都比实测近 10 cm 以上，并远离每个参考格超过 10 cm。分母为参考格数。左图满格为 100%，右图按当前组的最大值缩放。法向分包含未找到对应的零分。</p>
+<div class="footlinks"><a href="surface.csv">316 份空间读回</a><a href="surface_summary.csv">空间汇总</a><a href="surface_effect.csv">配对与去一段结果</a><a href="../../src/splatgain/v8_surface.py">表面指标定义</a></div>
 </div></section>
 <section id="corridor"><div class="tag">02　/　单场地，三次轮换</div><h2>走廊的首要错误是画得过近</h2>
 <p class="sub">每一折用另两圈的观察建图。1,158 幅图包含 6 次失跟，共 182,225,898 个有效测量。这里的比例衡量重访时深度是否一致，不能换算成正确面积。三折来自同一物理地点。</p>
@@ -98,7 +123,19 @@ footer{background:#e2e9e6;padding:25px 6vw 48px;color:#445f67;font-size:13px}.fo
 <div id="protectednote" class="stat"></div><div class="scroll"><div class="chart" id="protectedchart"></div></div>
 <div class="scroll" id="protectedtable"></div><p class="note">柱长是 odds 相对所选对照的差异。向右为改进，向左为退步。每段先合并 3 个种子，公开段等权，走廊按三折有效像素合计几何与 PSNR，SSIM 和 LPIPS 按图数合并。原 compact 仅为历史对照。过近下降同时可能出现过远上升。</p>
 <div class="footlinks"><a href="residual_score.csv">全部读图</a><a href="protected_effects.csv">去一段与分域</a><a href="residual_fit.csv">训练终点</a><a href="residual_write.csv">动作与求解精度</a><a href="isolate_score.csv">保护前后的同源比较</a></div></div></section>
-<section id="pictures"><div class="tag">05　/　同一时钟的真实画面</div><h2>从桌面的修复看到窗框的损失</h2>
+<section id="moving"><div class="tag">04 C　/　相机与表面</div><h2>相机改动能否保住表面更新的收益？</h2>
+<p class="sub">先看同一批高斯中分别交换相机和表面的结果，再看新的测深与亮度约束。自然输入是原估计轨迹。受控输入给每台 B 相机加入 20 mm 与 10 mrad 偏差。两组都固定评价相机。</p>
+<div class="box"><div class="controls">
+<label>片段<select id="motiongroup"><option value="public">公开开发 22 段</option><option value="TUM">TUM 七段</option><option value="ETH3D">ETH3D 六段</option><option value="scans">扫描九段</option><option value="corridor">走廊三折</option></select></label>
+<label>输入<select id="motioncase"><option value="natural">自然输入</option><option value="offset">受控偏差</option></select></label>
+<label>分摊指标<select id="motionmetric"><option value="ok10_pct">10 cm 命中率</option><option value="ok2_pct">2 cm 命中率</option><option value="close_pct">过近率</option><option value="miss_pct">漏面率</option></select></label></div>
+<h3>原联合模型  ·  分别先换相机和先换表面，再取平均</h3><div class="numbers" id="splitstats"></div>
+<p id="splitnote" class="note"></p>
+<h3>同网格附加约束  ·  相机、旧面和新面共同求解</h3>
+<div class="scroll" id="factortable"></div><p class="stat" id="factorinfo"></p>
+<p class="note">仅 TUM 有独立运动捕捉参考。局部位置为 B 相机相对最近较早有效 A 的误差，先分段求 RMS。单号干预只与联合 11 号对比。含补充方程的版本未使用原计时。走廊按总像素，其余按段等权。</p>
+<div class="footlinks"><a href="exchange_effect.csv">相机和表面交换</a><a href="admission_mocap.csv">附加传感器格网</a><a href="factor_summary.csv">同网格汇总</a><a href="factor_effect.csv">控制项与敏感性</a><a href="../../docs/V8_ICL.md">已知相机与结构缺失</a></div></div></section>
+<section id="pictures"><div class="tag">05　/　更早的 all 全分辨率实图</div><h2>从桌面的修复看到窗框的损失</h2>
 <p class="sub">第一轮 81 个视角有 77 个净改善、4 个净损伤。按净增数除以有效读数选择极值，再取每段的下中位数。这里不按肉眼挑图。</p>
 <div class="box"><div id="gallery" class="controls"></div><div class="case">
 <div class="casecap"><span>参考颜色</span><span>GOFusion</span><span>SplatGain · all</span></div>
@@ -111,7 +148,7 @@ footer{background:#e2e9e6;padding:25px 6vw 48px;color:#445f67;font-size:13px}.fo
 </div></section>
 <section id="files"><div class="tag">06　/　可追溯性</div><h2>复核入口</h2>
 <div class="row"><div class="box"><h3>研究与代码</h3>
-<a href="../../docs/IROS_SYSTEM.md">唯一规划与验收原文</a><br><a href="../../docs/V8_REVIEW.md">早期版本、Release 和文献</a><br><a href="../../docs/V8.md">公式、训练协议与结果</a><br><a href="../../docs/V8_REPLAY.md">原始 RGB-D 独立复跑</a><br><a href="history.csv">冻结版本的文件统计</a>
+<a href="../../docs/IROS_SYSTEM.md">唯一规划与验收原文</a><br><a href="../../docs/V8_REVIEW.md">早期版本、Release 和文献</a><br><a href="../../docs/V8.md">公式、训练协议与结果</a><br><a href="../../docs/V8_PROTECTED.md">保护后原始 RGB-D 独立复跑</a><br><a href="../../docs/V8_WEIGHTS.md">69 个模型与回读凭据</a><br><a href="../../docs/study/v8/SOURCES.md">论文主张与 19 个来源</a><br><a href="history.csv">冻结版本的文件统计</a>
 </div><div class="box"><h3>证据边界</h3>单台 D57 工作站的离线验证。未验收 NX、硬件同步、在线轨迹精度和真实导航效果。正式 11 对象沿用旧登记，未作为 v8 的训练或选型材料。三个公开域和一条私人走廊分别报告。<div class="footlinks"><a href="../../logs/2026-12-31.md">当日记录</a><a href="https://github.com/kaiwen123-yang/SplatGain">GitHub 仓库</a></div></div></div>
 </section></main>
 <footer><div>图像来自 J. Sturm 等人的 <a href="https://cvg.cit.tum.de/data/datasets/rgbd-dataset">TUM RGB-D Benchmark</a> 及由这些公开数据计算的渲染与误差图，按 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 署名。私人走廊只展示汇总数字。网页不发送查询，不要求登录。</div></footer>
@@ -148,6 +185,21 @@ function clock(){
 const bandNames=['10 cm 以内','过近','过远','漏面'], colors=['#146e64','#b45032','#3977a3','#77498e'];
 const readnames={expected:"原期望深度",ray:"沿射线求期望",median:"中位贡献",median_ray:"中位贡献沿射线",peak:"贡献最大点",band:"14 cm 分段中心",band_ray:"14 cm 分段射线",thin_ray:"5.5 cm 分段射线",tempered:"减弱遮挡权重的分段射线"};
 const readfiles={timed_go:'GOFusion · 16 张',timed_odds:'odds · 16 张',public:'公开 · 22 段',objects:'物体 · 专用 8 段',corridor_initial:'走廊 · 原单图',corridor_dual:'走廊 · 双组',corridor_odds:'走廊 · odds 11',corridor_polished:'走廊 · 2,304 步'};
+opts('newmode',Object.entries(readnames));
+function fresh(){
+ const subset=$('subset').value, anchor=$('alignment').value, m=$('newmode').value;
+ $('newmode').disabled=anchor!=='first';
+ const data=db.transfer.filter(x=>subset==='all'||(subset==='complete'?x.complete:subset==='partial'?!x.complete:x.scene.startsWith('2_pioneer')));
+ const values=x=>anchor==='first'?x.depth[m]:x.poses[anchor];
+ const sum=k=>data.reduce((s,v)=>s+v[k],0);
+ const vals=data.map(values);
+ const a=[0,1].map(i=>headers.map((h,k)=>vals.reduce((s,q)=>s+q[i][k],0)/data.length));
+ const outcome=a[1][0]-a[0][0],w=vals.filter(y=>y[1][0]>y[0][0]).length;
+ const name=anchor==='first'?(m==='expected'?'登记结果':'同一地图换读法'):(anchor==='writing'?'写入侧拟合':'参考轨迹诊断');
+ $('newnote').innerHTML='<b>'+name+'　'+w+' / '+data.length+' 段的 10 cm 命中提高，等权差 '+sign(outcome,3)+' 点。</b><br>准入 '+sum('writes')+' / '+sum('planned')+' 个计划写入。'+(anchor==='writing'?'这里只看已写入的时刻。':'另评 '+sum('queries')+' 个时刻，'+sum('lost')+' 个参考位姿缺失。');
+ table('newtable',['段等权',...headers],[...a.map((t,i)=>[i?'odds 11':'GOFusion',...t.map((u,k)=>fmt(u,k>=5?5:3))]),['自研减外部',...a[1].map((v,k)=>sign(v-a[0][k],k>=5?5:3))]],1);
+ table('newdetail',['片段','写入 / 计划','段完整','外部 %','自研 %','差（点）','首个锚 RMS','刚体 RMS','相对 RMS'],data.map((q,i)=>[q.scene,q.writes+' / '+q.planned,q.complete?'是':'否',fmt(vals[i][0][0],2),fmt(vals[i][1][0],2),sign(vals[i][1][0]-vals[i][0][0],2),fmt(q.first_rms_m,3),fmt(q.rigid_rms_m,3),fmt(q.relative_rms_m,3)]));
+}
 opts('depthrule',Object.entries(readnames));$('depthrule').value='band_ray';
 function readout(){
  const m=$('depthrule').value,k=$('depthmetric').value;
@@ -224,6 +276,39 @@ function compareProtected(){
  table('protectedtable',['范围与方法',...headers],[...['odds',a].map(m=>view('公开 · '+(alternatives[m]||m),headers.map((_,j)=>avg(entries.map(([s,q])=>q[m][j]))))),...['odds',a].map(m=>view('走廊 · '+(alternatives[m]||m),t.revisit[m]))],0);
 }
 let chosen='gain';
+function surfaces(){
+ const group=$('surfset').value,grid=$('surfgrid').value,m=$('surfmode').value,local=group==='corridor';
+ const data=db.spatial.filter(v=>v.group===group&&v.mm===grid&&v.method===m);
+ const names=local?{initial:'初图',dual:'双层',odds:'odds 11',polished:'精修',wide:'延长精修'}:{go:'GOFusion',odds:'SplatGain'};
+ const a=data[0],b=data[data.length-1];
+ boxes('surfstats',[['5 cm F1 差 · 点',sign(b.f5-a.f5,3)],['2 cm 完整率差 · 点',sign(b.recall2-a.recall2,3)],['每千格重复假前景差',sign(b.far_front_per_k-a.far_front_per_k,3)]]);
+ const cols=['precision5','recall5','f5','f2','normal','pred_mm','ref_mm','far_front_per_k'];
+ table('surftable',['版本','精度 % ↑','完整 % ↑','F1 % ↑','2 cm F1 % ↑','法向 ↑','正向 mm ↓','反向 mm ↓','重复假前景 ↓'],data.map(v=>[names[v.arm],...cols.map(k=>fmt(v[k],k==='normal'||k==='far_front_per_k'?3:2))]),data.length-1);
+ const note=local?'走廊三折分别建格后加和。上方差值为延长精修减初图，包含额外的两轮各 2,304 步优化。':'上方差值为 SplatGain 减 GOFusion。这里每个程序有 '+a.maps+' 个文件，四段八对并不等于 32 个地点。';
+ $('surfexplain').textContent=note+' 正向距离从预测找参考，反向从参考找预测，均在 30 cm 截断。';
+ function chart(id,k,unit,precision){
+  const max=k==='f5'?100:Math.max(...data.map(v=>v[k]),0.001);
+  $(id).innerHTML=data.map(v=>'<div class="bb"><span>'+names[v.arm]+'</span><div class="track"><i style="width:'+100*v[k]/max+'%;background:'+(v.arm==='go'||v.arm==='initial'?'#a45133':'#007568')+'"></i></div><b>'+fmt(v[k],precision)+unit+'</b></div>').join('');
+ }
+ chart('surff','f5','%',2);chart('surfd','far_front_per_k','',3);
+}
+function moving(){
+ const group=$('motiongroup').value,c=$('motioncase').value,k=$('motionmetric').value;
+ const r=db.exchange.find(v=>v.group===group&&v.condition===c&&v.metric===k);
+ boxes('splitstats',[['相机项 · 点',sign(r.camera,4)],['表面项 · 点',sign(r.surface,4)],['总改变量 · 点',sign(r.total,4)]]);
+ $('splitnote').textContent='把表面先换与相机先换分别计算，再取两次贡献均值。两种次序下相机项相差 '+sign(r.interaction,4)+' 点。'+(k.startsWith('ok')?'所选命中率越高越好。':'所选错误率越低越好。');
+ const data=db.factor.filter(v=>v.group===group&&v.condition===c);
+ const order=[['separate','原输入'],['prior','早期联合 11'],['direct','独立解析'],['full_joint','联合'],['full_plain','普通注意力'],['full_outer','外置解'],['full_pool','池化'],['full_unpaired','取消配对'],['checked_joint','联合再筛选'],['geometry','只加测深 11'],['wrong','相机错置 11']];
+ const find=k=>data.find(v=>v.model===k);
+ const extra=group==='TUM'?['局部 mm ↓','局部角度 ° ↓']:[];
+ table('factortable',['方案','10 cm % ↑','2 cm % ↑','过近 % ↓','过远 % ↓','漏面 % ↓','PSNR ↑','LPIPS ↓',...extra],order.map(([key,label])=>{
+ const v=find(key);const metrics=['ok10_pct','ok2_pct','close_pct','distant_pct','miss_pct','psnr','lpips'];
+ if(extra.length)metrics.push('local_mm','local_deg');
+ return [label,...metrics.map(t=>fmt(v[t],4))];
+ }),3);
+ const v=find('full_joint'),u=find('full_plain'),o=find('full_outer');
+ $('factorinfo').textContent='新联合相对普通注意力的 10 cm 差为 '+sign(v.ok10_pct-u.ok10_pct,5)+' 点，相对外置解为 '+sign(v.ok10_pct-o.ok10_pct,5)+' 点。三种子等权。';
+}
 function gallery(){
  const t=db.cases.find(r=>r.label===chosen);
  const names={gain:'最大改善',loss:'最大损失','1_desk':'desk 中位','1_desk2':'desk2 中位','1_xyz':'xyz 中位','1_room':'room 中位'};
@@ -238,7 +323,7 @@ function gallery(){
  $('viewbars').innerHTML=svg(990,224,p);
 }
 opts('objectarm',Object.entries(arms));$('objectarm').value='joint_11__plain4';
-for(const [ids,fun]of [[['budget','quiet'],clock],[['depthrule','depthmetric'],readout],[['cam','family'],corridor],[['cohort'],cohort],[['site','objectarm'],object],[['model','metric'],delta],[['rival','measure'],compareProtected]]){
+for(const [ids,fun]of [[['budget','quiet'],clock],[['surfset','surfgrid','surfmode'],surfaces],[['motiongroup','motioncase','motionmetric'],moving],[['subset','alignment','newmode'],fresh],[['depthrule','depthmetric'],readout],[['cam','family'],corridor],[['cohort'],cohort],[['site','objectarm'],object],[['model','metric'],delta],[['rival','measure'],compareProtected]]){
  for(const id of ids)$(id).addEventListener('change',fun);fun()
 }
 gallery();
