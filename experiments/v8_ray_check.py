@@ -128,6 +128,25 @@ def boundary():
     print("checked", len(files), "equal-size contour files and", len(rows), "readouts")
 
 
+def plane():
+    previous = {r["scene"]:r for r in table(ROOT/"v6/direct_pair.csv") if r["arm"]=="compact"}
+    scenes = ("vista", "vista_new", "vista_b3", "office", "bonn", "meeting")
+    inputs = {r["scene"]:int(r["size"]) for r in table(HERE/"ray_write.csv")}
+    versions = ("bare", "color", "slim", *(p+v for p in ("range","outline") for v in ("24","96","288")))
+    maps = index(table(HERE/"plane_build.csv"), "scene arm", [scenes, versions])
+    rows = index(table(HERE/"plane_map.csv"), "scene arm")
+    versions2 = [a+"_"+b for a in versions for b in ("front", "near", "contour", "strict")]
+    for s in scenes:
+        check(rows, s, ["compact","separate",*versions2],previous[s])
+        for a in versions:
+            q = maps[s,a]
+            assert int(q["size"]) == inputs[s]
+            assert 0 < float(q["inlier_fraction"]) <= 1 and int(q["active"]) > 0
+    for k, v in (("obj3_n",2330), ("obj7_n",11599), ("obj3_hit",166), ("obj7_hit",1943)):
+        assert sum(int(rows[s, "outline24_near"][k]) for s in scenes) == v
+    print("checked", len(maps), "plane files and", len(rows), "readouts")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("enable assertions")
@@ -135,3 +154,4 @@ if __name__ == "__main__":
     exposure()
     rendered()
     boundary()
+    plane()
