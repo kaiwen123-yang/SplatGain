@@ -56,3 +56,11 @@
 | [L. Radl 等，StopThePop](https://arxiv.org/abs/2402.00525) | 研究单个高斯共享一个排序深度产生的视点变化伪影，设计分层重排和剔除。 | 第 73、113 节更换射线深度统计时仍保持参与表与颜色。不能把这些对照写成修正了光栅化排序，需保留运动中的视点检查。 |
 
 客厅数据的作者条目为 [A. Handa 等，ICL-NUIM](https://www.doc.ic.ac.uk/~ahanda/VaFRIC/iclnuim.html)。同房间中重复轨迹、测深版本、分辨率与合成干预不增加物理场地数。网格坐标检查与受控相机来源见[合成检验](../../V8_ICL.md)。
+
+## 共同相机、光学覆盖与位置修正
+
+- [Wainwright 和 Jordan 的图模型专著](https://people.eecs.berkeley.edu/~jordan/sail/readings/wainwright-jordan-fnt.pdf)从指数族对数配分函数推导均值和协方差。第 17 节交互量属于这一一般性质在四个物理动作上的实现。协方差恒等式本身不能列作贡献。第 33 至 34 节另问在实测扰动和同一量化边界下，有多少动作足以保证不变。
+- [Koo 等，Gaussian Blending](https://arxiv.org/abs/2511.15102)研究像素内空间变化的透明度分布。[Müller 等，Moment-Based 3D Gaussian Splatting](https://arxiv.org/abs/2512.11800)用密度矩处理重叠与透射。[Denninger 等，SPARSE](https://arxiv.org/abs/2612.45159)对压缩中的删点和合并建立光学误差约束。因此第 24 节只把重复通行中的单侧测量反证和物理核的更新当作待验证设计，不能自称首次修正高斯的覆盖。
+- [Son 等，多视图二阶优化](https://arxiv.org/abs/2611.33698)强调跨视图覆盖和冗余。[Hu、Han 的像素平面与流先验](https://arxiv.org/abs/2612.11255)在 RGB SLAM 中结合几何、测距和相机信息。第 10 节共享源测深的消元需同单侧线索、刚性深度、不同时间戳独立比较。几何约束进入优化并不足以证明其必要性。
+- [LingGS](https://arxiv.org/abs/2610.36853)将学习式几何先验与显式跟踪分开。[HistGeo-SLAM](https://arxiv.org/abs/2612.34292)区分相机更新与历史几何融合。前者使用单目预测作为虚拟观测，后者面向水下。这里的对照用真实或公开合成 RGB-D 的写入信息，使用这些先例来设计反证，并未复用对方论文报告的速度和误差。
+- [办公室测试](https://www.doc.ic.ac.uk/~ahanda/VaFRIC/office_room.html)是额外的一间合成房间。授权和坐标约定见[登记](../../V9_OFFICE.md)。[同一视角的两类噪声](../../V9_OFFICE_RESULTS.md)支持诊断测距变化造成的排序反转，不能推广成真实机器人上的退化概率。
