@@ -8,10 +8,12 @@ import sys
 import torch
 
 from experiments.v9_trim import (ROOT,run,read,save,init,gpu,decode,extra,sealed_field,reopen,library,
-                                  kernel,OVERLAY,probes,geometry,LAYER)
+                                  kernel,OVERLAY,probes,geometry,LAYERS)
 from experiments.v9_strips import layers,baseline
 from experiments.v9_peaks import separate,rule
 
+LAYER=LAYERS[1]
+assert LAYER=="conditional_11"
 AUDIT=(("lap1","reversed"),("lap3","symmetric"))
 
 
@@ -67,7 +69,7 @@ if __name__=="__main__":
     if len(sys.argv)==1:
         assert not json.loads((ROOT/"receipts/v9_trim.json").read_text())["failed"]
         jobs={s:(set(),"v9_trim_boundary",[s,a],[f"results/v9_trim_boundary_{s}.csv"])for s,a in AUDIT}
-        run("v9_trim_boundary",jobs,2)
+        run("v9_trim_edges",jobs,2)
         save("v9_trim_boundary",[v for s,_ in AUDIT for v in read(ROOT/f"results/v9_trim_boundary_{s}.csv")])
     else:
         inspect(*sys.argv[1:])
