@@ -1,0 +1,83 @@
+"""One literal cold process including the second colour fit, final file encoding and checksum."""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+import json
+import os
+from pathlib import Path
+from time import perf_counter
+from .v7_stream import digest
+from .v8_pipeline import schedule
+from .v8_deploy import infer,load,observations,K
+
+
+def process(inputs,dest,native,weights,checksum,direction,identity,channels,batch):
+    if (not inputs or len(set(inputs))!=len(inputs) or channels not in (0,1,3)
+            or batch not in (1,2,4) or not direction.is_file()):
+        raise ValueError("unexpected directional deployment")
+    os.umask(0o077)
+    dest.mkdir(parents=True,exist_ok=False)
+    tic=perf_counter()
+    rows=[]
+    with ThreadPoolExecutor(1)as tracker,ThreadPoolExecutor(1)as builder:
+        jobs=schedule(inputs,dest,native,16,tracker,builder)
+        import torch
+        from .v8_direction import native as functions,finish
+        torch.backends.cuda.matmul.allow_tf32=False
+        torch.backends.cudnn.allow_tf32=False
+        if digest(direction)!=identity:
+            raise ValueError("incorrect direction module")
+        op=functions(direction)
+        model=load("odds",weights,checksum)
+        torch.cuda.synchronize()
+        initial=perf_counter()-tic
+        for i,job in enumerate(jobs):
+            src,metadata=job.result()
+            folder=dest/f"{i:04d}"
+            assert src==folder/"tracker/mav0"
+            start=perf_counter()
+            written=infer(folder,native,model,32,4,2)
+            assert metadata["scheduled"]==metadata["writes"]==written["frames"]
+            # The full first map and its hash are produced within this new, empty destination.
+            # No path outside this process is an editable input.
+            field=folder/"field.bin"
+            assert not field.is_symlink() and digest(field)==written["field"]
+            torch.cuda.empty_cache()
+            begin=perf_counter()
+            data=finish(field.read_bytes(),observations(src),K,op,channels,batch)
+            elapsed=perf_counter()-begin
+            tmp=folder/"finalizing.bin"
+            with tmp.open("xb")as out:
+                out.write(data)
+            tmp.replace(field)
+            written["before_colour"]=written["field"]
+            written["field"]=digest(field)
+            written["first_size"]=written["size"]
+            written["size"]=len(data)
+            written["direction_s"]=elapsed
+            written["finish_s"]=perf_counter()-begin
+            torch.cuda.empty_cache()
+            assert written["size"]==written["first_size"]+49+3*channels*(written["total_old"]+written["total_new"])
+            r=dict(index=i,**metadata,**written,mapping_s=perf_counter()-start,ready_s=perf_counter()-tic)
+            (folder/"result.json").write_text(json.dumps(r,allow_nan=False))
+            rows.append(r)
+    record=dict(records=rows,model=checksum,load_s=initial,kind="odds",mode="directional",
+           width=160,limit=16,cap=8,ratio=.65,threads=16,chunk=32,support_threads=4,color_batch=2,
+           tracker=digest(native/"track"),seed=digest(native/"seed.so"),clearance=digest(native/"guard.so"),
+           adjoint=digest(native/"adjoint.so"),direction=identity,channels=channels,direction_batch=batch,
+           allocated=torch.cuda.max_memory_allocated(),reserved=torch.cuda.max_memory_reserved())
+    (dest/"session.json").write_text(json.dumps(record,allow_nan=False))
+
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--input",type=Path,nargs="+",required=True)
+    p.add_argument("--destination",type=Path,required=True)
+    p.add_argument("--native",type=Path,required=True)
+    p.add_argument("--weights",type=Path,required=True)
+    p.add_argument("--sha256",required=True)
+    p.add_argument("--direction",type=Path,required=True)
+    p.add_argument("--module-sha256",required=True)
+    p.add_argument("--channels",type=int,choices=(0,1,3),required=True)
+    p.add_argument("--batch",type=int,choices=(1,2,4),default=2)
+    a=p.parse_args()
+    process(a.input,a.destination,a.native,a.weights,a.sha256,a.direction,a.module_sha256,a.channels,a.batch)

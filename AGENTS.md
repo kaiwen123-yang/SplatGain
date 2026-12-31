@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- [第 101 节](docs/V8.md) direction_check 按 6 段×3 批量×3 通道核验新原生实现。预检只是分项，版本结果和第 100 节分开。
+
 - [两部影片](results/v8/VIDEO.md)的来源和时刻不同。tour 逐帧连续渲染展示验证组 1，film 逐实测位置展示 deployment 0。v8_tour_check 和 v8_film_check 分开使用。
 
 - [第 100 节](docs/V8.md) radiance 在公开 22 段的 PSNR 和 SSIM 都改善，LPIPS 一个反例。只改光学量，速度必须查独立完整进程。
