@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- 第 33 节 contact_fit 与 contact_maps 已完成。v8_ray_check 复核 240 张图，内部 200 与原四段 177 不可合并。相对 compact、相对 outline24、相对无损伤正则分别分析。
+
 - v8 实图复核入口 results/v8/figures/README.md。81 对图取自 budget 第 0 轮，与最初 12 部历史片子不同。用 v8_examples_check 核对六个示例和误差计数。
 
 - 第 32 节 contact_maps 的 separate 是 outline24_near，8 个片段共 240 张新图，wide 有更高覆盖与运算。先查 contact_fit、contact_maps 实际回执。

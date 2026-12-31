@@ -163,6 +163,36 @@ def transfer():
     print("checked inputs for",len(src),"objects and",len(signed),"internal readouts")
 
 
+def contact():
+    fit = index(table(HERE/"contact_fit.csv"), "kind seed epoch", [
+        (*KINDS,"unscaled","unprotected"),SEEDS,tuple(map(str,range(1,19)))])
+    for (_,_,epoch),r in fit.items():
+        assert int(r["step"])==20*int(epoch) and int(r["parameters"])==42611050
+        assert all(math.isfinite(float(v))for k,v in r.items() if k!="kind")
+    inputs = index(table(HERE/"contact_data.csv"), "scene")
+    sites = [s for (s,),r in inputs.items() if r["roles"]=="review"]
+    assert len(sites)==8 and len(inputs)==28
+    arms = (*(f"{k}_{n}" for k in (*KINDS,"unscaled","unprotected") for n in SEEDS),
+            "nobias","mute","fixed","independent","swap","misplace","newonly","oldonly",
+            *(k+"_wide" for k in KINDS))
+    writes = index(table(HERE/"contact_write.csv"), "scene arm", [sites,arms])
+    rows = index(table(HERE/"contact_read.csv"), "scene arm")
+    anchors = {(r["scene"],r["arm"]):r for name in ("plane_map","support_read")
+               for r in table(HERE/(name+".csv"))}
+    for s in sites:
+        check(rows,s,["compact","separate",*arms],anchors[s,"compact"])
+        for k in ("ok10","sse","ok2","miss","obj3_hit","obj7_hit"):
+            assert rows[s,"separate"][k]==anchors[s,"outline24_near"][k]
+        for arm in arms:
+            r=writes[s,arm]
+            assert int(r["size"])==148+20*sum(int(inputs[s,][k])for k in ("old","front","rear"))
+            if not arm.endswith("_wide"):
+                assert int(r["front_seen"])==int(inputs[s,]["front_used"])
+                assert int(r["rear_seen"])==int(inputs[s,]["rear_used"])
+        assert writes[s,"newonly"]["old"]=="0" and writes[s,"oldonly"]["extra"]=="0"
+    print("checked",len(fit),"training periods and",len(writes),"competitive maps")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("enable assertions")
@@ -172,3 +202,4 @@ if __name__ == "__main__":
     boundary()
     plane()
     transfer()
+    contact()
