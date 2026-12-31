@@ -1,0 +1,2 @@
+file,model,seed,params,arrays,bytes,sha256,source,pretrain,refit,steps
+SplatGain-v8-odds11.npz,odds,11,42620266,101,170509480,8f0fc69aa22a1fc9f16d6657b20a80f94afdb801851771a9fce758d0ec2953df,d8dffe4cbe6f5062debe0d50550686d86e47add965d249a4640d6abb637e9b85,1440,480,480

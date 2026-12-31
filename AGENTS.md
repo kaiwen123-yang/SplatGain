@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- 新的[保护后模型复跑](docs/V8_PROTECTED.md)为 odds 11，先看 protected_inference 和 protected_read。旧的 V8_REPLAY 使用 joint 11。两者不可互换。
+
 - 第 71 节 validation 是附加八对冷启动，用 deployment 的相同 11 号，不增加独立场景。先看两组各自争用，再比各自时间与地图。
 
 - [第 69、70 节](docs/V8.md)显示修复方程残差不改变主要结论。protected_public 只导出 TUM 训练的 odds 11。原始 joint 11 权重和命令另保留。
