@@ -31,7 +31,16 @@ def dot(cloud, context, mode):
         alpha[lost] = 0.
         a = alpha[..., 0]
         return torch.where(a >= .5, pic[..., 3], 0.).double(), pic[..., :3], a
-    if len(cloud) == 1:
+    if len(cloud) == 6:
+        import gsplat
+        pic, alpha, _ = gsplat.rasterization(*cloud[:5], V, K, c.shape[2], c.shape[1],
+                                              sh_degree=cloud[5], packed=False, eps2d=.09,
+                                              near_plane=.05, render_mode="RGB+ED",
+                                              backgrounds=V.new_full((len(V), 3), .05))
+        pic[lost] = 0.
+        z = torch.where(alpha[..., 0] >= .5, pic[..., 3], 0.).double()
+        color = pic[..., :3]
+    elif len(cloud) == 1:
         z, color, _ = draw(cloud[0])
     else:
         z, color = join(*(draw(g) for g in cloud), mode)

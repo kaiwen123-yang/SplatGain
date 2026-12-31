@@ -88,8 +88,30 @@ def exposure():
     print("verified 133 source readouts and 228 scored rows")
 
 
+def rendered():
+    anchors = {r["scene"]:r for r in table(ROOT/"v6/direct_pair.csv") if r["arm"] == "compact"}
+    inputs = index(table(HERE/"mapping_inputs.csv"), "scene")
+    rows = index(table(HERE/"rendered_panel.csv"), "scene arm")
+    variants = ("mute", "fixed", "nobias", "swap", "misplace", "independent", "newonly", "oldonly")
+    arms = (*(f"{k}_{n}" for n in SEEDS for k in KINDS), *variants)
+    work = index(table(HERE/"rendered_cost.csv"), "scene arm", [anchors.keys(), arms])
+    fits = index(table(HERE/"refit.csv"), "kind seed epoch", [KINDS, SEEDS, tuple(map(str, range(1, 9)))])
+    for (_, _, epoch), record in fits.items():
+        assert int(record["step"]) == int(epoch)*60 and int(record["params"]) == 42611050
+        assert all(math.isfinite(float(x)) for k, x in record.items() if k != "kind")
+    for s, anchor in anchors.items():
+        check(rows, s, [*arms, "compact", "separate"], anchor)
+        for a in arms:
+            info = work[s, a]
+            for key in ("old", "new"):
+                assert int(info[key]) <= int(inputs[s,]["used_"+key])
+            assert int(info["size"]) == 148 + 20*sum(int(inputs[s,][k]) for k in ("old", "new"))
+    print("checked", len(work), "new trained maps and", len(rows), "readouts")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("enable assertions")
     audit()
     exposure()
+    rendered()
