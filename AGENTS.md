@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- 追加 Guard 独立于原自动链。按 status/Guard.json 与 Guard/seal.json 核实，只用写入删点，不能用写入端零冲突表述为评价结论。
+
 - v10 的 A–D、P、Gate、三种子和 465 份叠加、1,920 行读回已验收。见[实图结果](docs/V10.md)、[离线复查](results/v10/index.html)。不得重新运行已签收任务。
 
 - E11/29/47 及 Maps 已签收。附加 Pose 和 CD 见[第 9 节](docs/V10.md)，v10_verify --live --full 执行 D57 逐件核对。Read 须看最终 status/Read.json。
