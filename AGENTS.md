@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- Reach 检查是事后逐像素界。Rear 直接改新层不透明度，与叠加和查询选图严格分开。详见[第 15 至 16 节](docs/V10.md)。
+
 - Guard 已签收。检查 python -B -m experiments.v10_guard_check --check。另以 Reach 做事后逐像素上界检验，不能当作模型成绩。
 
 - 追加 Guard 独立于原自动链。按 status/Guard.json 与 Guard/seal.json 核实，只用写入删点，不能用写入端零冲突表述为评价结论。
