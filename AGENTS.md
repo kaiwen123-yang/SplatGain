@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- 实时进度优先用 python -B -m experiments.v10_audit --live，逐条重验加 --full。B、C、D 与三批 P 已核实。第 6 节的 711 与错位 649 同读。
+
 - v10 的 follow 负责 Gate、E11/E29/E47、Maps、Read。检查 status、各自签收和是否有 skip.json。P 组为训练机会检查，52/60 是拟合后验机会，不能作为网络成绩。
 
 - v10 的 P0、P1、P2 指三个原 TUM 训练录像的拟合窗口，与废止的租卡阶段无关。详见[第 4 节](docs/V10.md)。
