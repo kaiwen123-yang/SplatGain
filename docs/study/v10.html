@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SplatGain v10 · 实图复查</title>
+<style>
+:root{--ink:#132f42;--muted:#476276;--teal:#006959;--bad:#a73215;--bg:#f4f5f1;--line:#d6e2de}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:15px/1.7 "Microsoft YaHei UI","PingFang SC",sans-serif}
+main,nav,header>div{width:min(1180px,93%);margin:auto}header{background:#103447;color:#fff;padding:20px 0 44px}
+nav{display:flex;gap:15px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #446272;padding-bottom:16px}nav b{letter-spacing:.14em;margin-right:auto}
+nav a{color:#d7f0e8;text-decoration:none;font-size:14px}header p{color:#c9e4e1;max-width:780px}
+h1{font-size:clamp(26px,4vw,44px);line-height:1.25;margin-bottom:14px;letter-spacing:-.025em}h2{font-size:clamp(21px,3vw,29px);margin:5px 0 14px;line-height:1.35}
+main{padding-bottom:50px}.label{font-weight:700;letter-spacing:.08em;font-size:13px;color:var(--teal)}
+section{margin:34px 0;padding:clamp(14px,2.25vw,28px);background:white;border-radius:10px;border:1px solid var(--line)}
+p{margin:8px 0 15px;color:var(--muted)}a{color:var(--teal);text-underline-offset:4px}small{font-size:13px;color:var(--muted)}
+.tools,.links{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0}.tools label{font-size:13px}
+select,button{font:inherit;max-width:100%;border-radius:5px;background:white;color:var(--ink);padding:7px;border:1px solid #91aba5}
+button{cursor:pointer;padding:6px 14px;background:var(--teal);color:white}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:10px;margin:-25px 0 22px}
+.cards div{padding:15px 19px;border-radius:7px;background:white;box-shadow:0 2px 7px #142d390a;border:1px solid var(--line)}
+.cards b{display:block;font-size:24px;font-variant-numeric:tabular-nums} .good{color:var(--teal)}.bad{color:var(--bad)}
+.scroll{overflow-x:auto;margin:10px 0}table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+td,th{padding:8px;text-align:right;border-bottom:1px solid var(--line)}th{background:#edf4f2}td:first-child,th:first-child{position:sticky;left:0;background:#fff;text-align:left;font-weight:bold}
+tr.focus td{background:#e4f3ed}tr:hover td{background:#fffae6}.result{padding:12px 15px;border-left:4px solid var(--teal);background:#f0f6f4;margin-top:12px}
+.bars{display:grid;gap:6px;margin:18px 0}.bar{display:grid;grid-template-columns:clamp(95px,20vw,220px) 1fr 80px;gap:10px;align-items:center;font-size:13px}
+.track{background:linear-gradient(to right,#f2f4f2 49.8%,#173c49 49.8% 50.2%,#f2f4f2 50.2%);height:22px;position:relative}
+.track i{position:absolute;top:4px;height:14px;border-radius:1px}.bar b{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.cards{grid-template-columns:1fr 1fr}.cards div{padding:10px}.cards b{font-size:20px}.tools{gap:8px}section{margin-top:18px}.bar{gap:4px}label{display:grid}nav{gap:9px}nav b{width:100%}}
+</style></head><body>
+<header><nav><b>SPLATGAIN　/　V10</b><a href="#pose">相机交叉</a><a href="#maps">局部修改</a><a href="#learn">联合训练</a><a href="../v8/index.html">早期对照 ↗</a></nav>
+<div><h1>机器人再看一次，地图真的更准了吗？</h1>
+<p>把原始地图、量化后的物理更新和同视角重读逐项对照。所有样本属于开发研究。三折走廊来自同一地点。速度、板端部署和物理净空仍需单独验证。</p></div></header>
+<main>
+<div class="cards"><div><small>拟合侧有可修动作</small><b>52 / 60</b></div><div><small>网络终点 · 3 种子</small><b>12 × 600 步</b></div><div><small>已封存的额外前景</small><b>465 份</b></div><div><small>同权关响应 · 决策变化</small><b>6,937 格</b></div></div>
+<section id="pose"><div class="label">01　/　固定同一批 RGB-D 像素</div>
+<h2>只换评价相机，结论会不会反转？</h2>
+<p>同一预留帧分三次重读，分别以跟踪相机、RGB 时刻动捕和深度时刻动捕投影。最后两行是另一批原查询。动捕只进入诊断。</p>
+<div class="tools"><label>录像 <select id="psite"></select></label><label>物理处理 <select id="parm"><option value="signed">两组同向</option><option value="order">按光学次序</option><option value="opposite">反向移动</option></select></label><label>读深 <select id="pread"></select></label></div>
+<small>2 cm 命中率相对原图的百分点差，零线左侧表示退步</small>
+<div class="bars" id="posebars"></div><div class="result" id="posenote"></div>
+<div class="links"><a href="Pose_cross.csv">160 行相机读回</a><a href="A_quality.csv">A 原始表</a></div></section>
+<section id="maps"><div class="label">02　/　局部高斯修改</div>
+<h2>去掉一个错误表面，又损伤了哪里？</h2>
+<div class="tools">
+<label>任务 <select id="group"><option value="CD">CD · 两端贡献</option><option value="A">A · 表面位置</option><option value="B">B · 跨圈匹配</option><option value="C">C · 假前景</option><option value="D">D · 视角与曝光</option></select></label>
+<label>录像或折 <select id="scene"></select></label><label>视角 <select id="view"></select></label><label>读深 <select id="read"></select></label>
+<label>数值 <select id="abs"><option value="diff">相对底图的差</option><option value="value">绝对值</option></select></label></div>
+<p id="explain"></p>
+<div class="scroll" id="table"></div>
+<small>前七项为百分比或百分点差。PSNR 为 dB。颜色按同一套合成方式，切换读深不构成新一次外观实验。</small>
+<div class="links"><a id="raw">本组 CSV</a><a href="B_pairs.csv">跨圈对应</a><a href="CD_allocation.csv">实际修改数</a></div></section>
+<section id="learn"><div class="label">03　/　联合层究竟贡献多少</div>
+<h2>在相同底图上关掉响应，再看真实交付</h2>
+<p>同一个候选集合。每段内先配对同一种子，再求三个种子的均值。固定相机只对本次提名起作用。等激活解析对照只保持激活数，没有保证等时间。</p>
+<div class="tools"><label>录像或折 <select id="esite"></select></label><label>视角 <select id="eview"><option value="query">原查询</option><option value="held">写入检查</option></select></label><label>读深 <select id="eread"></select></label><label>参照 <select id="eref"><option value="mute">同权关响应</option><option value="plain">普通注意力</option><option value="analytic">解析</option><option value="base">底图</option></select></label></div>
+<div class="scroll" id="et"></div><div id="enote" class="result"></div>
+<div class="links"><a href="Maps_writes.csv">封图操作</a><a href="Read_quality.csv">完整评分</a><a href="weights.csv">权重清单</a><a href="../../docs/V10.md">实验协议</a></div>
+</section></main><script>
+const D=__EVIDENCE__;
+const $=id=>document.getElementById(id),val=id=>$(id).value;
+const set=(id,items)=>{$(id).replaceChildren(...items.map(([k,label])=>new Option(label,k)))};
+const clips=['1_desk','1_desk2','1_xyz','1_room'],avg=z=>z.reduce((a,b)=>a+b,0)/z.length;
+const text=x=>x.startsWith('1_')&&clips.includes(x)?x.slice(2):x.startsWith('lap')?'走廊 · 折 '+x.slice(-1):'客厅 '+x[0]+(x.includes('noise')?' · 加噪':' · 干净');
+const signed=(x,n=4)=>(x>0?'+':'')+x.toFixed(n);
+const fmt=x=>signed(x,3);
+const good=(x,i)=>x===0?'':(x*([2,3,4,9].includes(i)?-1:1)>0?'good':'bad');
+const labels={base:'底图',order:'次序修正',reverse:'反向',measured:'测量缩放',paired:'两组次序',signed:'两组同向',opposite:'实测反向',rolled:'错位移动',sparse:'稀疏投影',projected:'加密投影',flanks:'两侧确认',fixed:'固定旋转',wrong:'错旋转',trim:'直接收缩',strict:'严格收缩',trim_reverse:'反向收缩',trim_rolled:'收缩错位',return:'核心补偿',protected:'双组保护',return_rolled:'补偿错位',flat:'去方向',repeat:'重复拟合',visibility:'可见性',exposure:'曝光',joint:'联合',dc:'常色',invert:'反方向色',old:'仅旧层',new:'仅新增层',dual:'双组支持',pooled:'合并支持',swap:'同数量错位',reject:'双组否决',dual_rgb:'双组与颜色',pooled_rgb:'合并与颜色',analytic:'解析',plain:'普通注意力',outer:'外置解',pool:'池化',mute:'同权关响应',equal:'等激活解析',no_adjust:'禁止修旧'};
+for(let id of ['pread','read','eread']) set(id,[['expected','期望深度'],['band_ray','分段射线']]);
+set('psite',[['all','四段等权'],...clips.map(x=>[x,text(x)])]);
+function camera(){
+ const names=[['held','tracker','检查 · 跟踪'],['held','rgb','检查 · RGB'],['held','depth','检查 · 深度'],['query','rgb','查询 · RGB'],['query','depth','查询 · 深度']];
+ const x=val('psite')==='all'?clips:[val('psite')];
+ const delta=names.map(([part,p])=>avg(x.map(s=>{
+ function rate(a){const r=D.pose.find(v=>v[0]===s&&v[1]===part&&v[2]===p&&v[3]===val('pread')&&v[4]===a);return 100*r[5]/r[6]}
+ return rate(val('parm'))-rate('base')
+ })));
+ const scale=Math.max(.01,...delta.map(Math.abs));
+ $('posebars').innerHTML=delta.map((v,i)=>'<div class="bar"><span>'+names[i][2]+'</span><span class="track"><i style="background:'+(v>=0?'#007767':'#bd5231')+';left:'+(50+Math.min(0,v)*49/scale)+'%;width:'+Math.abs(v)*49/scale+'%"></i></span><b class="'+good(v,0)+'">'+fmt(v)+'</b></div>').join('');
+ $('posenote').textContent='检查帧从原跟踪换成 RGB 时间动捕，修正相对底图的增益变化为 '+fmt(delta[1]-delta[0])+' 个百分点。深度时间动捕另列，不从多个参考结果中择优。';
+}
+const head=['10 cm ↑','2 cm ↑','过近 ↓','过远 ↓','漏面 ↓','3 px ↑','7 px ↑','PSNR ↑','SSIM ↑','LPIPS ↓'];
+function tab(id,rows,ref,focus){
+ $(id).innerHTML='<table><thead><tr><th>方法</th>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr class="'+(row[3]===focus?'focus':'')+'"><td>'+labels[row[3]]+'</td>'+row.slice(4).map((x,i)=>{
+ if(x===null||(ref&&ref[i+4]===null))return '<td>—</td>';
+ let y=ref?x-ref[i+4]:x;return '<td class="'+(ref?good(y,i):'')+'">'+(ref?signed(y,5):y.toFixed(5))+'</td>'
+ }).join('')+'</tr>').join('')+'</tbody></table>';
+}
+const sites=k=>[...new Set(D[k].map(v=>v[0]))].map(x=>[x,text(x)]);
+function choose(){
+ const k=val('group');
+ set('scene',sites(k));if(k==='CD')$('scene').value='1_xyz';
+ const views=[['query','原查询']];if(k==='A'||k==='B')views.push(['held','写入检查']);set('view',views);
+ $('explain').textContent={A:'用两组写入指示同一表面的移动方向，再读预留观测和原查询。',B:'两圈建图，第三圈重访。叠加层只能补充图面，注意新增的假前景。',C:'过近减少后，还需核对正确位置有没有变成过远或缺失。',D:'冻结几何，只重估颜色。重复拟合是强对照。',CD:'对照收缩前后的可见贡献。双组支持、同层等数错位和两组都否决的区域分别做图。'}[k];
+ $('raw').href=k+'_quality.csv';render();
+}
+function render(){
+ const v=D[val('group')].filter(x=>x[0]===val('scene')&&x[1]===val('view')&&x[2]===val('read'));
+ tab('table',v,val('abs')==='diff'?v.find(x=>x[3]==='base'):null,{A:'signed',B:'projected',C:'trim',D:'repeat',CD:'dual'}[val('group')]);
+}
+set('esite',sites('effects'));
+function read(){
+ const v=D.effects.filter(x=>x[0]===val('esite')&&x[1]===val('eview')&&x[2]===val('eread'));
+ const ref=val('eref')==='base'?[0,0,0,0,...head.map(()=>0)]:v.find(x=>x[3]===val('eref'));
+ tab('et',v,ref,'joint');
+ const q=v.find(x=>x[3]==='joint');
+ $('enote').textContent='联合层相对'+labels[val('eref')]+'，2 cm 准确率变化 '+signed(q[5]-ref[5],5)+' 点，过近变化 '+signed(q[6]-ref[6],5)+' 点，LPIPS 变化 '+signed(q[13]-ref[13],6)+'。表中差值均为本行减参照，青色有利，棕色不利。';
+}
+for(const [fn,ids] of [[camera,['psite','parm','pread']],[choose,['group']],[render,['scene','view','abs','read']],[read,['esite','eview','eread','eref']]]){
+ for(const i of ids)$(i).addEventListener('change',fn);
+ fn()
+}
+document.documentElement.dataset.ready='yes';
+</script></body></html>

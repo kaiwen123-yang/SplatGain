@@ -6,6 +6,10 @@
 
 ## 当前研究 · 2027-01-01
 
+**[v10 实图交互复查](results/v10/index.html) · [第 1 至 11 节](docs/V10.md) · [联合层实图差值](results/v10/effects.csv)**
+
+A–D 四路、训练侧机会检查、三种子 × 四种模型和封图后读回已完成。改变评价相机会翻转部分修正的方向。联合前景相对本组新底图的 7 px 在 45 个开发条件与种子组合全部改善，过近也全部增加。联合层仍未超过所有匹配控制。以下工作站速度属于早期系统，不可挪到新图上。
+
 [6 页双栏 PDF](https://github.com/kaiwen123-yang/SplatGain/releases/download/iros-v8-study-20270101/SplatGain-IROS-v8-paper.pdf) · [38 页方法与证据 PDF](https://github.com/kaiwen123-yang/SplatGain/releases/download/iros-v8-study-20270101/SplatGain-IROS-v8-study.pdf) · [源码与校验](docs/study/v8/README.md) · [近期文献核对](docs/study/v8/SOURCES.md) · [逐地图实验](docs/V9.md) · [数据和验收入口](docs/V8_RUN.md)
 
 **完整系统有了质量与速度的实测，稳定同质量十倍仍未通过。** 四段真实办公室录像每轮 418 次写入、81 个评价时刻。先看[第 38 节](docs/V9.md)和[原始时间与质量](results/v9/clock_summary.csv)。

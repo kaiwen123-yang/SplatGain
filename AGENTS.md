@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- v10 的 A–D、P、Gate、三种子和 465 份叠加、1,920 行读回已验收。见[实图结果](docs/V10.md)、[离线复查](results/v10/index.html)。不得重新运行已签收任务。
+
 - E11/29/47 及 Maps 已签收。附加 Pose 和 CD 见[第 9 节](docs/V10.md)，v10_verify --live --full 执行 D57 逐件核对。Read 须看最终 status/Read.json。
 
 - 四路和 Gate 均通过运行验收，E 三种子已实际开始。另查 v10_jan01_Pose 与 v10_jan01_CD 两个独立实验。以有签收的结果为准。
