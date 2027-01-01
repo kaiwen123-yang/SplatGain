@@ -2,7 +2,9 @@
 
 ## 新对话从这里开始
 
-- [本轮回执](results/v9/final_receipts.csv)和[接续说明](docs/V8_RUN.md)为最新状态。132 项均已查明，无待续训练。先查实时状态，不重复启动。
+- 新批次从 [v10](docs/V10.md) 开始，SG_BATCH=v10_jan01。先查 v10_queue status，原 v9_overview 不含新批次。
+
+- [本轮回执](results/v9/final_receipts.csv)和[接续说明](docs/V8_RUN.md)是 v8/v9 历史状态。132 项均已查明。先查实时状态，不重复启动。
 
 - [工作稿与 38 页附录](docs/study/v8/README.md)的源提交是 a36d21e8，证据版本 434d9033。第 42 节为之后补充的整图选择界限。新工作从[当前任务](docs/IROS_SYSTEM.md)开始，保留原三项和独立工程验收。
 - [第 38 至 42 节](docs/V9.md)区分批处理、单条启动、等待与跨录像预读。去段比较用 complete 确保同轮所有程序未见设备并用。PSNR 跨平台精确复算见[说明](docs/V8_RUN.md)。
