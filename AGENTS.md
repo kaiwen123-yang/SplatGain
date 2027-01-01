@@ -2,28 +2,12 @@
 
 ## 新对话从这里开始
 
-- 新增的 [12 份 TUM 推理权重](docs/V8_WEIGHTS.md)与 v9 不能混用。验证公开元数据用 v10_release_check --github。
+- 最终以 v10_final --live 和 [第 17 至 18 节](docs/V10.md)为准。全部 18 阶段已退出。
 
-- Reach 检查是事后逐像素界。Rear 直接改新层不透明度，与叠加和查询选图严格分开。详见[第 15 至 16 节](docs/V10.md)。
-
-- Guard 已签收。检查 python -B -m experiments.v10_guard_check --check。另以 Reach 做事后逐像素上界检验，不能当作模型成绩。
-
-- 追加 Guard 独立于原自动链。按 status/Guard.json 与 Guard/seal.json 核实，只用写入删点，不能用写入端零冲突表述为评价结论。
-
-- v10 的 A–D、P、Gate、三种子和 465 份叠加、1,920 行读回已验收。见[实图结果](docs/V10.md)、[离线复查](results/v10/index.html)。不得重新运行已签收任务。
-
-- E11/29/47 及 Maps 已签收。附加 Pose 和 CD 见[第 9 节](docs/V10.md)，v10_verify --live --full 执行 D57 逐件核对。Read 须看最终 status/Read.json。
-
-- 四路和 Gate 均通过运行验收，E 三种子已实际开始。另查 v10_jan01_Pose 与 v10_jan01_CD 两个独立实验。以有签收的结果为准。
-
-- 实时进度优先用 python -B -m experiments.v10_audit --live，逐条重验加 --full。B、C、D 与三批 P 已核实。第 6 节的 711 与错位 649 同读。
-
-- v10 的 follow 负责 Gate、E11/E29/E47、Maps、Read。检查 status、各自签收和是否有 skip.json。P 组为训练机会检查，52/60 是拟合后验机会，不能作为网络成绩。
-
-- v10 的 P0、P1、P2 指三个原 TUM 训练录像的拟合窗口，与废止的租卡阶段无关。详见[第 4 节](docs/V10.md)。
-
-- 新批次从 [v10](docs/V10.md) 开始，SG_BATCH=v10_jan01。先查 v10_queue status，原 v9_overview 不含新批次。
-
+- 先看[唯一规划](docs/IROS_SYSTEM.md)、[三项原始验收](docs/IROS_SYSTEM.md#research-tests)、[最新研究](docs/V10.md)、[交互页](results/v10/index.html)和[当日日志](logs/2027-01-01.md)。以实际 3DGS 几何、外观与重访为主，等质量速度与 NX 另验。
+- 本轮 v10_jan01 的 [18 条回执](results/v10/summary.csv)已有终点。D57 沿用 v8 工作树及 source experiments/v8_env.sh，设置 export SG_BATCH=v10_jan01。核对 python -B -m experiments.v10_final --live。v10_audit --live 只覆盖主链，v9_overview 是历史根。已验收组不重跑。
+- [第 5、11 节](docs/V10.md)区分 52/60 拟合侧机会、12 个训练终点、465 份叠加和 1,920 行读回。P0–P2 是训练数据分组。实际联合更新不能使用事后标签。Guard 的覆盖减少必须读同数错位。Reach 是参考已知的逐像素诊断，Rear 是单独的物理撤销对照。期望与分段读法不能合并。
+- [第 17 节](docs/V10.md)直接撤销尚未通过全部验收。其 15/15 不能记给学习层，不可套用计时。v10 模型只按本轮[索引](docs/V8_WEIGHTS.md)载入。v8、v9 的 PDF 保留当时截面，未投稿。
 - [本轮回执](results/v9/final_receipts.csv)和[接续说明](docs/V8_RUN.md)是 v8/v9 历史状态。132 项均已查明。先查实时状态，不重复启动。
 
 - [工作稿与 38 页附录](docs/study/v8/README.md)的源提交是 a36d21e8，证据版本 434d9033。第 42 节为之后补充的整图选择界限。新工作从[当前任务](docs/IROS_SYSTEM.md)开始，保留原三项和独立工程验收。

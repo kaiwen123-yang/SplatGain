@@ -6,9 +6,11 @@
 
 ## 当前研究 · 2027-01-01
 
-**[v10 实图交互复查](results/v10/index.html) · [第 1 至 11 节](docs/V10.md) · [联合层实图差值](results/v10/effects.csv)**
+**[v10 实图交互复查](results/v10/index.html) · [全部 18 节与复算](docs/V10.md) · [联合层实图差值](results/v10/effects.csv)**
 
 A–D 四路、训练侧机会检查、三种子 × 四种模型和封图后读回已完成。改变评价相机会翻转部分修正的方向。联合前景相对本组新底图的 7 px 在 45 个开发条件与种子组合全部改善，过近也全部增加。联合层仍未超过所有匹配控制。以下工作站速度属于早期系统，不可挪到新图上。
+
+[直接撤销遮挡](results/v10/index.html#rear)在期望深度下 15 个开发条件的 10 cm 均改善、过近均减少，按分段射线仅 7 个条件的 10 cm 改善。真实走廊达到了原有前景叠加未能覆盖的位置，两个细结构指标仍有损伤。保持原基线，继续查补背景与恢复细结构。参见[全部回执](results/v10/summary.csv)和[推理参数](https://github.com/kaiwen123-yang/SplatGain/releases/tag/iros-v10-surface-20270101)。
 
 [6 页双栏 PDF](https://github.com/kaiwen123-yang/SplatGain/releases/download/iros-v8-study-20270101/SplatGain-IROS-v8-paper.pdf) · [38 页方法与证据 PDF](https://github.com/kaiwen123-yang/SplatGain/releases/download/iros-v8-study-20270101/SplatGain-IROS-v8-study.pdf) · [源码与校验](docs/study/v8/README.md) · [近期文献核对](docs/study/v8/SOURCES.md) · [逐地图实验](docs/V9.md) · [数据和验收入口](docs/V8_RUN.md)
 

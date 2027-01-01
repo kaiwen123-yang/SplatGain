@@ -28,7 +28,7 @@ tr.focus td{background:#e4f3ed}tr:hover td{background:#fffae6}.result{padding:12
 .track i{position:absolute;top:4px;height:14px;border-radius:1px}.bar b{text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:600px){.cards{grid-template-columns:1fr 1fr}.cards div{padding:10px}.cards b{font-size:20px}.tools{gap:8px}section{margin-top:18px}.bar{gap:4px}label{display:grid}nav{gap:9px}nav b{width:100%}}
 </style></head><body>
-<header><nav><b>SPLATGAIN　/　V10</b><a href="#pose">相机交叉</a><a href="#maps">局部修改</a><a href="#learn">联合训练</a><a href="../v8/index.html">早期对照 ↗</a></nav>
+<header><nav><b>SPLATGAIN　/　V10</b><a href="#pose">相机交叉</a><a href="#maps">局部修改</a><a href="#learn">联合训练</a><a href="#rear">撤销遮挡</a><a href="../v8/index.html">早期对照 ↗</a></nav>
 <div><h1>机器人再看一次，地图真的更准了吗？</h1>
 <p>把原始地图、量化后的物理更新和同视角重读逐项对照。所有样本属于开发研究。三折走廊来自同一地点。速度、板端部署和物理净空仍需单独验证。</p></div></header>
 <main>
@@ -56,7 +56,18 @@ tr.focus td{background:#e4f3ed}tr:hover td{background:#fffae6}.result{padding:12
 <div class="tools"><label>录像或折 <select id="esite"></select></label><label>视角 <select id="eview"><option value="query">原查询</option><option value="held">写入检查</option></select></label><label>读深 <select id="eread"></select></label><label>参照 <select id="eref"><option value="mute">同权关响应</option><option value="plain">普通注意力</option><option value="analytic">解析</option><option value="base">底图</option></select></label></div>
 <div class="scroll" id="et"></div><div id="enote" class="result"></div>
 <div class="links"><a href="Maps_writes.csv">封图操作</a><a href="Read_quality.csv">完整评分</a><a href="weights.csv">权重清单</a><a href="../../docs/V10.md">实验协议</a></div>
-</section></main><script>
+</section>
+<section id="rear"><div class="label">04　/　同样少写，效果一样吗？</div>
+<h2>先检查错位对照，再判断能否撤回底图的错误</h2>
+<div class="tools"><label>录像或折 <select id="rsite"></select></label><label>候选来源 <select id="rmodel"><option value="joint">联合</option><option value="plain">普通注意力</option><option value="analytic">解析</option></select></label><label>读深 <select id="rread"></select></label></div>
+<p>上表比较写入保护与在同样数量活动点上错位删除的差异。各行减未叠加底图。联合和普通先平均三个种子，解析只有一份选择。</p>
+<div class="scroll" id="vetotable"></div>
+<h3>当前前景规则能把旧面推回多远？</h3>
+<div class="result" id="limit"></div>
+<p>下表重新编辑底图新层的不透明度。受限区修复指原来偏近超过 20 cm 加 10 微米、现在回到 10 cm 的位置。普通修复也包含受限区。每一行都是实际重画的地图。</p>
+<div class="scroll" id="reartable"></div>
+<div class="links"><a href="Guard_quality.csv">写入保护重读</a><a href="Reach_bounds.csv">单侧限制</a><a href="Rear_quality.csv">撤销后读回</a><a href="weight_receipts.csv">12 份模型</a></div></section>
+</main><script>
 const D=__EVIDENCE__;
 const $=id=>document.getElementById(id),val=id=>$(id).value;
 const set=(id,items)=>{$(id).replaceChildren(...items.map(([k,label])=>new Option(label,k)))};
@@ -110,5 +121,28 @@ for(const [fn,ids] of [[camera,['psite','parm','pread']],[choose,['group']],[ren
  for(const i of ids)$(i).addEventListener('change',fn);
  fn()
 }
+set('rsite',sites('effects')); $('rsite').value='lap1';
+set('rread',[['expected','期望深度'],['band_ray','分段射线']]);
+Object.assign(labels,{full:'原叠加',guard:'写入保护',shuffle:'同数错位',agreed:'双组撤销',pooled:'合并选择',soft:'衰减一半',scrambled:'同数错位',unconditional:'全部撤销',strong:'未见普通损伤'});
+function rear(){
+ const s=val('rsite'),m=val('rread');
+ const rows=D.veto.filter(v=>v[0]===s&&v[2]===m&&v[1]===val('rmodel'));
+ tab('vetotable',rows,rows[0],'guard');
+ const a=D.limits.find(v=>v.scene===s&&v.reader===m),number=x=>x.toLocaleString('zh-CN');
+ $('limit').textContent='原底图有 '+number(a.near)+' 个过近位置。其中 '+number(a.locked)+' 个超过旧规则的修正范围，占 '+(100*a.locked/a.near).toFixed(2)+'%。事后逐像素挑选 45 个候选，最多 '+number(a.repaired)+' 个原过近位置能回到 10 cm 内。';
+ const all=D.Rear.filter(v=>v[0]===s&&v[2]===m);
+ const origin=all.find(v=>v[3]==='base');
+ tableRear(all,origin);
+}
+function tableRear(all,b){
+ const cols=['方法','受限区修复','普通修复','原正确变错','过近变漏面','10 cm 差 ↑','过近差 ↓','3 px 差 ↑','7 px 差 ↑'];
+ const rows=all.slice(1).map(x=>{
+ const q=D.returns.find(z=>z[0]===x[0]&&z[1]===x[2]&&z[2]===x[3]);
+ return '<tr'+(x[3]==='agreed'?' class="focus"':'')+'><td>'+labels[x[3]]+'</td>'+[q[3],q[6],q[5],q[7]].map(y=>'<td>'+y.toLocaleString('zh-CN')+'</td>').join('')+[0,2,5,6].map(i=>{const z=x[4+i]-b[4+i];return '<td class="'+good(z,i)+'">'+signed(z,5)+'</td>'}).join('')+'</tr>';
+ });
+ $('reartable').innerHTML='<table><thead><tr>'+cols.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>';
+}
+for(const id of ['rsite','rread','rmodel'])$(id).addEventListener('change',rear);
+rear();
 document.documentElement.dataset.ready='yes';
 </script></body></html>

@@ -48,6 +48,25 @@ def draw():
             data[j]=list(policies(q))
             if j=="Read":
                 data["effects"]=list(results(q))
+    from experiments.v10_final import verify_rear,verify_bounds
+    from experiments.v10_guard_check import datasets
+    q=verify_rear()
+    data["Rear"]=list(policies(q))
+    data["limits"]=[{k:(v if k in ("scene","reader") else int(v))for k,v in row.items()}
+                    for row in verify_bounds()]
+    data["returns"]=[[s,m,a,int(v["locked_to_good"]),int(v["near_to_good"]),int(v["harm"]),
+                      int(v["gain"]),int(v["near_to_miss"])]for (s,_,m,a),v in q.items()]
+    guard,prior,_=datasets()
+    entries=[]
+    for s in DEV:
+        for m in ("expected","band_ray"):
+            key=s,"query",m
+            for policy in ("joint","plain","analytic"):
+                names=[policy] if policy=="analytic" else [f"{policy}_{n}"for n in SEEDS]
+                for label,suffix in (("base",""),("full",""),("guard","_guard"),("shuffle","_shuffle")):
+                    items=[values((guard if suffix else prior)[(*key,"base" if label=="base" else n+suffix)]) for n in names]
+                    entries.append([s,policy,m,label,*quantize({k:mean(x[k]for x in items)for k in NAMES})])
+    data["veto"]=entries
     pose=rows(HOME/"Pose_cross.csv")
     data["pose"]=[[v["scene"],v["subset"],v["pose"],v["reader"],v["arm"],
                    int(v["ok2"]),int(v["valid"])]for v in pose]
