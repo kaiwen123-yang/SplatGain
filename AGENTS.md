@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- v10 的 P0、P1、P2 指三个原 TUM 训练录像的拟合窗口，与废止的租卡阶段无关。详见[第 4 节](docs/V10.md)。
+
 - 新批次从 [v10](docs/V10.md) 开始，SG_BATCH=v10_jan01。先查 v10_queue status，原 v9_overview 不含新批次。
 
 - [本轮回执](results/v9/final_receipts.csv)和[接续说明](docs/V8_RUN.md)是 v8/v9 历史状态。132 项均已查明。先查实时状态，不重复启动。
