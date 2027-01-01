@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- 新增的 [12 份 TUM 推理权重](docs/V8_WEIGHTS.md)与 v9 不能混用。验证公开元数据用 v10_release_check --github。
+
 - Reach 检查是事后逐像素界。Rear 直接改新层不透明度，与叠加和查询选图严格分开。详见[第 15 至 16 节](docs/V10.md)。
 
 - Guard 已签收。检查 python -B -m experiments.v10_guard_check --check。另以 Reach 做事后逐像素上界检验，不能当作模型成绩。

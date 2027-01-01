@@ -1,4 +1,20 @@
-# v8 与 v9 公开权重索引及单项复验
+# v8 至 v10 公开推理权重与复验
+
+## v10 额外 12 份
+
+[推理参数](https://github.com/kaiwen123-yang/SplatGain/releases/tag/iros-v10-surface-20270101) · [清单](../results/v10/weights.csv) · [回执](../results/v10/weight_receipts.csv) · [生成与读回](../experiments/v10_weights.py) · [方法](V10.md)
+
+12 份合计 2,063,800,968 字节。与早两代合计 120 份互异文件，20,495,075,424 字节。每份 92 个 float32 数组，共 42,989,678 个参数。标签对应 58ffe1d1，实际训练程序来自 91707122。每种方法的三个种子都保留，不按开发表现挑选。只用 TUM fr2/xyz、fr2/desk 和 fr3/long_office_household 的拟合窗口。权重不含私有图像、地图、位姿或优化器。不能将 v9 同尺寸权重混入 v10 前向。
+
+```bash
+python -B -m experiments.v10_release_check
+python -B -m experiments.v10_release_check --github
+python -B -m experiments.v10_weights --check SplatGain-v10-joint-11.npz
+```
+
+最后一条需在可导入项目及 PyTorch 的环境中指定已下载的单个 NPZ 路径，前两条无需下载参数。
+
+## v8 与 v9 历史汇总
 
 两代合计 **108 份不同的公开模型，18,431,274,456 字节**。v9 的额外前景网络与 v8 底图分开载入。
 
