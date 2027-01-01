@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- Guard 已签收。检查 python -B -m experiments.v10_guard_check --check。另以 Reach 做事后逐像素上界检验，不能当作模型成绩。
+
 - 追加 Guard 独立于原自动链。按 status/Guard.json 与 Guard/seal.json 核实，只用写入删点，不能用写入端零冲突表述为评价结论。
 
 - v10 的 A–D、P、Gate、三种子和 465 份叠加、1,920 行读回已验收。见[实图结果](docs/V10.md)、[离线复查](results/v10/index.html)。不得重新运行已签收任务。
