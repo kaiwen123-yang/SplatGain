@@ -2,6 +2,8 @@
 
 ## 新对话从这里开始
 
+- v10 的 follow 负责 Gate、E11/E29/E47、Maps、Read。检查 status、各自签收和是否有 skip.json。P 组为训练机会检查，52/60 是拟合后验机会，不能作为网络成绩。
+
 - v10 的 P0、P1、P2 指三个原 TUM 训练录像的拟合窗口，与废止的租卡阶段无关。详见[第 4 节](docs/V10.md)。
 
 - 新批次从 [v10](docs/V10.md) 开始，SG_BATCH=v10_jan01。先查 v10_queue status，原 v9_overview 不含新批次。
